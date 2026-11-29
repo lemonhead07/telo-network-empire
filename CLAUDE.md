@@ -29,6 +29,7 @@ game/                  Godot 4.7 .NET project. The presentation layer: it shows 
   scripts/UI/          HUD + in-world screens (the Board's terminal, Almanac, Notebook). TierStyle = paper/terminal/db/dashboard look
   scripts/World/       PlanetBuilder (terrain/ocean/trees), PlanetSky, TownBuilder, RoomBuilder, LowPoly (code-built models), Interactable
   scripts/Player/      SphereBody (planet gravity) → FirstPersonController, Van
+  scripts/Dev/         Developer tools, never seen by players: --smoke, --shot(s), --autoplay, --from (parts of GameRoot), the Showroom
 docs/                  Design, decisions, build plan, launch; every doc in docs/README.md
 ```
 
@@ -46,7 +47,7 @@ godot --path game -- --shot=/abs/path/x.png             # saves x-town, x-instal
 xvfb-run -a godot --path game -- --shot=/abs/path/x.png # the same in a cloud session (no screen or graphics card there)
 godot --path game                                       # play
 godot --editor --path game                              # open editor
-blender -b --factory-startup --python tools/models/batch.py -- all   # build every model (or name ids): game/assets/models/<id>.glb, docs/img/props/<id>.png, briefs in props.json (then --import)
+blender -b --factory-startup --python tools/models/batch.py -- all   # build every model (or name ids): game/assets/models/<id>.glb, docs/img/props/<id>.jpg, briefs in props.json (then --import)
 # more model, look and sound commands: docs/SYSTEMS.md → "Assets and sound" and "The planet"
 ```
 

@@ -2,7 +2,7 @@
 
     blender -b --factory-startup --python tools/models/lineup.py -- [prefix ...] [--out name]
 
-Writes docs/img/props/lineup[-name].png.
+Writes docs/img/props/lineup[-name].jpg, 1600 px wide.
 """
 import glob
 import math
@@ -57,7 +57,8 @@ scene.display.shading.light = "STUDIO"
 scene.display.shading.color_type = "MATERIAL"
 scene.display.shading.show_shadows = True
 scene.display.shading.show_cavity = True
-scene.render.resolution_x, scene.render.resolution_y = 2400, int(2400 * rows * 0.95 / cols) + 200
+scene.render.resolution_x, scene.render.resolution_y = 1600, int(1600 * rows * 0.95 / cols) + 133  # CU3: was 2400 px PNG
+k.jpeg(scene)
 w = bpy.data.worlds.new("w"); w.color = (0.86, 0.88, 0.9); scene.world = w
 scene.display.shading.background_type = "WORLD"
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
@@ -68,6 +69,6 @@ cam.data.ortho_scale = cols * cell + 0.6
 cam.location = (centre[0], centre[1] - 9, 5.2)
 cam.rotation_euler = (math.radians(62), 0, 0)
 os.makedirs(k.PREVIEWS, exist_ok=True)
-scene.render.filepath = os.path.join(k.PREVIEWS, out + ".png")
+scene.render.filepath = os.path.join(k.PREVIEWS, out + k.PREVIEW_EXT)
 bpy.ops.render.render(write_still=True)
 print("LINEUP", scene.render.filepath, len(files))

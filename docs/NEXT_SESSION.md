@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-11-29, after clean-up session A (`docs/CLEANUP_PLAN.md`: CU1, CU2, CU6) on the gameplay lane. No game rule changed. Before it, both lanes were level with `master`: LOOK1 on geometry and HO1 on gameplay, both merged by the owner. 93 sim tests and `--smoke` pass. Saves are v20. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+*Left off: 2026-11-29, after clean-up session B (CU4 on the gameplay lane, CU3 on the geometry lane). The clean-up plan is finished, bar the owner deleting old branches (Q9). No game rule changed. 93 sim tests and `--smoke` pass. Saves are v20. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
 
 ## Start here
 
@@ -14,20 +14,19 @@
 ## Where things stand
 
 **Geometry lane:**
-1. **CU3**, lighter pictures (`docs/CLEANUP_PLAN.md`). Small: the model previews become JPEG, 115 MB down to about 3 MB.
-2. **MK1**, the store pictures, due with the Steam page on **Fri 11 Dec**. `--shots=look` (`game/scripts/LookShots.cs`) is a good starting point for `--shots=press`: it already sets the hour, stands on real ground and finds a hill with a view.
-3. LOOK2, ROOM1 and ROOM2.
-4. **RD1**, roads that meet the streets (`docs/TOWNS_AND_ROADS.md`). It moves roads, so it runs the gameplay checks.
+1. **MK1**, the store pictures, due with the Steam page on **Fri 11 Dec**. `--shots=look` (`game/scripts/Dev/LookShots.cs`) is a good starting point for `--shots=press`: it already sets the hour, stands on real ground and finds a hill with a view.
+2. LOOK2, ROOM1 and ROOM2.
+3. **RD1**, roads that meet the streets (`docs/TOWNS_AND_ROADS.md`). It moves roads, so it runs the gameplay checks.
 
 **Gameplay lane:**
-1. **CU4**, the test harness out of `GameRoot.cs`. Pure moves, small. Do it first, so nothing else is editing those lines.
-2. **AP1**, the bot walks like a person. It gets a walk map instead of the van's road map, then the sim's travel times are measured from real routes, so the hours estimate is honest. Expect Act 3 to go past its 8-hour limit: it is 7.5 real hours today.
-3. **TIME1** and **TIME2**, the day runs on the timesheet (D63). Work points already keep each step's minutes, so the clock can follow them.
-4. **IW1**, screens under the crosshair and paper in your hands. Its hold "ring round the crosshair" is now only for the Yard, the ferry, the ladder and jobs at a door.
-5. The **owner's playtest**.
-6. **HO2**, verbs you can feel.
+1. **AP1**, the bot walks like a person. It gets a walk map instead of the van's road map, then the sim's travel times are measured from real routes, so the hours estimate is honest. Expect Act 3 to go past its 8-hour limit: it is 7.5 real hours today.
+2. **TIME1** and **TIME2**, the day runs on the timesheet (D63). Work points already keep each step's minutes, so the clock can follow them.
+3. **IW1**, screens under the crosshair and paper in your hands. Its hold "ring round the crosshair" is now only for the Yard, the ferry, the ladder and jobs at a door.
+4. The **owner's playtest**.
+5. **HO2**, verbs you can feel.
 
 **Recent work, newest first** (details in `docs/archive/SESSION_LOG.md` and `docs/archive/BUILD_PLAN_DONE.md`):
+- **2026-11-29, clean-up B:** CU3, model previews are JPEG (800 px; sheets 1600 px): `docs/img` 127 → 14 MB, and rebuilds stop adding megabytes to git. CU4, the smoke test, the screenshots, `--autoplay` and `--from` moved to `game/scripts/Dev/` (still parts of `GameRoot`; `docs/SYSTEMS.md` → "Developer tools"). `GameRoot.cs` is 1,111 lines, down from 1,657. Pure moves: the `--smoke` log is identical. CU4 went into both lanes, so MK1 adds `--shots=press` to the moved `Dev/Shots.cs`, not the old place.
 - **2026-11-29, clean-up A:**
   - `tools/check.sh` replaces three commands, and the manual CI check runs again;
   - the game build has no warnings, and new warnings fail the check;

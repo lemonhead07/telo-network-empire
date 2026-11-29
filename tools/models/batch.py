@@ -3,7 +3,7 @@
     blender -b --factory-startup --python tools/models/batch.py -- all
     blender -b --factory-startup --python tools/models/batch.py -- kit.ladder site.cell-mast
 
-Each prop: game/assets/models/<id>.glb, a preview in docs/img/props/<id>.png, and its brief in
+Each prop: game/assets/models/<id>.glb, a preview in docs/img/props/<id>.jpg, and its brief in
 game/content/props.json (added if missing; size, tris and status kept up to date).
 
 Axes (see _kit.py): Blender X right, Z up, -Y is the side that faces Godot +Z.
@@ -752,7 +752,7 @@ def build(pid):
     span = max(size.x, size.y, size.z)
     k.preview(pid, distance=span * 1.9 + 0.25, height=centre.z + span * 0.55, target=tuple(centre), views=((35, "front"),))
     k.export(pid)
-    os.replace(os.path.join(k.PREVIEWS, pid + "-front.png"), os.path.join(k.PREVIEWS, pid + ".png"))
+    os.replace(os.path.join(k.PREVIEWS, pid + "-front" + k.PREVIEW_EXT), os.path.join(k.PREVIEWS, pid + k.PREVIEW_EXT))
     # Godot size: x, height, depth
     return {"id": pid, "name": name, "what": what, "size": [round(size.x, 3), round(size.z, 3), round(size.y, 3)],
             "pivot": pivot, "tris": k.triangle_count(), "status": "modelled"}

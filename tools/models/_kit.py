@@ -14,6 +14,8 @@ import bpy
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 MODELS = os.path.join(ROOT, "game", "assets", "models")
 PREVIEWS = os.path.join(ROOT, "docs", "img", "props")
+# Previews and contact sheets are JPEG (CU3): a 960 px PNG preview was about 570 KB and every rebuild kept a copy in git for good.
+PREVIEW_EXT = ".jpg"
 
 # Named colours (sRGB 0-1). Briefs in game/content/props.json refer to these names.
 PALETTE = {
@@ -177,8 +179,16 @@ def export(prop_id):
     return path
 
 
+def jpeg(scene, quality=85):
+    """Save renders as JPEG at this quality (previews and contact sheets, CU3)."""
+    s = scene.render.image_settings
+    s.file_format = "JPEG"
+    s.color_mode = "RGB"
+    s.quality = quality
+
+
 def preview(prop_id, distance=8.0, height=3.0, target=(0, 0, 1.0), views=((35, "front"), (215, "back"))):
-    """Contact sheet frames for the owner: one PNG per view, flat colours, no textures."""
+    """Contact sheet frames for the owner: one JPEG per view (800 px wide), flat colours, no textures."""
     os.makedirs(PREVIEWS, exist_ok=True)
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_WORKBENCH"
@@ -186,7 +196,8 @@ def preview(prop_id, distance=8.0, height=3.0, target=(0, 0, 1.0), views=((35, "
     scene.display.shading.color_type = "MATERIAL"
     scene.display.shading.show_shadows = True
     scene.display.shading.show_cavity = True
-    scene.render.resolution_x, scene.render.resolution_y = 960, 640
+    scene.render.resolution_x, scene.render.resolution_y = 800, 533
+    jpeg(scene)
     scene.render.film_transparent = False
     world = bpy.data.worlds.new("w")
     world.color = (0.55, 0.62, 0.70)
@@ -203,7 +214,7 @@ def preview(prop_id, distance=8.0, height=3.0, target=(0, 0, 1.0), views=((35, "
     for deg, label in views:
         a = math.radians(deg)
         cam.location = (math.sin(a) * distance, math.cos(a) * distance, height)
-        path = os.path.join(PREVIEWS, f"{prop_id}-{label}.png")
+        path = os.path.join(PREVIEWS, f"{prop_id}-{label}{PREVIEW_EXT}")
         scene.render.filepath = path
         bpy.ops.render.render(write_still=True)
         out.append(path)

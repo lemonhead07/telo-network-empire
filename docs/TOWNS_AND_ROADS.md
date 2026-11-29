@@ -73,7 +73,7 @@ Other things the straight lines cause:
 
 ### E. The checks
 - **Tests** (`tests/Telo.Sim.Tests/PlanetTests.cs`): every road's ends sit on a gate (within 1 m) and leave along it (within 10°); no stretch is steeper than 10%; no road crosses the sea, a beach or another place; every junction is shared by both roads; the same seed gives the same roads. One test per rule, cheap (the planet is built once).
-- **Pictures:** `--shots=roads` (built in LOOK1, `game/scripts/LookShots.cs`) looks straight down on every road end; after the work, every picture shows asphalt running into a street.
+- **Pictures:** `--shots=roads` (built in LOOK1, `game/scripts/Dev/LookShots.cs`) looks straight down on every road end; after the work, every picture shows asphalt running into a street.
 - **The Act 5 script player** (in `dotnet test`): routed roads are longer, so travel times change. Its per-act hours and cash bands must still pass; Act 3 is at 7.5 h of its 8 h limit, so watch it.
 
 ## 5. What moves, and the risk

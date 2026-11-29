@@ -2,7 +2,7 @@
 
     blender -b --factory-startup --python tools/models/vehicle.van.py
 
-Writes game/assets/models/vehicle.van.glb and docs/img/props/vehicle.van-*.png.
+Writes game/assets/models/vehicle.van.glb and docs/img/props/vehicle.van-*.jpg.
 Front faces +Y here (-Z in Godot). Origin: ground under the middle of the body.
 Wheels are empties named wheel-fl/fr/rl/rr at the hub, so the game can spin them.
 """
