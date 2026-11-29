@@ -65,11 +65,22 @@ case "$cmd" in
     for i in 1 2 3 4; do git push -q origin "HEAD:refs/heads/$lane" && break; sleep $((i * 2)); done
     echo "$here is merged into $lane and pushed."
     ahead=$(git rev-list --count "origin/master..HEAD")
+    repo=$(git remote get-url origin | sed -E 's#(\.git)?$##' | awk -F/ '{print $(NF-1)"/"$NF}')
+    other=feature/geometry; [ "$lane" = feature/geometry ] && other=feature/gameplay
+    other_ahead=$(git rev-list --count "origin/master..origin/$other" 2>/dev/null || echo 0)
+    # the note every session ends with (BRANCHES.md, "Pull requests into master"): paste it to the owner as it is
+    echo
+    echo "Git: what to do"
     if [ "$ahead" -gt 0 ]; then
-      echo "$lane is $ahead commit(s) ahead of master: make sure the standing PR '$lane -> master' is open (BRANCHES.md, 'Pull requests into master') and tell the owner to merge it."
+      echo "- $lane is $ahead commit(s) ahead of master. Make sure its standing PR '$lane -> master' is open, then the owner merges it:"
+      echo "  https://github.com/$repo/compare/master...$lane"
     else
-      echo "$lane is level with master: nothing for the owner to merge."
+      echo "- $lane is level with master: nothing to merge from this lane."
     fi
+    if [ "$other_ahead" -gt 0 ]; then
+      echo "- $other is also $other_ahead commit(s) ahead: merge whichever lane finished first; the other picks master up at its next start."
+    fi
+    echo "- Old branches: tools/branches.sh lists stranded work; the owner deletes merged ones on GitHub (BRANCHES.md rule 5)."
     ;;
   *) sed -n '2,9p' "$0"; exit 2 ;;
 esac

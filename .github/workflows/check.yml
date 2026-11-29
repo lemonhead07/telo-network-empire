@@ -27,20 +27,19 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      - name: Simulation tests
-        run: dotnet test Telo.slnx --nologo
+      # tools/check.sh is the same check sessions run (CU1): game build with no warnings, sim tests, smoke, docs.
+      # It runs the test project, not Telo.slnx: the .NET 8 SDK can't read .slnx files.
+      - name: Build, sim tests and docs (no Godot)
+        if: ${{ !inputs.smoke }}
+        run: tools/check.sh nosmoke
 
-      - name: Compile game scripts
-        run: dotnet build game/Telo.Game.csproj --nologo -v q
-
-      - name: Headless smoke test (walk, drive, install, 700 days, save/load)
+      - name: Build, sim tests, headless smoke test (walk, drive, install, 700 days, save/load) and docs
         if: ${{ inputs.smoke }}
         env:
           GODOT_VERSION: 4.7.1
         run: |
           curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64.zip"
           unzip -q godot.zip
-          GODOT="$PWD/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64"
+          export GODOT="$PWD/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64"
           "$GODOT" --headless --path game --import || true
-          "$GODOT" --headless --path game -- --smoke | tee smoke.log
-          grep -q "SMOKE OK" smoke.log
+          tools/check.sh

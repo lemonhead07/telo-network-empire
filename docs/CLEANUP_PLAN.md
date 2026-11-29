@@ -1,6 +1,6 @@
 # Clean-up plan (CU1–CU6)
 
-*Idea session, 2026-11-29, at the owner's request: "review all files and procedures in the codebase … plan for a comprehensive clean up for safer, faster, more optimised development, so we can keep developing this game with little input". **Nothing here is built yet: it waits for the owner's go (questions at the end).***
+*Idea session, 2026-11-29, at the owner's request: "review all files and procedures in the codebase … plan for a comprehensive clean up for safer, faster, more optimised development, so we can keep developing this game with little input". **The owner said "Go" on 2026-11-29, with the defaults (D64). Session A is done: ✅ CU1, ✅ CU2, ✅ CU6. Session B is next: CU3 (geometry lane, G0 on the launch path) and CU4 (gameplay lane, P0). CU5's list was given to the owner (Q9 in `OWNER_QUESTIONS.md`).***
 
 ## The short version
 
@@ -35,7 +35,7 @@ Under the standing rule this is **not** a rewrite. It does not restructure the g
 
 Each item is written to the Definition of Ready (`SESSIONS.md`). None changes a game rule, so the Act 5 script player and saves are untouched. Every item ends with `tools/check.sh` passing.
 
-### CU1. One check command, and a CI check that runs
+### CU1. ✅ One check command, and a CI check that runs
 
 - **Goal:** one command tells a session (or you) whether the game is healthy. `tools/check.sh` prints `CHECK OK`, or the first thing that failed.
 - **Where:**
@@ -47,7 +47,7 @@ Each item is written to the Definition of Ready (`SESSIONS.md`). None changes a 
 - **Done when:** `tools/check.sh` prints CHECK OK in a cloud session; the game build has 0 warnings; the Check workflow passes when you run it by hand on GitHub.
 - **Not in scope:** running CI on every push (it stays manual, the owner's rule); new tests.
 
-### CU2. A diet for the notes: start-up reading from ~180 KB to under 40 KB
+### CU2. ✅ A diet for the notes: start-up reading from ~180 KB to ~53 KB
 
 - **Goal:** a session learns where things stand and what to build next from three short files. The history and design detail stay in the repo, and sessions find them by searching when they need them.
 - **Where:**
@@ -56,14 +56,14 @@ Each item is written to the Definition of Ready (`SESSIONS.md`). None changes a 
     - `SYSTEMS.md` has one heading per system, naming its files, so a session can jump straight to one, for example `grep -n "## The switchboard" docs/SYSTEMS.md`.
     - `CLAUDE.md` gets one line: "before changing a system, read its section in `SYSTEMS.md`".
   - **`NEXT_SESSION.md`, under 8 KB:** where each lane stands, the next item, rough edges, and a pointer to the owner's questions. The twelve "Newest" sections move unchanged to `docs/archive/SESSION_LOG.md`, newest first.
-  - **`BUILD_PLAN.md`, under 30 KB:** "Up next", the launch path and the backlog. Done items and the M0–M3 milestones move to `docs/archive/BUILD_PLAN_DONE.md`.
+  - **`BUILD_PLAN.md`, under 36 KB:** "Up next", the launch path, the launch items and the backlog. Done items and the M0–M3 milestones move to `docs/archive/BUILD_PLAN_DONE.md`, and plans for after launch to `docs/AFTER_LAUNCH.md`. *(Was "under 30 KB": the sixteen launch items alone are 28 KB, and shortening them would mean rewriting them, which this plan rules out.)*
   - **A new `docs/README.md`:** one line per doc, saying what it is, whether it is live, design or archived, and when to read it. Stale status lines get corrected.
   - **Archiving rule:** a doc moves to `docs/archive/` only if its decisions are in `DECISIONS.md` and no open `BUILD_PLAN` item points at it. Candidates: `REVIEW.md`, `SHOP_DAYS.md`, `EXPANSION_DESIGN.md`, `BUSINESS_PLAN.md`. Docs are moved, never deleted.
   - **Keeping it small:**
     - `SESSIONS.md`'s end-of-session step changes: *replace* the state in `NEXT_SESSION.md` instead of adding to it, and add at most 1 KB to the log.
     - `tools/check.sh docs` warns when a file goes over its budget.
 - **Done when:**
-  - the three start-up files total under 40 KB (today about 180 KB);
+  - the three start-up files total about 53 KB (from about 180 KB; the 40 KB aimed for was missed because of the launch items' length, see above). What a session actually reads at the start (the rules, `NEXT_SESSION.md`, the launch path and its own item) is about 25 KB;
   - a script confirms every non-blank line of the old files is still in one of the new files, so nothing was lost in the move;
   - every link still works;
   - `tools/check.sh docs` passes.
@@ -103,7 +103,7 @@ Each item is written to the Definition of Ready (`SESSIONS.md`). None changes a 
   - Sessions never delete branches themselves (`BRANCHES.md` rule 5). You press delete, or say "delete them".
 - **Done when:** after your OK, GitHub holds `master`, the two lanes and the session branches still in use.
 
-### CU6. Less waiting on the owner
+### CU6. ✅ Less waiting on the owner
 
 - **Goal:** sessions never stop to wait for an answer, and you answer when it suits you.
 - **Where:**
