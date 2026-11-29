@@ -1,6 +1,6 @@
 # Clean-up plan (CU1–CU6)
 
-*Idea session, 2026-11-29, at the owner's request: "review all files and procedures in the codebase … plan for a comprehensive clean up for safer, faster, more optimised development, so we can keep developing this game with little input". **The owner said "Go" on 2026-11-29, with the defaults (D64). Session A is done: ✅ CU1, ✅ CU2, ✅ CU6. Session B: ✅ CU4 (gameplay lane, 2026-11-29); CU3 (geometry lane, G0 on the launch path) is next. CU5's list was given to the owner (Q9 in `OWNER_QUESTIONS.md`).***
+*Idea session, 2026-11-29, at the owner's request: "review all files and procedures in the codebase … plan for a comprehensive clean up for safer, faster, more optimised development, so we can keep developing this game with little input". **The owner said "Go" on 2026-11-29, with the defaults (D64). Session A is done: ✅ CU1, ✅ CU2, ✅ CU6. Session B is done too (2026-11-29): ✅ CU3 (geometry lane), ✅ CU4 (gameplay lane). CU5's list was given to the owner (Q9 in `OWNER_QUESTIONS.md`).***
 
 ## The short version
 
@@ -69,7 +69,7 @@ Each item is written to the Definition of Ready (`SESSIONS.md`). None changes a 
   - `tools/check.sh docs` passes.
 - **Not in scope:** rewriting or shortening what the design docs say, or changing any decision.
 
-### CU3. Lighter pictures
+### CU3. ✅ Lighter pictures
 
 - **Goal:** model previews stop adding megabytes to the repo with every pass.
 - **Where:**

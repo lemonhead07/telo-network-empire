@@ -1327,7 +1327,7 @@ def build(pid):
     else:
         k.preview(pid, distance=span * 1.7 + 0.25, height=centre.z + span * 0.45, target=tuple(centre), views=((200, "front"),))
     k.export(pid)
-    os.replace(os.path.join(k.PREVIEWS, pid + "-front.png"), os.path.join(k.PREVIEWS, pid + ".png"))
+    os.replace(os.path.join(k.PREVIEWS, pid + "-front" + k.PREVIEW_EXT), os.path.join(k.PREVIEWS, pid + k.PREVIEW_EXT))
     return {"id": pid, "name": name, "what": what, "size": [round(size.x, 3), round(size.z, 3), round(size.y, 3)],
             "pivot": pivot, "tris": k.triangle_count(), "status": "modelled"}
 

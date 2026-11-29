@@ -2,7 +2,7 @@
 
     blender -b --factory-startup --python tools/models/room.py -- all
     blender -b --factory-startup --python tools/models/room.py -- switch.port room.line-rack
-    blender -b --factory-startup --python tools/models/room.py -- takes     # docs/img/props/takes-switchboard.png
+    blender -b --factory-startup --python tools/models/room.py -- takes     # docs/img/props/takes-switchboard.jpg
 
 Same conventions as town.py: builders are written in GODOT coordinates (x right, y up, z out of the wall towards
 you) through G() and S(), because SwitchboardStation.cs, LineRack.cs and DeskWall.cs place wires, lamps, labels and
@@ -522,7 +522,7 @@ def build(pid):
     # these all hang on a wall: look from in front (Blender -Y), a little to the right and above
     k.preview(pid, distance=span * 1.6 + 0.05, height=centre.z + span * 0.35, target=tuple(centre), views=((200, "front"),))
     k.export(pid)
-    os.replace(os.path.join(k.PREVIEWS, pid + "-front.png"), os.path.join(k.PREVIEWS, pid + ".png"))
+    os.replace(os.path.join(k.PREVIEWS, pid + "-front" + k.PREVIEW_EXT), os.path.join(k.PREVIEWS, pid + k.PREVIEW_EXT))
     out = {"id": pid, "size": [round(size.x, 3), round(size.z, 3), round(size.y, 3)], "pivot": pivot, "tris": k.triangle_count(), "status": "modelled"}
     if pid in NEW_BRIEFS:
         out["name"], out["what"] = NEW_BRIEFS[pid]
@@ -588,7 +588,9 @@ def takes_sheet():
     scene.display.shading.show_cavity = True
     rows = len(ids)
     width, height = 3 * cell + 2.6, rows * cell + 1.0
-    scene.render.resolution_x, scene.render.resolution_y = int(2600 * width / height), 2600
+    px = 1600 / max(width, height)  # contact sheets are 1600 px on their long side (CU3)
+    scene.render.resolution_x, scene.render.resolution_y = int(width * px), int(height * px)
+    k.jpeg(scene)
     w = bpy.data.worlds.new("w"); w.color = (0.86, 0.88, 0.9); scene.world = w
     scene.display.shading.background_type = "WORLD"
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
@@ -598,7 +600,7 @@ def takes_sheet():
     cam.data.ortho_scale = max(width, height)
     cam.location = (cell - 1.3 + 0.0, -10, -(rows - 1) * cell / 2 + 0.25)
     cam.rotation_euler = (math.radians(90), 0, 0)
-    scene.render.filepath = os.path.join(k.PREVIEWS, "takes-switchboard.png")
+    scene.render.filepath = os.path.join(k.PREVIEWS, "takes-switchboard" + k.PREVIEW_EXT)
     bpy.ops.render.render(write_still=True)
     print("TAKES", scene.render.filepath)
 

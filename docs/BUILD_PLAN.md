@@ -12,7 +12,7 @@
 
 *Geometry lane (how it looks):*
 
-- G0. **CU3** lighter pictures (`docs/CLEANUP_PLAN.md`, owner 2026-11-29, D64): small, before MK1 makes more.
+- G0. ✅ **CU3** lighter pictures, done 2026-11-29 (`docs/CLEANUP_PLAN.md`): model previews are JPEG, `docs/img` 127 → 14 MB.
 - G1. ✅ **LOOK1** light and land, done 2026-11-26 (`archive/BUILD_PLAN_DONE.md`).
 - G2. **MK1** store pictures (below): the Steam page is submitted with them by **Fri 11 Dec 2026**. Pictures can be swapped after the page is live.
 - G3. **LOOK2** surfaces (below).

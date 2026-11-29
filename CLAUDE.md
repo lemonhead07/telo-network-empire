@@ -47,7 +47,7 @@ godot --path game -- --shot=/abs/path/x.png             # saves x-town, x-instal
 xvfb-run -a godot --path game -- --shot=/abs/path/x.png # the same in a cloud session (no screen or graphics card there)
 godot --path game                                       # play
 godot --editor --path game                              # open editor
-blender -b --factory-startup --python tools/models/batch.py -- all   # build every model (or name ids): game/assets/models/<id>.glb, docs/img/props/<id>.png, briefs in props.json (then --import)
+blender -b --factory-startup --python tools/models/batch.py -- all   # build every model (or name ids): game/assets/models/<id>.glb, docs/img/props/<id>.jpg, briefs in props.json (then --import)
 # more model, look and sound commands: docs/SYSTEMS.md → "Assets and sound" and "The planet"
 ```
 

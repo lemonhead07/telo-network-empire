@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-11-29: clean-up session B, geometry half (CU3; `docs/CLEANUP_PLAN.md`)
+
+- **Built:** model previews are JPEG at quality 85. `_kit.py` has `PREVIEW_EXT` and `jpeg(scene)`; single previews render at 800 × 533 (were 960 × 640 PNG), `lineup.py` sheets 1600 px wide (were 2400), `room.py`'s takes sheet 1600 px on its long side. `batch.py`, `room.py` and `town.py` rename `-front.jpg`. The 146 existing previews were converted once (120.6 → 2.9 MB) and the PNGs removed; `docs/img` is 14.4 MB (was 127). The 15 links to them (`ASSET_LIST.md`, `SYSTEMS.md`, `CLAUDE.md`, two archive files) now say `.jpg`.
+- **Checked:** `batch.py -- kit.ladder`, `lineup.py -- site. --out sites` and `room.py -- takes` all write JPEGs (16, 81 and 66 KB) with the same mean colours as the PNGs; the sites sheet's labels read at 1600 px. A script found no broken picture link in any `.md` file. The ladder's re-exported `.glb` was put back (no model changed).
+- **Lanes:** this session's branch carried CU4 into the geometry lane too, on purpose: MK1 edits the screenshot code CU4 moved.
+- **Left:** CU5 (the owner deletes old branches, Q9). Old PNGs stay in git history (see the `IDEAS.md` Inbox).
+
 ## 2026-11-29: clean-up session B, gameplay half (CU4; `docs/CLEANUP_PLAN.md`)
 
 - **Built:** the test harness is out of `GameRoot.cs` (1,657 → 1,111 lines). `RunSmoke`, `QuickCustomers` and `Frames` went to `game/scripts/Dev/Smoke.cs`; `TakeScreenshot`, `PeopleShots`, `MillbrookShots` and `_showBay` to `Dev/Shots.cs`; `Autoplay.cs`, `DevStart.cs`, `ProjectShots.cs`, `SettingsShots.cs` and `LookShots.cs` moved into `Dev/` with `git mv`. All are still `partial class GameRoot`. Farland's, Halden's and the title's pictures stay in `Ferry.cs`, `Halden.cs` and `FrontDoor.cs`. New `docs/SYSTEMS.md` → "Developer tools"; `CLAUDE.md`'s layout lists `scripts/Dev/`.
@@ -186,12 +193,12 @@ Everything (gameplay-rapid plus the town and models work) is merged into **`mast
 ## Newest (2026-11-19, cloud, branch `claude/friendly-volta-0c3lcj`): the town modelled, and opened up
 
 - **Town layout:** houses 20 m apart with gardens (lawns, fences, hedges, sheds, apple trees, washing lines), street lamps, a phone box, and patchwork fields with hedgerows round every settlement (`World/TownDressing.cs`). Church Lane at −40. The Act 5 script player's cash bands are on a knife-edge: 21 and 22 m spacing both failed it.
-- **~45 models in `tools/models/town.py`:** six houses (`house.a–f`, furnished front rooms), Sol's shop, the depot, Hollow Farm (with tractor), the outside of your room plus its desk, answering machine, camp bed, terminal, PIP's handset, notebook and clutter; Jory, Tobi, Sol and eight residents (one per archetype; they stand in their front room while home); four cars, Nez's van, Nadir; oak, pine, rock, cactus, apple tree, street lamp; the council barrier with its worker. See `docs/img/props/lineup-buildings.png` and `lineup-town-life.png`.
+- **~45 models in `tools/models/town.py`:** six houses (`house.a–f`, furnished front rooms), Sol's shop, the depot, Hollow Farm (with tractor), the outside of your room plus its desk, answering machine, camp bed, terminal, PIP's handset, notebook and clutter; Jory, Tobi, Sol and eight residents (one per archetype; they stand in their front room while home); four cars, Nez's van, Nadir; oak, pine, rock, cactus, apple tree, street lamp; the council barrier with its worker. See `docs/img/props/lineup-buildings.jpg` and `lineup-town-life.jpg`.
 - **Not done:** the switchboard and line rack (BUILD_PLAN 11/12, left to avoid clashing with the model branch), the wall boards (tickets, calendar, timesheet, ads), Eastgate shops, animation.
 
 ## Newest (2026-11-19): 28 models through Act 5
 
-`tools/models/batch.py -- all` builds every model the player handles through Act 5 (van kit, install parts, the pole, 13 project sites) and keeps `props.json` in step; the game picks each up by prop id (BUILD_PLAN 11b). See them: `docs/img/props/lineup-handheld.png`, `lineup-sites.png`, or `godot --path game res://scenes/Showroom.tscn`. Next model batches: the switchboard (item 11 then 12), houses, residents.
+`tools/models/batch.py -- all` builds every model the player handles through Act 5 (van kit, install parts, the pole, 13 project sites) and keeps `props.json` in step; the game picks each up by prop id (BUILD_PLAN 11b). See them: `docs/img/props/lineup-handheld.jpg`, `lineup-sites.jpg`, or `godot --path game res://scenes/Showroom.tscn`. Next model batches: the switchboard (item 11 then 12), houses, residents.
 
 ## Side branch (2026-11-18): the model pipeline works`n`n`feature/model-pipeline` (off `feature/gameplay-rapid`) proves Blender-to-game end to end with the van: `game/content/props.json` (briefs; `PropCatalog` validates), `Props.Make(id, placeholder)` loads `game/assets/models/<id>.glb` or falls back to the box, `tools/models/_kit.py` + `tools/models/vehicle.van.py` build the model and preview renders (`docs/img/props/`). Blender 5.3 is installed locally (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`). The van's wheels spin (`wheel-*` nodes). Next model work: BUILD_PLAN item 11 (switch the switchboard to `Props.Make`), then the asset list order. Merge this branch into `feature/gameplay-rapid` when the owner says.`n`n## Newest idea (2026-11-18): shop days
 
