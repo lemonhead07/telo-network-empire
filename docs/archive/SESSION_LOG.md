@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-11-29: MK1, the store pictures (geometry lane)
+
+- **Built:** `game/scripts/Dev/PressShots.cs` (`--shots=press`): staged shots from `tools/press/shots.json` (start, hour, staging, camera and target in a place's or a node's coordinates) with every overlay hidden each frame (HUD, handset, billboarded labels, people's badges, pole pegs). `tools/press/make.sh` (one Godot run per start, xvfb on a 4K screen for the 3840-wide hero) and `tools/press/compose.py` (PIL: screenshots, Steam's 7 capsules lettered in Inter Display, `sheet.jpg`). Shared helpers: `BusiestMainStreet`, `HalfBuiltLine` (stages the pole line by its rules; fixes the full sweep's `-poles`, broken since HO1's work points).
+- **Checked:** every shot looked at, cameras tuned over five render rounds; 11 screenshots and the capsules in `docs/marketing/press/` (3.2 MB); `tools/check.sh` passes.
+- **Left:** the owner's pick (Q12). The pole line is out of the set until its wire meets the pole tops; four IDEAS lines (names on walls, the pole wire, nobody out at dusk, a road end in a field).
+
 ## 2026-11-29: TIME1, the day runs on the timesheet: the rules (gameplay lane, two subagents mapping the code)
 
 - **Built:** `src/Telo.Sim/Town/DayClock.cs` (`Rate`, `MinutesFor`, `Where`, `Begin`, `CallOff`, `Due`, `HoldSeconds`), `GameState.OnJob` (v21 with its migration step), and in `Simulation`: `Live`, `RealSeconds`, `StartJob`, `JobStep`, `FinishJob`, `Repair`, `CompleteJob`. `AppointmentRules` lost the job clock; it has `Finished` (the no-bodge tip) and `LetDown`. The planner plans two jobs a day plus 15 minutes per gap. `Actions` gives each action a `Pace` and adds `plan:tomorrow`; the bot plans before bed and waits at home. `travel.json` now applies drives at 1.06. In the game, `_Process` calls `Sim.Live`, holds use `DayClock.HoldSeconds`, and the phone, PIP's tip and `--autoplay`'s timesheet were updated.

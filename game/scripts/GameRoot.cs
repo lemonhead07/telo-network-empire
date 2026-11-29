@@ -1091,6 +1091,7 @@ public partial class GameRoot : Node3D
         bool bar = !_van.Driven && _player.HoldProgress > 0.01f && _player.Focus is { Pieces: null, OnHold: null };
         _hud.SetHold(bar ? _player.HoldProgress : 0);
         if (bar && _player.Focus is { } barOn) HoldBars.Add($"{barOn.Name}: {barOn.Prompt().Split('(')[0].Trim()}");
+        if (_press) PressHide();   // the store pictures: nothing on screen but the world (Dev/PressShots.cs)
     }
 
     /// <summary>Every hold that still showed the bar this run (what it was on, what it said): --autoplay lists them at the end (HO1).</summary>

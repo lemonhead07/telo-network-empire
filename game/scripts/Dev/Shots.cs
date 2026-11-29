@@ -16,7 +16,7 @@ using Telo.Sim.World;
 
 namespace Telo.Game;
 
-/// <summary>The screenshot run (CU4, moved from GameRoot.cs): godot --path game -- --shot=/abs/path/x.png [--shots=people|millbrook|farland|halden|roads|settings|look|title] saves x-*.png and quits.</summary>
+/// <summary>The screenshot run (CU4, moved from GameRoot.cs): godot --path game -- --shot=/abs/path/x.png [--shots=people|millbrook|farland|halden|roads|settings|look|title|press] saves x-*.png and quits.</summary>
 public partial class GameRoot
 {
     /// <summary>
@@ -28,27 +28,7 @@ public partial class GameRoot
     {
         var s = Sim.State;
         for (int i = 0; Onboarding.Current(s, _content) != OnboardingStep.Free && i < 60; i++) Sim.GodNextStage(_planet);   // routines start once the first hour is learned
-        var main = _town.Lots.Where(l => l.Lot.Kind == LotKind.House && TownBuilder.StreetOf(l.Lot)?.Name == "Main Street").ToList();
-        // the busiest 32 m of Main Street at any minute from nine till seven, over the next eight weeks: people out on the
-        // pavement count most, someone on a doorstep a little
-        (double N, int Day, int Minute, float East) best = (-1, s.Day, 4 * 60, 0);
-        for (int d = s.Day + 1; d <= s.Day + 56; d++)
-        {
-            var trips = main.SelectMany(l => PeopleRules.Day(s, _content, l.Lot, d).Select(o => (l.Lot, o, Yours: PeopleRules.ProviderOf(s, _content, l.Lot) == Provider.Yours))).ToList();
-            if (trips.Count < 2) continue;
-            for (int m = 3 * 60; m <= 13 * 60; m++)
-            {
-                var spots = trips.Select(t => (At: _walkers.SpotOn(t.Lot, t.o, m + 0.5), t.Yours)).Where(t => t.At is not null).Select(t => (P: t.At!.Value, t.Yours)).ToList();
-                if (spots.Count < 2) continue;
-                for (float x0 = -80; x0 <= 60; x0 += 4)
-                {
-                    var inside = spots.Where(p => p.P.X >= x0 && p.P.X <= x0 + 32).ToList();
-                    double n = inside.Sum(p => Mathf.Abs(p.P.Y - TownBuilder.StreetSouth) < 6 ? 1 : 0.6)
-                        + (inside.Any(p => p.Yours) && inside.Any(p => !p.Yours) ? 0.5 : 0);   // amber and blue both in the picture
-                    if (n > best.N) best = (n, d, m, x0);
-                }
-            }
-        }
+        var best = BusiestMainStreet(56, 3 * 60, 13 * 60);   // from nine till seven
         while (s.Day < best.Day) Sim.AdvanceDay();
         int minuteWas = s.Minute; float fracWas = _minuteFrac; bool hoursWas = _ignoreHours;
         _holdClock = true; _ignoreHours = false;
@@ -102,6 +82,50 @@ public partial class GameRoot
         s.Minute = minuteWas; _minuteFrac = fracWas; _ignoreHours = hoursWas; _holdClock = false;
     }
 
+    /// <summary>
+    /// The busiest 32 m of Main Street at any minute from <paramref name="fromMinute"/> to <paramref name="toMinute"/> (minutes
+    /// after six) over the next <paramref name="days"/> days: people out on the pavement count most, someone on a doorstep a
+    /// little, and a street with both your customers and NezTel's a little more. Used by --shots=people and --shots=press
+    /// (latest: the last minute of the busiest, for the evening light).
+    /// </summary>
+    private (int Day, int Minute, float East, double N) BusiestMainStreet(int days, int fromMinute, int toMinute, bool latest = false)
+    {
+        var s = Sim.State;
+        var main = _town.Lots.Where(l => l.Lot.Kind == LotKind.House && TownBuilder.StreetOf(l.Lot)?.Name == "Main Street").ToList();
+        (double N, int Day, int Minute, float East) best = (-1, s.Day, fromMinute, 0);
+        for (int d = s.Day + 1; d <= s.Day + days; d++)
+        {
+            var trips = main.SelectMany(l => PeopleRules.Day(s, _content, l.Lot, d).Select(o => (l.Lot, o, Yours: PeopleRules.ProviderOf(s, _content, l.Lot) == Provider.Yours))).ToList();
+            if (trips.Count < 2) continue;
+            for (int m = fromMinute; m <= toMinute; m++)
+            {
+                var spots = trips.Select(t => (At: _walkers.SpotOn(t.Lot, t.o, m + 0.5), t.Yours)).Where(t => t.At is not null).Select(t => (P: t.At!.Value, t.Yours)).ToList();
+                if (spots.Count < 2) continue;
+                for (float x0 = -80; x0 <= 60; x0 += 4)
+                {
+                    var inside = spots.Where(p => p.P.X >= x0 && p.P.X <= x0 + 32).ToList();
+                    double n = inside.Sum(p => Mathf.Abs(p.P.Y - TownBuilder.StreetSouth) < 6 ? 1 : 0.6)
+                        + (inside.Any(p => p.Yours) && inside.Any(p => !p.Yours) ? 0.5 : 0);   // amber and blue both in the picture
+                    if (n > best.N || latest && n == best.N && m > best.Minute) best = (n, d, m, x0);   // latest: the last of the busiest moments
+                }
+            }
+        }
+        return (best.Day, best.Minute, best.East, best.N);
+    }
+
+    /// <summary>The pole line to the farm part built, for a picture: six poles planted and four spans strung by the line's own
+    /// rules (pressing its spot is one work point since HO1, so six presses plant one pole). Used by --shot and --shots=press.</summary>
+    private PoleLineView? HalfBuiltLine()
+    {
+        if (_lines.Count == 0) return null;
+        var (premise, line) = _lines[0];
+        Sim.State.Cash += 2000;
+        for (int i = 0; i < 6; i++) LineRules.Plant(Sim.State, _planet, premise, LineRules.PlantNeeds);
+        for (int i = 0; i < 4; i++) LineRules.String(Sim.State, _content, _planet, premise, LineRules.StringNeeds);
+        foreach (var refresh in _lineRefresh) refresh();
+        return line;
+    }
+
     /// <summary>EA3a: Millbrook's Market Street from its east end towards Mill Lane and the hill, then from above with the road back to the farm.</summary>
     private async Task MillbrookShots(Func<string, Vector3, Vector3, Vector3?, Task> shot)
     {
@@ -128,6 +152,8 @@ public partial class GameRoot
             GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", suffix + ".png"));
         }
         await Frames(30);
+        // --shots=press: the store pictures from tools/press/shots.json, nothing on screen but the world (MK1, PressShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=press")) { await PressShots(path, cam); GetTree().Quit(); return; }
         // --shots=people: only the people in the street (quick to look at while working on them)
         if (OS.GetCmdlineUserArgs().Contains("--shots=people")) { QuickCustomers(5); await PeopleShots(path, cam, Shot); GetTree().Quit(); return; }
         // --shots=millbrook: only Millbrook and the farm road out to it
@@ -225,13 +251,8 @@ public partial class GameRoot
             await Shot("-oddjob", jv.Body.ToGlobal(new Vector3(-0.6f, 1.5f, 1.6f)), jv.Body.ToGlobal(new Vector3(1.5f, 0.3f, -0.9f)));
         }
         // the pole line to the farm, part built
-        if (_lines.Count > 0)
+        if (HalfBuiltLine() is { } line)
         {
-            var (_, line) = _lines[0];
-            _kitEverywhere = true;
-            Sim.State.Cash += 500;
-            for (int i = 0; i < 6; i++) line.PlantSpot.OnUse!();
-            for (int i = 0; i < 4; i++) line.StringSpot.OnUse!();
             Vector3 a = line.PolePosition(1), b = line.PolePosition(5), u = a.Normalized();
             await Shot("-poles", a + u * 4f + (a - b).Normalized() * 14f + (b - a).Cross(u).Normalized() * 9f, b + u * 4f);
         }
