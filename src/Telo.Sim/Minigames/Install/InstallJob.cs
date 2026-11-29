@@ -128,6 +128,11 @@ public sealed class InstallJob
     public bool IsDone(InstallStep step) => step == InstallStep.Test ? Tested : _progress[(int)step] >= Clicks(step);
     public bool IsRushed(InstallStep step) => _rushed[(int)step];
     public bool OverClock => ElapsedMinutes > SoftClockMinutes;
+    /// <summary>The job's own minutes, done properly (the clock follows these, Town/DayClock): every click, the twist, the test.</summary>
+    public int PlannedMinutes => Steps.Where(d => d.Step != InstallStep.Test).Sum(d => d.Clicks * d.MinutesPerClick) + (Twist?.Minutes ?? 0) + TestMinutes;
+    /// <summary>Steps (clicks) done of <see cref="StepsTotal"/>: every click on every stage, then the test.</summary>
+    public int StepsDone => Steps.Where(d => d.Step != InstallStep.Test).Sum(d => Math.Min(_progress[(int)d.Step], Clicks(d.Step))) + (Tested ? 1 : 0);
+    public int StepsTotal => Steps.Where(d => d.Step != InstallStep.Test).Sum(d => Clicks(d.Step)) + 1;
     /// <summary>Everything physical is in. The job can be signed off (tested or not).</summary>
     public bool CanFinish => Steps.All(d => d.Step == InstallStep.Test || IsDone(d.Step));
 

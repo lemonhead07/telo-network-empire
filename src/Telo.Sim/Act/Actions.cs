@@ -4,6 +4,7 @@ using Telo.Sim.Ledger;
 using Telo.Sim.Minigames.Install;
 using Telo.Sim.Minigames.OddJob;
 using Telo.Sim.Net;
+using Telo.Sim.Plan;
 using Telo.Sim.Planet;
 using Telo.Sim.Town;
 using Telo.Sim.Work;
@@ -13,12 +14,23 @@ namespace Telo.Sim.Act;
 
 /// <summary>
 /// One thing an actor could do now. <see cref="Blocked"/> says, in plain words, what is stopping it (null when it can be done).
-/// <see cref="Minutes"/> is how long it takes the player; staff and Nez scale it.
+/// <see cref="Minutes"/> is how long it takes the player; staff and Nez scale it. <see cref="Pace"/> says how it spends time
+/// (D63); a trip carries its real <see cref="Seconds"/> and any sailing it <see cref="Jump"/>s.
 /// </summary>
-public sealed record GameAction(string Id, string Label, int Minutes, string? Blocked, Action Run, ActionScale Scale = ActionScale.Task)
+public sealed record GameAction(string Id, string Label, int Minutes, string? Blocked, Action Run, ActionScale Scale = ActionScale.Task,
+                                Pace Pace = Pace.Lived, double Seconds = 0, int Jump = 0)
 {
     public bool Ready => Blocked is null;
 }
+
+/// <summary>
+/// How an action spends time (D63, Town/DayClock). <see cref="Lived"/>: a few real seconds (its minutes at the old lived rate)
+/// and the clock runs as the day clock says. <see cref="Travel"/>: the trip's real seconds, the same. <see cref="Work"/>: held
+/// E for a job done in one go (a pole, a project step, a repair at the door): its minutes pass when it's done. <see cref="Step"/>:
+/// held E for a step of the job on the clock, and <see cref="Job"/>: starting or handing over that job; the rules move the
+/// clock for both. <see cref="Wait"/>: let its minutes go by.
+/// </summary>
+public enum Pace { Lived, Travel, Work, Step, Job, Wait }
 
 /// <summary>How big an action is: a two-minute clip, a half-day job, or a weeks-long project a crew holds (AGES.md §6).</summary>
 public enum ActionScale { Task, Job, Project }
@@ -50,7 +62,7 @@ public static class Actions
             {
                 if (drive) a.VanAt = place;
                 a.Place = place;
-            }));
+            }, Pace: Pace.Travel, Seconds: Places.Seconds(c, route, drive, a.Vehicle), Jump: by is null ? 0 : Ferries.Minutes(by)));
         }
 
         // ---- kit: one thing in your hands at a time ---------------------------------------------
@@ -71,10 +83,10 @@ public static class Actions
                 list.Add(new($"stow:{held}", $"Put the {Cargo(held)} back on the van", 1, null, () => { a.Kit.Remove(held); a.Holding = Tools.None; }));
         }
 
-        list.Add(new("wait", "Wait half an hour", 30, null, () => { }));
+        list.Add(new("wait", "Wait half an hour", 30, null, () => { }, Pace: Pace.Wait));
         list.Add(new("phone:night", "Text PIP goodnight (ends the day)", 0, Clock.Hour(s) >= 17 || Clock.Hour(s) < 6 ? null : "it's still the working day",
             () => Phone.PhoneRules.SendNight(sim)));
-        if (here == Places.Room) Room(sim, a, list, onSite);
+        if (here == Places.Room) Room(sim, a, gen, list, onSite);
         else if (c.Lots.TryGetValue(here, out var lot)) Lot(sim, a, lot, list, onSite);
         else if (Places.IsPole(here, out var pid, out int k) && c.Premises.TryGetValue(pid, out var premise)) Pole(sim, gen, premise, k, list, onSite, a);
         else if (Places.IsProject(here, out var projId) && c.Project(projId) is { } project) Project(sim, a, project, list, onSite);
@@ -93,29 +105,60 @@ public static class Actions
             if (!ProjectRules.Do(s, sim.Content, p, onSite) || !crate) return;
             // the crate is unloaded here: out of your hands (the next one, if there is one, is still on the van)
             if (a.Holding == Tools.Parts) a.Holding = Tools.None; else a.Kit.Remove(Tools.Parts);
-        }));
+        }, Pace: Pace.Work));
     }
 
-    /// <summary>Do it, if nothing is stopping it. The clock moves by the action's minutes unless the presentation lives the time itself.</summary>
+    /// <summary>Do it, if nothing is stopping it. Time is spent as its <see cref="Pace"/> says, unless the presentation lives the time itself.</summary>
     public static bool Perform(Simulation sim, ActorState a, PlanetGen gen, string id, bool advanceClock = true)
     {
         var act = For(sim, a, gen).FirstOrDefault(x => x.Id == id);
         if (act is not { Ready: true }) return false;
+        double hold = DayClock.HoldSeconds(sim.State, act.Minutes) + DayClock.AimSeconds;   // judged before the work (tired hands)
         act.Run();
-        if (advanceClock && act.Minutes > 0) sim.AdvanceMinutes(act.Minutes);
+        if (advanceClock) Spend(sim, a, gen, act, hold);
         return true;
     }
+
+    /// <summary>Real seconds a quick action takes: its minutes at the old lived rate (a real second was three game minutes).</summary>
+    public static double LivedSeconds(int minutes) => minutes / Places.MinutesPerSecond;
+
+    /// <summary>Count the real seconds and move the clock for an action done (D63): the same rules the game lives by.</summary>
+    private static void Spend(Simulation sim, ActorState a, PlanetGen gen, GameAction act, double hold)
+    {
+        var s = sim.State; var c = sim.Content;
+        bool desk = a.Place == Places.Room && DeskThing(act.Id);
+        var at = DayClock.Where(s, c, gen, Places.Dir(gen, c, a.Place), atHome: a.Place == Places.Room, atDesk: desk);
+        switch (act.Pace)
+        {
+            case Pace.Travel: sim.Live(act.Seconds, at); if (act.Jump > 0) sim.AdvanceMinutes(act.Jump); break;
+            case Pace.Wait: sim.Spent(act.Minutes / Math.Max(DayClock.Cruise, DayClock.Rate(s, c, at))); sim.AdvanceMinutes(act.Minutes); break;
+            case Pace.Work: sim.Spent(hold); if (act.Minutes > 0) sim.AdvanceMinutes(act.Minutes); break;
+            case Pace.Step: sim.Spent(hold); break;
+            case Pace.Job: sim.Spent(LivedSeconds(act.Minutes)); break;
+            default: sim.Live(LivedSeconds(act.Minutes), at); break;
+        }
+    }
+
+    /// <summary>Things at the desk, the Board's terminal and the switchboard: being at them isn't idling at home.</summary>
+    private static bool DeskThing(string id) =>
+        id.StartsWith("switch:") || id.StartsWith("plan:") || id.StartsWith("board:") || id.StartsWith("invest:") || id.StartsWith("recall:") || id.StartsWith("ticket:")
+        || id.StartsWith("ads:") || id.StartsWith("card:") || id == "messages";
 
     /// <summary>Why can't this be done? Null if it can (or if there is no such action here).</summary>
     public static string? WhyNot(Simulation sim, ActorState a, PlanetGen gen, string id) =>
         For(sim, a, gen).FirstOrDefault(x => x.Id == id)?.Blocked;
 
     // ---- the room: answering machine, switchboard, notebook, bed, rail, rack -------------------
-    private static void Room(Simulation sim, ActorState a, List<GameAction> list, Tools onSite)
+    private static void Room(Simulation sim, ActorState a, PlanetGen gen, List<GameAction> list, Tools onSite)
     {
         var s = sim.State; var c = sim.Content;
         list.Add(new("messages", s.MessagesWaiting > 0 ? $"Play messages ({s.MessagesWaiting} waiting)" : "No new messages", 2,
             s.MessagesWaiting > 0 ? null : "no messages", () => sim.TakeEnquiry()));
+
+        // the timesheet: evening is for planning tomorrow (D63: one or two jobs, each customer asked to be in)
+        if (Onboarding.Reached(s, c, OnboardingStep.Free) && !s.Plans.Any(p => p.Day == s.Day + 1 && p.Who == "player"))
+            list.Add(new("plan:tomorrow", "Plan tomorrow on the timesheet", 5, Clock.Hour(s) >= 17 || Clock.Hour(s) < 6 ? null : "plan in the evening, when the day's done",
+                () => PlanRules.AutoPlan(s, c, gen, s.Day + 1)));
 
         // the switchboard: read smudged tags, test ports, jumper, throw the test switch
         foreach (var p in SwitchRules.Pending(s))
@@ -156,7 +199,7 @@ public static class Actions
                 {
                     BoardRules.FitCard(s, onSite);
                     if (a.Holding == Tools.LineCard) a.Holding = Tools.None; else a.Kit.Remove(Tools.LineCard);
-                }));
+                }, Pace: Pace.Work));
 
         // the Board's terminal (number keys in the game)
         if (BoardService.TerminalOpen(s) && !BoardService.Delegated(s, c))
@@ -213,7 +256,7 @@ public static class Actions
             string? shut = !a.IgnoreHours && YardRules.Shut(s, c, lot) ? YardRules.WhyShut(s) : null;
             foreach (var p in YardRules.ForSale(s, c))
                 list.Add(new($"yard:buy:{p.Id}", $"Buy the parts for {p.Name} (${p.Cost}{(p.Parts == PartsBy.Lorry ? ", delivered by lorry" : ", in a crate on the van")})",
-                    YardRules.BuyMinutes, shut ?? YardRules.CantBuy(s, c, p), () => YardRules.Buy(s, c, p)));
+                    YardRules.BuyMinutes, shut ?? YardRules.CantBuy(s, c, p), () => YardRules.Buy(s, c, p), Pace: Pace.Work));
             return;
         }
         if (lot.Kind == LotKind.Depot)
@@ -231,25 +274,25 @@ public static class Actions
         {
             list.Add(new($"repair:{fault.Id}", $"Fix the line: {fault.Text}", TownRules.RepairMinutes,
                 away ?? capped ?? ((onSite & TownRules.RepairNeeds) == TownRules.RepairNeeds ? null : "bring the toolbox from the van"),
-                () => { if (TownRules.Repair(s, fault.Id, onSite)) BookingRules.CountJob(s); }));
+                () => { if (sim.Repair(fault.Id, onSite)) BookingRules.CountJob(s); }, Pace: Pace.Work));
             return;
         }
         if (house && OrderRules.OrderAt(s, lot.Id) is { } order && c.Products.TryGetValue(order.ProductId, out var product))
             list.Add(new($"order:{order.Id}", $"Fit the {product.Name.ToLowerInvariant()} they ordered", 1, away ?? capped,
-                () => { sim.Benches[lot.Id] = new Bench(OrderRules.NewTask(c, order), "order", order.Id); BookingRules.CountJob(s); }));
+                () => { sim.StartJob(lot.Id, new Bench(OrderRules.NewTask(c, order), "order", order.Id)); BookingRules.CountJob(s); }, Pace: Pace.Job));
         if (TownRules.JobAt(s, lot.Id) is { } odd)
             list.Add(house
                 ? new($"oddjob:{odd.Id}", $"{odd.Title} (+${odd.Pay}): they let you in", 1, away ?? capped,
-                    () => { if (sim.NewOddJobTask(odd.Id) is { } t) { sim.Benches[lot.Id] = new Bench(t, "job", odd.Id); BookingRules.CountJob(s); } })
-                : new($"oddjob:{odd.Id}", $"{odd.Title} (+${odd.Pay})", odd.Hours * 60, away ?? capped, () => { TownRules.CompleteJob(s, c, odd.Id); BookingRules.CountJob(s); }));
+                    () => { if (sim.NewOddJobTask(odd.Id) is { } t) { sim.StartJob(lot.Id, new Bench(t, "job", odd.Id)); BookingRules.CountJob(s); } }, Pace: Pace.Job)
+                : new($"oddjob:{odd.Id}", $"{odd.Title} (+${odd.Pay})", odd.Hours * 60, away ?? capped, () => { sim.CompleteJob(odd.Id); BookingRules.CountJob(s); }, Pace: Pace.Work));
 
         var cust = TownRules.CustomerAt(s, lot.Id);
         if (cust is { SocketFitted: false })
         {
             string? why = away ?? capped ?? (s.Modems <= 0 ? "you have no modems (Sol's Electronics sells them)" : null);
             if (house) list.Add(new($"install:{cust.Id}", $"Start {cust.Name}'s install", 1, why,
-                () => { if (sim.NewInstallJob(cust.Id) is { } j) { sim.Installs[lot.Id] = j; BookingRules.CountJob(s); } }));
-            else list.Add(new($"socket:{cust.Id}", $"Fit the wall socket for {cust.Name}", 30, why, () => { if (TownRules.FitSocket(s, cust.Id, c)) BookingRules.CountJob(s); }));
+                () => { if (sim.NewInstallJob(cust.Id) is { } j) { sim.StartJob(lot.Id, j); BookingRules.CountJob(s); } }, Pace: Pace.Job));
+            else list.Add(new($"socket:{cust.Id}", $"Fit the wall socket for {cust.Name}", 30, why, () => { if (TownRules.FitSocket(s, cust.Id, c)) BookingRules.CountJob(s); }, Pace: Pace.Work));
         }
         if (cust is null && lot.Premise is null && lot.Kind != LotKind.Shop)
         {
@@ -268,21 +311,21 @@ public static class Actions
             var d = InstallJob.Def(step);
             var missing = job.Missing(step, onSite);
             list.Add(new($"install:do:{step}", $"{job.VerbFor(step)} ({job.Progress(step) + 1} of {job.Clicks(step)})", job.MinutesFor(step),
-                missing == Tools.None ? null : $"you need the {Names(missing)} here", () => { if (job.Do(step, onSite) && sim.TiredSlip()) job.Slip(step); sim.RecordInstall(job); }));
+                missing == Tools.None ? null : $"you need the {Names(missing)} here", () => { if (job.Do(step, onSite) && sim.TiredSlip()) job.Slip(step); sim.RecordInstall(job); }, Pace: Pace.Step));
             if (d.CanRush)
                 list.Add(new($"install:bodge:{step}", $"Bodge the {d.Title.ToLowerInvariant()}", InstallJob.RushMinutes,
-                    job.Missing(step, onSite, rush: true) == Tools.None ? null : "nothing to bodge it with", () => { job.Rush(step, onSite); sim.RecordInstall(job); }));
+                    job.Missing(step, onSite, rush: true) == Tools.None ? null : "nothing to bodge it with", () => { job.Rush(step, onSite); sim.RecordInstall(job); }, Pace: Pace.Step));
             return;
         }
         if (!job.Tested || job.KnownFault is not null)
-            list.Add(new("install:test", "Lift the handset and listen for dial tone", InstallJob.TestMinutes, null, () => job.Test()));
+            list.Add(new("install:test", "Lift the handset and listen for dial tone", InstallJob.TestMinutes, null, () => { job.Test(); sim.RecordInstall(job); }, Pace: Pace.Step));
         if (job.Tested && job.KnownFault is null)
             list.Add(new("install:sign", "Sign the job sheet", 2, sim.State.Modems > 0 ? null : "no boxed modem left in stock: buy one at the electronics shop", () =>
             {
                 // already connected by someone else while we were away (or they left): the job sheet is void
                 bool moot = sim.State.Customers.FirstOrDefault(x => x.Id == job.CustomerId) is not { Live: true, SocketFitted: false };
                 if (moot || sim.ApplyInstallOutcome(job.Evaluate())) foreach (var k in sim.Installs.Where(x => x.Value == job).Select(x => x.Key).ToList()) sim.Installs.Remove(k);
-            }));
+            }, Pace: Pace.Job));
     }
 
     private static void BenchSteps(Simulation sim, LotDef lot, Bench bench, List<GameAction> list, Tools onSite)
@@ -292,16 +335,17 @@ public static class Actions
         {
             var d = t.Next!;
             var missing = t.Missing(onSite);
-            list.Add(new("bench:do", $"{d.Verb} ({t.NextProgress + 1} of {d.Clicks})", t.MinutesFor(d), missing == Tools.None ? null : $"you need the {Names(missing)} here", () => t.Do(onSite)));
-            list.Add(new("bench:thump", "Give it a thump and call it done", OddJobTask.BodgeMinutes, null, () => t.Bodge()));
+            list.Add(new("bench:do", $"{d.Verb} ({t.NextProgress + 1} of {d.Clicks})", t.MinutesFor(d), missing == Tools.None ? null : $"you need the {Names(missing)} here",
+                () => { t.Do(onSite); sim.JobStep(lot.Id); }, Pace: Pace.Step));
+            list.Add(new("bench:thump", "Give it a thump and call it done", OddJobTask.BodgeMinutes, null, () => { t.Bodge(); sim.JobStep(lot.Id); }, Pace: Pace.Step));
             return;
         }
         list.Add(new("bench:handback", $"Hand it back to {lot.Resident}", 2, null, () =>
         {
             if (bench.Kind == "order") sim.CompleteOrder(bench.RefId, t.Bodged);
-            else TownRules.CompleteJob(sim.State, sim.Content, bench.RefId, t.Bodged);
+            else sim.CompleteJob(bench.RefId, t.Bodged);
             sim.Benches.Remove(lot.Id);
-        }));
+        }, Pace: Pace.Job));
     }
 
     // ---- a pole site along a road -------------------------------------------------------------
@@ -316,11 +360,11 @@ public static class Actions
                 {
                     if (!LineRules.Plant(s, gen, p, onSite)) return;
                     if (a.Holding == Tools.Pole) a.Holding = Tools.None; else a.Kit.Remove(Tools.Pole); // the next pole is on the rack
-                }));
+                }, Pace: Pace.Work));
         if (k == LineRules.StringSite(line.Strung, LineRules.PoleSites(gen, p).Count) && LineRules.CanString(s, gen, p))
             list.Add(new("pole:string", $"String span {k + 1}", LineRules.StringMinutes,
                 (onSite & LineRules.StringNeeds) == LineRules.StringNeeds ? null : $"you need the {Names(LineRules.StringNeeds & ~onSite)} here",
-                () => LineRules.String(s, sim.Content, gen, p, onSite)));
+                () => LineRules.String(s, sim.Content, gen, p, onSite), Pace: Pace.Work));
     }
 
     // ---- helpers ---------------------------------------------------------------------------------

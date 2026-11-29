@@ -40,7 +40,8 @@ public partial class GameRoot : Node3D
     private Node3D _terminal = null!;
     private Interactable _terminalUse = null!;
     private WorldScreen _pipScreen = null!, _notebookScreen = null!;
-    private float _minuteFrac;
+    /// <summary>The part of a game minute lived so far (the sim keeps it: Simulation.Live). The sky and lamps read it for a smooth day.</summary>
+    private float _minuteFrac { get => (float)Sim.MinuteFraction; set => Sim.MinuteFraction = value; }
     /// <summary>Screenshots stop the clock so people in the street hold still for the picture.</summary>
     private bool _holdClock;
     private Walkers _walkers = null!;
@@ -51,7 +52,7 @@ public partial class GameRoot : Node3D
         set { float m = Mathf.Clamp(value / DayLengthSeconds * SleepRules.Bedtime, 0, Clock.MinutesPerDay - 1); Sim.State.Minute = (int)m; _minuteFrac = m - (int)m; }
     }
     /// <summary>Real seconds of holding E for a job step of this many game minutes: as long as the clock says, within reason, and longer when you're tired.</summary>
-    private float Hold(float minutes) => Mathf.Clamp(minutes * DayLengthSeconds / SleepRules.Bedtime, 0.8f, 6f) * SleepRules.WorkTimePermille(Sim.State) / 1000f;
+    private float Hold(float minutes) => (float)DayClock.HoldSeconds(Sim.State, minutes, DayLengthSeconds / SleepRules.Bedtime);
 
     /// <summary>
     /// Where the sun is for a clock hour. Daylight is stretched over the waking day so most of it is light: the sun is up
@@ -534,7 +535,7 @@ public partial class GameRoot : Node3D
             var missing = TownRules.RepairNeeds & ~KitOnSite();
             if (capped) return ($"{broken.Name}'s line: {fault.Text}. {BookingRules.CapReason}", null);
             return missing == Tools.None
-                ? ($"Fix {broken.Name}'s line: {fault.Text}", Job(() => TownRules.Repair(s, fault.Id, KitOnSite())))
+                ? ($"Fix {broken.Name}'s line: {fault.Text}", Job(() => Sim.Repair(fault.Id, KitOnSite())))
                 : ($"{broken.Name} has a fault: {fault.Text}. You need {Cargo.Names(missing)} from the van", null);
         }
         if (OrderRules.OrderAt(s, lot.Id) is { } order && _content.Products.TryGetValue(order.ProductId, out var product)
@@ -557,7 +558,7 @@ public partial class GameRoot : Node3D
         {
             // the shop and the farm aren't enterable yet: the job is still done at the door
             if (capped) return ($"{quick.Title} for {lot.Resident}. {BookingRules.CapReason}", null);
-            return ($"{quick.Title} for {lot.Resident} (+${quick.Pay})", Job(() => { TownRules.CompleteJob(s, _content, quick.Id); SoundCue.Coins(DoorAt(lot)); }));
+            return ($"{quick.Title} for {lot.Resident} (+${quick.Pay})", Job(() => { Sim.CompleteJob(quick.Id); SoundCue.Coins(DoorAt(lot)); }));
         }
         var cust = TownRules.CustomerAt(s, lot.Id);
         if (cust is { SocketFitted: false } && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } view)
@@ -593,7 +594,7 @@ public partial class GameRoot : Node3D
     private void StartInstall(LotView view, Customer cust)
     {
         if (Sim.NewInstallJob(cust.Id) is not { } job) return;
-        _installs[view.Lot.Id] = job;
+        Sim.StartJob(view.Lot.Id, job);   // _installs is Sim.Installs: the clock follows the job from now (D63)
         OpenDoor(view, true);
         _pip.Once("install");
         view.Install!.Begin(job,
@@ -663,7 +664,7 @@ public partial class GameRoot : Node3D
     // ---- odd jobs by hand: the thing to fix sits on the rug in their front room ------------------
     private void StartOddJob(LotView view, OddJob job) =>
         StartBenchJob(view, Sim.NewOddJobTask(job.Id), "job", job.Id, new Color(0.22f, 0.2f, 0.18f), $"Hand it back to {view.Lot.Resident} (+${job.Pay})",
-            bodged => TownRules.CompleteJob(Sim.State, _content, job.Id, bodged), () => TownRules.JobAt(Sim.State, view.Lot.Id)?.Id == job.Id, "oddstart");
+            bodged => Sim.CompleteJob(job.Id, bodged), () => TownRules.JobAt(Sim.State, view.Lot.Id)?.Id == job.Id, "oddstart");
 
     /// <summary>Something from the catalogue, fitted in the customer's front room.</summary>
     private void StartOrder(LotView view, Order order, ProductDef product) =>
@@ -691,7 +692,7 @@ public partial class GameRoot : Node3D
         bench.CanUse = () => task.Done || task.Missing(KitOnSite()) == Tools.None;
         bench.OnUse = () =>
         {
-            if (!task.Done) { task.Do(KitOnSite()); return; }
+            if (!task.Done) { task.Do(KitOnSite()); Sim.JobStep(view.Lot.Id); return; }
             complete(task.Bodged);
             SoundCue.Coins(bench.GlobalPosition);   // handed back, and paid
             EndOddJob(view.Lot.Id);
@@ -710,10 +711,10 @@ public partial class GameRoot : Node3D
         // each step sounds like what it says: open it up, trace the fault, fix it, test it
         bench.HoldSound = () => task.Next is { } d ? SoundCue.ForStep(d.Verb).Hold : null;
         bench.DoneSound = () => task.Next is { } d ? SoundCue.ForStep(d.Verb).Done : null;
-        bench.OnAlt = () => { if (task.Bodge()) { Sfx.Play("tool.thump", bench.GlobalPosition); _pip.Once("thump"); } };
+        bench.OnAlt = () => { if (task.Bodge()) { Sim.JobStep(view.Lot.Id); Sfx.Play("tool.thump", bench.GlobalPosition); _pip.Once("thump"); } };
         view.Body.AddChild(bench);
         _oddJobs[view.Lot.Id] = (task, bench, wanted);
-        Sim.Benches[view.Lot.Id] = new Telo.Sim.Act.Bench(task, kind, refId);
+        Sim.StartJob(view.Lot.Id, new Telo.Sim.Act.Bench(task, kind, refId));   // on the clock from now (D63)
         OpenDoor(view, true);
         _pip.Once(pipKey);
     }
@@ -835,11 +836,17 @@ public partial class GameRoot : Node3D
             : $"{m.Name}, waiting for a job ticket. Take one from the rail in your room. Paid {pay} on Fridays";
     }
 
+    /// <summary>In your own room (where the clock speeds up when nothing is due, D63)?</summary>
+    private bool PlayerIndoorsAtHome(Vector3 world)
+    {
+        var l = _town.Hq.ToLocal(world);
+        return Mathf.Abs(l.X) < RoomBuilder.W / 2 && Mathf.Abs(l.Z) < RoomBuilder.D / 2 && l.Y < 3;
+    }
+
     /// <summary>Is this world position under a roof: your room, a house, or the data centre's hall?</summary>
     private bool PlayerIndoors(Vector3 world)
     {
-        var l = _town.Hq.ToLocal(world);
-        if (Mathf.Abs(l.X) < RoomBuilder.W / 2 && Mathf.Abs(l.Z) < RoomBuilder.D / 2 && l.Y < 3) return true;
+        if (PlayerIndoorsAtHome(world)) return true;
         foreach (var v in _town.Lots) if (v.Install is not null && Indoors(v, world, 0)) return true;
         return InsideHalden(world);
     }
@@ -1015,15 +1022,11 @@ public partial class GameRoot : Node3D
     {
         if ((!AnyScreenOpen || _switch.IsOpen) && !_holdClock)
         {
-            // time passes only as it is lived: real seconds become game minutes, and nothing else moves the clock
-            // the waking day (six till ten) lasts DayLengthSeconds; the night is slept, never lived
-            // on a booked job the job clock runs instead: the two-hour window lasts four real minutes (Plan/AppointmentRules)
-            float perSecond = Telo.Sim.Plan.AppointmentRules.OnTheClock(Sim.State) is not null
-                ? (float)Telo.Sim.Plan.AppointmentRules.Window / Telo.Sim.Plan.AppointmentRules.JobRealSeconds
-                : (float)SleepRules.Bedtime / DayLengthSeconds;
-            _minuteFrac += (float)delta * perSecond;
-            int whole = (int)_minuteFrac;
-            if (whole > 0) { _minuteFrac -= whole; Sim.AdvanceMinutes(whole); }
+            // the day runs on the timesheet (D63, Town/DayClock): on a job the clock follows your progress, walk off and it runs
+            // faster until the job is called off, between planned jobs it gets you there on time, at home it speeds up by itself
+            SphereBody body = _van.Driven ? _van : _player;
+            var here = PlanetBuilder.ToSim(body.GlobalPosition).Normalized();
+            Sim.Live(delta, DayClock.Where(Sim.State, _content, _planet, here, atHome: PlayerIndoorsAtHome(body.GlobalPosition), atDesk: AnyScreenOpen));
         }
         _sky.SetHour(SkyHour(Hour));
         _hud.SetCrosshair(!AnyScreenOpen && !_van.Driven);
@@ -1042,7 +1045,7 @@ public partial class GameRoot : Node3D
             SyncQuays();
             if (SleepRules.PastBedtime(Sim.State)) _pip.Once("bedtime");
             if (Sim.State.Appointments.Count > 0) _pip.Once("booked");
-            if (Telo.Sim.Plan.AppointmentRules.OnTheClock(Sim.State) is not null) _pip.Once("jobclock");
+            if (Sim.State.OnJob is not null) _pip.Once("jobclock");
             if (SleepRules.Level(Sim.State) >= Tiredness.Tired) _pip.Once("tired");
             foreach (var lot in _town.Lots)
             {

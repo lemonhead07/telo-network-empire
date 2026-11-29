@@ -19,7 +19,7 @@ public sealed class Appointment
     public int Start { get; set; }
     public int End { get; set; }
     public AppointmentStatus Status { get; set; }
-    /// <summary>When work started inside the window (the job clock), and when it was finished. Null until then.</summary>
+    /// <summary>When work started inside the window, and when the job was finished. Null until then.</summary>
     public int? Begun { get; set; }
     public int? Done { get; set; }
 }
@@ -36,50 +36,30 @@ public static class AppointmentRules
     public const int TimeOffPermille = 700;              // a household out at work takes the morning off for you, mostly
     public const int EveningStart = 11 * 60 + 30;        // 17:30, when the out-at-work households are back
 
-    // ---- the job clock ---------------------------------------------------------------------------
-    // A booked job fills its window. Once work starts inside it, the world slows so the two-hour window lasts four real
-    // minutes: a relaxed clock. Done in under two real minutes (the first hour) earns a tip; past four, the window is
-    // over, the world speeds up again, and the next booking may come and go before you get there.
-    public const int JobRealSeconds = 240, BonusRealSeconds = 120;
+    // ---- the visit ----------------------------------------------------------------------------------
+    // A booked job is on the clock like any other (Town/DayClock, D63): the window says when they'll be in, the job's own
+    // minutes how long it takes. Time no longer measures speed, so the tip is for care: a booked job done with no bodges.
     public const int BonusPay = 15, BonusSatisfaction = 3;
-    /// <summary>Game minutes inside the window that earn the tip.</summary>
-    public const int BonusMinutes = Window * BonusRealSeconds / JobRealSeconds;
 
-    /// <summary>The booked job being worked on right now, if any: the world runs on the job clock while it is.</summary>
-    public static Appointment? OnTheClock(GameState s) =>
-        s.Appointments.FirstOrDefault(a => a.Day == s.Day && a.Begun is not null && a.Done is null && s.Minute < a.End);
-
-    /// <summary>Real seconds spent on the job so far, as the timer shows it.</summary>
-    public static int ClockSeconds(Appointment a, int minute) => (minute - (a.Begun ?? minute)) * JobRealSeconds / Window;
-
-    /// <summary>
-    /// Every few game minutes: start the job clock when work begins inside a booked window (a job under way at that house),
-    /// and stop it when the job is done (its ticket gone), paying the tip if it was quick.
-    /// </summary>
-    internal static void Tick(GameState s, ContentDb c, ICollection<string> workingAt)
+    /// <summary>A job is finished (signed off, handed back, fixed): a booked visit is over, and tipped if nothing was bodged.</summary>
+    public static void Finished(GameState s, ContentDb c, string ticketKey, bool clean)
     {
-        if (s.Appointments.Count == 0) return;
-        HashSet<string>? open = null;
-        foreach (var a in s.Appointments.Where(a => a.Day == s.Day && a.Status == AppointmentStatus.Confirmed && a.Done is null).ToList())
-        {
-            open ??= StaffRules.Tickets(s, c).Select(t => t.Key).ToHashSet();
-            bool inWindow = s.Minute >= a.Start - EarlyMinutes && s.Minute < a.End;
-            bool working = workingAt.Contains(a.LotId);
-            if (a.Begun is null && inWindow && working) { a.Begun = Math.Max(s.Minute, a.Start); continue; }
-            // the visit is over when the work at the house stops (an install still has the switchboard to go, back home),
-            // or, for a quick job at the door, when its ticket is gone
-            bool visitOver = a.Begun is not null ? !working : !open.Contains(a.TicketKey) || !HouseWorkLeft(s, a.TicketKey);
-            if (!visitOver) continue;
-            if (a.Begun is null && !inWindow) { s.Appointments.Remove(a); continue; }   // done some other time, or by someone else
-            a.Done = s.Minute;
-            a.Begun ??= s.Minute;   // a quick one (a repair at the door): done as soon as it started
-            if (a.Done - a.Begun <= BonusMinutes && a.Done <= a.End)
-            {
-                s.Cash += BonusPay;
-                if (s.Customers.FirstOrDefault(x => x.LotId == a.LotId) is { } cust) cust.Satisfaction = Math.Min(100, cust.Satisfaction + BonusSatisfaction);
-                s.Emit(EventKind.Money, $"Done in good time: {(c.Lots.TryGetValue(a.LotId, out var l) ? l.Resident : "they")} tipped you ${BonusPay}.", a.LotId);
-            }
-        }
+        if (For(s, ticketKey) is not { Status: AppointmentStatus.Confirmed, Done: null } a || a.Day != s.Day) return;
+        // on time: started inside the window (Town/DayClock.Begin marks it), or a quick job at the door done inside it
+        bool onTime = a.Begun is not null || (s.Minute >= a.Start - EarlyMinutes && s.Minute < a.End);
+        a.Begun ??= s.Minute;
+        a.Done = s.Minute;
+        if (!clean || !onTime) return;
+        s.Cash += BonusPay;
+        if (s.Customers.FirstOrDefault(x => x.LotId == a.LotId) is { } cust) cust.Satisfaction = Math.Min(100, cust.Satisfaction + BonusSatisfaction);
+        s.Emit(EventKind.Money, $"A tidy job: {(c.Lots.TryGetValue(a.LotId, out var l) ? l.Resident : "they")} tipped you ${BonusPay}.", a.LotId);
+    }
+
+    /// <summary>Let down: they waited in for nothing, or watched you walk off half done (<see cref="Town.DayClock.CallOff"/>).</summary>
+    public static void LetDown(GameState s, ContentDb c, string lotId)
+    {
+        if (s.Customers.FirstOrDefault(x => x.LotId == lotId) is { } cust) cust.Satisfaction = Math.Max(0, cust.Satisfaction - MissedSatisfaction);
+        TownRules.HouseholdOf(s, lotId).Goodwill = Math.Max(0, TownRules.HouseholdOf(s, lotId).Goodwill - 50);
     }
 
     /// <summary>A confirmed window covering this minute (or starting within half an hour) at this house today.</summary>
@@ -142,8 +122,7 @@ public static class AppointmentRules
             s.Appointments.Remove(a);
             if (a.Status != AppointmentStatus.Confirmed || a.Begun is not null || !open.Contains(a.TicketKey) || !HouseWorkLeft(s, a.TicketKey)) continue;   // came, done, or never agreed
             var who = c.Lots.TryGetValue(a.LotId, out var l) ? l.Resident : "A customer";
-            if (s.Customers.FirstOrDefault(x => x.LotId == a.LotId) is { } cust) cust.Satisfaction = Math.Max(0, cust.Satisfaction - MissedSatisfaction);
-            TownRules.HouseholdOf(s, a.LotId).Goodwill = Math.Max(0, TownRules.HouseholdOf(s, a.LotId).Goodwill - 50);
+            LetDown(s, c, a.LotId);
             s.Emit(EventKind.Defect, $"{who} stayed in {PlanRules.Clock(a.Start)}-{PlanRules.Clock(a.End)} yesterday and nobody came.", a.LotId);
         }
         s.Appointments.RemoveAll(a => !open.Contains(a.TicketKey) || a.Done is not null);   // the job was done, or done another way
