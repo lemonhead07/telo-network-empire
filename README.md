@@ -32,28 +32,21 @@ godot --path game
 
 ## Develop
 
-Day to day, just build and play. Run the checks only before a release or when game rules change:
+Day to day, just build and play. `tools/check.sh quick` builds the game (it fails on any warning). Before a release, or when game rules change, run the whole check (build, sim tests, the headless smoke test and the docs, about 80 seconds):
 
 ```bash
-dotnet test Telo.slnx
+tools/check.sh
 ```
 
-```bash
-godot --headless --path game -- --smoke
-```
-
-The same checks can be run for free on GitHub: Actions tab → **Check** → **Run workflow**. Nothing runs automatically on a normal push.
+The same check can be run for free on GitHub: Actions tab → **Check** → **Run workflow**. Nothing runs automatically on a normal push.
 
 ## Documents
 
 | File | What it is |
 |---|---|
-| [CLAUDE.md](CLAUDE.md) | Architecture, rules and how every built system works. Start here if you are an agent |
+| [CLAUDE.md](CLAUDE.md) | The rules: architecture, commands, testing policy, non-negotiables. Start here if you are an agent |
 | [docs/NEXT_SESSION.md](docs/NEXT_SESSION.md) | Where things stand and what to do next |
-| [docs/NEZ_AND_THE_SPINE.md](docs/NEZ_AND_THE_SPINE.md) | Newest direction: actions anyone can perform, Nez the opponent, one plot line, the phone, the day planner |
-| [docs/DESK_AND_DAY_DESIGN.md](docs/DESK_AND_DAY_DESIGN.md) | Objects instead of panels, lived time, staff and tickets |
-| [docs/EXPANSION_DESIGN.md](docs/EXPANSION_DESIGN.md) | The loop after the first hour: the Board, places on the planet, rounds |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Every locked decision, D1 onward |
-| [docs/ASSET_LIST.md](docs/ASSET_LIST.md) | Models, textures and the trailer plan (later) |
+| [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md) | The launch path: what to build, in order |
+| [docs/SYSTEMS.md](docs/SYSTEMS.md) | How every built system works and where its code lives |
+| [docs/README.md](docs/README.md) | Every other document: what it is for, and which wins when two disagree |
 | [TELO_GAMEPLAY_HANDOFF.md](TELO_GAMEPLAY_HANDOFF.md) | The original full vision (canon) |
-| [docs/REVIEW.md](docs/REVIEW.md), [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md), [docs/BUSINESS_PLAN.md](docs/BUSINESS_PLAN.md) | The first review, the original milestones, the business plan (historical) |

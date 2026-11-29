@@ -1198,7 +1198,7 @@ public partial class GameRoot : Node3D
             closedBehind &= neverTrapped && !home.DoorOpen;
             GD.Print($"DOOR {(stayedOpen && closedBehind ? "OK" : "FAIL")}: stayedOpenWhileInside={stayedOpen} closedAfterLeaving={closedBehind}");
             house = stayedOpen && closedBehind && carried && walkedIn && first!.SocketFitted && site.Fitted && Sim.State.Defects.All(d => d.Source != "install");
-            GD.Print($"HOUSE {(house ? "OK" : "FAIL")}: walkedIn={walkedIn} at {inside} fitted={first.SocketFitted}");
+            GD.Print($"HOUSE {(house ? "OK" : "FAIL")}: walkedIn={walkedIn} at {inside} fitted={first!.SocketFitted}");
             _player.GlobalTransform = _town.PlayerSpawn;
             await Physics(30);
         }
@@ -1253,9 +1253,9 @@ public partial class GameRoot : Node3D
         _rail.Use(slip);
         _figures["install"].Hot.OnUse!();
         bool handed = Sim.State.Assigned.ContainsKey(slip.Key) && _clipboard.Count == 0;
-        for (int i = 0; i < 4 && !next.Installed; i++) Sim.AdvanceDay();
+        for (int i = 0; i < 4 && !next!.Installed; i++) Sim.AdvanceDay();
         bool techDid = waited && onRail && handed && next is { Installed: true } && Sim.State.TechInstalls > 0;
-        GD.Print($"TICKETS {(techDid ? "OK" : "FAIL")}: waitedWithoutTicket={waited} onRail={onRail} handedOver={handed} done={next.Installed}");
+        GD.Print($"TICKETS {(techDid ? "OK" : "FAIL")}: waitedWithoutTicket={waited} onRail={onRail} handedOver={handed} done={next!.Installed}");
 
         // people keep hours: on a weekday morning the family's car is gone and nobody answers; in the evening the windows are lit
         _ignoreHours = false;

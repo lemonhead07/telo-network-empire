@@ -1,5 +1,7 @@
 # Design Review — TELO: Network Empire
 
+*Archived 2026-11-29 (clean-up CU2): its advice (cut the first release down, ship, let sales fund the rest) became the launch plan in `docs/LAUNCH.md` and `docs/BUILD_PLAN.md`.*
+
 *Reviewed 2026-11-11 against `TELO_GAMEPLAY_HANDOFF.md`.*
 
 ## Verdict

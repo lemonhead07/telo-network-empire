@@ -39,7 +39,7 @@ public class CatalogueTests
         }
         Assert.True(seen.Count >= 4, $"only {seen.Count} kinds of product were ordered");
         Assert.DoesNotContain("prod-fastmodem", seen);       // not until its page is recalled from the Almanac
-        Assert.Empty(s.Defects.Where(d => d.Source == "order"));
+        Assert.DoesNotContain(s.Defects, d => d.Source == "order");
     }
 
     [Fact]

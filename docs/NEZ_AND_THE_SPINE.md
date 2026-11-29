@@ -2,6 +2,8 @@
 
 **Status: thinking only, written 2026-11-14 at the owner's request. Nothing in this document is built.** The owner asked for deep thought, not work, before starting a fresh session on a rapid-gameplay branch. Section 9 lists what the owner still has to decide. Section 8 is the build order a fresh session should follow once they have.
 
+> **2026-11-29 (clean-up):** no longer only thinking. The first slice of all eight steps was built on 2026-11-15 (actors and actions, the script player, the plot as data, the phone, the day planner, assemblies, the walking player, Nez stages 1–4; `archive/BUILD_PLAN_DONE.md`), building on §9 provisionally (D34).
+
 ## The idea in the owner's words
 
 - A character in the game, **Nez**, who can do every action the player can, and does them by program. Nez is **the character to beat**: the near-unstoppable opponent.

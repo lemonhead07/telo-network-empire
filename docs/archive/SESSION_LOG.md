@@ -1,0 +1,294 @@
+# Session log (archive)
+
+*What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
+
+## 2026-11-29: clean-up session A (CU1, CU2, CU6; `docs/CLEANUP_PLAN.md`)
+
+- **Checks:** `tools/check.sh` (`quick`, the default, `docs`, `nosmoke`) prints CHECK OK or the first failure. The game build fails on any warning (three nullable warnings in the smoke test fixed). The test project's packages updated and the unused coverage collector dropped. `check.yml` now runs `tools/check.sh` (it ran `dotnet test Telo.slnx`, which the .NET 8 SDK can't read).
+- **Notes:** `CLAUDE.md` 38 → 15 KB, its per-system notes moved word for word to `docs/SYSTEMS.md`. `NEXT_SESSION.md` 52 → 5 KB, its body moved here. `BUILD_PLAN.md` 82 → 33 KB, with finished items moved to `archive/BUILD_PLAN_DONE.md` and plans for after launch to `AFTER_LAUNCH.md`. New `docs/README.md` (every doc, and which wins) and `docs/OWNER_QUESTIONS.md` (open questions with defaults). `REVIEW.md` archived. A script confirmed that every line of the old files is still in the new ones, except the few rewritten on purpose (listed in the commit).
+- **Owner (2026-11-29, D64):** "Go" on the plan with its defaults: a session not told idea or dev takes the next launch-path item; replaced docs go to `docs/archive/`; Claude lists branches to delete and the owner deletes them.
+- **Left:** session B, CU3 (geometry) and CU4 (gameplay), first on each lane's launch path.
+- **The start of `CLAUDE.md` before the clean-up** (its pointers now live in `docs/README.md` and the new "Starting a session" paragraph):
+
+**Starting a session? Read `docs/NEXT_SESSION.md` first.** **Current goal (2026-11-16): early access covering Acts 0–5; work `BUILD_PLAN.md` → "Early access" (EA1–EA6) in order. Since 2026-11-21 (D46) Act 5 is The Core, a data centre that ends early access (`docs/DATA_CENTRE_DESIGN.md`, items DC1–DC9); mobile is Act 6.** Progress past the first hour runs on **projects** (`game/content/projects.json`, `Build/ProjectRules.cs`): gated builds that open streets, villages, services and whole regions; the "what next" line (`Guidance`) points at the next one or at what it waits on. Never add a project, page or act gate without checking the Act 5 script player still passes. **Newest direction (2026-11-14, thinking only, awaiting the owner's answers): `docs/NEZ_AND_THE_SPINE.md`**: every player action becomes a sim action anyone can perform (a test, staff, and Nez the opponent), one plot line, all text on a phone, a day planner. Where it conflicts with the two design docs below, it is newer. **Branches (2026-11-19): two lanes into `master`, see `docs/BRANCHES.md`:** `feature/geometry` for models and how the world looks, `feature/gameplay` for rules, systems and procedures. Name the lane at the start of a session and run `tools/branches.sh start <lane>` (merges `master` and the lane in, lists stranded work on other branches); end every session with `tools/branches.sh finish <lane>` (pushes your branch into the lane). Sessions may push their lane, never `master` (owner, 2026-11-23). **What the game becomes after the first hour, and the order to build it: `docs/EXPANSION_DESIGN.md`** (the five-job loop, the Board and line capacity, places on the planet, rounds, phases A–J). **Agreed direction for interfaces, time and staff: `docs/DESK_AND_DAY_DESIGN.md`** (every panel becomes an object, starting with a real switchboard; time is lived, not spent; tickets handed to staff in person). Its top section lists what is built and what is next. Models, textures, characters and the trailer plan: `docs/ASSET_LIST.md`. Design canon: `TELO_GAMEPLAY_HANDOFF.md` (the full vision). Locked decisions: `docs/DECISIONS.md`. What to build next: `docs/BUILD_PLAN.md`. Progression (tech tree, hand-off ladder, tasks as actions): `docs/TECH_TREE.md`. **The whole game at planet scale, Acts 0–7, every job type and the systems each act needs: `docs/AGES.md`** (check its §6 before designing any new system). Idea inbox: `docs/IDEAS.md`.
+
+## Start-here note as of 2026-11-26
+
+*Left off: 2026-11-26. Both lanes are in `master` (the owner merged the gameplay lane, then this geometry merge). **Geometry lane:** a cloud session built **LOOK1, light and land** (branch `ccr-b9b86a68-ireypg`; looks only). **Gameplay lane:** a dev session built **HO1, no more progress bars** (branch `ccr-abe189d7-6byp7c`) while parallel sessions recorded D62–D63 (early access is an alpha; the day runs on the timesheet), planned AP1 and TIME1–TIME2, and made the morning text say when more than a day's work is waiting. 93 sim tests and `--smoke` pass. Saves are still v20. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+
+**Start here:** run `tools/branches.sh start <lane>`. **Geometry lane:** next is **MK1** (store pictures, due with the Steam page on Fri 11 Dec): `--shots=look` (`game/scripts/LookShots.cs`) is a good starting point for `--shots=press` (it already sets the hour, stands on real ground and finds a hill with a view). Then LOOK2, ROOM1, ROOM2, then **RD1** (roads that meet the streets). **Gameplay lane:** the launch path at the top of `BUILD_PLAN.md`: EA7 and **HO1** are done (HO1 was built before AP1 and TIME1–2 were put ahead of it), next is **AP1** (the bot walks like a person: a walk map instead of the van's road map; then the sim's travel times measured from real routes, so the hours estimate is honest. Expect Act 3 to go past its 8-hour limit. `BUILD_PLAN.md`), then **TIME1–TIME2** (the day runs on the timesheet: D63, the owner's new clock, before the playtest; work points keep each step's minutes, so the clock can follow them), then **IW1** (screens under the crosshair, paper in your hands; its hold "ring round the crosshair" is now only for the Yard, the ferry, the ladder and door jobs), then the **owner's playtest**, then **HO2** (verbs you can feel: carry, run, connect, test, climb, hand over, wait as a `"verb"` per step; work points are already the fasten verb). Before committing a rules change: `dotnet test tests/Telo.Sim.Tests` (the Act 5 script player is in it) and `--smoke`. **Act 3 is 7.5 real hours against its 8-hour limit.** End every session with the "Git: what to do" note (`docs/BRANCHES.md`, "Pull requests into master").
+
+**Ask the owner:** (0) the four questions at the end of `docs/TOWNS_AND_ROADS.md` (roads and new towns). (1) how the new light looks on their own PC at Medium and High (the cloud has no graphics card, so only Low-vs-Low frame rates could be compared here); the before/after pictures are `docs/img/look1.jpg` and `docs/img/look1-*.jpg`. (2) Still open from EA7: how the sounds are (`telo-sound-reel.mp3`; tune levels in `gainDb`, `Audio/Sounds.*.cs`). All of `LAUNCH.md` §9 is now answered. **The parked branch `claude/world-building-system-fmjwd3` can be deleted** (its work points, staged site models and project shots are ported; its Millbrook and switchboard models were already in master).
+
+## Newest (2026-11-26): no more progress bars (HO1)
+
+- **Work points** (`game/scripts/World/WorkPoints.cs`, how-to in `docs/WORK_POINTS.md`): a step that takes time is done at 2–5 points on the thing. The next one glows amber; hold E on it and the piece moves (a screw turns and sinks, earth piles up, a clip slides home). Same total time, same rules, same sounds (the step's own on the last point). R on any point bodges the whole step, as before. `WorkPoints.Attach(host, places)` converts any held interaction; a model can name its points with `wp-…` empties.
+- **Project sites build in stages:** the twelve `site.*` models (from the parked branch's `tools/models/batch.py`) have `stage-<n>-…` groups and `wp-s<n>-NN-<motion>` points. Built stages stand solid, the current one is a see-through ghost, later ones are hidden; the crates empty as you go; **the signboard** says the step, or what it waits on and until when. Projects sharing a model say which stage a step builds (`"stage"` in `projects.json`, looks only, `ProjectStepDef.Stage`). The data centre's thirteen projects and the homing projects have no points of their own yet: theirs stand at each room's work spot.
+- **Also on points:** the pole line, the line card (at the rack's next empty slot), odd jobs and orders on the rug. **House installs** keep their spots, and now the piece slides into place while you hold; the telephone lifts while you listen.
+- **The bar** shows only for holds that don't show their own progress: the Yard's counter, the ferry ticket, the ladder, and repairs and odd jobs at a front door (HO4 moves those indoors). `--autoplay` ends with `HOLD BARS n: …` listing any it saw.
+- **Pictures:** `--shot-projects=/abs/p.png [--only=<id part>] [--from=act5]` photographs every project half-built (35); `docs/img/project-sites-half-built.png` is the sheet, plus `project-eastgate-cabinet.png`, `project-work-points.png`, `project-wait-sign.png`, `project-dc-core.png`.
+- **Checked:** `--autoplay` through the first hour (rendered and headless) and from there to Act 1 (headless, `--autoplay-sample=2 --autoplay-fast`) both end **HOLD BARS 0**, AUTOPLAY OK; `--smoke` unchanged; 92 sim tests (93 after merging the lane). Headless autoplay (`godot --headless --path game -- --autoplay …`, no photo folder) runs about ten times faster than under `xvfb-run`: use it for long checks. Fixed on the way: the pole line resets its spot's layer every frame, so the host's own collision shape is now switched off while its points are live; `FirstPersonController.Focus` never returns a freed point. The bot sometimes needed a second E to hand a rug job back (IDEAS inbox; it now presses again).
+- **Not done (IDEAS inbox):** `piece.*` models; points on the data centre's own props; real models for the village projects that borrow the street cabinet; spans are strung from the foot of the pole (HO2's climb).
+
+## Newest (2026-11-26): light and land (LOOK1)
+
+- **Hills are smooth** (`World/PlanetBuilder.cs`): the ground has smooth normals from its neighbours, except where two facets meet at more than 35° (cliffs, road cuttings, the mountain peaks keep their crisp low-poly edges). The cube-sphere grid now has a one-vertex border so the seams between its six faces shade alike.
+- **The ground has a shader** (`game/shaders/terrain.gdshader`): each triangle carries its three corners' biomes and the shader gives every spot the nearest corner's ground with a noisy edge, so sand, grass, forest and snow meet in crisp, natural borders (from the air it reads like a map). Grass has dry and lush patches (~100 m), a mottle (~1 m) and a tuft speckle up close; rock shows wherever it is steep, with a broken edge; ground is a touch lighter up high. All detail comes from one 64³ `NoiseTexture3D` made in code (`PlanetBuilder.Noise`) sampled in world space at several sizes: no image files, no seams (the spec said a 2D texture mapped triplanar; 3D is fewer samples and seamless round the sphere).
+- **Worn earth** (`World/GroundDecal.cs`, `game/shaders/earth.gdshader`): a strip either side of every road outside the settlements and under every field hedgerow, fading into the grass with the same noise.
+- **The light** (`World/PlanetSky.cs`): it follows the sun's height **where the camera stands** (the planet is small, so it is evening in one place and afternoon in another): a golden sun below about 20° (07:00 and from 19:00 in town), embers at the horizon, warm ambient at the edges of the day, a dim blue night that still reads (rooms have their lamps). Haze in the distance takes the horizon's colour, glows a little towards the sun and thins as you climb (crisp from the air, gone from orbit). The sky has a horizon band and a sunrise/sunset glow, the day/night line across it is softer, the second "ghost" sun (the star sphere's, seen with parallax) is gone, and from space the air is a thin blue shell. Filmic curve with a little more contrast and colour.
+- **Settings** (`GameSettings.ApplyEnvironment`, `ApplySun`, `PlanetBuilder.SetDetail`): **Low** has haze and the plain ground (one noise sample), no ambient occlusion or glow; **Medium** adds ambient occlusion (half size), glow and the full ground detail; **High** adds full-size ambient occlusion, bounced light and a wide sun (softer shadows with distance).
+- **Checking it:** `xvfb-run -a godot --path game -- --from=act6 --shots=look --shot=/abs/x.png [--graphics=low] [--look=town,aerial]` saves 14 views (town midday, 07:00, 19:30 on Main Street, 21:00; Wrenfold; Millbrook from the hill; the hills from Highmoor; grass at your feet; the farm road's verges; the aerial; the orbit; your room by day and night; Halden lit at night) and prints the frame rate at each and on average. `--graphics=` works for any automated run. **Frame rates (cloud, software rendering, so only comparisons mean anything):** Low **2.26 and 2.34 fps before, 2.28 and 2.25 after**, measured back to back (level: identical runs differ by up to 10% on a single view). Medium 1.22 → 0.89 fps: ambient occlusion and glow cost a software renderer far more than a graphics card; on a real PC it needs the owner's eyes. To keep Low level: the sky shader's per-frame sums moved to the CPU (`PlanetSky.Relight`), and Low skips the border-wobble and fine earth noise.
+- **Checks:** `--smoke` passes headless and drawn under xvfb, with the same results as before (15 Dec 1984, act 1, 14 subscribers, $5,357). A drawn `--smoke` first crashed the cloud's software renderer: the ground shader read its biome table at an index out of range in some drawing pass where the per-triangle data isn't supplied; the index is now clamped (`terrain.gdshader`), which also keeps real graphics cards safe. No sim rule changed, so `dotnet test` wasn't needed.
+- **Pictures:** `docs/img/look1.jpg` (all the pairs on one sheet) and `docs/img/look1-<view>.jpg` (before | after).
+- **Not done (IDEAS inbox):** the room's window glows day and night, hedgerows' dark sides, fields float and are flat-coloured, no level of detail for the ground, Millbrook's evening comes two hours after the town's.
+
+**Also this session, at the owner's request: a plan for towns and roads** (`docs/TOWNS_AND_ROADS.md`). Roads are straight lines between site centres, so five of them stop 35–80 m short of any street, behind people's gardens (Wrenfold, Kettle Cross, the town's south side for Kettle Cross and Halden); the Highmoor road reaches 22.6%. `--shots=roads` looks straight down on every road end (`docs/img/roads-today.jpg`). The plan: streets and gates as data the sim reads, roads that arrive along a street end (**RD1**, before launch, geometry lane with the gameplay checks, after ROOM2), routed roads with junctions (**RD2**, after launch), new towns from a recipe (**RD3**). Four questions for the owner at the end of the plan (winding roads? how many new towns and when? do towns grow visibly? the Ring Highway).
+
+## Newest (2026-11-26): the owner's launch answers (D59–D61, docs only)
+
+- **Price (D59):** **$19.99 on Steam** in early access, Steam's suggested price in other regions, 10% off in launch week, $24.99 at 1.0. Never cheaper anywhere else.
+- **Ko-fi (D60, replaces D53):** three tiers. **Free** (follow; the page reads like the Steam store page; light dev news in public posts). **Members, $5 a month** (the development content: monthly letter, devlog and clips first, a vote, a name in the phone directory). **Buy early access, $20 once, "just to support me"** (a Steam key on launch day, builds from the first after LK1 in mid-January, a name in the directory). The $20 item opens with the Steam page in mid-December and points to Steam from launch day (Steam's first days decide its visibility; reviews from outside keys don't count towards the score). Page in US dollars. The $5, the dates and the switch at launch are Claude's calls. Text to paste: `docs/marketing/KOFI.md`.
+- **Australia (D61):** profitable as soon as possible, no loans or grants until the game makes money. Money arrives Ko-fi first (December), Steam from 11 March, paid about a month in arrears. Tax pointers (Tax File Number in Steam's tax interview, GST, ABN) and the later Australian funds: `LAUNCH.md` §10.
+- **How it's made (D54):** said only where required, Steam's AI disclosure. Video in the trailer and clips will be mixed (some AI-assisted); anything shown as gameplay must be the real game.
+- **Alpha (D62):** the March build is presented as an early, alpha-stage build; the date holds and big art improvements come later as updates.
+- **Busy mornings say so (code, owner's request):** on a day with two or more of your own jobs waiting and a pole line or project under way, PIP's morning text adds e.g. *"Today: 2 jobs waiting, and the pole line to Ruth Adeyemi (Hollow Farm) (3 poles up). Two jobs and the driving is a full day: that goes up over a few days between jobs, and nothing you've put up comes down."* With three or more jobs and nothing being built it says two is a full day and the rest keeps (or hand some over, once you have staff). Nothing in the first hour. `Phone/PhoneRules.Today`; test `MorningTextTests`. PIP's first-pole and first-project lines now say they're days of work (the pole line no longer claims "thirteen to go"). 93 tests and `--smoke` pass. Why a day holds two jobs, and what the playtest should judge: `IDEAS.md` Inbox.
+- **The day runs on the timesheet (D63, design only):** the clock follows jobs, not real seconds. On a job it moves with your progress (slow is fine); leave one unfinished and the clock speeds up with distance until, past its settlement, it's called off; between jobs a direct trip arrives on time; at home with nothing due it speeds up by itself; one or two jobs a day, then bed. Replaces D23's real-time day and SD1. Items TIME1 (rules) and TIME2 (in the world), after AP1. Maps and satnav as a later unlock: `IDEAS.md`.
+- **For dev sessions:** LK1 got smaller (the directory lists makers, members and buyers; the supporter-named Board files went with the $15 tier). LK1 must land before the first build goes to Ko-fi buyers (week of 11 Jan in `LAUNCH.md` §4), so keep it on time.
+
+## Newest (2026-11-26): the sound pass (EA7)
+
+Built with four subagents in parallel (everyday noises, the line, the background and van, wiring) on an engine written first by the lead; three were stopped by a usage limit and finished by the lead from their worktrees.
+
+- **66 sounds, all made in code at startup** (`game/scripts/Audio/`): `Synth.cs` is a small synthesiser (oscillators, noise, filters, envelopes, telephone cadences, struck resonances, seamless loops), `Sounds.Foley.cs` / `Sounds.Line.cs` / `Sounds.Ambience.cs` hold the recipes by stable id with a level each, `Sfx.cs` builds them on a background thread and plays them from a pool (3D at a position, or in your ear). No files; an unknown id is silent.
+- **Wired into every first-hour action** (and the same actions later): footsteps by surface (`Hearing.cs`: streets, roads, driveways, grass, floors, steel), doors and knocks, the van (door, starter, engine by speed, off), kit, each hold-to-work step's own tool sound (`Interactable.StartSound/HoldSound/DoneSound`; `World/SoundCue.ForStep` reads a step's words), the install's handset test (dial tone and the modem, or a dead click), the switchboard (probe, test set, jumpers, the big switch and a relay per line, crossed lines murmuring), the answering machine and phone, Sol's bell and till, PIP's pager and texts, screens and paper, the ferry horn.
+- **The background** (`Audio/Ambience.cs`, `AudioHooks.cs`): wind, birds by day from the trees (dawn chorus), crickets at night, the sea near the shore, room tone indoors, the data centre hall's fans once it has power.
+- **Checking sound without ears:** `tools/soundreel.sh /abs/dir [family|id-prefix]` renders to .wav with peak/RMS/DC/loop-seam checks and a spectrogram per sound (0 warnings now); `reel.wav` plays them all. Gameplay with sound: Godot's Movie Maker (`--write-movie`, see `CLAUDE.md` "Assets"), about 4% of real time in the cloud.
+- **Not done (IDEAS inbox):** music, voices, separate volumes for effects and background, other people's and cars' sounds, the data centre's machines, tuning by ear.
+
+**New direction (2026-11-26, idea session, D51): everything in the world, under the crosshair.** No lean-in, no frozen walk, no free mouse, no overlays; PIP's words on the phone. Spec, screen review and the owner's questions Q1–Q4: `docs/IN_WORLD.md`; items IW1–IW4 in `BUILD_PLAN.md`. The owner answered Q1–Q4: paper is picked up and read in your hands, fixed screens and the switchboard are worked with the crosshair, PIP's words go on the phone, and **IW1 comes after EA7 and before the playtest**. Build anything new this way already.
+
+**Launch plan (2026-11-26, idea sessions, D52 and D56–D58): `docs/LAUNCH.md`, the polish bar in `docs/POLISH.md`.** The owner chose plan B: store page submitted by 11 Dec, the Act 0 demo in Steam Next Fest (22 Feb – 1 Mar 2027), early access on **Thu 11 Mar 2027**, and polished before anything goes out (it looks finished; every task is real hands-on work). **Both lanes run at once.** Next on the **geometry** lane: **LOOK1** light and land (the store pictures need it), then MK1. Next on the **gameplay** lane: ✅ EA7 sound, then **HO1** (no more progress bars: port the parked work points from `claude/world-building-system-fmjwd3`). Order of both lanes: `BUILD_PLAN.md` → "Launch path". Ko-fi and store text to paste: `docs/marketing/`. All four questions are answered (D54, D59–D61, D62).
+
+**Cloud setup:** the environment's setup script installs .NET 8 and 10, Godot 4.7.1, Blender and xvfb, and pre-builds the project, so a new session can build and test straight away. (The 2026-11-24 session's container predated it: if `dotnet` or `godot` is missing, `apt-get install -y dotnet-sdk-8.0 libegl1 xvfb`, Godot from its GitHub release zip, and use `dotnet test tests/Telo.Sim.Tests` because the .NET 8 SDK can't read `Telo.slnx`.) Blender rebuilds a model fine here (the EGL warnings are harmless); run `godot --headless --path game --import` afterwards or Godot keeps the old one.
+
+**Master and pull requests:** the owner merges into `master` through the standing PR `feature/gameplay → master` (`docs/BRANCHES.md`). `master` was fast-forwarded on 2026-11-25 with EA3; EA6 and DC2 + DC9 are in the standing PR.
+
+**Race to market (owner approved 2026-11-25):** the launch path is at the top of "Early access" in `BUILD_PLAN.md`: ✅ EA6 → EA7 sound → ✅ DC2 + DC9 (minimal) → owner playtest → launch; the rest after launch.
+
+## Newest (2026-11-25): the data centre grows, and early access ends (DC2 + a minimal DC9)
+
+- **The building** (`game/scripts/World/DataCentre.cs`, wired in `game/scripts/Halden.cs`) grows from what the sim says is built, from the dc.* models that already existed: pegs and string while the land is bought, the slab, the portacabin, a steel frame going up with the hall's steps, then the hall itself. It faces north, towards the road in from town (`DataCentre.Yaw` = 180). The van parks in a car park off the front-left corner.
+- **Five walk-in rooms** behind code-built walls (collision on), a sign over each doorway naming the room you're walking into: the **Planning Room** behind the people door (pin board, clip rail, the night-shift desk, a plan chest), the **Meet-Me Room** (two ODF walls, floor ducts with luggage-tagged cable ends, NezTel's cage after peering), **the Hall** (raised floor, three cooling units on the back wall, the cold aisle taped out, the core rack with green lamps, then seven customer racks after migration night), the **Plant Room** (generator, battery racks, load dial, grid feed) and the **loading bay** under the half-open roller door (trolley, pallets with delivery notes). Each Halden project's work spot is in its room; signs for finished Halden projects go away (the building shows them).
+- **The roof:** hold E at the ladder on the west wall; E at the top to come down. Solid deck, parapet and fan housings.
+- **When the board is lit (`proj-dc-lit`):** warm work lamps become full strip lights, the rack lamps brighten, floodlights and a red beacon outside; at night **rows of small lights run across the land from the hall to the valley, Eastgate, Millbrook and Kestrel Point** (best from the roof); and **the early-access card** stands against the biscuit tin on the night-shift desk (`UI/CardView.cs`, paper, E leans in, Esc steps back): thanks, what's coming, the save carries on. PIP's line says where it is. Reading it holds you still like the other screens (one hook: `AnyScreenOpen`).
+- **Rules:** none changed. Only `projects.json` moved the nine Halden work spots; the script player is unchanged (**26.4 h; 0.8 / 4.6 / 3.9 / 7.5 / 4.9 / 4.7; Act 6 opens with $8,349**).
+- **Autoplay:** parks in the car park (`HaldenPark`), walks in door to door (`DataCentre.Route`), and skips the road detour near the building. Checked with `--from=act6 --autoplay-goto=proj:<id>` into every room (Meet-Me, NezTel's cage, the Hall, Plant, Planning): all OK, 0 assists. `--shots=halden` also prints `HALDEN ROOF standing=True` after the ladder. A full `--autoplay --from=act5` run was not finished (it plays every odd job at real speed; too slow for the session).
+- **Pictures:** `docs/img/halden-stages.png`, `halden-rooms.png`, `halden-lit-hall.png`, `halden-night.png`, `halden-roof.png`, `halden-card.png`; `--from=act5 --shots=halden` takes all 18.
+- **Model fix:** `dc.hall-shell` had a 0.5 m slot from floor to roof beside the people door (`tools/models/dc.py`, rebuilt).
+- **Not done (DC9b, after launch; IDEAS inbox):** migration night as a timed set piece, the generator test live, the big switch and fairy lights on the pin board; driving the van into the loading bay or a trolley for carrying kit in; the routes as real cable routes; models for the rooms' insides.
+
+## Newest (2026-11-25): the early-access shell (EA6)
+
+Built by three subagents in parallel (front door, settings, release builds), then joined and checked together.
+
+- **The title** is a typed letter on a cork board above the desk in the rented room, the new world built behind it: Continue (newest save: date, act, cash), New game, Load, Settings, How to play, Quit. Mouse on the letter, or arrows/numbers and Enter. Picture `docs/img/title.png`.
+- **Saves:** three slots and an autosave in `user://saves/` (autosave on waking each morning, on quitting, on closing the window). F5 saves to the autosave, F9 loads the newest. An old `user://save.json` moves into a slot once.
+- **Pause:** Esc raises PIP's handset and stops the game: Resume, Save, Load, Settings, How to play, Quit to title, Quit game. `GameRoot.ShowOnDevice(view)` puts any page on the letter or the handset. Pictures `docs/img/pause.png`, `pause-settings.png`.
+- **Settings** (`user://settings.cfg`): mouse speed and invert, full screen (default) or window, graphics Low/Medium/High (Medium is the old look), the length of a day (8/12/16 real minutes; pace is measured at 8), volume (no sound yet). **How to play:** seven pages from PIP. Pictures `docs/img/settings.png`, `howto.png`.
+- **Releases:** GitHub → Actions → Release → Run workflow → a version like `0.2.0`. About 5–8 minutes later a draft release has Linux (66 MB) and Windows (77 MB) zips; the owner tries them and presses Publish. The workflow smoke-tests the exported Linux build first. It has not run on GitHub yet, and nobody has launched the Windows build.
+- **God keys** work only from the editor or `godot --path game`, never in a player's build. **Developer flags skip the title** and use default settings, so `--smoke`, `--shot` and the bot behave exactly as before.
+- **Checks:** `--shots=title` clicks through the title and pause, saves to slot 2 and loads it back (`TITLE OK`, `LOAD OK`); `--shots=settings` shoots the settings and how-to pages.
+- **Not done (IDEAS inbox):** key rebinding, a confirm before overwriting a slot, models for the letter and handset.
+
+## Newest (2026-11-24): places for the far towns (EA3)
+
+Built with two subagents in parallel (one per town, each in its own worktree), then merged and re-measured together.
+
+- **Millbrook** (Act 2, EA3a, ported from the parked `claude/world-building-system-fmjwd3`): a market town on a headland past Hollow Farm, by `road-farm-millbrook`. Market Street and Mill Lane, eight households (`lot-mb-*`, opened by `proj-millbrook`; the Corn Exchange and the Wheatsheaf are businesses; some residents renamed so no name repeats Kettle Cross'). `proj-millbrook` and `proj-home-millbrook` stand at its exchange hut. `proj-millbrook` brings a switchboard panel, so the board is now **exactly 64** ports, just under the spares at 64–65; `ContentDb.Validate` refuses any more panels, and panels are recomputed from what's built on load. Pictures `docs/img/millbrook.png`, `millbrook-air.png`.
+- **Farland** (Act 3, EA3b): the seed makes one continent, so `PlanetGen.AddFarland()` raises an island (420 m across, 220 m of open water round it) out of the sea south of Kestrel Point, **last** in the constructor (it changes `RawHeight`). A harbour town on its near shore: Quay Street and Harbour Lane, six households (`lot-fl-*`: the Anchor & Gull, Pettigrew's Chandlery, Brine & Sons, the Harbourmaster's Office, two homes), opened by `proj-ocean-cable`. Their lines go live at the cable's beach end as the install is signed off (`SwitchRules.OffBoard`): no switchboard port. `proj-ocean-cable`'s splice is now on Farland's beach; `proj-farland-city` stands at the harbour town's edge; `proj-home-farland` stays at Kestrel Point. Pictures `docs/img/farland.png`, `farland-street.png`, `farland-across.png`.
+- **The car ferry**: Kestrel Point jetty (below Eastgate, its own road down) ↔ Farland harbour, 655 m of sea, 40 game minutes, sailing from Act 3 (before that: "no sailings yet"). It is data (`Vehicles["ferry"]`, `PlanetGen.Crossing`), and `Places.RouteOf` makes a trip across the water drive + sail + drive for the go action, the planner and the bot. In the game (`game/scripts/Ferry.cs`, placeholder jetty, bollards, ticket hut, sign and boat): hold E at the ticket window, the sim moves the clock on 40 minutes, a fade, and you (and the van if it's on the jetty) are at the other quay. `--autoplay` takes the ferry too; `--from=act4 --autoplay-goto=lot-fl-n1` drove to the pub's door in 200 game minutes, no assists. Picture `docs/img/ferry.png`.
+- **Far towns** (`TownRules.FarTowns` = Millbrook, Farland): no odd jobs and no catalogue orders (round trips for orders pushed Act 3 to 8.4 h).
+- **Pace and money:** the Act 5 script player takes **26.4 h** (0.8 / 4.6 / 3.9 / **7.5** / 4.9 / 4.7; was 26.1 h with Act 3 at 5.6). Act 5 opens with $14,749, Act 6 with $8,349; a year into Act 6 the bot has $280,378 (limit $300,000).
+- **Shots:** `--shots=millbrook`, `--shots=farland`.
+- **Not done (IDEAS inbox):** landmark models for both towns and a real ferry model; a ferry fare or timetable; Farland is an island rather than a continent (Meridian, Act 6+, will need more land).
+
+## Branches (2026-11-23): sessions merge themselves into their lane
+
+- **Why:** every cloud session gets a random branch (`ccr-...`), and finished work sat on it until someone merged by hand. The Yard (EA2b) was finished on `ccr-07a608a6-jndwwk` on 11-22 and this session nearly built it again.
+- **Owner's choice:** keep the two lanes (`feature/gameplay`, `feature/geometry`); **the AI merges into its own lane**; lanes reach `master` only when the owner asks. Sessions may push their branch and their lane, never `master`.
+- **`tools/branches.sh`:** `start <lane>` at the beginning (merges master and the lane, lists stranded work), `finish <lane>` at the end (merges the lane in, pushes the session branch and the lane). No arguments: just list stranded work. Written into `BRANCHES.md` rule 6, `SESSIONS.md`, `CLAUDE.md` and the `/dev` and `/idea` commands.
+- **State now:** `feature/gameplay` has everything (master + the Yard + people who walk); `master` is behind it until the owner says merge. A sweep of the old branches found two safe to delete and one with three small extras (`IDEAS.md` inbox).
+
+## Newest (2026-11-23): people who walk (EA2c)
+
+- **A routine for every household** (`Town/PeopleRules.cs`, pure and seeded, nothing saved): most days someone pops out once, to Sol's or a business while it's open, or round to a neighbour who's in, and walks home. At-home people go in the day (45% of weekdays), commuters after work, everyone at weekends; all home by 21:30. Exempt until onboarding reaches `Free`.
+- **Nobody answers the door while they're out** (`HomeRules.WhyNot`: "out at Sol's Electronics. Back by 10:40"). A day with a booking, or a half-done install, keeps them in; the timesheet doesn't grey a future slot for a trip (booking keeps them in). The bot waits for anyone back within the hour.
+- **`"business": true`** on 15 lots (pubs, post office, school, surgeries, garages, the chapel): somebody is always minding it, so no trips out; neighbours pop in while it's open.
+- **In the world** (`World/Walkers.cs`): the household's own figure walks out of the front door, down the path, along the pavement (crossing halfway if needed) and up the neighbour's path to chat on the step, or into the shop. A disc over the head: amber on your line, blue-grey on NezTel's, grey no line, with a face for the mood (from satisfaction: 70+ happy, 50+ getting by, else fed up). Look at one (14 m, a second look ray in `FirstPersonController`) and the prompt says "Rosa Vasquez · happy · on your line". While you're working in a house, its walker stays home. Only people within 200 m are walked. PIP explains the disc the first time.
+- **Pace and money:** the Act 5 script player takes **26.1 h** (0.8 / 4.6 / 3.8 / 5.6 / 5.8 / 5.5); Act 5 opens with $12,241, Act 6 with $12,034. Act 1's cash floor is the tight one: 50% weekday trips started Act 1 at $295 against $300.
+- **Pictures:** `docs/img/people-main-street.png`, `docs/img/people-look.png`; `--shot` saves `x-people` and `x-people-look` (`--shots=people` takes only those).
+- **Rough edges (IDEAS inbox):** about three people out at once on Main Street; Church Lane ↔ Main Street visits go round the back gardens out of sight; next-door walks are a little brisk; you can't talk to anyone yet. Bug for the backlog: possessives on the "what next" line ("Sol's Electronics's").
+
+## 2026-11-22: the Yard (EA2b)
+
+- **Gorse's Yard** (`lot-yard`, `LotKind.Yard`) stands at the east end of Main Street (east 100, south 40, facing the street): a grey-green trade shed, a counter hatch under a red canopy with a man in overalls behind it, poles, drums and cabinets stacked out the west side, and round the east side a loading dock with the Yard's green flatbed, shown from Act 2 (D43: the Yard grows). Pictures `docs/img/yard.png` and `docs/img/yard-counter.png` (the walking player buying at the counter); `--shot` saves `x-yard`, `x-yard-counter` and `x-crate` (a crate on the van's roof rack). The counter is solid and waist high; what you use is its front edge, so you (and `--autoplay`) stand in front of it. `--autoplay --from=act1` buys at the Yard, carries the crate to Eastgate and starts the cabinet with no assists.
+- **Every project's parts are bought there** (`Build/YardRules.cs`). A project's `cost` moved from "start" to the counter. Then:
+  - `"parts": "van"` (default, 15 projects): a **parts crate** (`Tools.Parts`, a new piece of van kit, two hands, roped on the roof rack) rides on the van; carry it to the site, and the first action there unloads it and starts the project.
+  - `"parts": "lorry"` (16, from Millbrook on: racks, steel, generators, cable): the Yard's lorry leaves them at the site the next working morning (never a Sunday); crates appear at the site that day.
+  - `"parts": "none"` (4: the leased line, migration night, lighting the board, peering): paperwork, paid when you start, as before.
+- **Starting is now its own action** (`ProjectRules.StartVerb`: "Unload the parts crate and start", ten minutes); the steps follow. Nothing starts without its parts (`ProjectRules.Blocked` → `YardRules.NotOnSite`).
+- **Trade hours:** seven till five, Monday to Saturday (`YardRules.Shut`, through `HomeRules.WhyNot`). On a Sunday the "what next" line skips the Yard so other work (or sleep) comes first.
+- **The line and the bot:** "Project: X: buy the parts at Gorse's Yard ($N)" → "take the parts crate from the van to the site" → the steps. The bot follows it (target `yard:`; the crate is fetched like any kit).
+- **Saves v20:** `GameState.Parts` (bought, not yet unloaded). Older saves get an empty list; a project already under way carries on.
+- **Pace and money:** the Act 5 script player now takes **24.6 h** (0.8 / 3.3 / 4.0 / 5.3 / 5.4 / 5.8 per act; was 26.8 h); Act 5 opens with $12,875 and Act 6 with $12,557. Act 2's drop from 6.4 h is the seeded run reshuffling, not the Yard (IDEAS inbox).
+- **For god keys, autoplay skips and act starts:** `ProjectRules.GodBuild` pays for the parts unless they were bought, and `Finish` clears any order.
+- **Not done:** the crane, ordering by phone, a delivery fee or your own flatbed (IDEAS inbox); models for `yard.counter`, `yard.bay`, `kit.parts-crate` (briefs in `props.json`).
+
+## 2026-11-21: Act 5 is The Core (DC1)
+
+- **Acts:** `act5-core` "The Core" is Act 5 (gate `ann-core` "Server farms", Sept 2006; Almanac page `alm-core` "The carrier hotel", 35 Archive, readable in Act 4). Mobile (`act5-mobile`, ids never change) is Act 6, Platform 7, Intelligent 8. `alm-smartphone` is now readable in Act 5 and needs `alm-core`. A v18 save in mobile or later moves up one act (v19 migration, tested).
+- **Thirteen data-centre projects** (`projects.json`, design §6) as placeholder steps on today's click-and-hold mechanic: slab ($1,500, 5-day cure), hall (roller door on a lorry, 7 days), power (generator, 6 days), cold aisle, Meet-Me Room (+$300/month cross-connects), core rack, then bring home the valley, Eastgate (the first ring), migration night (ends the cold store's bill, +$600 colo), Millbrook and Farland (a leased second path from Nez), and light the board (+$1,500). Peering with NezTel is optional and listed after the finale. Monthly bills add up to $2,450. The masts moved to Act 6 and wait on `proj-dc-lit`.
+- **An act can end on one named project**: a new condition kind, `{ "kind": "built", "id": "proj-dc-lit" }` (`ConditionKind.Built`, `Condition.Id`; `ContentDb.Validate` checks the id). Act 6 now ends on `proj-backhaul` + 10,000 subscribers.
+- **Halden Flats** is a `PlanetGen` site (`halden`, radius 80, added last so nothing else moved) with a road from town, on the coastal flats between the town, Eastgate and the shore, 4 m above the sea. The Halden projects stand there; the homing projects stand at the far end of each link (beside the depot, the Eastgate cabinet, the Millbrook relay, Kestrel Point). Picture: `docs/img/halden-flats.png`; `--shot` saves `x-halden` (placeholder frames only; the hall is DC2).
+- **Pace and money:** the script player now plays to the lit board. **Act 5 takes 5.0 real hours (2 Dec 1983 → 28 Feb 1984); the whole run is 26.8 h** (1.0 / 3.2 / 6.4 / 4.7 / 6.5 / 5.0). Cash: $13,691 entering Act 5, $6,750 entering Act 6 (new band $1,500–60,000, D41 amended), $261k a year into Act 6. The first cost guess ($70k) made Act 5 13 hours of saving up; at $23.5k the waits set the pace. Money still piles up afterwards: DC8's power and heat bills are the real sink (IDEAS inbox).
+- **`--from=actN`** now also connects the households the earlier acts opened and hands the Board to Tobi, so the "next" line points at the act's own work; `--from=act5` parks you and the van on Halden by the empty plot.
+- **Fixed on the way:** the plot chapters' project counts were stale after EA2f (the mobile chapter would have shown in Act 2); there is now a `ch-core` chapter.
+- **Not done (later DC items):** the hall and rooms (DC2), the rack (DC3), the pin board (DC4), both fiddling games (DC5–6), the DC hires (DC7), colo and the load dial (DC8), migration night as a timed set piece and the finale (DC9).
+
+## Also 2026-11-21 (a parallel cloud session, geometry lane): models for every age
+
+The switchboard models (left on an unmerged branch since 11-19) are now in master; each village has two landmarks (school and green, pub and boatyard, chapel and weather station) and Eastgate a parade of shops; **every Data Centre prop in `DATA_CENTRE_DESIGN.md` §12 has a model under its id** (so DC2–DC9 get them through `Props.Make` for free); later ages are modelled ahead (PIP's handsets by era, monitors, laptop, ops wall, small cells, phone shop, rocket, pad, satellite, dish, drone); every in-world screen now draws its own pointer in its era's style; and `World/ScreenFaces` lights the `screen*` empties on any model (see the Showroom's new Data Centre and ops-room corners, `docs/img/showroom-dc-and-screens.png`). Details: `ASSET_LIST.md` top, `IDEAS.md` inbox. No rules changed.
+
+## Newest (2026-11-21): three villages of hand work (EA2f)
+
+- **Owner, mid-session:** "feel free to add more towns for hand work, I'm happy to fill out the world more."
+- **Wrenfold** (Act 1, under the mountains, 514 m out), **Kettle Cross** (Act 1, on the dunes by the sea, 483 m) and **Highmoor** (Act 2, 1.2 km up the hill): 32 households in all. Pictures: `docs/img/village-*.png`; `--shot` now saves `x-wrenfold`, `x-kettle-cross`, `x-highmoor`.
+- Each opens with a pole project (plant, string, a bureaucratic wait, the terminal box), then a smaller job there once enough people are on: Wrenfold's reading-room terminal, the Kettle Cross surgery's night line, Highmoor's weather-station data line. Plus **a second trunk cable to Eastgate** at the end of Act 1.
+- **The switchboard grows with the villages:** each village project allows one more $120 panel (`panels` reward → `BoardState.ExtraPanels`), so 56 subscribers at most. The spare ports moved from 40–41 to 64–65 (v18 migration, tested).
+- **Act exits:** Act 1 now needs 44 subscribers and 7 projects; then 13 / 16 / 19 / 22 projects for Acts 2–5. When DC1 shifts the acts, start from these numbers.
+- **Pace: the Act 5 script player now takes 21.8 real hours (1.0 / 3.2 / 6.4 / 4.7 / 6.5 per act)**; the test's floor is now 20 h. Cash bands all held. Act 2 is a bit long (IDEAS inbox).
+- **Why villages and not just more projects:** the hours are busy game days (3 game minutes a real second, so a 15-hour working day is 5 real minutes). A project's clicks add minutes; households add weeks of installs, orders, odd jobs and faults. The switchboard's 32 was the real ceiling on hand work.
+
+## Decided 2026-11-21 (idea session): early access ends in a data centre
+
+New Act 5, **The Core**: build a data centre on Halden Flats, plan the network on a pin board with string, patch it in at an easy rack, play crossed patches and follow the lights, then hire Dana, Moss and the night shift. Mobile moves to Act 6. Design: `DATA_CENTRE_DESIGN.md` (concept sheet `img/dc-concept.png`); decisions D46–D50; build items DC1–DC9 in `BUILD_PLAN.md`. **DC1 (the act swap, content only) is next.** EA2d (masts) is no longer early access.
+
+## Branches (2026-11-19)
+
+Everything (gameplay-rapid plus the town and models work) is merged into **`master`**. Two lanes now branch from it: **`feature/geometry`** (models, looks) and **`feature/gameplay`** (rules, systems, procedures). How to use them: `docs/BRANCHES.md`. `feature/gameplay-rapid` is the old single lane: merge what is left on it into master, then use `feature/gameplay`.
+
+## Newest (2026-11-19, cloud, branch `claude/friendly-volta-0c3lcj`): the town modelled, and opened up
+
+- **Town layout:** houses 20 m apart with gardens (lawns, fences, hedges, sheds, apple trees, washing lines), street lamps, a phone box, and patchwork fields with hedgerows round every settlement (`World/TownDressing.cs`). Church Lane at −40. The Act 5 script player's cash bands are on a knife-edge: 21 and 22 m spacing both failed it.
+- **~45 models in `tools/models/town.py`:** six houses (`house.a–f`, furnished front rooms), Sol's shop, the depot, Hollow Farm (with tractor), the outside of your room plus its desk, answering machine, camp bed, terminal, PIP's handset, notebook and clutter; Jory, Tobi, Sol and eight residents (one per archetype; they stand in their front room while home); four cars, Nez's van, Nadir; oak, pine, rock, cactus, apple tree, street lamp; the council barrier with its worker. See `docs/img/props/lineup-buildings.png` and `lineup-town-life.png`.
+- **Not done:** the switchboard and line rack (BUILD_PLAN 11/12, left to avoid clashing with the model branch), the wall boards (tickets, calendar, timesheet, ads), Eastgate shops, animation.
+
+## Newest (2026-11-19): 28 models through Act 5
+
+`tools/models/batch.py -- all` builds every model the player handles through Act 5 (van kit, install parts, the pole, 13 project sites) and keeps `props.json` in step; the game picks each up by prop id (BUILD_PLAN 11b). See them: `docs/img/props/lineup-handheld.png`, `lineup-sites.png`, or `godot --path game res://scenes/Showroom.tscn`. Next model batches: the switchboard (item 11 then 12), houses, residents.
+
+## Side branch (2026-11-18): the model pipeline works`n`n`feature/model-pipeline` (off `feature/gameplay-rapid`) proves Blender-to-game end to end with the van: `game/content/props.json` (briefs; `PropCatalog` validates), `Props.Make(id, placeholder)` loads `game/assets/models/<id>.glb` or falls back to the box, `tools/models/_kit.py` + `tools/models/vehicle.van.py` build the model and preview renders (`docs/img/props/`). Blender 5.3 is installed locally (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`). The van's wheels spin (`wheel-*` nodes). Next model work: BUILD_PLAN item 11 (switch the switchboard to `Props.Make`), then the asset list order. Merge this branch into `feature/gameplay-rapid` when the owner says.`n`n## Newest idea (2026-11-18): shop days
+
+`docs/SHOP_DAYS.md` (D45, provisional): days open and close at the shop sign, the clock follows the work, before/after hours are the open world, a cash register later, a Clue Card for the line of progression. Build items SD1–SD3 in `BUILD_PLAN.md`, after EA2f. Ask the owner the five questions in its §11.
+
+## Newest (2026-11-18): the pace is fixed (EA2e)
+
+- **The Act 5 script player now takes 14.3 real hours** of awake play: 0.8 / 1.3 / 1.9 / 5.5 / 4.8 per act. The test fails if any act passes 8 h or the run leaves 12–30 h, and it prints where the hours went (top 15 lines followed). Set `TELO_BOTLOG=/abs/file` to write the bot's whole run to a file.
+- **The old 122 h was wrong twice over:** the meter counted sleep as play (honestly 76 h), and the "what next" line (`Town/Guidance.cs`) wasted the rest. Fixed in the line: hand the Board to Tobi when you can (`invest:board`); the mail call only after 17:00; projects come before filler odd jobs and the hunt-group hint; "switchboard full" only when a panel can be added. Fixed in the bot (`Act/Bot.cs`): trips over 100 m go by van (`LongTripM`); kit the next job needs is taken from the van when you leave it. Fixed in actions: `install:sign` says "no boxed modem" instead of failing silently, and clears a job someone else already finished.
+- **Money:** a project starts only when next month's fixed bills are still covered (`ProjectRules.CanAffordStart`). Broadband $2,500, fibre ring $4,500, ocean cable upkeep $400/month. D41's bands amended (Acts 3–4 begin just after paying for a project).
+- **Left:** Acts 1–2 are short (EA2f); Act 5 now arrives in Dec 1983, so the calendar question is back (IDEAS inbox); a human is slower than the bot (measure once).
+
+## Earlier (2026-11-16, a long local session): the path from the first message into Act 5
+
+- **Projects** (`game/content/projects.json`, `src/Telo.Sim/Build/ProjectRules.cs`, world view `game/scripts/Projects.cs` + `World/ProjectSiteView.cs`): things built in the world, step by step with kit from the van, that open the next part of the game. Gated by act, earlier projects, an Almanac page, the depot, or size. Rewards: lines in, a service on every line, income, a bill (or ending one), or a **region**. 15 projects through Act 5 (Church Lane poles → Eastgate cabinet → modem bank → leased line → microwave hop → Millbrook → cold-store datacentre → Kestrel Point landing → ocean cable → broadband → fibre ring → Farland city → first cell mast → coast cell sites → fibre to every mast). Add more as data; `ContentDb.Validate()` checks requirements come earlier in the file.
+- **Regions**: a project can open a whole town (Millbrook 150, Farland coast 260, Easthaven and the bay 700, Farland city 1000, mobile 1500 + 4000) whose subscribers sign over ~3 weeks, billed as a block. `GameState.TotalSubscribers` is what acts measure. The valley's ~37 households stay individual.
+- **The "what next" line** points at the next project, or at what it waits on (the Almanac page to recall, the depot to lease). Every act gate has an Almanac page readable in the act before it, so no act waits years for a calendar date.
+- **The script player plays from the first message into Act 5** (`ScriptPlayerTests.The_bot_plays_from_the_first_message_into_act_5`, ~6 s): Act 1 Jan 1983, Act 2 Feb 1983, Act 3 Jul 1984, Act 4 Oct 1984, Act 5 Feb 1985. If a gate ever breaks, this test says where it stuck and what the line said.
+- Also this session: roads and driveways (`World/RoadNet.cs`), the waking day and sleep debt (`Town/SleepRules.cs`), appointments and the job clock (`Plan/AppointmentRules.cs`), service in nines and VIP jobs (`Town/ServiceRules.cs`), install twists (`InstallJob.Twists`), Church Lane and Eastgate (`TownBuilder.Streets`, `PlanetGen.FindVillageSite`), a 32-line switchboard.
+- **Dev shortcuts** (`game/scripts/DevStart.cs`, `Autoplay.cs`): `--from=free|hire|poles|act1..act7` (act starts build the earlier acts' projects), `--autoplay-teleport`, `--autoplay-sample=X` (play one job in X in full, decree the rest), `--autoplay-until=actN`, `--autoplay-speed=N`.
+- **Known and next:** the economy is generous by Act 4–5 (cash in the hundreds of thousands): tune. Historical years run fast (Act 5 by 1985) because every gate is recalled early: decide if that's the time-travel joke or needs Echo to bite harder. Project sites are placeholder boxes with a signboard. The far towns (Millbrook, Farland) are only regions: places to visit come with world-building.
+
+## What just happened: the spine, first slice of all eight steps
+
+| Step | What exists now | Where |
+|---|---|---|
+| 1 Actors and actions | An actor has a place, hands, kit and a van; `Actions.For` lists what it can do and what stops the rest | `src/Telo.Sim/Act/` |
+| 2 Script player | A bot reads the "next" line and plays a fresh game to the farm line in a test, no cheats | `Act/Bot.cs`, `tests/.../ScriptPlayerTests.cs` |
+| 3 Plot as data | Eight chapters in one line; the first-hour steps are read from it | `game/content/plot.json`, `Town/Onboarding.cs` (`Plot`) |
+| 4 The phone | PIP in your hand: clock, money, next line, today's text, Nez's par; the status strip and bubbles are gone; bed sends the night text and saves | `UI/PhoneView.cs`, `Phone/PhoneRules.cs` |
+| 5 Day planner | A timesheet on the wall: E fills tomorrow with what fits (travel, who's home); the phone shows the next job | `Plan/PlanRules.cs`, `DeskWall.cs` (`Timesheet`) |
+| 6 Assemblies | Odd jobs are generated from parts and fasteners, five steps or fewer, one seeded fault | `game/content/assemblies.json`, `Minigames/Assembly/` |
+| 7 Walking player | `godot --path game -- --autoplay[=photo dir]` plays the first hour in the world; it finished it (125 photos, 15 assists) | `game/scripts/Autoplay.cs` |
+| 8 Nez | Notices you at 10 subscribers (a van in your street), competes at 12, takes one house a week from 15 (never the last house on the road); par times; Nadir at the antipode | `Nez/NezRules.cs`, `game/scripts/NezView.cs` |
+
+**Owner decisions taken provisionally (D34):** N1–N8 as the spine doc recommended. Ask the owner to confirm after they play.
+
+**Measured (N8):** alone, about ten installs fit in an 8-minute day (07:00–22:00 at 72 min each plus travel). The bot reaches the farm line in under three game years.
+
+**Since then (same day):** the booking loop (D37) is in: `Town/BookingRules.cs`, the ad board on the room's right wall (E more ads, R fewer), three jobs a day for you, a three-week wait sends the customer to NezTel, the phone shows booked vs. can-do. Saves are at v13.
+
+**Next:** `BUILD_PLAN.md` → Up next (service in nines and VIP jobs) (the rest of each step, then props, models and twists).
+
+## Read these, in this order
+
+1. **`docs/NEZ_AND_THE_SPINE.md`**: the newest direction. Thinking only; nothing in it is built. Its section 9 has eight questions (N1–N8) for the owner. **Ask the owner for their answers before building from it.**
+2. `CLAUDE.md`: how every built system works.
+3. `docs/DECISIONS.md`: D1–D29.
+
+## What the owner wants next (their words, 2026-11-14)
+
+- A branch for **rapid gameplay development**. Modelling and animation later.
+- The game **fully playable by an in-game character, programmatically**, who can do every action the player can. This character is **Nez**, the opponent to beat: starts on the far side of the planet, already owning the infrastructure. An overthrow-the-monopoly story.
+- That same ability is the **playtest**: play every job in a test.
+- **Mechanically simple, theoretically complex:** few verbs, many jobs, assembling and taking apart many kinds of simple things.
+- **All text on a phone** you can read while walking. "Light hardcore."
+- **One plot, one trajectory, no overlap.** A first five minutes that hints at the depth and shows the player round the room.
+- **Time travel: one text a day.** Texting other people only later in the game.
+- **The day cycle as real gameplay:** a timesheet beside the job board for upcoming jobs; plan a day, then weeks, then months.
+
+## The build order proposed (section 8 of the new document)
+
+1. **Actors and actions in the simulation.** Place, hands, vehicle, travel time move into `src/Telo.Sim`. One question for anyone: "what can this actor do now, and what is stopping the rest?" `GameRoot` (1,200 lines, much of it player-only logic such as `LotAction`, `StartInstall`, `StartBenchJob`, `KitOnSite`) shrinks to showing and forwarding.
+2. **The script player:** a test that plays today's game from the first message to the farm line by choosing actions. No cheats (`GodNextStage` is not this).
+3. **The plot as a data file,** replacing `Onboarding`'s hand-written steps.
+4. **The phone** (PIP in your hand), removing the HUD strip and speech bubbles; the first five minutes.
+5. **The day planner** beside the ticket rail.
+6. **Assemblies:** parts, fasteners, connections as data; odd jobs first.
+7. **The walking player** (`--autoplay`).
+8. **Nez.**
+
+Steps 1 and 2 are the foundation. Do not skip them.
+
+## What is built (all on this branch)
+
+The first hour, staged one thing at a time; walk-in houses and the hands-on install; van kit; the switchboard as a real object; the Board with lines in, engaged tones and line cards; the Board's terminal (callers, file area, night mail); the catalogue of orders; Jory Pike and job tickets handed over in person; pay day and the wall calendar; the depot; who is home by time of day; lived time with hold-to-work; faults and repairs; the pole line to Hollow Farm; early act start through the Almanac; god keys.
+
+## Still open from earlier plans (lower priority than the list above)
+
+- Things to ask the owner after they play: day length (8 real minutes), hold times, whether handing Jory tickets each morning is fun, half the town being out nine to five, whether the switchboard is comfortable.
+- `docs/DESK_AND_DAY_DESIGN.md` backlog: training staff, each person's own visible place, appointments, night rate, light tiredness, folding the lines-in rack into the switchboard.
+- `docs/EXPANSION_DESIGN.md`: phase D (invoices, late payers, bookkeeper, receptionist) and the places beyond the farm.
+- `docs/ASSET_LIST.md`: all of it.
+
+## New since 2026-11-15
+- Sessions are split into **idea** and **dev**: see `docs/SESSIONS.md`. In Claude Code start with `/idea <topic>` or `/dev`.
+- `docs/TECH_TREE.md` is the progression design (8 branches, 96 tasks, the hand-off ladder). It is design input, not the next build: it fits on top of the actors-and-actions foundation above (its §0 says how). Build order is in `BUILD_PLAN.md` → **Up next**.
+
+- **Model requests and job variety** (idea session, 2026-11-15): `docs/MODELS_AND_VARIETY.md`, decisions D30–D33. Every visible thing becomes a named prop with a brief in one list (`props.json`), so models can replace boxes with no code change. Jobs stay simple (8 verbs, ≤5 steps, a twist adds one step). The switchboard's 13 briefs are written (`docs/props/switchboard.json`). New Up-next items 4–6 (props by name, switchboard models, install twists) come after spine steps 1–2. Every new build item now lists its props (Definition of Ready).
+
+## Rules to keep
+
+- Outcomes are decided in `src/Telo.Sim`; Godot only shows and drives it.
+- Time is lived, not spent: never jump the clock for work.
+- Develop lots, test little: compile and screenshot; full tests only before a commit that changes sim rules.
+- Everything new ships as a labelled box first.
+
+## Known rough edges
+
+- Kit you put down, and odd jobs or orders in progress, are forgotten on save and load.
+- Repair is a single hold at the door.
+- Jory is the only visible member of staff; Tobi is not shown.
+- The shop and farm are solid boxes; buying a line card is `R` at Sol's counter.
+- PIP's bubble can cover the bottom of the switchboard.
+- Floating name text on doors; `$`, `▼` and `!` markers show through walls.
+- The HUD text strip is still an overlay.
