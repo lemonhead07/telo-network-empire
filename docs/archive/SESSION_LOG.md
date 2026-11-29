@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-11-29: TIME1, the day runs on the timesheet: the rules (gameplay lane, two subagents mapping the code)
+
+- **Built:** `src/Telo.Sim/Town/DayClock.cs` (`Rate`, `MinutesFor`, `Where`, `Begin`, `CallOff`, `Due`, `HoldSeconds`), `GameState.OnJob` (v21 with its migration step), and in `Simulation`: `Live`, `RealSeconds`, `StartJob`, `JobStep`, `FinishJob`, `Repair`, `CompleteJob`. `AppointmentRules` lost the job clock; it has `Finished` (the no-bodge tip) and `LetDown`. The planner plans two jobs a day plus 15 minutes per gap. `Actions` gives each action a `Pace` and adds `plan:tomorrow`; the bot plans before bed and waits at home. `travel.json` now applies drives at 1.06. In the game, `_Process` calls `Sim.Live`, holds use `DayClock.HoldSeconds`, and the phone, PIP's tip and `--autoplay`'s timesheet were updated.
+- **Checked:** two new tests in `AppointmentTests`; the Farland test now expects the day clock; `tools/check.sh` passes (94 tests, smoke). The script player was measured at cruise 1 (34.9 h), 2 (29.4 h, every act under 8) and 3 (broken: Act 0 6.2 h), and with the walk-off ramp as a multiple of the cruise (30.4 h). Cruise 2 is kept (Q11).
+- **Left:** TIME2 (written up). The Act 6 money check reads $297k against its $300k cap (backlog).
+
 ## 2026-11-29: AP1, the bot walks like a person (gameplay lane)
 
 - **Built:** `game/scripts/World/WalkMap.cs`: lazy 0.5 m squares, A\* (a little greedy), straightened paths, doorways fitted from physics' rest info, steps to shifted spots ray-checked, memory forgotten when doors, stages, act or land change. `Dev/Autoplay.cs` walks with it, replans when stopped (assist only after four plans) and keeps `RoadNet` for the middle of legs over 300 m. `--autoplay-goto=a,b,c` and `in:<lot>`; `--walkmap-debug`; `--shots=walkmap` (`Dev/WalkMapShots.cs`); `--measure-travel` (`Dev/MeasureTravel.cs`). Sim: `TravelDef` (`travel.json`), `Places` multiplies by it, `ContentDb.Validate` checks it. `DataCentre.Route` and `Near` deleted.

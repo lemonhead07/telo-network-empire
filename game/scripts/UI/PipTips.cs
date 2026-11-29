@@ -20,7 +20,7 @@ public sealed class PipTips
         ["yard"] = "Parts bought. The crate's roped on the van's roof rack: drive it to the site, carry it over (two hands) and unload it there. Nothing starts without its parts.",
         ["lorry"] = "Too big for the van: the Yard's lorry takes it to the site first thing on their next working day. Do something else till then.",
         ["booked"] ="Jobs on tomorrow's timesheet ask the customer to be in. They ring back overnight: by morning it's booked, and they'll stay in for you, even if they'd normally be at work. Don't stand them up.",
-        ["jobclock"] = "On the job clock: a booked job fills its two-hour window, and the world slows while you work it. About four minutes, no rush. Under two and they tip you. Go over and the next booking won't wait.",
+        ["jobclock"] = "On the job: the clock moves as the work gets done, not by itself, so there's no rush. Walk off and it runs on; leave town and they'll give up for today. A booked job done with no bodges earns a tip.",
         ["slip"] = "That one went in crooked. You're tired: careful work comes out wrong sometimes, and you won't know which until it fails. Sleep.",
         ["bedtime"] = "It's past ten. Every minute you stay up comes off tomorrow. At two you'll fall asleep wherever you are.",
         ["tired"] = "You're short of sleep. Everything takes longer, and your hands slip. A night in bed by ten pays some of it back.",

@@ -30,6 +30,8 @@ public static class Bot
 
     /// <summary>Further than this, walk to the van and drive rather than walk all the way (a real second is three game minutes).</summary>
     public const double LongTripM = 100;
+    /// <summary>A wait of hours is spent at home when home is this close (in town): there the clock runs on by itself (D63).</summary>
+    public const double WaitAtHomeM = 160;
 
     private static (string ActionId, string Why) ChooseStep(Simulation sim, ActorState a, PlanetGen gen)
     {
@@ -44,6 +46,7 @@ public static class Bot
         if ((hour >= 21.75 || hour < 6) && (!busy || hour >= 23 || hour < 6))
         {
             if (a.Holding != Tools.None) return (a.VanAt == a.Place ? $"stow:{a.Holding}" : $"put:{a.Holding}", "bedtime: hands free");
+            if (acts.FirstOrDefault(x => x.Id == "plan:tomorrow") is { Ready: true } plan) return (plan.Id, "bedtime: plan tomorrow first");
             return (a.Place == Places.Room ? "sleep" : Go(Places.Room), "bedtime");
         }
 
@@ -92,6 +95,13 @@ public static class Bot
             else if (Onboarding.CanKnock(s, c) && TownRules.Prospects(s, c).FirstOrDefault(l => l.Id != lotId && l.Kind == LotKind.House && s.Day >= TownRules.HouseholdOf(s, l.Id).RetryDay
                          && HomeRules.WhyNot(s, c, l) is null) is { } door)
                 (text, lotId) = ($"Knock on {door.Resident}'s door while {shut.Resident} is out", door.Id);
+            // nobody in for hours and nothing else to do: home if it's near, where the clock runs on by itself (D63), and back when they are
+            else if (sim.Installs.Count + sim.Benches.Count == 0 && Places.DistanceM(gen, c, a.Place, Places.Room) <= WaitAtHomeM && Places.DistanceM(gen, c, lotId, Places.Room) <= WaitAtHomeM)
+            {
+                string why = $"{text} ({shut.Resident}: {HomeRules.WhyNot(s, c, shut)}): wait at home";
+                if (a.Place == Places.Room) return ("wait", why);
+                return (a.Holding != Tools.None && a.VanAt == a.Place ? $"stow:{a.Holding}" : Go(Places.Room), why);
+            }
         }
 
         // at the shop anyway: buy enough modems for the connections waiting (a few at a time), not one per trip

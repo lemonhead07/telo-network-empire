@@ -91,6 +91,14 @@ public static class Places
     public static int Minutes(ContentDb c, Route r, bool drive, string vehicle = "van") =>
         (drive ? DriveMinutes(c, r.LandM, vehicle) : WalkMinutes(c, r.LandM)) + (r.By is { } x ? Ferries.Minutes(x) : 0);
 
+    /// <summary>
+    /// Real seconds of a trip over land, walking or driving (D63: the clock is the day clock's business, not the trip's). The
+    /// sailing is not counted: like sleep, it is a jump.
+    /// </summary>
+    public static double Seconds(ContentDb c, Route r, bool drive, string vehicle = "van") => drive
+        ? r.LandM * c.Travel.DriveFactor / Vehicles.All[vehicle].SpeedMps + c.Travel.ParkMinutes / MinutesPerSecond
+        : r.LandM * c.Travel.WalkFactor / WalkMps;
+
     /// <summary>Walking that far as the crow flies, along the way a person really goes (<see cref="TravelDef.WalkFactor"/>).</summary>
     public static int WalkMinutes(ContentDb c, double metres) => Math.Max(1, (int)Math.Ceiling(metres * c.Travel.WalkFactor / WalkMps * MinutesPerSecond));
     /// <summary>Driving that far as the crow flies, along the roads (<see cref="TravelDef.DriveFactor"/>), plus parking and getting in and out.</summary>
