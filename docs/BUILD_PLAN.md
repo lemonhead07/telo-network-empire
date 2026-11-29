@@ -77,6 +77,7 @@ IW2. **[Dev] The switchboard by eye and hand.** *Goal:* you patch the board stan
 ## Engineering backlog
 
 - The script player's "a year into Act 6" money check reads $297,319 against its $300,000 cap since TIME1 (it was the act bands that mattered). Look at Act 6's money when Act 6 is worked on, before widening the cap.
+- At `--autoplay-speed=3` the first hour needs assists at the same few spots: a van stuck at route point 4 of 23, steps near (1281, 550, −2100) and in your room. That was 11 before TIME1 and is 6–7 after (TIME1, 2026-11-29); AP1's 0 was presumably at normal speed. Find which speed-up step loses the body.
 - The van gets stuck on its way into Hollow Farm (`--autoplay-goto=lot-hollow-farm`: stuck at route point 88 of 101, placed by an assist; found in AP1, 2026-11-29). The farmyard walk itself is fine.
 - Customer names/archetypes into `content/` (currently a placeholder array in `Simulation.cs`).
 - The party-line slot sometimes lands on a *pending* customer, which gets them installed for free. Generate the party line from existing subscribers only.
