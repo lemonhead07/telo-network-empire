@@ -1,0 +1,56 @@
+[
+  { "id": "age0-room", "title": "1983  ·  The Cover: a rented room, a switchboard and a van", "hour": 8.4, "steps": [
+    {"turn": "switchboard", "seconds": 3.5},
+    {"turn": "board", "seconds": 2.5},
+    {"turn": "rack", "seconds": 2.5},
+    {"walk": "lot-n4", "look": "van", "gaze": 0.25},
+    {"walk": "site:town-start:40:21", "look": "door:lot-s6", "gaze": 0.35},
+    {"turn": "door:lot-s6", "seconds": 2.5}
+  ] },
+  { "id": "age1-eastgate", "title": "1986  ·  The Bulletin Board: out in the van, a cabinet for Eastgate", "from": "act2", "hour": 10.5, "steps": [
+    {"cut": "vanside", "face": "van"},
+    {"wait": 0.8},
+    {"drive": "lot-eg-s6"},
+    {"walk": "proj:proj-eastgate-cabinet", "look": "hero:proj-eastgate-cabinet:1.2", "gaze": 0.5},
+    {"turn": "hero:proj-eastgate-cabinet:1", "seconds": 3}
+  ] },
+  { "id": "age2-microwave", "title": "1991  ·  Dial-Up Frontier: a microwave hop, an exchange for Millbrook", "from": "act3", "hour": 15.5, "steps": [
+    {"cut": "site:farm-hollow:4:46", "face": "hero:proj-microwave:10"},
+    {"walk": "site:farm-hollow:12:37", "look": "hero:proj-microwave:12", "gaze": 0.55, "speed": 1.4},
+    {"turn": "hero:proj-microwave:17", "seconds": 3},
+    {"cut": "site:millbrook:-12:-30", "face": "hero:proj-millbrook:2"},
+    {"walk": "site:millbrook:-20:-37", "look": "hero:proj-millbrook:2", "gaze": 0.5},
+    {"turn": "hero:proj-millbrook:2.5", "seconds": 1.5},
+    {"turn": "site:millbrook:0:0:3", "seconds": 3.5}
+  ] },
+  { "id": "age3-boom", "title": "1997  ·  The Boom: servers in the old cold store, a ferry to Farland", "from": "act4", "hour": 11, "steps": [
+    {"cut": "site:eastgate:-30:8", "face": "hero:proj-cold-store:3"},
+    {"walk": "site:eastgate:-56:5", "look": "hero:proj-cold-store:3", "gaze": 0.45},
+    {"turn": "hero:proj-cold-store:2.5", "seconds": 2.5},
+    {"cut": "quay:mainland:4:0:-14", "face": "quay:mainland:boat"},
+    {"wait": 1},
+    {"walk": "quay:mainland", "look": "quay:mainland:boat", "gaze": 0.4},
+    {"turn": "quay:mainland:boat", "seconds": 3}
+  ] },
+  { "id": "age4-broadband", "title": "2003  ·  Broadband Wars: evening on Main Street", "from": "act5", "hour": 20.25, "steps": [
+    {"cut": "site:town-start:86:15", "face": "door:lot-shop"},
+    {"turn": "door:lot-shop", "seconds": 2.5},
+    {"walk": "site:town-start:34:15", "look": "site:town-start:0:15:2", "gaze": 0.1},
+    {"turn": "door:lot-n4", "seconds": 3}
+  ] },
+  { "id": "age5-core", "title": "2008  ·  The Core: a data centre on Halden Flats", "from": "act6", "hour": 16.5, "steps": [
+    {"cut": "dc:-22:0:24", "face": "dc:0:6:0"},
+    {"wait": 1.5},
+    {"walk": "proj:proj-dc-core", "look": "dc:0:2:4", "gaze": 0.15},
+    {"turn": "dc:-4:1.2:4.6", "seconds": 3},
+    {"turn": "dc:6:1.2:-4", "seconds": 3},
+    {"walk": "proj:proj-peering", "look": "dc:0:1.2:2", "gaze": 0.3},
+    {"turn": "dc:0:1.3:3", "seconds": 3}
+  ] },
+  { "id": "age5-night", "title": "2010  ·  Fly up at night, and the sun comes back over the edge of the world", "from": "act6", "hour": 21.6, "steps": [
+    {"cut": "dc:-30:0:40", "face": "dc:0:5:0"},
+    {"wait": 3.5},
+    {"fly": "room", "height": 160, "seconds": 16},
+    {"wait": 3.5}
+  ] }
+]

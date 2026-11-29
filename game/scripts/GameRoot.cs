@@ -202,6 +202,7 @@ public partial class GameRoot : Node3D
         if (args.FirstOrDefault(a => a.StartsWith("--shot=")) is { } shot) _ = TakeScreenshot(shot["--shot=".Length..]);
         if (args.FirstOrDefault(a => a.StartsWith("--shot-projects=")) is { } ps) _ = TakeProjectShots(ps["--shot-projects=".Length..]);   // ProjectShots.cs
         if (args.Contains("--measure-travel")) _ = MeasureTravel();   // Dev/MeasureTravel.cs (AP1)
+        if (args.FirstOrDefault(a => a.StartsWith("--clip=")) is { } clip) _ = PlayClip(clip["--clip=".Length..]);   // Dev/Clips.cs (MK2)
     }
 
     private static ContentDb LoadContent() => ContentDb.FromJson(ContentDb.FileNames.ToDictionary(

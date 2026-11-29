@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-11-29: a five-minute reel of the ages (owner's ask; MK2's core)
+
+- **Built:** `game/scripts/Dev/Clips.cs` (`--clip=<id>`: the player's eye on walk-map routes with rounded corners, footsteps, the real van in the game's driving view, fly mode; floating captions hidden just before each frame is drawn), `tools/press/clips.json` (seven clips, one per age), `tools/press/make_clip.sh` (Movie Maker at a fixed 30 fps under xvfb, trimmed by the `CLIP START/END` marks, ffmpeg to mp4, `--reel` joins them).
+- **Learned:** the picture is the project's 1600×900; about 25 s of rendering per second of video at high graphics; two renders at once is the memory limit (three were killed). Previews at `FPS=10 GFX=low` are not much cheaper per frame. Flying up at night shows the sunset again over the little planet's edge.
+- **Found:** Eastgate's cold store and second trunk stand 3.6 m apart; Act 4's cabinet sits alone in a field (both in IDEAS). The reel itself is sent to the owner, not committed (D55).
+
 ## 2026-11-29: TIME1, the day runs on the timesheet: the rules (gameplay lane, two subagents mapping the code)
 
 - **Built:** `src/Telo.Sim/Town/DayClock.cs` (`Rate`, `MinutesFor`, `Where`, `Begin`, `CallOff`, `Due`, `HoldSeconds`), `GameState.OnJob` (v21 with its migration step), and in `Simulation`: `Live`, `RealSeconds`, `StartJob`, `JobStep`, `FinishJob`, `Repair`, `CompleteJob`. `AppointmentRules` lost the job clock; it has `Finished` (the no-bodge tip) and `LetDown`. The planner plans two jobs a day plus 15 minutes per gap. `Actions` gives each action a `Pace` and adds `plan:tomorrow`; the bot plans before bed and waits at home. `travel.json` now applies drives at 1.06. In the game, `_Process` calls `Sim.Live`, holds use `DayClock.HoldSeconds`, and the phone, PIP's tip and `--autoplay`'s timesheet were updated.
