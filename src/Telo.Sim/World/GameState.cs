@@ -208,7 +208,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 20;
+    public const int CurrentVersion = 21;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -230,6 +230,8 @@ public sealed class GameState
     public List<Plan.DayPlan> Plans { get; set; } = new();
     /// <summary>Times customers have been asked, or agreed, to be in for a job (v14, see Plan/AppointmentRules).</summary>
     public List<Plan.Appointment> Appointments { get; set; } = new();
+    /// <summary>The job the clock is following, or null (v21, D63, see Town/DayClock).</summary>
+    public Town.OnJob? OnJob { get; set; }
     /// <summary>Projects under way (v17, see Build/ProjectRules): which step, how many of its actions done, and when a wait ends.</summary>
     public Dictionary<string, ProjectProgress> Projects { get; set; } = new();
     public HashSet<string> ProjectsDone { get; set; } = new();

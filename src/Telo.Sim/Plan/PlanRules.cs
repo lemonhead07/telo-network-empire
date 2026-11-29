@@ -39,6 +39,8 @@ public sealed class DayPlan
 public static class PlanRules
 {
     public const int DayStarts = 60, DayEnds = 16 * 60;   // 07:00 to 22:00 (the clock starts at 06:00)
+    /// <summary>The planner fills a day with one or two jobs (D63); a job ending after seven is the last, and then it's home.</summary>
+    public const int JobsADay = 2, LastJobEnds = 13 * 60;
 
     /// <summary>How long a ticket's work takes the player, in game minutes.</summary>
     public static int Duration(GameState s, ContentDb c, Ticket t) => t.Kind switch
@@ -62,8 +64,8 @@ public static class PlanRules
         Lay(s, c, gen, plan);
     }
 
-    /// <summary>Fill a day by rule: open tickets in the order the "what next" line would take them, until the day is full.
-    /// The script player plans this way; so will Nez.</summary>
+    /// <summary>Fill a day by rule: open tickets in the order the "what next" line would take them, one or two of them (D63),
+    /// none after one that ends past seven. The planned day the game offers; Nez will plan this way.</summary>
     public static DayPlan AutoPlan(GameState s, ContentDb c, PlanetGen gen, int day)
     {
         var plan = PlanFor(s, day);
@@ -73,6 +75,7 @@ public static class PlanRules
                      .Where(t => t.Kind != TicketKind.Install || modems-- > 0)
                      .OrderByDescending(t => t.Kind == TicketKind.Repair).ThenByDescending(t => t.WaitingDays))
         {
+            if (plan.Slots.Count >= JobsADay || plan.Slots.Count > 0 && plan.Slots[^1].Start + plan.Slots[^1].Minutes > LastJobEnds) break;
             plan.Slots.Add(new PlanSlot { TicketKey = t.Key });
             Lay(s, c, gen, plan);
             var last = plan.Slots[^1];
@@ -81,7 +84,10 @@ public static class PlanRules
         return plan;
     }
 
-    /// <summary>Work out start times: from home at seven, travel to each in turn, work, move on. Grey where nobody will be in.</summary>
+    /// <summary>
+    /// Work out start times: from home at seven, travel to each in turn, work, move on. Each gap is the trip plus a quarter of
+    /// an hour to gather the kit and wire the last one in (D63), so going straight there is on time. Grey where nobody will be in.
+    /// </summary>
     public static void Lay(GameState s, ContentDb c, PlanetGen gen, DayPlan plan)
     {
         var tickets = StaffRules.Tickets(s, c).ToDictionary(t => t.Key);
@@ -93,7 +99,7 @@ public static class PlanRules
             var place = t.LotId ?? Places.Room;
             double m = Places.DistanceM(gen, c, at, place);
             slot.TravelMinutes = Places.TravelMinutes(gen, c, at, place, drive: m > Places.DriveOverM);   // the ferry's sailing too, to Farland
-            slot.Start = clock + slot.TravelMinutes;
+            slot.Start = clock + slot.TravelMinutes + Town.DayClock.GatherMinutes;
             slot.Minutes = Duration(s, c, t);
             slot.Title = t.Title;
             slot.Grey = c.Lots.TryGetValue(place, out var lot) ? AwayAt(s, c, lot, plan.Day, slot.Start) : null;

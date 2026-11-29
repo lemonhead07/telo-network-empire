@@ -21,6 +21,11 @@ public sealed class Simulation
     public Dictionary<string, InstallJob> Installs { get; } = new();
     /// <summary>Odd jobs and orders on the rug, by lot. Not saved: a half-done one is simply started again.</summary>
     public Dictionary<string, Act.Bench> Benches { get; } = new();
+    /// <summary>Real seconds of play lived through <see cref="Live"/> and the work (the script player's meter). Not saved.</summary>
+    public double RealSeconds { get; private set; }
+    /// <summary>The part of a game minute lived but not yet on the clock (the game's sky reads it). Not saved.</summary>
+    public double MinuteFraction { get => _minuteFrac; set => _minuteFrac = Math.Clamp(value, 0, 0.999); }
+    private double _minuteFrac;
 
     /// <summary>The actor with this id, created where the player starts if new.</summary>
     public Act.ActorState Actor(string id = "player")
@@ -133,8 +138,87 @@ public sealed class Simulation
             if (State.Minute >= Clock.MinutesPerDay) { State.Minute = 0; AdvanceDay(); }
             else StaffRules.Clocked(State, Content, _rng);
         }
-        Plan.AppointmentRules.Tick(State, Content, Installs.Keys.Concat(Benches.Keys).ToHashSet());   // the job clock
         State.RngState = _rng.State;
+    }
+
+    // ---- the day runs on the timesheet (D63, Town/DayClock) ----------------------------------------
+    /// <summary>
+    /// Live some real seconds: the clock moves as <see cref="DayClock"/> says for where you are. Walking off past the job's
+    /// settlement calls it off. The game calls this every frame; the script player for every action.
+    /// </summary>
+    public void Live(double realSeconds, DayContext at)
+    {
+        if (realSeconds <= 0) return;
+        RealSeconds += realSeconds;
+        if (at.Left && State.OnJob is not null) DayClock.CallOff(State, Content);
+        _minuteFrac += DayClock.MinutesFor(State, Content, realSeconds, at);
+        int whole = (int)_minuteFrac;
+        if (whole > 0) { _minuteFrac -= whole; AdvanceMinutes(whole); }
+    }
+
+    /// <summary>Count real seconds spent on something whose minutes the rules move the clock by themselves (a held step).</summary>
+    public void Spent(double realSeconds) => RealSeconds += Math.Max(0, realSeconds);
+
+    /// <summary>The house install at this lot starts, or is picked up again: the clock follows it (D63).</summary>
+    public void StartJob(string lotId, InstallJob job)
+    {
+        Installs[lotId] = job;
+        OnTheClock($"install:{job.CustomerId}", lotId, $"connecting {job.CustomerName}", job.PlannedMinutes, job.StepsDone, job.StepsTotal);
+    }
+
+    /// <summary>An odd job or an order is set out on the rug at this lot: the clock follows it (D63).</summary>
+    public void StartJob(string lotId, Act.Bench bench)
+    {
+        Benches[lotId] = bench;
+        var t = bench.Task;
+        OnTheClock(bench.Kind == "order" ? $"order:{bench.RefId}" : $"job:{bench.RefId}", lotId, t.Title.ToLowerInvariant(), t.PlannedMinutes, t.StepsDone, t.StepsTotal);
+    }
+
+    private void OnTheClock(string key, string lotId, string title, int planned, int done, int total)
+    {
+        if (State.OnJob is { } on && on.Key == key && on.Day == State.Day) return;   // back to it: still on the clock
+        if (State.OnJob is not null) DayClock.CallOff(State, Content);             // walked off one job to start another
+        DayClock.Begin(State, key, lotId, title, planned, done, total);
+    }
+
+    /// <summary>A step of the job at this lot is done: the clock moves to where the job's progress says (never back).</summary>
+    public void JobStep(string lotId)
+    {
+        if (State.OnJob is not { } j || j.LotId != lotId) return;
+        int done = Installs.TryGetValue(lotId, out var job) ? job.StepsDone : Benches.TryGetValue(lotId, out var b) ? b.Task.StepsDone : j.Done;
+        j.Done = Math.Max(j.Done, Math.Min(done, j.Total));
+        int to = DayClock.Mark(j, j.Done);
+        if (to > State.Minute) AdvanceMinutes(to - State.Minute);
+    }
+
+    /// <summary>
+    /// A job is finished (signed off, handed back, fixed): if it was on the clock, the clock is at its end; a booked visit is over,
+    /// with a tip when nothing was bodged.
+    /// </summary>
+    public void FinishJob(string ticketKey, bool clean)
+    {
+        if (State.OnJob is { } j && j.Key == ticketKey)
+        {
+            State.OnJob = null;
+            if (j.Day == State.Day && j.End > State.Minute) AdvanceMinutes(j.End - State.Minute);
+        }
+        Plan.AppointmentRules.Finished(State, Content, ticketKey, clean);
+    }
+
+    /// <summary>Fix a surfaced fault at the door (<see cref="TownRules.Repair"/>), and finish the visit.</summary>
+    public bool Repair(string faultId, Tools onSite)
+    {
+        if (!TownRules.Repair(State, faultId, onSite)) return false;
+        FinishJob($"repair:{faultId}", clean: true);
+        return true;
+    }
+
+    /// <summary>An odd job done and paid (<see cref="TownRules.CompleteJob"/>), and the visit finished.</summary>
+    public OddJob? CompleteJob(string jobId, bool bodged = false)
+    {
+        var job = TownRules.CompleteJob(State, Content, jobId, bodged);
+        if (job is not null) FinishJob($"job:{jobId}", clean: !bodged);
+        return job;
     }
 
     /// <summary>Every morning begins in bed. The presentation puts the player there when this fires (true: they collapsed and were brought home).</summary>
@@ -145,6 +229,8 @@ public sealed class Simulation
 
     private void Sleep(bool collapsed)
     {
+        DayClock.CallOff(State, Content);   // gone to bed with a job half done: called off for today (D63)
+        _minuteFrac = 0;
         int wake = SleepRules.Sleep(State, collapsed);
         AdvanceDay();
         State.Minute = wake;
@@ -199,6 +285,7 @@ public sealed class Simulation
     {
         bool ok = OrderRules.Complete(State, Content, _rng, orderId, bodged);
         State.RngState = _rng.State;
+        if (ok) FinishJob($"order:{orderId}", clean: !bodged);
         return ok;
     }
 
@@ -404,6 +491,7 @@ public sealed class Simulation
     public void RecordInstall(InstallJob job)
     {
         if (State.Customers.Any(c => c.Id == job.CustomerId && c.Live && !c.SocketFitted)) State.Installs[job.CustomerId] = job.Snapshot();
+        if (Installs.FirstOrDefault(x => x.Value == job).Key is { } lot) JobStep(lot);
     }
 
     /// <summary>Sign off a house install: the modem leaves stock, the socket is in, and any bodges go into the wall as latent defects.</summary>
@@ -418,6 +506,7 @@ public sealed class Simulation
             cust.Satisfaction = Math.Clamp(cust.Satisfaction - Math.Min(5, 1 + o.OvertimeMinutes / 30), 0, 100);
         if (s.Customers.FirstOrDefault(c => c.Id == o.CustomerId) is { } signed) ServiceRules.InstallSignedOff(s, Content, signed, o.Tested, o.Defects.Count);
         s.RngState = _rng.State;
+        if (!o.Delegated) FinishJob($"install:{o.CustomerId}", clean: o.Defects.Count == 0);
         return true;
     }
 

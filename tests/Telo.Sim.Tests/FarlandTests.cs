@@ -65,7 +65,8 @@ public class FarlandTests
         Assert.Equal(Places.DriveMinutes(sim.Content, route.LandM) + Vehicles.All["ferry"].FixedMinutes, go.Minutes);
         int before = s.Minute;
         Assert.True(Actions.Perform(sim, me, gen, go.Id));
-        Assert.Equal(go.Minutes, s.Minute - before);   // the crossing is lived time, like the drive either side of it
+        // the sailing moves the clock by its forty minutes (a jump, like sleep); the drive either side is lived at the day clock's cruise (D63)
+        Assert.Equal(Vehicles.All["ferry"].FixedMinutes + (int)(go.Seconds * DayClock.Cruise), s.Minute - before);
         Assert.Equal(door, me.Place);
         Assert.Equal(door, me.VanAt);                  // the van came over too
 

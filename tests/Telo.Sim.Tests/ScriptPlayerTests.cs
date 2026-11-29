@@ -61,32 +61,28 @@ public class ScriptPlayerTests
         var s = sim.State;
         var log = new List<string>();
         var acts = new List<string>();
-        long lived = 0, lastAbs = (long)s.Day * 1440 + s.Minute;
-        var hours = new List<double>();                 // real hours of awake play when each act began
-        var tally = new Dictionary<string, long>();     // where the awake minutes went, by the line being followed
+        double lastReal = 0;
+        double Hours() => sim.RealSeconds / 3600;
+        var hours = new List<double>();                 // real hours of play when each act began
+        var tally = new Dictionary<string, double>();   // where the real seconds went, by the line being followed
         var taken = Bot.Play(sim, me, gen, () => s.ActIndex >= 6 || s.Day > Simulation.StartDate.Day + 365 * 30, 500000,
             (id, why) =>
             {
-                // awake time the player lives: every action's own minutes except sleeping (a fade, not play); 3 game minutes are one real second
-                long abs = (long)s.Day * 1440 + s.Minute;
-                if (id is not ("sleep" or "phone:night"))
-                {
-                    long d = Math.Clamp(abs - lastAbs, 0, 18 * 60);
-                    lived += d;
-                    var k = $"act{s.ActIndex} {id.Split(':')[0]} | " + System.Text.RegularExpressions.Regex.Replace(why, @"[0-9$,]+", "#");
-                    tally[k[..Math.Min(k.Length, 90)]] = tally.GetValueOrDefault(k[..Math.Min(k.Length, 90)]) + d;
-                }
-                lastAbs = abs;
+                // TIME1 (D63): the meter counts real seconds of work and travel (Simulation.RealSeconds), not clock minutes
+                double d = sim.RealSeconds - lastReal;
+                lastReal = sim.RealSeconds;
+                var k = $"act{s.ActIndex} {id.Split(':')[0]} | " + System.Text.RegularExpressions.Regex.Replace(why, @"[0-9$,]+", "#");
+                tally[k[..Math.Min(k.Length, 90)]] = tally.GetValueOrDefault(k[..Math.Min(k.Length, 90)]) + d;
                 log.Add($"{s.Date} {Clock.Text(s)} {id}  ({why})");
                 if (acts.Count == 0 || !acts[^1].StartsWith($"act {s.ActIndex}:"))
                 {
-                    hours.Add(lived / 3.0 / 3600);
-                    acts.Add($"act {s.ActIndex}: {s.Date} subs={s.TotalSubscribers} cash={s.Cash} projects={s.ProjectsDone.Count} realHours={lived / 3.0 / 3600:0.0} lastMonth={s.RevenueLastMonth}");
+                    hours.Add(Hours());
+                    acts.Add($"act {s.ActIndex}: {s.Date} subs={s.TotalSubscribers} cash={s.Cash} projects={s.ProjectsDone.Count} realHours={Hours():0.0} lastMonth={s.RevenueLastMonth}");
                 }
             });
         _out.WriteLine(string.Join("\n", acts));
         if (Environment.GetEnvironmentVariable("TELO_BOTLOG") is { } path) File.WriteAllLines(path, log);   // the whole run, for reading
-        foreach (var kv in tally.OrderByDescending(k => k.Value).Take(15)) _out.WriteLine($"  {kv.Value / 180.0 / 60:0.0}h  {kv.Key}");
+        foreach (var kv in tally.OrderByDescending(k => k.Value).Take(15)) _out.WriteLine($"  {kv.Value / 3600:0.0}h  {kv.Key}");
         Assert.True(s.ActIndex >= 6,
             $"stuck in act {s.ActIndex} on {s.Date}: subs={s.TotalSubscribers} cash={s.Cash} archive={s.Archive} projects={string.Join(",", s.ProjectsDone)}\n" +
             $"next: {Guidance.Next(s, sim.Content).Text}\n" + string.Join("\n", acts) + "\nLast actions:\n" + string.Join("\n", log.TakeLast(12)));

@@ -65,6 +65,7 @@ public static class SaveCodec
             sw.ExtraPanels = s.ProjectsDone.Sum(id => content.Project(id)?.Reward.Panels ?? 0);
         if (s.Version < 19 && s.ActIndex >= 5) s.ActIndex++;   // v19 (D46): Act 5 is now The Core; mobile and later acts move up one
         if (s.Version < 20) s.Parts ??= new();   // v20 (EA2b): parts bought at the Yard; a project already under way keeps going
+        if (s.Version < 21) s.OnJob = null;      // v21 (D63): the clock follows the job on it; an older save had none, so it starts on the next one
         s.Version = GameState.CurrentVersion;
         return s;
     }

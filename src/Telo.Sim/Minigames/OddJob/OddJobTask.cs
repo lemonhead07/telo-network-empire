@@ -44,6 +44,11 @@ public sealed class OddJobTask
     /// <summary>Ready to hand back.</summary>
     public bool Done => NextIndex < 0;
     public int MinutesFor(OddStepDef d) => d.Minutes * _scale;
+    /// <summary>The job's own minutes, done properly (the clock follows these, Town/DayClock).</summary>
+    public int PlannedMinutes => Steps.Sum(d => d.Clicks * MinutesFor(d));
+    /// <summary>Actions done of <see cref="StepsTotal"/>. A thump calls it all done.</summary>
+    public int StepsDone => Bodged ? StepsTotal : Enumerable.Range(0, Steps.Count).Sum(i => Math.Min(_progress[i], Steps[i].Clicks));
+    public int StepsTotal => Steps.Sum(d => d.Clicks);
     public Tools Missing(Tools onSite) => Next is { } d ? d.Needs & ~onSite : Tools.None;
 
     /// <summary>One careful action on the current stage.</summary>

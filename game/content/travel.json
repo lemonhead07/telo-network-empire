@@ -1,7 +1,7 @@
 {
   "_about": "Real routes against the crow's (AP1). walkFactor, driveFactor and parkMinutes are what the sim applies; 'measured' is written by: godot --headless --path game -- --measure-travel. Copy a measured value up only on purpose, with the script player's act hours checked (ScriptPlayerTests).",
   "walkFactor": 1.00,
-  "driveFactor": 1.00,
+  "driveFactor": 1.06,
   "parkMinutes": 1,
   "measured": {
     "walkFactor": 1.00,
