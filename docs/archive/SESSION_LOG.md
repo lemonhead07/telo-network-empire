@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-11-29: AP1, the bot walks like a person (gameplay lane)
+
+- **Built:** `game/scripts/World/WalkMap.cs`: lazy 0.5 m squares, A\* (a little greedy), straightened paths, doorways fitted from physics' rest info, steps to shifted spots ray-checked, memory forgotten when doors, stages, act or land change. `Dev/Autoplay.cs` walks with it, replans when stopped (assist only after four plans) and keeps `RoadNet` for the middle of legs over 300 m. `--autoplay-goto=a,b,c` and `in:<lot>`; `--walkmap-debug`; `--shots=walkmap` (`Dev/WalkMapShots.cs`); `--measure-travel` (`Dev/MeasureTravel.cs`). Sim: `TravelDef` (`travel.json`), `Places` multiplies by it, `ContentDb.Validate` checks it. `DataCentre.Route` and `Near` deleted.
+- **Checked:** first hour under `--autoplay`: OK, 0 assists (2 before), HOLD BARS 0. Halden, all 8 rooms from the car park (`--from=act6`): 0 assists. Church Lane → Main Street, into a house and out, Sol's, the Yard, Farland over the ferry: 0 assists. Drive replay within 2–6% of three real drives. `tools/check.sh` passes.
+- **Found:** Act 3 is 8.2 h with the measured drives; three trims didn't move it (its project chain and economy set its pace). Measured, not applied: TIME1 applies it (Q10). The van sticks entering Hollow Farm (backlog); garden back fences aren't solid (IDEAS).
+
 ## 2026-11-29: clean-up session B, geometry half (CU3; `docs/CLEANUP_PLAN.md`)
 
 - **Built:** model previews are JPEG at quality 85. `_kit.py` has `PREVIEW_EXT` and `jpeg(scene)`; single previews render at 800 × 533 (were 960 × 640 PNG), `lineup.py` sheets 1600 px wide (were 2400), `room.py`'s takes sheet 1600 px on its long side. `batch.py`, `room.py` and `town.py` rename `-front.jpg`. The 146 existing previews were converted once (120.6 → 2.9 MB) and the PNGs removed; `docs/img` is 14.4 MB (was 127). The 15 links to them (`ASSET_LIST.md`, `SYSTEMS.md`, `CLAUDE.md`, two archive files) now say `.jpg`.

@@ -1,0 +1,13 @@
+{
+  "_about": "Real routes against the crow's (AP1). walkFactor, driveFactor and parkMinutes are what the sim applies; 'measured' is written by: godot --headless --path game -- --measure-travel. Copy a measured value up only on purpose, with the script player's act hours checked (ScriptPlayerTests).",
+  "walkFactor": 1.00,
+  "driveFactor": 1.00,
+  "parkMinutes": 1,
+  "measured": {
+    "walkFactor": 1.00,
+    "driveFactor": 1.06,
+    "walks": 762,
+    "drives": 30,
+    "how": "walks door to door between houses within 60 m in each settlement (and from your room), over the walk map; drives driveway to driveway between settlements along the road map, timed as the autoplay drives them (+3%, its replay runs a little fast)"
+  }
+}

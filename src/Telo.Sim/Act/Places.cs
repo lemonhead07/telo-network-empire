@@ -8,7 +8,8 @@ namespace Telo.Sim.Act;
 
 /// <summary>
 /// Places an actor can be, and how long it takes to get between them. Distances come from the planet, times from lived time:
-/// a real second is three game minutes (a day is eight real minutes), so a walk costs what it costs the player.
+/// a real second is three game minutes (a day is eight real minutes), so a walk costs what it costs the player. The crow-flies
+/// metres are stretched by the measured routes (<see cref="ContentDb.Travel"/>, AP1): streets, driveways, doors and field edges.
 /// </summary>
 public static class Places
 {
@@ -85,15 +86,16 @@ public static class Places
 
     /// <summary>How long it takes to get there: driving or walking the land, plus the crossing (a fixed sailing) if there is one.</summary>
     public static int TravelMinutes(PlanetGen gen, ContentDb c, string a, string b, bool drive, string vehicle = "van") =>
-        Minutes(RouteOf(gen, c, a, b), drive, vehicle);
+        Minutes(c, RouteOf(gen, c, a, b), drive, vehicle);
 
-    public static int Minutes(Route r, bool drive, string vehicle = "van") =>
-        (drive ? DriveMinutes(r.LandM, vehicle) : WalkMinutes(r.LandM)) + (r.By is { } x ? Ferries.Minutes(x) : 0);
+    public static int Minutes(ContentDb c, Route r, bool drive, string vehicle = "van") =>
+        (drive ? DriveMinutes(c, r.LandM, vehicle) : WalkMinutes(c, r.LandM)) + (r.By is { } x ? Ferries.Minutes(x) : 0);
 
-    public static int WalkMinutes(double metres) => Math.Max(1, (int)Math.Ceiling(metres / WalkMps * MinutesPerSecond));
-    /// <summary>Driving, plus a minute to get in and out.</summary>
-    public static int DriveMinutes(double metres, string vehicle = "van") =>
-        1 + Math.Max(1, (int)Math.Ceiling(metres / Vehicles.All[vehicle].SpeedMps * MinutesPerSecond));
+    /// <summary>Walking that far as the crow flies, along the way a person really goes (<see cref="TravelDef.WalkFactor"/>).</summary>
+    public static int WalkMinutes(ContentDb c, double metres) => Math.Max(1, (int)Math.Ceiling(metres * c.Travel.WalkFactor / WalkMps * MinutesPerSecond));
+    /// <summary>Driving that far as the crow flies, along the roads (<see cref="TravelDef.DriveFactor"/>), plus parking and getting in and out.</summary>
+    public static int DriveMinutes(ContentDb c, double metres, string vehicle = "van") =>
+        c.Travel.ParkMinutes + Math.Max(1, (int)Math.Ceiling(metres * c.Travel.DriveFactor / Vehicles.All[vehicle].SpeedMps * MinutesPerSecond));
 }
 
 /// <summary>The way between two places: metres over land, and the sea crossing on the way (with the quay you land at), if any.</summary>

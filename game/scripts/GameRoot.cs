@@ -200,6 +200,7 @@ public partial class GameRoot : Node3D
             _ = RunAutoplay(auto.Contains('=') ? auto[(auto.IndexOf('=') + 1)..] : null, args);
         if (args.FirstOrDefault(a => a.StartsWith("--shot=")) is { } shot) _ = TakeScreenshot(shot["--shot=".Length..]);
         if (args.FirstOrDefault(a => a.StartsWith("--shot-projects=")) is { } ps) _ = TakeProjectShots(ps["--shot-projects=".Length..]);   // ProjectShots.cs
+        if (args.Contains("--measure-travel")) _ = MeasureTravel();   // Dev/MeasureTravel.cs (AP1)
     }
 
     private static ContentDb LoadContent() => ContentDb.FromJson(ContentDb.FileNames.ToDictionary(
@@ -653,7 +654,7 @@ public partial class GameRoot : Node3D
             if (!v.DoorOpen && Indoors(v, playerPos, 0)) OpenDoor(v, true);
             // The door closes behind you: only once the job is signed off, you have stepped off the doorstep, and none of your kit is still indoors.
             if (_oddJobs.TryGetValue(v.Lot.Id, out var bench) && !bench.Wanted()) EndOddJob(v.Lot.Id); // they got someone else in
-            if (v.DoorOpen && !_installs.ContainsKey(v.Lot.Id) && !_oddJobs.ContainsKey(v.Lot.Id) && !Indoors(v, playerPos, 1.1f)
+            if (v.DoorOpen && !_devDoorsOpen.Contains(v.Lot.Id) && !_installs.ContainsKey(v.Lot.Id) && !_oddJobs.ContainsKey(v.Lot.Id) && !Indoors(v, playerPos, 1.1f)
                 && !_cargo.Items.Any(i => i.Where == Carryable.Place.Ground && Indoors(v, i.GlobalPosition, 0))) OpenDoor(v, false);
         }
     }

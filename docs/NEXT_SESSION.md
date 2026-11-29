@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-11-29, after clean-up session B (CU4 on the gameplay lane, CU3 on the geometry lane). The clean-up plan is finished, bar the owner deleting old branches (Q9). No game rule changed. 93 sim tests and `--smoke` pass. Saves are v20. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+*Left off: 2026-11-29, after AP1 on the gameplay lane (the bot walks like a person). Before it, clean-up session B (CU3, CU4), merged by the owner. 93 sim tests and `--smoke` pass. Saves are v20. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
 
 ## Start here
 
@@ -19,13 +19,14 @@
 3. **RD1**, roads that meet the streets (`docs/TOWNS_AND_ROADS.md`). It moves roads, so it runs the gameplay checks.
 
 **Gameplay lane:**
-1. **AP1**, the bot walks like a person. It gets a walk map instead of the van's road map, then the sim's travel times are measured from real routes, so the hours estimate is honest. Expect Act 3 to go past its 8-hour limit: it is 7.5 real hours today.
-2. **TIME1** and **TIME2**, the day runs on the timesheet (D63). Work points already keep each step's minutes, so the clock can follow them.
+1. **TIME1**, the day runs on the timesheet (D63). Its first step is new: copy `travel.json`'s measured travel (walks 1.00, drives 1.06) up to the applied factors. On today's clock that puts Act 3 at 8.2 h against its 8 (owner question Q10), so TIME1's re-measure must bring it under on purpose.
+2. **TIME2**, the same in the world.
 3. **IW1**, screens under the crosshair and paper in your hands. Its hold "ring round the crosshair" is now only for the Yard, the ferry, the ladder and jobs at a door.
 4. The **owner's playtest**.
 5. **HO2**, verbs you can feel.
 
 **Recent work, newest first** (details in `docs/archive/SESSION_LOG.md` and `docs/archive/BUILD_PLAN_DONE.md`):
+- **2026-11-29, AP1, the bot walks like a person:** a walk map (`World/WalkMap.cs`) asks the world where a body can stand, so the bot goes out of doors, between houses and into the data centre with no hand-written routes (`DataCentre.Route` is gone). The first hour and every Halden room: 0 assists. Pictures: `docs/img/walkmap-*.jpg`, `--shots=walkmap`. `--measure-travel` measured real trips: walks 1.00, drives 1.06 (in `travel.json`, not applied yet). Script player hours to Act 6: today 26.4 (0.8 / 4.6 / 3.9 / 7.5 / 4.9 / 4.7); with the measured travel 29.1 (0.8 / 4.0 / 4.6 / **8.2** / 6.0 / 5.5).
 - **2026-11-29, clean-up B:** CU3, model previews are JPEG (800 px; sheets 1600 px): `docs/img` 127 → 14 MB, and rebuilds stop adding megabytes to git. CU4, the smoke test, the screenshots, `--autoplay` and `--from` moved to `game/scripts/Dev/` (still parts of `GameRoot`; `docs/SYSTEMS.md` → "Developer tools"). `GameRoot.cs` is 1,111 lines, down from 1,657. Pure moves: the `--smoke` log is identical. CU4 went into both lanes, so MK1 adds `--shots=press` to the moved `Dev/Shots.cs`, not the old place.
 - **2026-11-29, clean-up A:**
   - `tools/check.sh` replaces three commands, and the manual CI check runs again;

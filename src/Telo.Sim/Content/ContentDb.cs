@@ -19,6 +19,8 @@ public sealed class ContentDb
     public IReadOnlyDictionary<string, AssemblyDef> Assemblies { get; }
     /// <summary>Things you build that open the next part of the game, in the order they come (projects.json).</summary>
     public IReadOnlyList<ProjectDef> Projects { get; }
+    /// <summary>Real routes against the crow's (travel.json, AP1): what every trip's metres are multiplied by.</summary>
+    public TravelDef Travel { get; }
 
     public static readonly JsonSerializerOptions Json = new()
     {
@@ -33,8 +35,9 @@ public sealed class ContentDb
     public ContentDb(IEnumerable<ActDef> acts, IEnumerable<AnnouncementDef> announcements,
         IEnumerable<AlmanacEntryDef> almanac, IEnumerable<WorkKindDef> work, IEnumerable<PremiseDef> premises,
         IEnumerable<LotDef>? lots = null, IEnumerable<ProductDef>? products = null, IEnumerable<ChapterDef>? plot = null, IEnumerable<AssemblyDef>? assemblies = null,
-        IEnumerable<ProjectDef>? projects = null)
+        IEnumerable<ProjectDef>? projects = null, TravelDef? travel = null)
     {
+        Travel = travel ?? new TravelDef();
         Projects = (projects ?? Array.Empty<ProjectDef>()).ToList();
         Acts = acts.OrderBy(a => a.Index).ToList();
         Announcements = announcements.ToDictionary(a => a.Id);
@@ -57,11 +60,13 @@ public sealed class ContentDb
                 ? JsonSerializer.Deserialize<List<T>>(text, Json) ?? new()
                 : throw new InvalidDataException($"Missing content file {name}.json");
 
+        // travel.json is one object, not a list; missing (or an empty list, as in the content tests) means no measured factors yet
+        var travel = files.TryGetValue("travel.json", out var tj) && tj.TrimStart().StartsWith('{') ? JsonSerializer.Deserialize<TravelDef>(tj, Json) : null;
         return new ContentDb(Load<ActDef>("acts"), Load<AnnouncementDef>("announcements"),
-            Load<AlmanacEntryDef>("almanac"), Load<WorkKindDef>("work"), Load<PremiseDef>("premises"), Load<LotDef>("lots"), Load<ProductDef>("products"), Load<ChapterDef>("plot"), Load<AssemblyDef>("assemblies"), Load<ProjectDef>("projects"));
+            Load<AlmanacEntryDef>("almanac"), Load<WorkKindDef>("work"), Load<PremiseDef>("premises"), Load<LotDef>("lots"), Load<ProductDef>("products"), Load<ChapterDef>("plot"), Load<AssemblyDef>("assemblies"), Load<ProjectDef>("projects"), travel);
     }
 
-    public static readonly string[] FileNames = { "acts.json", "announcements.json", "almanac.json", "work.json", "premises.json", "lots.json", "products.json", "plot.json", "assemblies.json", "projects.json" };
+    public static readonly string[] FileNames = { "acts.json", "announcements.json", "almanac.json", "work.json", "premises.json", "lots.json", "products.json", "plot.json", "assemblies.json", "projects.json", "travel.json" };
 
     public ProjectDef? Project(string id) => Projects.FirstOrDefault(p => p.Id == id);
 
@@ -71,6 +76,8 @@ public sealed class ContentDb
     public List<string> Validate()
     {
         var e = new List<string>();
+        if (Travel.WalkFactor < 1 || Travel.DriveFactor < 1) e.Add($"travel: a route can't be shorter than the crow flies (walk {Travel.WalkFactor}, drive {Travel.DriveFactor})");
+        if (Travel.ParkMinutes < 0) e.Add($"travel: parkMinutes {Travel.ParkMinutes} is negative");
         foreach (var a in Assemblies.Values)
         {
             if (a.Parts.Count == 0) e.Add($"assembly {a.Id}: no parts");

@@ -289,3 +289,19 @@ public sealed record ProjectDef
     public string Story { get; init; } = "";
     public string DoneText { get; init; } = "";
 }
+
+/// <summary>
+/// How much further real trips are than the crow flies (travel.json, AP1). Written by the game's <c>--measure-travel</c>, which plans
+/// a fixed sample of the script player's trips on the real world without walking them: door to door on foot inside each settlement,
+/// driveway to driveway by van between them (off-road stretches counted at the van's half speed). <see cref="Act.Places"/> multiplies
+/// every trip's land metres by these, so the time a trip costs is what a player really spends on the streets, paths and roads.
+/// </summary>
+public sealed record TravelDef
+{
+    /// <summary>Walking: route length over the crow-flies distance between the same two places.</summary>
+    public double WalkFactor { get; init; } = 1;
+    /// <summary>Driving: route length (off-road counted double) over the crow-flies distance.</summary>
+    public double DriveFactor { get; init; } = 1;
+    /// <summary>Game minutes to park, get out and get in again, added to every drive.</summary>
+    public int ParkMinutes { get; init; } = 1;
+}
