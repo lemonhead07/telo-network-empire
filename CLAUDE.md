@@ -29,6 +29,7 @@ game/                  Godot 4.7 .NET project. The presentation layer: it shows 
   scripts/UI/          HUD + in-world screens (the Board's terminal, Almanac, Notebook). TierStyle = paper/terminal/db/dashboard look
   scripts/World/       PlanetBuilder (terrain/ocean/trees), PlanetSky, TownBuilder, RoomBuilder, LowPoly (code-built models), Interactable
   scripts/Player/      SphereBody (planet gravity) → FirstPersonController, Van
+  scripts/Dev/         Developer tools, never seen by players: --smoke, --shot(s), --autoplay, --from (parts of GameRoot), the Showroom
 docs/                  Design, decisions, build plan, launch; every doc in docs/README.md
 ```
 

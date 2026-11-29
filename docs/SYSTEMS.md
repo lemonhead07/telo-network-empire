@@ -2,7 +2,7 @@
 
 *Moved here word for word from `CLAUDE.md` on 2026-11-29 (clean-up CU2), so the rules file every session loads stays short. `CLAUDE.md` holds the rules; this file says how each built system works and where its code lives. Find a system with `grep -n "<name>" docs/SYSTEMS.md` and read its section before changing it; when you change a system, update its lines here in the same commit.*
 
-**Contents:** Sim architecture cheatsheet · The planet · In the world: today's screens · Town gameplay (The town, doors and the first hour · The Board, the switchboard and the catalogue · Doing work: time, work points, installs, kit and faults · People and staff · Building: pole lines, the Yard and roads · Places: villages, far towns, the ferry, Halden and the data centre · The front door, saves and settings) · Assets and sound · Recipes (adding to the tech tree, adding a building minigame).
+**Contents:** Sim architecture cheatsheet · The planet · In the world: today's screens · Town gameplay (The town, doors and the first hour · The Board, the switchboard and the catalogue · Doing work: time, work points, installs, kit and faults · People and staff · Building: pole lines, the Yard and roads · Places: villages, far towns, the ferry, Halden and the data centre · The front door, saves and settings) · Assets and sound · Developer tools · Recipes (adding to the tech tree, adding a building minigame).
 
 ## Sim architecture cheatsheet
 
@@ -108,6 +108,16 @@ blender -b --factory-startup --python tools/models/lineup.py -- site. --out site
 godot --path game res://scenes/Showroom.tscn [-- --shot=/abs/x.png]  # every model on a lawn in the real renderer (orbit with the mouse)
 tools/soundreel.sh /abs/dir [line|foley|ambience|sw.]           # every synthesised sound to .wav + spectrograms + reel.wav (no Godot needed)
 ```
+
+## Developer tools (`game/scripts/Dev/`)
+
+Nothing here is seen by players or decides an outcome; it drives the game the way a player or the god keys would. Moved out of `GameRoot.cs` in CU4 (2026-11-29). All but the Showroom are `partial class GameRoot`, so they reach its fields directly; the command-line switches are read in `GameRoot._Ready`.
+
+- `Smoke.cs`: `--smoke` (walk, drive, install, the Board, 700 days, save and reload; prints `WORLD OK` and `SMOKE OK`), and the helpers `Frames(n)` and `QuickCustomers(n)` that other dev code uses.
+- `Shots.cs`: `--shot=/abs/x.png` (the full sweep, over 10 minutes under `xvfb-run` here) and its `--shots=people|millbrook|farland|halden|roads|settings|look|title` subsets; `_showBay` keeps the Yard's loading bay visible for pictures. Farland's, Halden's and the title's pictures stay beside their own systems (`Ferry.cs`, `Halden.cs`, `FrontDoor.cs`).
+- `LookShots.cs` (`--shots=look`), `SettingsShots.cs` (`--shots=settings`), `ProjectShots.cs` (`--shot-projects=`).
+- `Autoplay.cs`: `--autoplay`, the script player's brain (`Bot`) in the player's body; `DevStart.cs`: `--from=free|hire|poles|act2…`.
+- `Showroom.cs` (`scenes/Showroom.tscn`, every model on a lawn) and `ScreenDemo.cs` (stand-in pictures for its screens): namespace `Telo.Game.Dev`, their own scene.
 
 ## Recipes
 

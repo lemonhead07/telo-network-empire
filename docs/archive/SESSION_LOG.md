@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-11-29: clean-up session B, gameplay half (CU4; `docs/CLEANUP_PLAN.md`)
+
+- **Built:** the test harness is out of `GameRoot.cs` (1,657 → 1,111 lines). `RunSmoke`, `QuickCustomers` and `Frames` went to `game/scripts/Dev/Smoke.cs`; `TakeScreenshot`, `PeopleShots`, `MillbrookShots` and `_showBay` to `Dev/Shots.cs`; `Autoplay.cs`, `DevStart.cs`, `ProjectShots.cs`, `SettingsShots.cs` and `LookShots.cs` moved into `Dev/` with `git mv`. All are still `partial class GameRoot`. Farland's, Halden's and the title's pictures stay in `Ferry.cs`, `Halden.cs` and `FrontDoor.cs`. New `docs/SYSTEMS.md` → "Developer tools"; `CLAUDE.md`'s layout lists `scripts/Dev/`.
+- **Checked:** a script compared the old file with the three new ones: the same 1,560 non-blank lines, in the same order. The `--smoke` log is identical, line for line, to the one taken before the move. `--shots=millbrook`: the street picture is pixel-identical; the aerial differs in 392 single pixels along fences and trees (sway), nothing drawn differently. `tools/check.sh quick` is clean.
+- **Left:** CU3 (geometry lane), then MK1. After launch, splitting `GameRoot.cs`'s game logic by feature and trimming the git history (both in the `IDEAS.md` Inbox).
+
 ## 2026-11-29: clean-up session A (CU1, CU2, CU6; `docs/CLEANUP_PLAN.md`)
 
 - **Checks:** `tools/check.sh` (`quick`, the default, `docs`, `nosmoke`) prints CHECK OK or the first failure. The game build fails on any warning (three nullable warnings in the smoke test fixed). The test project's packages updated and the unused coverage collector dropped. `check.yml` now runs `tools/check.sh` (it ran `dotnet test Telo.slnx`, which the .NET 8 SDK can't read).
