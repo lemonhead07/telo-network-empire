@@ -42,7 +42,7 @@ public static class Actions
             if (place == here) continue;
             var route = Places.RouteOf(gen, c, here, place);
             bool drive = a.Holding == Tools.None && a.VanAt == here && Places.Metres(gen, route) > Places.DriveOverM;
-            int min = Places.Minutes(route, drive, a.Vehicle);
+            int min = Places.Minutes(c, route, drive, a.Vehicle);
             // across the water: by the ferry, van and all (EA3b), when it's running
             var by = route.By;
             list.Add(new($"go:{place}", $"{(drive ? "Drive" : "Walk")} to {Name(c, place)}{(by is null ? "" : ", by the ferry")}", min,

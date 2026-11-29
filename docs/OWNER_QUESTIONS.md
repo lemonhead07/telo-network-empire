@@ -15,6 +15,7 @@
 | Q7 | **A clip from every visible session** (D55, proposed): a 20–30 second clip and a two-line caption once MK2 exists. | `LAUNCH.md`, D55 | Not done until you say yes, because it adds time to every session. | MK2 is done |
 | Q8 | **Nez and the spine** (D29 proposed, D34 provisional): actions anyone can perform, Nez as the opponent, §9's recommendations. | `NEZ_AND_THE_SPINE.md` | Carry on as built since 2026-11-15. | Already in use: say if you want it changed |
 | Q9 | **Delete old branches?** 22 are fully merged into `master` and 4 hold old work; the list is in the clean-up session's note. | `CLEANUP_PLAN.md` CU5 | Claude lists them; you press delete on GitHub, or say "delete them". | Whenever suits you |
+| Q10 | **Act 3 with real travel: 8.2 hours against its 8-hour limit.** AP1 measured real trips: walks are as short as the sim thought, drives 6% longer. With that, the whole run is 29.1 h (in your 20–30) but Act 3 is 8.2 h. It isn't walking that makes Act 3 long: its project chain and money set its pace, and three simple trims didn't move it. Trim Act 3, or let an act run to 8.5 h? | AP1 (2026-11-29) | Measured but not applied yet. TIME1 (next) applies it and trims Act 3 on purpose; the limit stays 8 h. | TIME1 is done |
 
 ## Answered
 

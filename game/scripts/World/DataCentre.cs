@@ -299,52 +299,6 @@ public partial class DataCentre : Node3D
         return Room.Outside;
     }
 
-    /// <summary>Waypoints (global) through the doorways from one point to another (empty when they're in the same room).</summary>
-    public List<Vector3> Route(Vector3 from, Vector3 to)
-    {
-        var path = new List<Vector3>();
-        Room a = RoomAt(from), b = RoomAt(to);
-        if (a == b) return path;
-        // breadth first over the rooms
-        var prev = new Dictionary<Room, (Room From, int Door)> { [a] = (a, -1) };
-        var queue = new Queue<Room>(); queue.Enqueue(a);
-        while (queue.Count > 0 && !prev.ContainsKey(b))
-        {
-            var r = queue.Dequeue();
-            for (int i = 0; i < Doors.Length; i++)
-            {
-                var d = Doors[i];
-                var next = d.A == r ? d.B : d.B == r ? d.A : (Room?)null;
-                if (next is { } n && !prev.ContainsKey(n)) { prev[n] = (r, i); queue.Enqueue(n); }
-            }
-        }
-        if (!prev.ContainsKey(b)) return path;
-        var doors = new List<(int Door, Room From)>();
-        for (var r = b; r != a; r = prev[r].From) doors.Add((prev[r].Door, prev[r].From));
-        doors.Reverse();
-        foreach (var (i, fromRoom) in doors)
-        {
-            var d = Doors[i];
-            var c = new Vector3(d.At.X, 0.2f, d.At.Y);
-            var across = d.CrossZ ? new Vector3(0, 0, 1) : new Vector3(1, 0, 0);
-            // which side the room we're leaving is on
-            var probe = c - across * 1.2f;
-            bool fromIsMinus = fromRoom == Room.Outside ? !InsideXZ(probe) : RoomOf(probe) == fromRoom;
-            var step = fromIsMinus ? across : -across;
-            path.Add(ToGlobal(c - step * 1.1f));
-            path.Add(ToGlobal(c + step * 1.1f));
-        }
-        return path;
-    }
-
-    /// <summary>On the building's plot (with its car park), once the hall stands.</summary>
-    public bool Near(Vector3 global)
-    {
-        if (!_hall.Visible) return false;
-        var p = ToLocal(global);
-        return Mathf.Abs(p.X) < 28f && Mathf.Abs(p.Z) < 26f && p.Y < Roof + 3f;
-    }
-
     /// <summary>Inside the hall's outer walls and under its roof, once it stands.</summary>
     public bool Inside(Vector3 global) { if (!_hall.Visible) return false; var p = ToLocal(global); return InsideXZ(p) && p.Y < Roof - 0.3f; }
 

@@ -62,7 +62,7 @@ public class FarlandTests
         Assert.Contains("ferry", go.Label);
         var route = Places.RouteOf(gen, sim.Content, Places.Room, door);
         Assert.NotNull(route.By);
-        Assert.Equal(Places.DriveMinutes(route.LandM) + Vehicles.All["ferry"].FixedMinutes, go.Minutes);
+        Assert.Equal(Places.DriveMinutes(sim.Content, route.LandM) + Vehicles.All["ferry"].FixedMinutes, go.Minutes);
         int before = s.Minute;
         Assert.True(Actions.Perform(sim, me, gen, go.Id));
         Assert.Equal(go.Minutes, s.Minute - before);   // the crossing is lived time, like the drive either side of it

@@ -44,21 +44,46 @@ public partial class GameRoot
         _sample = args.FirstOrDefault(a => a.StartsWith("--autoplay-sample=")) is { } smp && int.TryParse(smp.Split('=')[1], out int x) ? Math.Max(1, x) : 1;
         await Frames(40);
         await Snap("start", force: true);
-        // --autoplay-goto=<place> (development): make the one trip, the way the body makes every trip, and say where it ended up
-        // (e.g. --from=act4 --autoplay-goto=lot-fl-n1: down to the jetty, over on the ferry, up to the pub's door)
+        // --autoplay-goto=<place>[,<place>...] (development): make the trips, the way the body makes every trip, and say where each
+        // ended up (e.g. --from=act4 --autoplay-goto=lot-fl-n1: down to the jetty, over on the ferry, up to the pub's door).
+        // in:<lot> walks into that house (its door opened, as for a job) and stands in the front room.
         if (args.FirstOrDefault(a => a.StartsWith("--autoplay-goto=")) is { } trip)
         {
-            string dest = trip["--autoplay-goto=".Length..];
-            int startMin = Sim.State.Day * 1440 + Sim.State.Minute;
             await Physics(30);   // the roads and jetties are built once physics is up
-            await GoTo(dest);
-            await Snap("arrived", force: true);
-            float off = (BodyPos() - WorldOf(dest)).Length(), van = (_van.GlobalPosition - BodyPos()).Length();
-            bool ok = off < 6 && _planet.LandOf(PlanetBuilder.ToSim(BodyPos())) == Places.LandOf(_planet, Sim.Content, dest);
-            GD.Print($"AUTOPLAY GOTO {(ok ? "OK" : "FAIL")}: {dest} {off:0.0} m from the door, van {van:0} m away, {Sim.State.Day * 1440 + Sim.State.Minute - startMin} game minutes, assists={_assists}");
+            bool all = true;
+            foreach (string dest in trip["--autoplay-goto=".Length..].Split(','))
+            {
+                int startMin = Sim.State.Day * 1440 + Sim.State.Minute, assistsBefore = _assists;
+                ulong t0 = Time.GetTicksMsec();
+                bool ok;
+                float off;
+                if (dest.StartsWith("in:") && _town.Lots.FirstOrDefault(v => v.Lot.Id == dest[3..]) is { Install: not null } house)
+                {
+                    _devDoorsOpen.Add(house.Lot.Id);   // as if a job were on there, so the door stays open while the body walks in
+                    OpenDoor(house, true);
+                    await Physics(4);   // the door's shape is switched off at the next physics step
+                    var inside = house.Body.ToGlobal(new Vector3(0, TownBuilder.HouseFloor + 0.1f, 0.5f));
+                    await WalkTo(inside, 0.8f);
+                    off = (BodyPos() - inside).Length();
+                    ok = off < 1.5f && Indoors(house, BodyPos(), 0);
+                }
+                else
+                {
+                    await GoTo(dest);
+                    if ((BodyPos() - WorldOf(dest)).Length() > 2.5f) await WalkTo(WorldOf(dest), 1.0f);   // parked: on foot to the door
+                    off = (BodyPos() - WorldOf(dest)).Length();
+                    ok = off < 6 && _planet.LandOf(PlanetBuilder.ToSim(BodyPos())) == Places.LandOf(_planet, Sim.Content, dest);
+                }
+                ok &= _assists == assistsBefore;
+                all &= ok;
+                await Snap("arrived", force: true);
+                float van = (_van.GlobalPosition - BodyPos()).Length();
+                GD.Print($"AUTOPLAY GOTO {(ok ? "OK" : "FAIL")}: {dest} {off:0.0} m from the door, van {van:0} m away, {Sim.State.Day * 1440 + Sim.State.Minute - startMin} game minutes, {(Time.GetTicksMsec() - t0) / 1000.0:0.0} s, assists={_assists - assistsBefore}");
+            }
+            if (_walkMap is not null) GD.Print($"WALKMAP queries={_walkMap.Queries}");
             if (_autoDir is not null) Godot.FileAccess.Open($"{_autoDir}/autoplay.txt", Godot.FileAccess.ModeFlags.Write)?.StoreString(string.Join("\n", _autoLog));
             Engine.TimeScale = 1;
-            GetTree().Quit(ok ? 0 : 1);
+            GetTree().Quit(all ? 0 : 1);
             return;
         }
 
@@ -429,43 +454,103 @@ public partial class GameRoot
 
     private Vector3 BodyPos() => _van.Driven ? _van.GlobalPosition : _player.GlobalPosition;
 
-    /// <summary>Walk there, using doors: out of the room or a house by its door, and in the same way.</summary>
+    /// <summary>
+    /// Walk there the way a person would (AP1): over the walk map, which asks the world where a body can stand, so it goes out
+    /// of doors, between houses, across a field or round the back of the Yard without being told how. A long way (town to
+    /// village) keeps to the road in the middle and uses the walk map at each end.
+    /// </summary>
     private async Task WalkTo(Vector3 target, float within)
     {
         if (_van.Driven) { ExitVan(); await Physics(20); }
-        var route = new List<Vector3>();
-        var room = _town.Hq;
-        bool InRoom(Vector3 p) { var l = room.ToLocal(p); return Mathf.Abs(l.X) < RoomBuilder.W / 2 && Mathf.Abs(l.Z) < RoomBuilder.D / 2 && l.Y < 3; }
-        LotView? HouseOf(Vector3 p) => _town.Lots.FirstOrDefault(v => v.Install is not null && Indoors(v, p, 0));
         var from = _player.GlobalPosition;
-        if (InRoom(from) && !InRoom(target))
-            route.AddRange(new[] { room.ToGlobal(new Vector3(RoomBuilder.DoorX, 0.2f, RoomBuilder.D / 2 - 0.8f)), room.ToGlobal(new Vector3(RoomBuilder.DoorX, 0.2f, RoomBuilder.D / 2 + 1.6f)) });
-        if (HouseOf(from) is { } hf && HouseOf(target) != hf)
-            route.AddRange(new[] { hf.Body.ToGlobal(new Vector3(0, TownBuilder.HouseFloor + 0.1f, 2.4f)), hf.Body.ToGlobal(new Vector3(0, 0.2f, 5.0f)) });
-        if (HouseOf(target) is { } ht && HouseOf(from) != ht)
-            route.AddRange(new[] { ht.Body.ToGlobal(new Vector3(0, 0.2f, 5.0f)), ht.Body.ToGlobal(new Vector3(0, TownBuilder.HouseFloor + 0.1f, 2.4f)) });
-        if (InRoom(target) && !InRoom(from))
-            route.AddRange(new[] { room.ToGlobal(new Vector3(RoomBuilder.DoorX, 0.2f, RoomBuilder.D / 2 + 1.6f)), room.ToGlobal(new Vector3(RoomBuilder.DoorX, 0.2f, RoomBuilder.D / 2 - 0.8f)) });
-        if (_dc is not null) route.AddRange(_dc.Route(from, target));   // the data centre's rooms, door to door
-        route.Add(target);
-        foreach (var p in route)
+        if (from.DistanceTo(target) > 300)
         {
-            // outdoors, with a house in the way (Church Lane backs on to Main Street): round by the street, not through the wall
-            var start = _player.GlobalPosition;
-            // (not at the data centre: the flats are empty, and DataCentre.Route already goes door to door)
-            if ((p - start).Length() > 6 && !InRoom(start) && HouseOf(start) is null && !InRoom(p) && HouseOf(p) is null && _dc?.Near(start) != true && _dc?.Near(p) != true)
+            _roadNet ??= new RoadNet(_planet, _town, GetWorld3D().DirectSpaceState, new Godot.Collections.Array<Rid> { _van.GetRid(), _player.GetRid() });
+            var road = _roadNet.Route(from, target);
+            // onto the road, along it, and off it again near the end (its last point is the target itself)
+            if (road.Count >= 3)
             {
-                _roadNet ??= new RoadNet(_planet, _town, GetWorld3D().DirectSpaceState, new Godot.Collections.Array<Rid> { _van.GetRid(), _player.GetRid() });
-                if (!_roadNet.Clear(start, p))
-                    foreach (var q in _roadNet.Route(start, p).SkipLast(1)) await WalkStraight(q, 1.5f);
+                await WalkOnMap(road[0], 1.5f);
+                foreach (var q in road.Skip(1).SkipLast(2)) if (!await WalkStraight(q, 1.5f)) await WalkOnMap(q, 1.5f);
             }
-            await WalkStraight(p, p == target ? within : 0.45f);
         }
+        await WalkOnMap(target, within);
     }
 
-    private async Task WalkStraight(Vector3 target, float within)
+    private WalkMap? _walkMap;
+    /// <summary>Houses whose doors the developer tools hold open (no job needed): see <c>SyncHouses</c>.</summary>
+    private readonly HashSet<string> _devDoorsOpen = new();
+    private string _walkWorld = "";
+
+    /// <summary>
+    /// Walk over the walk map to within <paramref name="within"/> of the target. Stopped by something (a person, Jory, the van):
+    /// the square ahead is marked blocked for a while and it plans again from where it stands. Only after three failed plans is
+    /// the body lifted to the target, counted as an assist.
+    /// </summary>
+    private async Task WalkOnMap(Vector3 target, float within)
     {
-        float stuckClock = 0, best = float.MaxValue, total = 0; int tries = 0;
+        _walkMap ??= new WalkMap(GetWorld3D().DirectSpaceState, new Godot.Collections.Array<Rid> { _van.GetRid(), _player.GetRid() }, _player.SeaRadius);
+        // the world changes (a door opens, a stage goes up, the ferry lands): forget what it knew
+        string world = $"{string.Join(",", _town.Lots.Where(v => v.DoorOpen).Select(v => v.Lot.Id))}|{Sim.State.ProjectsDone.Count}|{Sim.State.Projects.Values.Sum(p => p.Step)}|{Sim.State.ActIndex}|{_planet.LandOf(PlanetBuilder.ToSim(_player.GlobalPosition))}";
+        if (world != _walkWorld) { await Physics(2); _walkMap.Forget(); _walkWorld = world; }   // a door's collision switches at the next physics step
+        for (int plan = 0; plan < 4; plan++)
+        {
+            if (_van.GlobalPosition.DistanceTo(target) > 4f) BlockVan();   // not when the van is where it's going (kit in, kit out)
+            var route = _walkMap.Route(_player.GlobalPosition, target, within);
+            if (route is null) { _walkMap.Forget(); route = _walkMap.Route(_player.GlobalPosition, target, within); }   // stale memory? once more, fresh
+            if (route is null)
+            {
+                Note($"   (no way on foot to {target.DistanceTo(_player.GlobalPosition):0} m away; straight at it)");
+                if (await WalkStraight(target, within)) return;
+                break;
+            }
+            bool stuck = false;
+            var tight = _walkMap.LastTight.ToList();
+            if (OS.GetCmdlineUserArgs().Contains("--walkmap-debug"))
+            {
+                Note($"   route: {string.Join(" > ", route.Select((p, i) => Where(p) + (tight.ElementAtOrDefault(i) ? "*" : "")))}");
+                if (_town.Hq.ToLocal(_player.GlobalPosition).Length() < 6)
+                    for (float x = -2.5f; x <= 2.0f; x += 0.25f)
+                        Note($"   wall x={x:0.00}: {_walkMap.Explain(_town.Hq.ToGlobal(new Vector3(x, 0.3f, 2.1f)), _player.GlobalPosition.Length())}");
+            }
+            for (int i = 0; i < route.Count && !stuck; i++) stuck = !await WalkStraight(route[i], tight.ElementAtOrDefault(i) ? 0.2f : 0.45f);
+            if (!stuck && await WalkStraight(target, within)) return;
+            // something in the way: mark the square ahead and plan again from here
+            var up = _player.Up;
+            var ahead = _player.Forward - up * _player.Forward.Dot(up);
+            _walkMap.Block(_player.GlobalPosition + ahead.Normalized() * 0.7f);
+            Note($"   (stopped by something at {Where(_player.GlobalPosition)}, heading for {Where(target)}; planning again, {plan + 1})");
+        }
+        var u = target.Normalized();
+        var d = target - _player.GlobalPosition;
+        _player.PlaceAt(target + u * 0.3f, d - u * d.Dot(u));
+        _assists++; Note($"   (assist: stepped past an obstacle near {Where(target)})");
+        await Physics(2);
+    }
+
+    /// <summary>A position for the log: in your room's frame when near it, else in metres from the town's centre.</summary>
+    private string Where(Vector3 p)
+    {
+        var l = _town.Hq.ToLocal(p);
+        return l.Length() < 30 ? $"room ({l.X:0.0}, {l.Y:0.0}, {l.Z:0.0})" : $"({p.X:0}, {p.Y:0}, {p.Z:0})";
+    }
+
+    /// <summary>The van moves, so it isn't remembered: where it stands now is kept clear of, for the next few seconds' plans.</summary>
+    private void BlockVan()
+    {
+        if (_walkMap is null || _van.Driven || _van.GlobalPosition.DistanceTo(_player.GlobalPosition) > 400) return;
+        foreach (var (x, z) in VanFootprint) _walkMap.Block(_van.ToGlobal(new Vector3(x, 0, z)), 6f);
+    }
+
+    /// <summary>Points over the van's footprint, its body and a body's width round it (the van is a 1.05 m sphere to walk into).</summary>
+    private static readonly (float, float)[] VanFootprint =
+        (from x in new[] { -1.2f, -0.6f, 0f, 0.6f, 1.2f } from z in new[] { -2.4f, -1.8f, -1.2f, -0.6f, 0f, 0.6f, 1.2f, 1.8f, 2.4f } select (x, z)).ToArray();
+
+    /// <summary>Walk straight at the target. False when the body stops getting closer (something in the way) or takes too long.</summary>
+    private async Task<bool> WalkStraight(Vector3 target, float within)
+    {
+        float stuckClock = 0, best = float.MaxValue, total = 0;
+        bool ok = true;
         while (true)
         {
             var up = _player.Up;
@@ -475,28 +560,22 @@ public partial class GameRoot
             if (dist < within) break;
             float dt = (float)GetPhysicsProcessDeltaTime();
             _player.FaceTowards(flat, 5f * dt);
-            Input.ActionPress("move_forward", Mathf.Clamp(dist / 1.5f, 0.35f, 1f));
+            // slow down to turn, as a person does in a doorway, so the body doesn't swing wide into the frame
+            float facing = _player.Forward.Dot(flat / dist);
+            Input.ActionPress("move_forward", Mathf.Clamp(dist / 1.5f, 0.35f, 1f) * Mathf.Clamp(facing, 0.15f, 1f));
             await Physics(1);
             total += dt; stuckClock += dt;
             if (total > 1.5f && Time.GetTicksMsec() - _lastShot > 9000 / Engine.TimeScale) await Snap("walk", force: true);
             if (stuckClock > 1.4f)
             {
-                if (dist > best - 0.3f)
-                {
-                    tries++;
-                    // round the obstacle: a sidestep, then on; after a few goes, step past it (counted)
-                    Input.ActionRelease("move_forward");
-                    Input.ActionPress(tries % 2 == 1 ? "move_right" : "move_left");
-                    await Physics(30);
-                    Input.ActionRelease("move_right"); Input.ActionRelease("move_left");
-                    if (tries >= 4) { _player.PlaceAt(target + up * 0.3f, flat); _assists++; _autoLog.Add("   (assist: stepped past an obstacle)"); break; }
-                }
+                if (dist > best - 0.3f) { ok = false; break; }
                 best = Mathf.Min(best, dist); stuckClock = 0;
             }
-            if (total > 120) { _player.PlaceAt(target + up * 0.3f, flat); _assists++; break; }
+            if (total > 120) { ok = false; break; }
         }
         Input.ActionRelease("move_forward");
         await Physics(2);
+        return ok;
     }
 
     private async Task Drive(Vector3 target)
@@ -520,6 +599,7 @@ public partial class GameRoot
         }
         // keep to the roads: along Main Street, in at the driveway, out along the road; never across lawns and through houses
         _roadNet ??= new RoadNet(_planet, _town, GetWorld3D().DirectSpaceState, new Godot.Collections.Array<Rid> { _van.GetRid(), _player.GetRid() });
+        var start = _van.GlobalPosition;
         var route = _roadNet.Route(_van.GlobalPosition, target);
         float length = 0; var at = _van.GlobalPosition;
         foreach (var p in route) { length += at.DistanceTo(p); at = p; }
@@ -605,7 +685,9 @@ public partial class GameRoot
             }
         }
         foreach (var a in new[] { "move_forward", "move_back", "move_left", "move_right" }) Input.ActionRelease(a);
-        if (t >= limit) { _van.PlaceAt(target, _van.Forward); _assists++; _autoLog.Add($"   (assist: van placed at the destination; stuck at route point {i + 1} of {route.Count}{(reversing ? ", reversing" : "")})"); }
+        if (OS.GetCmdlineUserArgs().Contains("--walkmap-debug") && t < limit)
+            Note($"   (drove {length:0} m in {t:0.0} s; --measure-travel's replay of the same route says {DriveSeconds(new List<Vector3> { start }.Concat(route).ToList()):0.0} s)");
+        if (t >= limit) { _van.PlaceAt(target, _van.Forward); _assists++; Note($"   (assist: van placed at the destination; stuck at route point {i + 1} of {route.Count}{(reversing ? ", reversing" : "")})"); }
         for (int k = 0; k < 60 && Mathf.Abs(_van.Speed) > 0.3f; k++) await Physics(1); // let it roll to a stop
         await Seconds(0.5f);
         ExitVan();
