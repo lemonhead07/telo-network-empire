@@ -1,0 +1,328 @@
+using System.Text.Json.Nodes;
+using Godot;
+using Telo.Game.Audio;
+using Telo.Game.World;
+using Telo.Sim.Act;
+
+namespace Telo.Game;
+
+/// <summary>
+/// --clip=&lt;id&gt; (MK2): plays one clip from tools/press/clips.json the way the player sees it, then quits. Record it with
+/// tools/press/make_clip.sh, which runs Godot's Movie Maker at a fixed 30 fps (frames are rendered one at a time, so the cloud's
+/// slow software renderer still gives smooth video) and turns the result into an mp4.
+/// A clip is a start (its act through --from, its hour) and steps, each a JSON object:
+///   {"walk": place, "look": place?, "speed": m/s?, "gaze": 0..1?}  on foot along the walk map, looking where it goes (or at "look")
+///   {"turn": place, "seconds": s}                                    stand and turn to look at it
+///   {"wait": s}                                                       stand there
+///   {"cut": place, "face": place}                                    start somewhere else (a new shot)
+///   {"drive": place}                                                  into the van, the game's own driving view, out again
+///   {"fly": place, "height": m, "seconds": s}                         the player's fly mode (F), up and over towards it
+///   {"hour": h}                                                       the light at that hour (the clock is held still)
+/// Places: a lot id, proj:&lt;project&gt;, room, switchboard, rack, board, van, vanside, door:&lt;lot&gt;, in:&lt;lot&gt; (the front room, door
+/// opened), hero:&lt;project&gt;[:lift] (the site itself), site:&lt;site&gt;:&lt;east&gt;:&lt;south&gt;[:lift], dc:&lt;x&gt;:&lt;y&gt;:&lt;z&gt; (the data centre's
+/// own frame), quay:&lt;land&gt;[:boat | :x:y:z] (a ferry jetty). The eye is the player's: 1.62 m up, the player's field of view, a footstep every stride.
+/// </summary>
+public partial class GameRoot
+{
+    private Camera3D _clipCam = null!;
+    private Vector3 _clipFeet, _clipLook;
+    private float _clipBob, _clipStride, _clipHeight;
+    private Label? _clipTitle;
+    private List<Label3D> _captions = new();
+
+    private const float Eye = 1.62f;
+
+    private async Task PlayClip(string id)
+    {
+        string file = ProjectSettings.GlobalizePath("res://../tools/press/clips.json");
+        var clip = JsonNode.Parse(System.IO.File.ReadAllText(file))!.AsArray().FirstOrDefault(c => (string?)c!["id"] == id)?.AsObject();
+        if (clip is null) { GD.PrintErr($"--clip={id}: no such clip in {file}"); GetTree().Quit(1); return; }
+        // the age it shows: the world you'd have built by then (DevStart.cs), unless --from was given on the command line
+        if ((string?)clip["from"] is { Length: > 0 } from && !OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--from="))) StartFrom(from);
+        Input.MouseMode = Input.MouseModeEnum.Visible;   // stray mouse motion must not turn the player
+        _hud.Visible = false;
+        await Physics(30);   // roads, jetties, every building's collision
+        _walkMap ??= new WalkMap(GetWorld3D().DirectSpaceState, new Godot.Collections.Array<Rid> { _van.GetRid(), _player.GetRid() }, _player.SeaRadius);
+        _holdClock = true;
+        if (clip["hour"] is { } h) At((float)h);
+        _clipCam = new Camera3D { Fov = 72, Near = 0.08f, Far = 60000 };
+        AddChild(_clipCam);
+        _clipCam.Current = true;
+        _player.SetActive(false);
+        _clipFeet = Ground(_player.GlobalPosition, _player.GlobalPosition.Length());
+        _clipHeight = _clipFeet.Length();
+        _clipLook = _player.Forward;
+        FindCaptions();
+        // the floating captions (project names, the ▼ and ! over a place, a walker's name) are leaving the game (D51, IW3): clips
+        // show the world without them. Signboards and nameplates are things in the world, and stay. The game shows some of them
+        // again in its own frame update, so they are put away just before each frame is drawn.
+        RenderingServer.FramePreDraw += () => { foreach (var c in _captions) if (IsInstanceValid(c)) c.Visible = false; };
+        PlaceEye();
+        await Frames(20);   // let the lights, shadows and the world settle before the first frame that counts
+        GD.Print($"CLIP START frame={Engine.GetFramesDrawn()}");
+        if ((string?)clip["title"] is { Length: > 0 } title) ShowTitle(title);
+
+        foreach (var node in clip["steps"]!.AsArray())
+        {
+            var step = node!.AsObject();
+            string? Str(string k) => (string?)step[k];
+            float Num(string k, float or) => step[k] is { } v ? (float)v : or;
+            if (Str("walk") is { } w) await ClipWalk(ClipPlace(w), Str("look") is { } lk ? ClipPlace(lk) : null, Num("speed", 1.6f), Num("gaze", 0.55f));
+            else if (Str("turn") is { } t) await ClipTurn(ClipPlace(t), Num("seconds", 2.5f));
+            else if (step["wait"] is { } wt) await ClipTurn(null, (float)wt);
+            else if (Str("cut") is { } c) ClipCut(ClipPlace(c), Str("face") is { } f ? ClipPlace(f) : null);
+            else if (Str("drive") is { } d) await ClipDrive(d);
+            else if (Str("fly") is { } fl) await ClipFly(ClipPlace(fl), Num("height", 120), Num("seconds", 12));
+            else if (step["hour"] is { } hr) { At((float)hr); await Frames(2); }
+        }
+        await ClipTurn(null, 0.6f);
+        GD.Print($"CLIP END frame={Engine.GetFramesDrawn()}");
+        GetTree().Quit();
+    }
+
+    // ---- the eye ----------------------------------------------------------------------------------------------------
+
+    /// <summary>Put the camera at the eye over <see cref="_clipFeet"/>, looking along <see cref="_clipLook"/>; the body goes with it.</summary>
+    private void PlaceEye()
+    {
+        var up = _clipFeet.Normalized();
+        var eye = _clipFeet + up * (Eye + _clipBob);
+        var look = _clipLook;
+        // never straight up or down (LookAt would fail, and nobody looks that way)
+        float pitch = Mathf.Asin(Mathf.Clamp(look.Dot(up), -0.85f, 0.85f));
+        var flat = look - up * look.Dot(up);
+        if (flat.LengthSquared() < 1e-6f) flat = up.Cross(Vector3.Right);
+        look = flat.Normalized() * Mathf.Cos(pitch) + up * Mathf.Sin(pitch);
+        _clipCam.LookAtFromPosition(eye, eye + look, up);
+        _player.GlobalPosition = _clipFeet;   // hearing, doors and the houses follow where you are
+    }
+
+    private void FindCaptions() => _captions = GetTree().Root.FindChildren("*", "Label3D", true, false).OfType<Label3D>()
+        .Where(l => l.Billboard != BaseMaterial3D.BillboardModeEnum.Disabled).ToList();
+
+    /// <summary>Turn the eye a little towards <paramref name="want"/> (a direction), as a person's head does: quickly at first, then settling.</summary>
+    private void TurnEye(Vector3 want, float rate, float dt)
+    {
+        if (want.LengthSquared() < 1e-6f) return;
+        _clipLook = _clipLook.Normalized().Slerp(want.Normalized(), 1 - Mathf.Exp(-rate * dt)).Normalized();
+    }
+
+    /// <summary>The ground under a point, looking down from a little above the height the feet were at (indoors: the floor, not the roof).</summary>
+    private Vector3 Ground(Vector3 p, float feetH)
+    {
+        var up = p.Normalized();
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(up * (feetH + 1.1f), up * (feetH - 4f), 1,
+            new Godot.Collections.Array<Rid> { _van.GetRid(), _player.GetRid() }));
+        return hit.Count > 0 ? hit["position"].AsVector3() : up * feetH;
+    }
+
+    private float Dt => (float)GetProcessDeltaTime();
+
+    // ---- steps --------------------------------------------------------------------------------------------------------
+
+    private async Task ClipWalk(Vector3 target, Vector3? look, float speed, float gaze)
+    {
+        var route = _walkMap!.Route(_clipFeet, target, 0.9f);
+        if (route is null) GD.Print($"CLIP no way on foot to {target}; straight there");
+        var path = Rounded(new List<Vector3> { _clipFeet }.Concat(route ?? new List<Vector3> { target }).ToList(), 1.2f);
+        float len = 0; for (int i = 1; i < path.Count; i++) len += path[i - 1].DistanceTo(path[i]);
+        float s = 0, v = 0, phase = 0;
+        while (s < len - 0.02f)
+        {
+            float dt = Dt;
+            float want = Mathf.Min(speed, Mathf.Sqrt(2 * 1.2f * (len - s)) + 0.1f);
+            v = Mathf.MoveToward(v, want, 1.8f * dt);
+            s = Mathf.Min(len, s + v * dt);
+            var p = Along(path, s);
+            var ahead = Along(path, s + 3.5f);
+            // the feet follow the real ground (steps, ramps, hills), smoothed so the eye doesn't jolt
+            var g = Ground(p, _clipHeight);
+            _clipHeight = Mathf.Lerp(_clipHeight, g.Length(), 1 - Mathf.Exp(-10 * dt));
+            _clipFeet = g.Normalized() * _clipHeight;
+            var up = _clipFeet.Normalized();
+            var travel = ahead - p; travel -= up * travel.Dot(up);
+            var lookDir = travel.LengthSquared() > 0.01f ? travel.Normalized() - up * 0.035f : _clipLook;
+            if (look is { } at)
+            {
+                var toward = (at - (_clipFeet + up * Eye)).Normalized();
+                lookDir = lookDir.Normalized().Slerp(toward, Mathf.Clamp(gaze, 0, 1));
+            }
+            TurnEye(lookDir, 2.6f, dt);
+            // a stride every 0.75 m: the eye dips a little and a footstep sounds
+            phase += v * dt / 0.75f * Mathf.Pi;
+            _clipBob = -0.022f * Mathf.Abs(Mathf.Sin(phase)) * Mathf.Clamp(v / 1.2f, 0, 1);
+            _clipStride += v * dt;
+            if (_clipStride > 0.75f) { _clipStride = 0; Sfx.Play(GroundSound(_clipFeet), _clipFeet, db: -8, pitch: phase % 2 < 1 ? 0.97f : 1.03f); }
+            PlaceEye();
+            await Frames(1);
+        }
+        _clipBob = 0;
+    }
+
+    private async Task ClipTurn(Vector3? at, float seconds)
+    {
+        for (float t = 0; t < seconds; t += Dt)
+        {
+            var up = _clipFeet.Normalized();
+            if (at is { } a) TurnEye(a - (_clipFeet + up * Eye), 2.0f, Dt);
+            PlaceEye();
+            await Frames(1);
+        }
+    }
+
+    private void ClipCut(Vector3 at, Vector3? face)
+    {
+        _clipFeet = Ground(at, at.Length());
+        _clipHeight = _clipFeet.Length();
+        if (_clipHeight < _player.SeaRadius) GD.Print($"CLIP WARNING: a cut starts {_player.SeaRadius - _clipHeight:0.0} m under the sea");
+        var up = _clipFeet.Normalized();
+        if (face is { } f) _clipLook = (f - (_clipFeet + up * Eye)).Normalized();
+        FindCaptions();
+        PlaceEye();
+    }
+
+    private async Task ClipDrive(string place)
+    {
+        // round to the driver's side, in, and away: the game's own view from behind the van
+        var door = _van.GlobalPosition - _van.GlobalBasis.X * 2.2f;
+        await ClipWalk(door, _van.GlobalPosition, 1.6f, 0.8f);
+        _player.SetActive(true);
+        _player.PlaceAt(_clipFeet + _clipFeet.Normalized() * 0.2f, _van.Forward);
+        EnterVan();
+        await Seconds(0.6f);
+        await Drive(ParkOf(place) ?? ClipPlace(place));
+        await Seconds(0.5f);
+        ExitVan();
+        await Physics(15);
+        _player.SetActive(false);
+        _clipFeet = Ground(_player.GlobalPosition, _player.GlobalPosition.Length());
+        _clipHeight = _clipFeet.Length();
+        _clipLook = _van.Forward;
+        _clipCam.Current = true;
+        FindCaptions();
+        PlaceEye();
+    }
+
+    private async Task ClipFly(Vector3 toward, float height, float seconds)
+    {
+        var start = _clipFeet;
+        var up0 = start.Normalized();
+        var over = (toward - start); over -= up0 * over.Dot(up0);
+        var end = start + over * 0.6f;
+        for (float t = 0; t < seconds; t += Dt)
+        {
+            float k = t / seconds, e = k * k * (3 - 2 * k);
+            var flat = start.Lerp(end, e);
+            var up = flat.Normalized();
+            _clipFeet = up * (start.Length() + height * Mathf.Sqrt(e));
+            var dir = (toward - (_clipFeet + up * Eye)).Normalized();
+            TurnEye(dir, 1.6f, Dt);
+            PlaceEye();
+            await Frames(1);
+        }
+    }
+
+    // ---- places and paths ------------------------------------------------------------------------------------------
+
+    private Vector3 ClipPlace(string place)
+    {
+        var p = place.Split(':');
+        float F(int i, float or) => p.Length > i && float.TryParse(p[i], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float x) ? x : or;
+        LotView Lot(string lotId) => _town.Lots.First(v => v.Lot.Id == lotId);
+        switch (p[0])
+        {
+            case "room": return WorldOf(Places.Room);
+            case "switchboard": return _switch.GlobalPosition;
+            case "rack": return _rack.GlobalPosition;
+            case "board": return _terminal.GlobalPosition;
+            case "van": return _van.GlobalPosition + _van.Up * 1.2f;
+            case "vanside": return _van.GlobalPosition - _van.GlobalBasis.X * 2.4f;   // where you stand to get in
+            case "door": return Lot(p[1]).Door.GlobalPosition;
+            case "in":
+                {
+                    var lot = Lot(p[1]);
+                    _devDoorsOpen.Add(lot.Lot.Id);
+                    OpenDoor(lot, true);
+                    _walkMap?.Forget();
+                    return lot.Body.ToGlobal(new Vector3(0, TownBuilder.HouseFloor + 0.1f, 0.5f));
+                }
+            case "hero":
+                {
+                    var view = _projects[p[1]];
+                    return view.GlobalPosition + view.GlobalPosition.Normalized() * F(2, 2f);
+                }
+            case "site":
+                {
+                    var site = _planet.SiteById(p[1])!;
+                    var at = TownBuilder.Place(_planet, site, F(2, 0), F(3, 0), 0, 0).Origin;
+                    var u = at.Normalized();
+                    var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(at + u * 80, at - u * 60, 1,
+                        new Godot.Collections.Array<Rid> { _van.GetRid(), _player.GetRid() }));
+                    var g = hit.Count > 0 ? hit["position"].AsVector3() : at;
+                    return g + u * F(4, 0);
+                }
+            case "dc": return _dc!.ToGlobal(new Vector3(F(1, 0), F(2, 1.5f), F(3, 0)));
+            case "quay":
+                {
+                    // quay:<land> where you walk on (and step off), quay:<land>:boat the ferry, quay:<land>:x:y:z the jetty's own frame
+                    var q = _quayViews.First(v => v.Quay.Land == p[1]);
+                    if (p.Length >= 5) return q.Node.ToGlobal(new Vector3(F(2, 0), F(3, 0), F(4, 0)));
+                    return p.Length > 2 && p[2] == "boat" ? q.Boat.GlobalPosition + q.Boat.GlobalPosition.Normalized() * 2.5f : q.Arrive;
+                }
+            default: return WorldOf(place);
+        }
+    }
+
+    /// <summary>The route's corners joined by straight lines, each corner rounded off (at most <paramref name="r"/> metres), as points every 0.1 m.</summary>
+    private static List<Vector3> Rounded(List<Vector3> pts, float r)
+    {
+        var outPts = new List<Vector3> { pts[0] };
+        for (int i = 1; i < pts.Count; i++)
+        {
+            var a = pts[i - 1]; var b = pts[i];
+            if (i == pts.Count - 1) { Line(outPts, outPts[^1], b); break; }
+            var c = pts[i + 1];
+            float ra = Mathf.Min(r, a.DistanceTo(b) * 0.45f), rc = Mathf.Min(r, b.DistanceTo(c) * 0.45f), rr = Mathf.Min(ra, rc);
+            var p0 = b + (a - b).Normalized() * rr;
+            var p1 = b + (c - b).Normalized() * rr;
+            Line(outPts, outPts[^1], p0);
+            for (int k = 1; k <= 8; k++) { float t = k / 8f; outPts.Add(p0.Lerp(b, t).Lerp(b.Lerp(p1, t), t)); }
+        }
+        return outPts;
+
+        static void Line(List<Vector3> o, Vector3 from, Vector3 to)
+        {
+            int n = Mathf.Max(1, Mathf.CeilToInt(from.DistanceTo(to) / 0.1f));
+            for (int k = 1; k <= n; k++) o.Add(from.Lerp(to, (float)k / n));
+        }
+    }
+
+    private static Vector3 Along(List<Vector3> path, float s)
+    {
+        for (int i = 1; i < path.Count; i++)
+        {
+            float d = path[i - 1].DistanceTo(path[i]);
+            if (s <= d) return path[i - 1].Lerp(path[i], d > 0 ? s / d : 0);
+            s -= d;
+        }
+        return path[^1];
+    }
+
+    /// <summary>A line of words at the start of a clip (what age this is), fading in and out over its first five seconds.</summary>
+    private void ShowTitle(string text)
+    {
+        var layer = new CanvasLayer { Layer = 60 };
+        AddChild(layer);
+        _clipTitle = new Label { Text = text, Modulate = new Color(1, 1, 1, 0) };
+        _clipTitle.AddThemeFontSizeOverride("font_size", 42);
+        _clipTitle.AddThemeColorOverride("font_color", new Color(0.98f, 0.95f, 0.86f));
+        _clipTitle.AddThemeColorOverride("font_outline_color", new Color(0.08f, 0.07f, 0.06f, 0.85f));
+        _clipTitle.AddThemeConstantOverride("outline_size", 12);
+        layer.AddChild(_clipTitle);
+        _clipTitle.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft);
+        _clipTitle.Position = new Vector2(64, GetViewport().GetVisibleRect().Size.Y - 120);
+        var tw = CreateTween();
+        tw.TweenProperty(_clipTitle, "modulate:a", 1f, 0.8f).SetDelay(0.3f);
+        tw.TweenProperty(_clipTitle, "modulate:a", 0f, 1.0f).SetDelay(3.4f);
+    }
+}
