@@ -20,7 +20,7 @@
 4. MK2, clips and the trailer, after IW1. Started: `--clip` (`Dev/Clips.cs`) and `tools/press/make_clip.sh` made the owner's reel. `Dev/PressShots.cs`'s stagings (the switchboard mid-patch, an install, Main Street's busiest moment, the half-built pole line) are the clips' opening frames.
 
 **Gameplay lane:**
-1. **EV1**, the evening at the board: callers lamp up and you put them through with a line's cord, then Grace minds it, then the hunt group (the owner's idea and choice, D66). It reuses IW2's hand (`SwitchboardStation.Aim`/`Press`, things kept in your hand).
+1. **EV1**, the evening at the board: callers lamp up and you put them through with a line's cord, then Grace minds it, then the hunt group (the owner's idea and choice, D66). It reuses IW2's hand (`SwitchboardStation.Aim`/`Press`, things kept in your hand). Ready to build: its write-up in `BUILD_PLAN.md` has the groundwork (where the evening is worked out today, how hires and the bot's "what next" work, saves v22) and the bedtime default.
 2. **HO2**, verbs you can feel, Acts 0–1. Build its kit-in-hands on the one-thing-in-your-hands rule (`Cargo.MakeRoom`, `HeldPaper`, `SwitchboardStation.MakeRoom`).
 3. The **owner's playtest** (late December). From TIME2: the day length (D65), idling at home after bedtime (IDEAS), the walk-off warning's distance (`DayClock.WarnAway`). From IW1/IW2: reading while walking, the Board on its tea chests on the owner's screen, the switchboard without the lean.
 
