@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-11-30: the acts played through, an 8-minute video (owner's ask; MK2, recorded on the owner's PC)
+
+- **Built:** `--film` (`Dev/Film.cs`, `Dev/FilmRig.cs`): a steady camera on the `--autoplay` bot, the phone kept in its corner, `FILM frame=N` log lines, `--film-minutes`. Autoplay: `--autoplay-all-projects`, `--autoplay-build=<project>`. `--clip-no-title`. `tools/press/make_film.sh` (Movie Maker to OGV, then mp4), `tools/press/edit_film.py` (edit lists to a 1080p video with act titles, the logo and an end card). `make_clip.sh` records in a window when there's a screen.
+- **Made:** `builds/video/TELO - the acts played through.mp4` (8:22): Act 0 is the bot's first hour; Acts 1–5 are each act's projects played in full (`--from=actN`, sampled jobs, teleport), with the clips between. Edit lists and recordings stay in `builds/video/` (not committed, D55).
+- **Found:** the bot can't finish the cold store (it stands 3.6 m from the second trunk, so arriving reads as the trunk: built by decree for the film); the bot sometimes works inside jobs from outside the wall, and the film camera can end up inside the van while it packs; a fourth Godot window couldn't get the graphics card. The owner's idea of laying out the install's route is in the IDEAS inbox.
+
 ## 2026-11-29: a five-minute reel of the ages (owner's ask; MK2's core)
 
 - **Built:** `game/scripts/Dev/Clips.cs` (`--clip=<id>`: the player's eye on walk-map routes with rounded corners, footsteps, the real van in the game's driving view, fly mode; floating captions hidden just before each frame is drawn), `tools/press/clips.json` (seven clips, one per age), `tools/press/make_clip.sh` (Movie Maker at a fixed 30 fps under xvfb, trimmed by the `CLIP START/END` marks, ffmpeg to mp4, `--reel` joins them).

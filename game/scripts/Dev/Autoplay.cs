@@ -41,8 +41,18 @@ public partial class GameRoot
         Me.OnSiteOverride = KitInWorkArea;
         // --autoplay-teleport (development): the van jumps to where it's going instead of driving, so the run is all work
         _teleport = args.Contains("--autoplay-teleport");
+        // --autoplay-all-projects (with --autoplay-sample): every project is played in full, the other jobs one in X (the long video)
+        _allProjects = args.Contains("--autoplay-all-projects");
         _sample = args.FirstOrDefault(a => a.StartsWith("--autoplay-sample=")) is { } smp && int.TryParse(smp.Split('=')[1], out int x) ? Math.Max(1, x) : 1;
         await Frames(40);
+        // --autoplay-build=<project>[,<project>...] (development, the long video): those projects built by decree before the run,
+        // to film the act past one the bot can't get through (the cold store, beside Eastgate's second trunk: IDEAS)
+        if (args.FirstOrDefault(a => a.StartsWith("--autoplay-build=")) is { } pre)
+        {
+            foreach (string pid in pre["--autoplay-build=".Length..].Split(','))
+                if (_content.Project(pid) is { } def) { Telo.Sim.Build.ProjectRules.GodBuild(Sim.State, _content, def); Note($"   (built by decree before the run: {def.Name})"); }
+            SyncProjects(); RefreshViews();
+        }
         await Snap("start", force: true);
         // --autoplay-goto=<place>[,<place>...] (development): make the trips, the way the body makes every trip, and say where each
         // ended up (e.g. --from=act4 --autoplay-goto=lot-fl-n1: down to the jetty, over on the ferry, up to the pub's door).
@@ -96,7 +106,7 @@ public partial class GameRoot
         bool fast = args.Contains("--autoplay-fast") && _sample > 1;
         for (int i = 0; i < (fast ? 400000 : 4000); i++)
         {
-            if (Done(until) || Time.GetTicksMsec() - started > minutes * 60000) break;
+            if (Done(until) || Time.GetTicksMsec() - started > minutes * 60000 || FilmFull) break;
             bool live = !fast || LiveJobOpen();
             if (live) SyncActor();
             // what's in reach: the world's answer while a job is shown live, the rules' own record at rules speed
@@ -158,7 +168,7 @@ public partial class GameRoot
         GetTree().Quit(Done(until) ? 0 : 1);
     }
 
-    private bool _teleport;
+    private bool _teleport, _allProjects;
     private int _actLogged = -1;
     private int _sample = 1, _jobsSeen;
     private readonly HashSet<string> _played = new();
@@ -212,7 +222,7 @@ public partial class GameRoot
         {
             // a project is played in full one time in X like any job; otherwise it's built by decree (paid for, waits skipped)
             if (_played.Contains(place)) return false;
-            if (++_jobsSeen % _sample == 1) { _played.Add(place); _liveKeys.Add(place); _autoLog.Add($"   (playing this one in full: {projDef.Name})"); return false; }
+            if (_allProjects || ++_jobsSeen % _sample == 1) { _played.Add(place); _liveKeys.Add(place); _autoLog.Add($"   (playing this one in full: {projDef.Name})"); return false; }
             Telo.Sim.Build.ProjectRules.GodBuild(Sim.State, _content, projDef);   // pays for the parts unless they were bought at the Yard
             _autoLog.Add($"   (skipped by sample: {projDef.Name})");
             SyncProjects(); RefreshViews();

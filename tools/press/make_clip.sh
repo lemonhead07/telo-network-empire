@@ -5,6 +5,8 @@
 #   tools/press/make_clip.sh <out-dir> <clip-id> [<clip-id> ...]            one mp4 per clip
 #   tools/press/make_clip.sh <out-dir> --reel <clip-id> [<clip-id> ...]     ...and reel.mp4, the clips joined in that order
 #   GFX=high (default), medium or low; JOBS=2 clips rendered at once; FPS=30 (FPS=10 for a quick preview of the paths)
+#   With a screen (DISPLAY set) it records in a window on the graphics card; XVFB=1 forces the cloud's virtual screen
+#   CLIP_ARGS="--clip-no-title" leaves the clip's title line off (for an edit that letters its own)
 #   The picture is the game's own 1600x900 (project.godot); RES only sizes the virtual screen it runs on
 #
 # Clips are sent to the owner, never committed (D55). Each run's log is <out-dir>/<id>.log ("CLIP START/END frame=" mark the clip).
@@ -19,7 +21,10 @@ dotnet build game/Telo.Game.csproj --nologo -v q > /dev/null
 
 one() {
   local id=$1 raw="$out/$1.raw.avi" log="$out/$1.log"
-  xvfb-run -a -s "-screen 0 ${W}x${H}x24" "$GODOT" --path game --resolution "$RES" --write-movie "$raw" --fixed-fps "$FPS" -- --clip="$id" --graphics="$GFX" > "$log" 2>&1 || true
+  local run=("$GODOT" --path game --resolution "$RES" --write-movie "$raw" --fixed-fps "$FPS" -- --clip="$id" --graphics="$GFX" ${CLIP_ARGS:-})
+  # a PC with a screen and a graphics card records in a window (about 3x slower than real time; the cloud's xvfb is ~25x)
+  if [ -n "${DISPLAY:-}" ] && [ "${XVFB:-0}" != 1 ]; then "${run[@]}" > "$log" 2>&1 || true
+  else xvfb-run -a -s "-screen 0 ${W}x${H}x24" "${run[@]}" > "$log" 2>&1 || true; fi
   local s e
   s=$(grep -o "CLIP START frame=[0-9]*" "$log" | grep -o "[0-9]*$" || true)
   e=$(grep -o "CLIP END frame=[0-9]*" "$log" | grep -o "[0-9]*$" || true)
