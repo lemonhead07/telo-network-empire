@@ -29,4 +29,28 @@ public class MorningTextTests
         Assert.Contains("3 poles up", today);
         Assert.Contains("full day", today);
     }
+    /// <summary>TIME2: the morning text names the day's planned jobs and their times; once they're done, the day is done.</summary>
+    [Fact]
+    public void The_morning_text_names_todays_planned_jobs_and_the_day_is_done_when_they_are()
+    {
+        var sim = TestContent.NewGame();
+        for (int i = 0; i < 5; i++) sim.GodNextStage(null);
+        var s = sim.State; var c = sim.Content;
+        foreach (var x in s.Customers) x.Installed = true;
+        s.Faults.Clear(); s.Orders.Clear();
+        s.Modems = 10;
+        for (int i = 0; i < 3; i++) { s.MessagesWaiting = 1; sim.TakeEnquiry(); }   // bookings at real doors
+        var plan = Plan.PlanRules.AutoPlan(s, c, new Planet.PlanetGen(1983), s.Day + 1);
+        Assert.Contains(plan.Slots, x => x.Grey is null);
+        var first = plan.Slots.First(x => x.Grey is null);
+        sim.Sleep();
+        var text = s.Texts.Last(x => !x.Out).Body;
+        Assert.Contains($"Today: {Plan.PlanRules.Clock(first.Start)} {first.Title}", text);
+        Assert.False(PhoneRules.DayDone(s, c));
+
+        foreach (var slot in plan.Slots) sim.GodFinishTicket(slot.TicketKey);
+        BookingRules.CountJob(s);
+        Assert.True(PhoneRules.DayDone(s, c));
+        Assert.StartsWith("That's today's jobs done.", PhoneRules.DoneForToday(s, c));
+    }
 }

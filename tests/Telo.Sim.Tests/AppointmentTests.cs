@@ -132,4 +132,30 @@ public class AppointmentTests
         Assert.Contains(Work.StaffRules.Tickets(s, c), t => t.Key == a.TicketKey);   // back on the rail
         Assert.Equal(done, sim.NewInstallJob(cust.Id)!.StepsDone);                    // and the work is still on the wall
     }
+    /// <summary>
+    /// TIME2: holding E stops the clock and a one-hold job's minutes pass when it's done; walking off warns before it calls
+    /// off; the player's day length (D65) slows what the clock does by itself, but never the wait at home.
+    /// </summary>
+    [Fact]
+    public void Held_work_passes_its_minutes_when_done_and_the_day_length_slows_the_clock_but_not_the_wait_at_home()
+    {
+        var (sim, _, _, _) = BookedInstall();
+        var s = sim.State; var c = sim.Content;
+        Assert.Equal(0, DayClock.Rate(s, c, new DayContext(Working: true)));
+        Assert.False(DayClock.Leaving(s, new DayContext(Away: DayClock.WarnAway / 2)));
+        Assert.True(DayClock.Leaving(s, new DayContext(Away: DayClock.WarnAway)));
+        string? said = null;
+        sim.CalledOff += text => said = text;
+        sim.Live(1, new DayContext(Away: 1, Left: true));
+        Assert.Contains("gave up on today's visit", said);
+
+        int m = s.Minute;
+        sim.Worked(45);
+        Assert.Equal(m + 45, s.Minute);
+        s.Appointments.Clear(); s.Plans.Clear(); s.MessagesWaiting = 0;
+        Assert.Equal(DayClock.Cruise / 2, DayClock.Rate(s, c, default, pace: 0.5));
+        Assert.Equal(DayClock.HomeSpeedUp, DayClock.Rate(s, c, new DayContext(AtHome: true), pace: 0.5));
+        Assert.True(DayClock.SpeedingUp(s, new DayContext(AtHome: true)));
+        Assert.False(DayClock.SpeedingUp(s, new DayContext(AtHome: true, AtDesk: true)));
+    }
 }

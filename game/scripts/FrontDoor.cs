@@ -10,8 +10,9 @@ namespace Telo.Game;
 
 /// <summary>
 /// The front door (EA6a): what a player sees before and around the game, all of it on things in the room.
-///   The title is a typed letter pinned above the desk in the rented room, the world built behind it as the backdrop.
-///   Continue, New game, Load, Settings, How to play, Quit; worked with the mouse on the letter or with the keys.
+///   The title is a typed letter pinned above the desk in the rented room, the world built behind it as the backdrop. You stand
+///   in the room facing it and look round as you like (IW1): the crosshair is the pencil on the letter, click a line (or E, or
+///   its number key). Continue, New game, Load, Settings, How to play, Quit.
 ///   Pause (Esc) brings PIP's handset up in front of you and stops the game: Resume, Save, Load, Settings, How to play,
 ///   Quit to title, Quit game. Esc again puts it away.
 ///   Saves: three slots and an autosave (each morning and on quitting), see <see cref="SaveSlots"/>.
@@ -87,6 +88,9 @@ public partial class GameRoot
     {
         if (_deviceUp) return;
         _deviceUp = true;
+        _phone.MouseHand = true;   // the one exception (D51): the world is stopped, so the mouse works the handset
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        if (Reading is { } page) page.Screen.Visible = false;   // the page you were reading goes in your pocket while you're paused
         _phoneRest = _phone.Transform;
         var cam = _phone.GetParent() as Camera3D ?? _player.Camera;
         var size = GetViewport().GetVisibleRect().Size;
@@ -94,8 +98,8 @@ public partial class GameRoot
         _phone.Transform = new Transform3D(Basis.Identity, new Vector3(0, d * 0.09f, -d));   // a little high, so its keys show below
         _phone.Visible = true;
         _deviceBody.Visible = true;
-        // the status strip is not updated while the game is stopped: clear what it was saying about the thing in front of you
-        _hud.Refresh(Sim, null, Hour, "", ""); _hud.SetHold(0); _hud.SetCrosshair(false);
+        // the crosshair and its ring are not updated while the game is stopped: clear them
+        _hud.SetHold(0); _hud.SetCrosshair(false);
         GetTree().Paused = true;
     }
 
@@ -103,6 +107,8 @@ public partial class GameRoot
     {
         if (!_deviceUp) return;
         _deviceUp = false;
+        _phone.MouseHand = false;
+        if (Reading is { } page) page.Screen.Visible = true;
         _phone.Transform = _phoneRest;
         _deviceBody.Visible = false;
         GetTree().Paused = false;
@@ -166,25 +172,22 @@ public partial class GameRoot
                 .Box(new Vector3(0, 0, -0.012f), new Vector3(1.46f, 0.98f, 0.024f), new Color(0.36f, 0.24f, 0.14f))
                 .Box(new Vector3(0, 0, -0.001f), new Vector3(1.38f, 0.9f, 0.006f), new Color(0.58f, 0.43f, 0.28f))
                 .Box(new Vector3(0, 0.405f, 0.006f), new Vector3(0.018f, 0.018f, 0.012f), new Color(0.75f, 0.12f, 0.1f)).Instance());
-            _title = new MenuView { HeadingSize = 84, LeadSize = 30, ItemSize = 42, ItemGap = 12 };
+            _title = new MenuView { HeadingSize = 84, LeadSize = 30, ItemSize = 42, ItemGap = 12, Foot = "" };   // no key hints: the pencil is the hint
             _title.Home = TitleHome;
             _titleScreen = WorldScreen.Create(_title, 1.3f, glows: false);
+            _titleScreen.Keys = true; _titleScreen.EscBack = true;   // its number keys, and Esc back a page
+            _titleScreen.PointerScale = 1.6f;   // the pencil, at the size of the letter's type
             _titleScreen.Position = new Vector3(0, -0.01f, 0.004f);
             _titleCard.AddChild(_titleScreen);
         }
         _title.Reset();
         _title.Open(InterfaceTier.Paper);
-        // frame the letter as if from the desk chair: a step back and a little below, so the wall, the board's frame and
-        // the top of the desk show round it
-        var cam = _player.Camera;
-        _cameraHome = cam.Transform;
-        var size = GetViewport().GetVisibleRect().Size;
-        var screen = _titleScreen!;
-        var up = screen.GlobalBasis.Y.Normalized();
-        var at = screen.GlobalPosition - up * 0.06f;
-        // level with the letter: from lower down, the answering machine's aerial stood up in front of its bottom lines
-        var from = at + screen.GlobalBasis.Z.Normalized() * screen.FitDistance(cam.Fov, size.X / size.Y, 0.6f) + up * 0.06f;
-        cam.GlobalTransform = new Transform3D(Basis.Identity, from).LookingAt(at, up);
+        // you stand in the room, just behind the desk, facing the letter on the cork board (IW1: the camera is always yours)
+        float wall = -RoomBuilder.D / 2 + 0.1f;
+        _player.PlaceAt(_town.Hq.ToGlobal(new Vector3(1.3f, 0.01f, wall + 1.3f)), _town.Hq.GlobalBasis * Vector3.Forward);   // on the floor, so the aim holds
+        _player.Camera.Transform = new Transform3D(Basis.Identity, new Vector3(0, 1.62f, 0));
+        LookAtPoint(_titleScreen!.GlobalPosition + _titleScreen.GlobalBasis.Y * 0.15f);   // on the first line (Continue, or New game)
+        Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
     private MenuView.Page TitleHome()
@@ -208,7 +211,6 @@ public partial class GameRoot
         _frontDoor = false;
         _title.Close();
         _titleCard?.QueueFree(); _titleCard = null; _titleScreen = null;
-        LeanBack();
         Input.MouseMode = Input.MouseModeEnum.Captured;
         if (_lastStep == OnboardingStep.Enquiry) _pip.Once("hello");
     }
@@ -272,7 +274,13 @@ public partial class GameRoot
         shotCam.Current = false; _player.Camera.Current = true;
         void Snap(string suffix) => GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", suffix + ".png"));
         async Task Key(Key k) { foreach (bool down in new[] { true, false }) { GetViewport().PushInput(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = down }); await Frames(3); } }
-        async Task Click(Vector2 at) { foreach (bool down in new[] { true, false }) { GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = down, Position = at, GlobalPosition = at }, true); await Frames(3); } }
+        // a click is the crosshair turned onto the line, then the left button (IW1)
+        async Task Click(Vector2 px)
+        {
+            LookAtPoint(_titleScreen!.WorldPoint(px));
+            await Frames(3);
+            foreach (bool down in new[] { true, false }) { GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = down, Position = Vector2.Zero, GlobalPosition = Vector2.Zero }, true); await Frames(3); }
+        }
         // a returning player: a scratch saves folder (never the real one) with a slot and a newer autosave in it
         SaveSlots.Dir = "user://shot-saves";
         var later = SaveCodec.FromJson(SaveCodec.ToJson(Sim.State), _content);
@@ -287,7 +295,7 @@ public partial class GameRoot
         await Frames(20);
         Snap("-title");
         bool held = _frontDoor && !_phone.Visible && Sim.State.Minute + _minuteFrac == clock;   // nothing moves behind the letter
-        if (_title.PointOf("Load") is { } load) await Click(_titleScreen!.DisplayPointFor(load, _player.Camera));   // a click on the letter
+        if (_title.PointOf("Load") is { } load) await Click(load);   // a click on the letter, with the crosshair on its line
         await Frames(6);
         Snap("-title-load");
         bool loadPage = _title.PointOf("Slot 1") is not null;

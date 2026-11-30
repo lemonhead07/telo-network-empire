@@ -20,8 +20,8 @@ namespace Telo.Game;
 public partial class GameRoot : Node3D
 {
     /// <summary>
-    /// Real seconds in a waking day (six in the morning till ten at night); the bed skips the night. The player picks
-    /// 8, 12 or 16 minutes on the settings page (GameSettings). The game's pace is measured at 8, the default.
+    /// Real seconds in a waking day with nothing on (six in the morning till ten at night); the bed skips the night. The player
+    /// picks 8, 12 or 16 minutes on the settings page (GameSettings, D65): the clock's own pace and the holds. Measured at 8.
     /// </summary>
     public static float DayLengthSeconds => GameSettings.DayLengthSeconds;
     /// <summary>One hand-tuned world for now, so the planet is the same every time and content can be placed on it.</summary>
@@ -39,6 +39,9 @@ public partial class GameRoot : Node3D
     private WorldScreen _boardScreen = null!;
     private Node3D _terminal = null!;
     private Interactable _terminalUse = null!;
+    private StaticBody3D _terminalChests = null!;
+    /// <summary>How high the tea chests lift the terminal's table: its screen near eye height, read from standing (IW1).</summary>
+    private const float TerminalRaise = 0.5f;
     private WorldScreen _pipScreen = null!, _notebookScreen = null!;
     /// <summary>The part of a game minute lived so far (the sim keeps it: Simulation.Live). The sky and lamps read it for a smooth day.</summary>
     private float _minuteFrac { get => (float)Sim.MinuteFraction; set => Sim.MinuteFraction = value; }
@@ -97,7 +100,11 @@ public partial class GameRoot : Node3D
 
     private float Hour => (6f + _dayClock / DayLengthSeconds * SleepRules.Bedtime / 60f) % 24f;
     /// <summary>Something has the player's attention: a screen in the world, the title letter, PIP's handset held up (FrontDoor.cs), or the early-access card (Halden.cs).</summary>
-    private bool AnyScreenOpen => _switch.IsOpen || _almanac.IsOpen || _notebook.IsOpen || _board.IsOpen || _frontDoor || _deviceUp || _cardView?.IsOpen == true;
+    /// <summary>
+    /// Something holds the player still: the switchboard (leaned into until IW2), the title letter (feet only: you look round the
+    /// room), or PIP's handset raised at the pause. Reading paper or working the Board's terminal never does (IW1, Hands.cs).
+    /// </summary>
+    private bool AnyScreenOpen => _switch.IsOpen || _frontDoor || _deviceUp;
 
     public override void _Ready()
     {
@@ -116,6 +123,7 @@ public partial class GameRoot : Node3D
         _pendingState = null;
         _frontDoor = !_devRun && !loaded;   // the title comes up once the world behind it is built (FrontDoor.cs)
         Sim.Morning += WakeInBed;
+        Sim.CalledOff += text => _phoneView?.Say(text, "pip.beep");   // walked off, slept on, or left for another job (D63)
         Sim.Morning += _ => _autosaveDue = true;   // written once the night is over (FrontDoor.cs)
 
         // The world: a small planet, built from the sim's pure terrain function.
@@ -134,13 +142,8 @@ public partial class GameRoot : Node3D
         _notebook = new NotebookView { Sim = Sim };
         _board = new BoardView { Sim = Sim };
         BuildRoom(_town.Hq);
-        foreach (var v in new ModalView[] { _almanac, _notebook, _board })
-        {
-            v.Opened += () => LeanInto(ScreenOf(v));
-            v.Closed += LeanBack;
-        }
 
-        _player = new FirstPersonController { SeaRadius = radius, IsFrozen = () => AnyScreenOpen, StepSound = GroundSound };
+        _player = new FirstPersonController { SeaRadius = radius, IsFrozen = () => _switch.IsOpen || _deviceUp, FeetHeld = () => _frontDoor, StepSound = GroundSound };
         AddChild(_player);
         _player.GlobalTransform = _town.PlayerSpawn;
 
@@ -149,6 +152,7 @@ public partial class GameRoot : Node3D
         _van.GlobalTransform = _town.VanSpawn;
         _cargo = new Cargo(_van, _player, this, () => Sim.State.Modems - _installs.Values.Count(j => j.IsDone(InstallStep.Modem)), () => Sim.State.LineCards,
             () => Telo.Sim.Build.YardRules.OnVan(Sim.State));
+        _cargo.MakeRoom = () => { if (Reading is { } page) PutDownPaper(page); };   // one thing in your hands: kit puts the page down
         _van.Door.Prompt = () => _cargo.Held is { } h ? $"Put the {h.Label} back on the van" : "Drive the van";
         _van.Door.OnUse = () => { if (_cargo.Held is not null) _cargo.StowHeld(sound: true); else EnterVan(); };
 
@@ -167,7 +171,7 @@ public partial class GameRoot : Node3D
         Telo.Game.Audio.Sfx.Ear = () => GetViewport().GetCamera3D()?.GlobalPosition ?? _player.GlobalPosition;
         AddChild(NewAmbience());   // wind, birds, crickets, the sea, room tone, the hall (AudioHooks.cs)
 
-        // The only overlay left: a small status strip. (Target: wall calendar, cash tin, pager.)
+        // The only overlay left: the crosshair dot and its hold ring (IW1). Everything else is on things or on PIP's phone.
         var ui = new CanvasLayer();
         AddChild(ui);
         _hud = new Hud(); ui.AddChild(_hud);
@@ -179,7 +183,7 @@ public partial class GameRoot : Node3D
         _player.Camera.AddChild(_phone);
         _phoneView.Show(InterfaceTier.Terminal);
         SetUpDevice();   // the handset also comes up to show the pause page (FrontDoor.cs)
-        _pip = new PipTips(_hud) { Phone = _phoneView };
+        _pip = new PipTips(_phoneView);
         _lastStep = Onboarding.Current(Sim.State, _content);
         if (_lastStep == OnboardingStep.Enquiry && !_frontDoor) _pip.Once("hello");   // after the title, PIP says it once you start
         if (_lastStep == OnboardingStep.Free) _pip.Skip("customer", "van", "carry", "install", "step", "modem", "dial", "signed", "frame", "oddjob", "knock", "free");
@@ -289,6 +293,7 @@ public partial class GameRoot : Node3D
         view.PlantSpot.OnUse = () =>
         {
             if (!LineRules.Plant(s, _planet, p, KitOnSite())) return;
+            Worked(LineRules.PlantMinutes);
             if (_cargo.Items.FirstOrDefault(i => i.Tool == Tools.Pole && i.Where != Carryable.Place.Van) is { } used) _cargo.Stow(used); // the next pole is on the rack
             Refresh();
         };
@@ -319,6 +324,7 @@ public partial class GameRoot : Node3D
         view.StringSpot.OnUse = () =>
         {
             if (!LineRules.String(s, _content, _planet, p, KitOnSite())) return;
+            Worked(LineRules.StringMinutes);
             if (LineRules.Complete(s, _planet, p)) SoundCue.Coins(after: 0.6);   // the last span: the line's grant is paid
             Refresh();
         };
@@ -361,6 +367,7 @@ public partial class GameRoot : Node3D
         _rack.Slot.OnUse = () =>
         {
             if (!BoardRules.FitCard(Sim.State, KitOnSite())) return;
+            Worked(BoardRules.FitMinutes);
             if (_cargo.Items.FirstOrDefault(i => i.Tool == Tools.LineCard && i.Where != Carryable.Place.Van) is { } used) _cargo.Stow(used);
             _cargo.Refresh();
             _pip.Once("cardfit");
@@ -373,32 +380,48 @@ public partial class GameRoot : Node3D
         Dress(answering, "room.answering-machine");
         _answering = answering;
 
+        // PIP's handset and the notebook are picked up and read in your hands (IW1, Hands.cs): E lifts them, G puts them back
         var handset = RoomBuilder.Prop(room, "Handset", new Vector3(1.3f, 0.86f, back + 0.36f), new Vector3(0.38f, 0.26f, 0.03f), new Color(0.1f, 0.11f, 0.14f),
-            () => Onboarding.DeskOpen(Sim.State, _content) ? "Read PIP's Almanac" : "PIP's handset. It has more to show you once you know the round",
-            () => { if (Onboarding.DeskOpen(Sim.State, _content)) { Sfx.Play("ui.select", _pipScreen.GlobalPosition); _almanac.Open(InterfaceTier.Terminal); } });
+            () => Onboarding.DeskOpen(Sim.State, _content) ? "Pick up PIP's Almanac" : "PIP's handset. It has more to show you once you know the round",
+            () => { if (Onboarding.DeskOpen(Sim.State, _content)) Lift(_almanacPaper); });
         handset.RotationDegrees = new Vector3(-18, 0, 0);
         Dress(handset, "room.pip-handset");
         _pipScreen = Screen(room, _almanac, 0.34f, new Vector3(1.3f, 0.865f, back + 0.385f), new Vector3(-18, 0, 0), glows: true);
+        _almanacPaper = Paper(handset, _pipScreen, "PIP's Almanac", () => InterfaceTier.Terminal, new Color(0.09f, 0.1f, 0.12f), 0.018f);
 
         var notebook = RoomBuilder.Prop(room, "Notebook", new Vector3(1.85f, 0.745f, back + 0.5f), new Vector3(0.52f, 0.02f, 0.34f), new Color(0.5f, 0.12f, 0.1f),
-            () => Onboarding.DeskOpen(Sim.State, _content) ? "Read the company notebook" : "The company notebook. Nothing in it yet: there is no company",
-            () => { if (Onboarding.DeskOpen(Sim.State, _content)) { Sfx.Play("paper.page", _notebookScreen.GlobalPosition); _notebook.Open(WorkRules.InterfaceFor(Sim.State, Sim.Content, "billing")); } });
+            () => Onboarding.DeskOpen(Sim.State, _content) ? "Pick up the company notebook" : "The company notebook. Nothing in it yet: there is no company",
+            () => { if (Onboarding.DeskOpen(Sim.State, _content)) Lift(_notebookPaper); });
         Dress(notebook, "room.notebook");
         _notebookScreen = Screen(room, _notebook, 0.48f, new Vector3(1.85f, 0.758f, back + 0.5f), new Vector3(-90, 0, 0), glows: false);
+        _notebookPaper = Paper(notebook, _notebookScreen, "the company notebook", () => WorkRules.InterfaceFor(Sim.State, Sim.Content, "billing"), new Color(0.42f, 0.1f, 0.08f), 0.02f);
 
-        // The Board's terminal, on a side table. It turns up with your first hire. Worked with the number keys.
-        _terminal = new Node3D { Position = new Vector3(2.62f, 0, back + 0.42f), Visible = false };
+        // The Board's terminal, on a side table stood on two tea chests so its screen is read from standing (IW1). It turns up
+        // with your first hire. Worked where it stands: look at a line and click, or type its number (Hands.cs).
+        _terminal = new Node3D { Position = new Vector3(2.62f, TerminalRaise, back + 0.42f), Visible = false };
         room.AddChild(_terminal);
+        var chests = new LowPoly();
+        foreach (float x in new[] { -0.19f, 0.19f })
+            chests.Box(new Vector3(x, -TerminalRaise / 2, 0), new Vector3(0.36f, TerminalRaise, 0.66f), new Color(0.6f, 0.48f, 0.32f))
+                  .Box(new Vector3(x, -0.06f, 0.332f), new Vector3(0.37f, 0.04f, 0.01f), new Color(0.35f, 0.26f, 0.16f))   // the tin edging
+                  .Box(new Vector3(x, -TerminalRaise + 0.06f, 0.332f), new Vector3(0.37f, 0.04f, 0.01f), new Color(0.35f, 0.26f, 0.16f));
+        _terminal.AddChild(chests.Instance("TeaChests"));
+        _terminalChests = new StaticBody3D { CollisionLayer = 0, CollisionMask = 0, Position = new Vector3(0, -TerminalRaise / 2, 0) };
+        _terminalChests.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.74f, TerminalRaise, 0.66f) } });
+        _terminal.AddChild(_terminalChests);
         if (Props.HasModel("room.terminal")) _terminal.AddChild(Props.Make("room.terminal"));
         else _terminal.AddChild(new LowPoly().Box(new Vector3(0, 0.34f, 0), new Vector3(0.7f, 0.68f, 0.62f), RoomBuilder.Wood * 0.9f)
             .Box(new Vector3(0, 0.9f, -0.08f), new Vector3(0.52f, 0.44f, 0.42f), new Color(0.72f, 0.7f, 0.62f))          // the tube
             .Box(new Vector3(0, 0.7f, 0.2f), new Vector3(0.46f, 0.04f, 0.17f), new Color(0.66f, 0.64f, 0.57f))           // keyboard
             .Box(new Vector3(0, 0.725f, 0.2f), new Vector3(0.4f, 0.012f, 0.12f), new Color(0.2f, 0.2f, 0.2f)).Instance());
         _boardScreen = Screen(_terminal, _board, 0.42f, new Vector3(0, 0.9f, 0.135f), Vector3.Zero, glows: true);
+        _boardScreen.PointerScale = 2.4f;   // the blinking block is one of its big character cells
         _terminalUse = new Interactable { Position = new Vector3(0, 0.85f, 0.1f), CollisionLayer = 0, CollisionMask = 0 };
         _terminalUse.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.6f, 0.6f, 0.7f) } });
-        _terminalUse.Prompt = () => "Sit down at the Board's terminal";
-        _terminalUse.OnUse = () => { _board.Open(InterfaceTier.Terminal); if (BoardService.NewFiles(Sim.State).Count > 0) _pip.Once("files"); };
+        // worked where it stands (IW1, Hands.cs): look at a line and click, or type its number
+        _terminalUse.Prompt = () => "The Board's terminal: look at a line and click it, or type its number";
+        _terminalUse.CanUse = () => false;
+        _board.SpendMinutes = m => Worked((int)Mathf.Round(m));   // work at the terminal takes its time (TIME2)
         _terminal.AddChild(_terminalUse);
 
         // The left wall: today's job tickets on a rail, and the calendar with pay day on it.
@@ -409,6 +432,8 @@ public partial class GameRoot : Node3D
         _rail.Use = t => { Sfx.Play("paper.slip", _rail.GlobalPosition); if (!_clipboard.Remove(t.Key)) { _clipboard.Add(t.Key); _pip.Once("ticket"); } SyncPaper(); };
         _calendar = new WallCalendar { Position = new Vector3(-RoomBuilder.W / 2 + 0.07f, 1.5f, 0.2f), RotationDegrees = new Vector3(0, 90, 0) };
         room.AddChild(_calendar);
+        _wallClock = new WallClock { Position = new Vector3(-RoomBuilder.W / 2 + 0.05f, 2.25f, 0.2f), RotationDegrees = new Vector3(0, 90, 0) };
+        room.AddChild(_wallClock);
         // the timesheet: tomorrow, hour by hour (spine step 5)
         _sheet = new Timesheet { Position = new Vector3(-RoomBuilder.W / 2 + 0.07f, 1.5f, 1.0f), RotationDegrees = new Vector3(0, 90, 0) };
         room.AddChild(_sheet);
@@ -429,7 +454,7 @@ public partial class GameRoot : Node3D
 
         // Camp bed. Sleeping is how days pass quickly.
         var bed = RoomBuilder.Prop(room, "Bed", new Vector3(-2.2f, 0.22f, 1.4f), new Vector3(0.9f, 0.44f, 1.9f), RoomBuilder.Fabric,
-            () => Guidance.IsQuiet(Sim.State, _content) ? "Sleep until something needs you (days may pass)" : "Sleep until morning",
+            BedPrompt,   // till morning and the next thing on the timesheet, or through the quiet (TheDay.cs)
             () =>
             {
                 int days = 1;
@@ -450,14 +475,7 @@ public partial class GameRoot : Node3D
         return s;
     }
 
-    private WorldScreen ScreenOf(ModalView v) => v == _almanac ? _pipScreen : v == _board ? _boardScreen : _notebookScreen;
-
-    private void LeanInto(WorldScreen screen)
-    {
-        var size = GetViewport().GetVisibleRect().Size;
-        LeanTo(screen.LeanPose(_player.Camera.Fov, size.X / size.Y));
-    }
-
+    /// <summary>The switchboard's lean (until IW2): the camera eased to the board's pose; <see cref="LeanBack"/> returns it.</summary>
     private void LeanTo(Transform3D pose)
     {
         var cam = _player.Camera;
@@ -536,7 +554,7 @@ public partial class GameRoot : Node3D
             var missing = TownRules.RepairNeeds & ~KitOnSite();
             if (capped) return ($"{broken.Name}'s line: {fault.Text}. {BookingRules.CapReason}", null);
             return missing == Tools.None
-                ? ($"Fix {broken.Name}'s line: {fault.Text}", Job(() => Sim.Repair(fault.Id, KitOnSite())))
+                ? ($"Fix {broken.Name}'s line: {fault.Text}", Job(() => { if (Sim.Repair(fault.Id, KitOnSite())) Worked(TownRules.RepairMinutes); }))
                 : ($"{broken.Name} has a fault: {fault.Text}. You need {Cargo.Names(missing)} from the van", null);
         }
         if (OrderRules.OrderAt(s, lot.Id) is { } order && _content.Products.TryGetValue(order.ProductId, out var product)
@@ -559,7 +577,7 @@ public partial class GameRoot : Node3D
         {
             // the shop and the farm aren't enterable yet: the job is still done at the door
             if (capped) return ($"{quick.Title} for {lot.Resident}. {BookingRules.CapReason}", null);
-            return ($"{quick.Title} for {lot.Resident} (+${quick.Pay})", Job(() => { Sim.CompleteJob(quick.Id); SoundCue.Coins(DoorAt(lot)); }));
+            return ($"{quick.Title} for {lot.Resident} (+${quick.Pay})", Job(() => { if (Sim.CompleteJob(quick.Id) is not null) Worked(quick.Hours * 60); SoundCue.Coins(DoorAt(lot)); }));
         }
         var cust = TownRules.CustomerAt(s, lot.Id);
         if (cust is { SocketFitted: false } && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } view)
@@ -574,7 +592,7 @@ public partial class GameRoot : Node3D
         }
         if (cust is { SocketFitted: false })
             return s.Modems > 0
-                ? ($"Fit the wall socket for {cust.Name} (uses a modem)", capped ? null : Job(() => { Sfx.Play("tool.screw", DoorAt(lot)); TownRules.FitSocket(s, cust.Id); }))
+                ? ($"Fit the wall socket for {cust.Name} (uses a modem)", capped ? null : Job(() => { Sfx.Play("tool.screw", DoorAt(lot)); if (TownRules.FitSocket(s, cust.Id)) Worked(TownRules.SocketMinutes); }))
                 : ($"{cust.Name} is waiting for a socket. You have no modems (Sol's Electronics sells them)", null);
         if (cust is not null)
             return (cust.Installed ? $"{lot.Resident}: subscriber, satisfaction {cust.Satisfaction}%" : $"{lot.Resident}: socket fitted. Jumper their line at the switchboard", null);
@@ -900,7 +918,7 @@ public partial class GameRoot : Node3D
         // the Board's terminal turns up with the first hire
         bool terminal = BoardService.TerminalOpen(s);
         _terminal.Visible = terminal;
-        _terminalUse.CollisionLayer = terminal ? 1u : 0u;
+        _terminalUse.CollisionLayer = _terminalChests.CollisionLayer = terminal ? 1u : 0u;
         if (terminal) _pip.Once("terminal");
         if (BoardService.MailOpen(s) && !BoardService.Delegated(s, _content)) { _pip.Once("mail"); if (s.MailMissed >= 1) _pip.Once("nomail"); }
         if (s.BoardWarned) _pip.Once("solicitor");
@@ -943,6 +961,7 @@ public partial class GameRoot : Node3D
             : ($"Buy the parts for {p.Name}: ${p.Cost} ({(byLorry ? "their lorry takes it to the site the next working morning" : "a crate on your van's roof rack")})", () =>
             {
                 if (!Telo.Sim.Build.YardRules.Buy(s, _content, p)) return;
+                Worked(Telo.Sim.Build.YardRules.BuyMinutes);
                 _cargo.Refresh(); SyncProjects();
                 _pip.Once(byLorry ? "lorry" : "yard");
             });
@@ -955,6 +974,7 @@ public partial class GameRoot : Node3D
         if (lot.Kind == LotKind.Yard) return Hold(Telo.Sim.Build.YardRules.BuyMinutes);
         if (TownRules.FaultAt(s, lot.Id) is not null) return Hold(TownRules.RepairMinutes);
         if (TownRules.JobAt(s, lot.Id) is { } job && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: null }) return Hold(job.Hours * 60);
+        if (TownRules.CustomerAt(s, lot.Id) is { SocketFitted: false } && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: null } && s.Modems > 0) return Hold(TownRules.SocketMinutes);
         return 0;
     }
 
@@ -998,6 +1018,7 @@ public partial class GameRoot : Node3D
     {
         if (_player is null || _town is null) return;
         if (_switch?.IsOpen == true) _switch.Close();
+        PapersHome();   // a night's sleep puts every page back where it lives (IW1)
         if (_van.Driven) ExitVan(quiet: true);
         if (collapsed)
         {
@@ -1021,17 +1042,12 @@ public partial class GameRoot : Node3D
     // ---- loop --------------------------------------------------------------------------------
     public override void _Process(double delta)
     {
-        if ((!AnyScreenOpen || _switch.IsOpen) && !_holdClock)
-        {
-            // the day runs on the timesheet (D63, Town/DayClock): on a job the clock follows your progress, walk off and it runs
-            // faster until the job is called off, between planned jobs it gets you there on time, at home it speeds up by itself
-            SphereBody body = _van.Driven ? _van : _player;
-            var here = PlanetBuilder.ToSim(body.GlobalPosition).Normalized();
-            Sim.Live(delta, DayClock.Where(Sim.State, _content, _planet, here, atHome: PlayerIndoorsAtHome(body.GlobalPosition), atDesk: AnyScreenOpen));
-        }
+        // the day runs on the timesheet (D63, TheDay.cs): on a job the clock follows your progress, walk off and it runs faster
+        // until the job is called off, between planned jobs it gets you there on time, at home it speeds up by itself
+        if (!_frontDoor && !_holdClock) LiveTheDay(delta);   // reading or at a screen, the clock runs on (D23, IW1)
+        UpdateHands((float)delta);   // the crosshair on a screen, paper in your hands (Hands.cs)
         _sky.SetHour(SkyHour(Hour));
-        _hud.SetCrosshair(!AnyScreenOpen && !_van.Driven);
-        _hud.SetReading(true);   // the phone carries the numbers now
+        _wallClock.Show(Hour, _holdClock ? 0 : (float)delta);
         _phone.Visible = _deviceUp || !AnyScreenOpen;
         if (_autosaveDue) { _autosaveDue = false; Autosave(); }
 
@@ -1047,6 +1063,7 @@ public partial class GameRoot : Node3D
             if (SleepRules.PastBedtime(Sim.State)) _pip.Once("bedtime");
             if (Sim.State.Appointments.Count > 0) _pip.Once("booked");
             if (Sim.State.OnJob is not null) _pip.Once("jobclock");
+            WatchTheDay();   // "that's today's jobs done" (TIME2)
             if (SleepRules.Level(Sim.State) >= Tiredness.Tired) _pip.Once("tired");
             foreach (var lot in _town.Lots)
             {
@@ -1056,7 +1073,8 @@ public partial class GameRoot : Node3D
                 lot.Marker.Text = target ? "▼" : TownRules.FaultAt(Sim.State, lot.Lot.Id) is not null ? "!" : "$";
                 lot.Marker.Modulate = target ? new Color(1f, 0.85f, 0.2f) : new Color(0.6f, 0.95f, 0.6f);
             }
-            if (!AnyScreenOpen) RefreshIdleScreens();
+            RefreshIdleScreens();
+            if (Reading is { } page) page.View.Rebuild();   // the page in your hands keeps up (its own page stays where it was)
             _phoneView.Rebuild();
             SyncNez();
             if (_player.Focus is { } lookedAt && (lookedAt.CollisionLayer & FirstPersonController.LookLayer) != 0) _pip.Once("people");   // someone in the street
@@ -1082,12 +1100,16 @@ public partial class GameRoot : Node3D
 
         var biome = _planet.BiomeAt(PlanetBuilder.ToSim(who.GlobalPosition));
         string where = $"{biome}  alt {who.Altitude:0} m" + (_van.Driven ? $"  {Mathf.Abs(_van.Speed) * 3.6f:0} km/h{(_van.OnRoad ? "" : " (off-road)")}" : _player.Flying ? "  SURVEY FLIGHT" : "");
-        string? prompt = _switch.IsOpen ? (_switch.HoverText.Length > 0 ? _switch.HoverText : "Esc steps back") : AnyScreenOpen ? null
-            : _van.Driven ? "[E] Get out   [W/S] drive   [A/D] steer"
-            : _player.Focus is { } f ? (!f.CanUse() ? "" : f.HoldSeconds() > 0 ? "[Hold E] " : "[E] ") + f.Prompt() + (f.AltPrompt() is { } alt ? $"   [R] {alt}" : "")
-            : _cargo.Held is { } held ? $"Carrying the {held.Label}   [G] put it down" : null;
-        _hud.Refresh(Sim, prompt, Hour, where, "");
-        _phoneView.Tick((float)delta, Hour, AnyScreenOpen ? "" : "▶ " + next, where);
+        // what the crosshair is on and what E does: on PIP's phone, never under the crosshair (IW1); the switchboard keeps its
+        // hover words there until IW2
+        _hud.SetSwitchboard(_switch.IsOpen ? (_switch.HoverText.Length > 0 ? _switch.HoverText : "Esc steps back") : null);
+        string here = AnyScreenOpen ? ""
+            : _van.Driven ? "E get out   W/S drive   A/D steer"
+            : _player.Focus is { } f && f.Prompt() is { Length: > 0 } said ? (!f.CanUse() ? "" : f.HoldSeconds() > 0 ? "Hold E  " : "E  ") + said + (f.AltPrompt() is { } alt ? $"   R  {alt}" : "")
+            : Reading is { } inHand ? $"Reading {inHand.Label}   G puts it down" + (inHand.View.PageTotal > 1 ? "   wheel turns" : "")
+            : _cargo.Held is { } held ? $"Carrying the {held.Label}   G puts it down" : "";
+        Highlight(_player.Focus);
+        _phoneView.Tick((float)delta, Hour, AnyScreenOpen ? "" : "▶ " + next, where, here);
         // no bars for work (HO1): work points and install spots show their progress on the piece itself (OnHold); a bar is
         // left only for talking and travelling (the Yard, the ferry, the ladder) and the jobs still done at a door (HO4)
         bool bar = !_van.Driven && _player.HoldProgress > 0.01f && _player.Focus is { Pieces: null, OnHold: null };
@@ -1103,7 +1125,7 @@ public partial class GameRoot : Node3D
     {
         if (AnyScreenOpen) return;
         if (_van.Driven && e.IsActionPressed("interact")) { ExitVan(); GetViewport().SetInputAsHandled(); }
-        else if (e.IsActionPressed("drop") && !_van.Driven) _cargo.Drop();
+        else if (e.IsActionPressed("drop") && !_van.Driven) { if (Reading is { } page) PutDownPaper(page); else _cargo.Drop(); }
         // god keys (the owner's testing tool) work in the editor and debug runs only, never in a player's build (EA6)
         else if (!OS.IsDebugBuild() && e.IsAction("god_help", true) | e.IsAction("god_cash", true) | e.IsAction("god_day", true) | e.IsAction("god_stage", true) | e.IsAction("god_act", true)) { }
         else if (e.IsActionPressed("god_help")) _pip.Say("God keys. F2: $500. F3: next day. F4: finish what the game is asking for. F6: jump to the next act.");

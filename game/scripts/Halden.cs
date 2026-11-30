@@ -40,10 +40,9 @@ public partial class GameRoot
         _cardScreen = WorldScreen.Create(_cardView, 0.42f, glows: false);
         _dc.CardAnchor.AddChild(_cardScreen);
         _cardView.Show(InterfaceTier.Paper);
-        _cardView.Opened += () => LeanInto(_cardScreen);
-        _cardView.Closed += LeanBack;
-        _dc.Card.Prompt = () => "Read the card on the desk";
-        _dc.Card.OnUse = () => { Telo.Game.Audio.Sfx.Play("paper.page", _dc.Card.GlobalPosition); _cardView.Open(InterfaceTier.Paper); };   // reading it holds you still, as the other screens do (AnyScreenOpen)
+        _dc.Card.Prompt = () => "Pick up the card on the desk";
+        _dc.Card.OnUse = () => Lift(_cardPaper!);   // read in your hands, like the notebook (IW1, Hands.cs)
+        _cardPaper = Paper(_dc.Card, _cardScreen, "the card", () => InterfaceTier.Paper, new Color(0.86f, 0.82f, 0.72f), 0.012f, fill: 0.46f);
         _dcWasLit = ProjectRules.Done(Sim.State, "proj-dc-lit");
         // the routes home glow from the roof at night, once the board is lit: to each homing project's far end
         _dc.BuildRoutes(_planet, _projects.Where(p => p.Key.StartsWith("proj-home-")).Select(p => p.Value.GlobalPosition));
@@ -107,17 +106,17 @@ public partial class GameRoot
         Build("proj-dc-lit"); SyncProjects();
         await shot("-halden-11-lit-hall", L(5.8f, 1.7f, 3.0f), L(-1f, 1.0f, -7f), null);
         await shot("-halden-12-card", L(-11f, 1.6f, 8.6f), L(-11f, 0.85f, 7.0f), null);
-        // reading it, as the player does: walk up, E, lean in
+        // reading it, as the player does: walk up, E, and it's in your hands, the room round it
         if (GetViewport().GetCamera3D() is { } shotCam && _cardView is not null)
         {
             shotCam.Current = false; _player.Camera.Current = true;
             _player.PlaceAt(L(-11f, 0.1f, 8.6f), _dc.GlobalBasis * new Vector3(0, 0, -1));
-            _player.Camera.Rotation = new Vector3(-0.35f, 0, 0);
+            _player.Camera.Rotation = new Vector3(-0.05f, 0, 0);
             await Frames(6);
             _dc.Card.OnUse!();
             await ToSignal(GetTree().CreateTimer(0.9), SceneTreeTimer.SignalName.Timeout);
             GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-halden-12-card-read.png"));
-            _cardView.Close();
+            _cardPaper?.GoHome();
             await ToSignal(GetTree().CreateTimer(0.4), SceneTreeTimer.SignalName.Timeout);
             _player.Camera.Current = false; shotCam.Current = true;
             _player.PlaceAt(_dc.ToGlobal(DataCentre.ParkLocal + new Vector3(3f, 0.7f, 2f)), _dc.GlobalBasis * Vector3.Back);   // out of the pictures

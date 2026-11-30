@@ -1,6 +1,7 @@
 using Telo.Sim.Build;
 using Telo.Sim.Content;
 using Telo.Sim.Ledger;
+using Telo.Sim.Plan;
 using Telo.Sim.Town;
 using Telo.Sim.Work;
 using Telo.Sim.World;
@@ -48,6 +49,68 @@ public static class PhoneRules
     public static string? Today(GameState s, ContentDb c)
     {
         if (!Onboarding.PhoneRings(s, c)) return null;
+        // the day's one or two jobs and their times (TIME2): the timesheet filled the night before, and confirmed bookings
+        var lead = Planned(s, s.Day) is { Count: > 0 } today
+            ? "Today: " + string.Join(", then ", today.Select(x => $"{PlanRules.Clock(x.Start)} {x.Title}")) + "."
+            : null;
+        return lead is null ? Busy(s, c) : Busy(s, c) is { } busy ? lead + " " + busy : lead;
+    }
+
+    /// <summary>The player's jobs planned for this day, in order: the timesheet's slots (not the greyed ones) and confirmed bookings.</summary>
+    public static List<(int Start, string Title)> Planned(GameState s, int day)
+    {
+        var list = new List<(int Start, string Title, string Key)>();
+        if (s.Plans.FirstOrDefault(p => p.Day == day && p.Who == "player") is { } plan)
+            foreach (var slot in plan.Slots.Where(x => x.Grey is null && DayClock.Open(s, x.TicketKey)))
+                list.Add((slot.Start, slot.Title, slot.TicketKey));
+        foreach (var a in s.Appointments.Where(a => a.Day == day && a.Status == AppointmentStatus.Confirmed && a.Done is null && (day > s.Day || a.End > s.Minute)
+                                                && DayClock.Open(s, a.TicketKey) && list.All(x => x.Key != a.TicketKey)))
+            list.Add((a.Start, a.Title, a.TicketKey));
+        return list.OrderBy(x => x.Start).Select(x => (x.Start, x.Title)).ToList();
+    }
+
+    // ---- the day on the timesheet, said on the phone (TIME2, D63) ---------------------------------------
+    /// <summary>Walking off a job half done (<see cref="DayClock.Leaving"/>): what PIP says, once each time.</summary>
+    public static string Leaving(GameState s, ContentDb c) => s.OnJob is { } j
+        ? $"You're leaving {Possessive(Who(c, j.LotId))} half done ({j.Done} of {j.Total}). Much further and today's visit is off."
+        : "";
+
+    /// <summary>A job called off (<see cref="DayClock.CallOff"/>): what PIP says.</summary>
+    public static string CalledOff(GameState s, ContentDb c, OnJob j) =>
+        $"{Who(c, j.LotId)} gave up on today's visit: you left it half done. The work you did stays, and the ticket's back on the rail.";
+
+    /// <summary>
+    /// Today's jobs are done (TIME2): nothing planned or booked is left today and nothing is on the clock, after a day with
+    /// work in it (the timesheet's jobs done, or the day's three).
+    /// </summary>
+    public static bool DayDone(GameState s, ContentDb c)
+    {
+        if (!Onboarding.PhoneRings(s, c) || s.OnJob is not null || DayClock.Due(s) is not null || s.Installs.Count > 0) return false;
+        if (BookingRules.JobsToday(s) >= BookingRules.PlayerCap) return true;
+        var plan = s.Plans.FirstOrDefault(p => p.Day == s.Day && p.Who == "player");
+        return BookingRules.JobsToday(s) > 0 && plan is { Slots.Count: > 0 } && Planned(s, s.Day).Count == 0;
+    }
+
+    /// <summary>What PIP says when <see cref="DayDone"/> first holds today.</summary>
+    public static string DoneForToday(GameState s, ContentDb c) =>
+        "That's today's jobs done. " + (Next(s) is { } next ? $"Next up: {next}. " : "") +
+        (PlanRules.Next(s) is null && s.Plans.All(p => p.Day != s.Day + 1 || p.Slots.Count == 0) ? "Fill tomorrow's timesheet, then the bed sleeps you through to it." : "The bed sleeps you through to it whenever you like.");
+
+    /// <summary>The next planned job after today, for the bed and the phone: "Tue 09:10 connecting Rosa Vasquez". Null when nothing is planned.</summary>
+    public static string? Next(GameState s)
+    {
+        for (int day = s.Day + 1; day <= s.Day + 7; day++)
+            if (Planned(s, day) is { Count: > 0 } jobs)
+                return $"{new Core.GameDate(day).ToDate():ddd} {PlanRules.Clock(jobs[0].Start)} {jobs[0].Title}";
+        return null;
+    }
+
+    private static string Who(ContentDb c, string lotId) => c.Lots.TryGetValue(lotId, out var lot) ? lot.Resident.Split(" (")[0] : "The customer";
+    private static string Possessive(string who) => who.EndsWith('s') ? who + "'" : who + "'s";
+
+    /// <summary>A heavy day: more jobs waiting than a day holds (owner, 2026-11-26). Null otherwise.</summary>
+    private static string? Busy(GameState s, ContentDb c)
+    {
         // the player's own jobs: bookings, orders and faults nobody has been handed (odd jobs on offer are optional)
         int jobs = StaffRules.Tickets(s, c).Count(t => t.AssignedTo is null && t.Kind != TicketKind.OddJob);
         var building = new List<string>();

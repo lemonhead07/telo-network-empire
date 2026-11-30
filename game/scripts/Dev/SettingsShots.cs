@@ -24,7 +24,7 @@ public partial class GameRoot
         }
         GameSettings.Graphics = GraphicsQuality.Medium; GameSettings.Apply();
 
-        // inside: lean in to each page on a stand-in screen, with the shot camera (so the phone in your hand and the
+        // inside: each page square on, on a stand-in screen, with the shot camera (so the phone in your hand and the
         // prompt strip, which belong to the player, stay out of the picture)
         var cam = GetViewport().GetCamera3D();
         _hud.Visible = false;
@@ -40,7 +40,8 @@ public partial class GameRoot
             before?.Invoke();
             view.Open(tier);
             var size = GetViewport().GetVisibleRect().Size;
-            cam.GlobalTransform = stand.LeanPose(cam.Fov, size.X / size.Y);
+            cam.GlobalTransform = new Transform3D(stand.GlobalBasis.Orthonormalized(),
+                stand.GlobalPosition + stand.GlobalBasis.Z.Normalized() * stand.FitDistance(cam.Fov, size.X / size.Y, 0.9f));   // square on, filling the picture
             await Save(suffix);
             view.Close();
             stand.QueueFree();

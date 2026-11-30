@@ -100,7 +100,7 @@ public partial class HowToPlayView : ModalView
         var dots = new Label { Text = string.Join(" ", Enumerable.Range(0, Pages.Length).Select(i => i == _page ? "●" : "○")), SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         dots.AddThemeFontSizeOverride("font_size", 22);
         Footer.AddChild(dots);
-        var back = Btn(Footer, "Back [Esc]", Close);
+        var back = Btn(Footer, "Back", Close);
         back.AddThemeFontSizeOverride("font_size", 22); back.FocusMode = FocusModeEnum.None;
     }
 

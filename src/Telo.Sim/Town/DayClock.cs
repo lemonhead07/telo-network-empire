@@ -64,21 +64,37 @@ public static class DayClock
     public static double HoldSeconds(GameState s, double minutes, double perMinute = HoldPerMinute) =>
         Math.Clamp(minutes * perMinute, HoldMin, HoldMax) * SleepRules.WorkTimePermille(s) / 1000.0;
 
-    /// <summary>Game minutes per real second, here and now.</summary>
-    public static double Rate(GameState s, ContentDb c, DayContext at)
+    /// <summary>
+    /// Game minutes per real second, here and now. <paramref name="pace"/> is the player's day length (D65: 1 for the
+    /// eight-minute day, ½ for sixteen): it slows everything the clock does by itself except the speed-up at home, since
+    /// waiting at home for something to happen is nobody's idea of a longer day.
+    /// </summary>
+    public static double Rate(GameState s, ContentDb c, DayContext at, double pace = 1)
     {
         if (at.Working) return 0;   // holding E: the step's own minutes pass when it's done
         if (s.OnJob is { } job && job.Day == s.Day)
-            return Cruise + (AwayMax - Cruise) * Math.Clamp(at.Away, 0, 1);
-        bool home = at.AtHome && !at.AtDesk && s.MessagesWaiting == 0;
-        if (Due(s) is { } next) return home && s.Minute < next.Leave ? HomeSpeedUp : Travel;
-        return home ? HomeSpeedUp : Cruise;
+            return (Cruise + (AwayMax - Cruise) * Math.Clamp(at.Away, 0, 1)) * pace;
+        if (SpeedingUp(s, at)) return HomeSpeedUp;
+        return (Due(s) is not null ? Travel : Cruise) * pace;
+    }
+
+    /// <summary>
+    /// At home with nothing to do before the next thing (D63): the clock races by itself (the wall clock and the sky show it,
+    /// TIME2). Not on a job, not at the desk, Board terminal or switchboard, no message waiting, and not yet time to set off.
+    /// </summary>
+    public static bool SpeedingUp(GameState s, DayContext at)
+    {
+        // (it races on past bedtime too, towards falling asleep where you stand: stopping it at bedtime shifts the script
+        // player's path past its act limits, so that waits for the playtest: IDEAS)
+        if (at.Working || !at.AtHome || at.AtDesk || s.MessagesWaiting > 0) return false;
+        if (s.OnJob is { } job && job.Day == s.Day) return false;
+        return Due(s) is not { } next || s.Minute < next.Leave;
     }
 
     /// <summary>The game minutes <paramref name="realSeconds"/> of living move the clock by (fractional: the caller keeps the remainder).</summary>
-    public static double MinutesFor(GameState s, ContentDb c, double realSeconds, DayContext at)
+    public static double MinutesFor(GameState s, ContentDb c, double realSeconds, DayContext at, double pace = 1)
     {
-        double m = Rate(s, c, at) * Math.Max(0, realSeconds);
+        double m = Rate(s, c, at, pace) * Math.Max(0, realSeconds);
         // at the job the clock creeps, but never past the step in hand: being slow costs nothing
         if (s.OnJob is { } j && j.Day == s.Day && at.Away <= 0) m = Math.Min(m, Math.Max(0, Mark(j, j.Done + 1) - s.Minute));
         return m;
@@ -117,16 +133,24 @@ public static class DayClock
     /// <summary>
     /// Called off for today (D63): you walked off past its settlement, went to bed, or started another job with this one half
     /// done. The customer is let down like a missed booking; the work done stays, and the ticket is back on the rail.
+    /// Returns the job called off (null when none was on).
     /// </summary>
-    public static void CallOff(GameState s, ContentDb c)
+    public static OnJob? CallOff(GameState s, ContentDb c)
     {
-        if (s.OnJob is not { } j) return;
+        if (s.OnJob is not { } j) return null;
         s.OnJob = null;
         s.Appointments.RemoveAll(a => a.TicketKey == j.Key);
         AppointmentRules.LetDown(s, c, j.LotId);
         var who = c.Lots.TryGetValue(j.LotId, out var lot) ? lot.Resident : "The customer";
         s.Emit(EventKind.Defect, $"{who} gave up on today's visit: you left the job half done ({j.Title}). The work you did is still there.", j.LotId);
+        return j;
     }
+
+    /// <summary>Walked this far off a job (of the way to its settlement's edge, <see cref="DayContext.Away"/>), PIP warns you (TIME2).</summary>
+    public const double WarnAway = 0.3;
+
+    /// <summary>Should PIP warn that you're leaving the job half done? (The game says it once each time you walk off.)</summary>
+    public static bool Leaving(GameState s, DayContext at) => s.OnJob is { } j && j.Day == s.Day && j.Done < j.Total && (at.Left || at.Away >= WarnAway);
 
     /// <summary>Is this ticket still open? (Cheap: no ticket list.)</summary>
     public static bool Open(GameState s, string key)

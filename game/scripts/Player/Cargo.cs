@@ -36,6 +36,8 @@ public sealed class Cargo
     public List<Carryable> Items { get; } = new();
     public Carryable? Held { get; private set; }
     public event Action<Carryable>? PickedUp;
+    /// <summary>Called before kit is picked up: whatever else is in your hands (a page you were reading) is put down first.</summary>
+    public Action? MakeRoom { get; set; }
 
     public static string Name(Tools t) => t switch
     {
@@ -136,6 +138,7 @@ public sealed class Cargo
     public void PickUp(Carryable item)
     {
         if (Held is not null || item.Where == Carryable.Place.Held) return;
+        MakeRoom?.Invoke();
         if (item.IsInsideTree())
         {
             Sfx.Play("kit.pickup", item.GlobalPosition);

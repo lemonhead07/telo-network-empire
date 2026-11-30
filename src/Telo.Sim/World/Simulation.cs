@@ -26,6 +26,13 @@ public sealed class Simulation
     /// <summary>The part of a game minute lived but not yet on the clock (the game's sky reads it). Not saved.</summary>
     public double MinuteFraction { get => _minuteFrac; set => _minuteFrac = Math.Clamp(value, 0, 0.999); }
     private double _minuteFrac;
+    /// <summary>
+    /// How fast the clock runs by itself, against the eight-minute day (D65, the player's day length in Settings: 8 minutes is 1,
+    /// 12 is ⅔, 16 is ½). A run-time option the game sets, never saved; the script player and the tests keep 1.
+    /// </summary>
+    public double ClockPace { get; set; } = 1;
+    /// <summary>A job on the clock was called off (D63): walked off past its settlement, slept on, or left for another. The words are PIP's, for the phone.</summary>
+    public event Action<string>? CalledOff;
 
     /// <summary>The actor with this id, created where the player starts if new.</summary>
     public Act.ActorState Actor(string id = "player")
@@ -150,14 +157,26 @@ public sealed class Simulation
     {
         if (realSeconds <= 0) return;
         RealSeconds += realSeconds;
-        if (at.Left && State.OnJob is not null) DayClock.CallOff(State, Content);
-        _minuteFrac += DayClock.MinutesFor(State, Content, realSeconds, at);
+        if (at.Left && State.OnJob is not null) CallOff();
+        _minuteFrac += DayClock.MinutesFor(State, Content, realSeconds, at, ClockPace);
         int whole = (int)_minuteFrac;
         if (whole > 0) { _minuteFrac -= whole; AdvanceMinutes(whole); }
     }
 
     /// <summary>Count real seconds spent on something whose minutes the rules move the clock by themselves (a held step).</summary>
     public void Spent(double realSeconds) => RealSeconds += Math.Max(0, realSeconds);
+
+    /// <summary>
+    /// A one-hold job is done (a pole, a project step, the line card, a repair or odd job at the door, the Yard's counter): its
+    /// own minutes pass at once (D63, TIME2). While E was held the clock waited (<see cref="DayContext.Working"/>). The bot's
+    /// <see cref="Act.Pace.Work"/> and the game both come here.
+    /// </summary>
+    public void Worked(int minutes) { if (minutes > 0) AdvanceMinutes(minutes); }
+
+    private void CallOff()
+    {
+        if (DayClock.CallOff(State, Content) is { } job) CalledOff?.Invoke(Phone.PhoneRules.CalledOff(State, Content, job));
+    }
 
     /// <summary>The house install at this lot starts, or is picked up again: the clock follows it (D63).</summary>
     public void StartJob(string lotId, InstallJob job)
@@ -177,7 +196,7 @@ public sealed class Simulation
     private void OnTheClock(string key, string lotId, string title, int planned, int done, int total)
     {
         if (State.OnJob is { } on && on.Key == key && on.Day == State.Day) return;   // back to it: still on the clock
-        if (State.OnJob is not null) DayClock.CallOff(State, Content);             // walked off one job to start another
+        if (State.OnJob is not null) CallOff();                                    // walked off one job to start another
         DayClock.Begin(State, key, lotId, title, planned, done, total);
     }
 
@@ -229,7 +248,7 @@ public sealed class Simulation
 
     private void Sleep(bool collapsed)
     {
-        DayClock.CallOff(State, Content);   // gone to bed with a job half done: called off for today (D63)
+        CallOff();   // gone to bed with a job half done: called off for today (D63)
         _minuteFrac = 0;
         int wake = SleepRules.Sleep(State, collapsed);
         AdvanceDay();

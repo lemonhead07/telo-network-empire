@@ -132,7 +132,7 @@ public static class Actions
         {
             case Pace.Travel: sim.Live(act.Seconds, at); if (act.Jump > 0) sim.AdvanceMinutes(act.Jump); break;
             case Pace.Wait: sim.Spent(act.Minutes / Math.Max(DayClock.Cruise, DayClock.Rate(s, c, at))); sim.AdvanceMinutes(act.Minutes); break;
-            case Pace.Work: sim.Spent(hold); if (act.Minutes > 0) sim.AdvanceMinutes(act.Minutes); break;
+            case Pace.Work: sim.Spent(hold); sim.Worked(act.Minutes); break;
             case Pace.Step: sim.Spent(hold); break;
             case Pace.Job: sim.Spent(LivedSeconds(act.Minutes)); break;
             default: sim.Live(LivedSeconds(act.Minutes), at); break;
@@ -292,7 +292,7 @@ public static class Actions
             string? why = away ?? capped ?? (s.Modems <= 0 ? "you have no modems (Sol's Electronics sells them)" : null);
             if (house) list.Add(new($"install:{cust.Id}", $"Start {cust.Name}'s install", 1, why,
                 () => { if (sim.NewInstallJob(cust.Id) is { } j) { sim.StartJob(lot.Id, j); BookingRules.CountJob(s); } }, Pace: Pace.Job));
-            else list.Add(new($"socket:{cust.Id}", $"Fit the wall socket for {cust.Name}", 30, why, () => { if (TownRules.FitSocket(s, cust.Id, c)) BookingRules.CountJob(s); }, Pace: Pace.Work));
+            else list.Add(new($"socket:{cust.Id}", $"Fit the wall socket for {cust.Name}", TownRules.SocketMinutes, why, () => { if (TownRules.FitSocket(s, cust.Id, c)) BookingRules.CountJob(s); }, Pace: Pace.Work));
         }
         if (cust is null && lot.Premise is null && lot.Kind != LotKind.Shop)
         {
