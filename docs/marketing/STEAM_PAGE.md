@@ -1,10 +1,25 @@
 # Steam store page: draft
 
-*Written 2026-11-26 for the owner to paste into Steamworks (store page and early-access questions). Pictures come from MK1. Plan and dates: `docs/LAUNCH.md`. Check every limit and field name against Steamworks when you fill it in.*
+*Written 2026-11-26 for the owner to paste into Steamworks (store page and early-access questions). Pictures: `press/` (below). Plan and dates: `docs/LAUNCH.md`. Check every limit and field name against Steamworks when you fill it in.*
 
 ## Name
 
 **TELO: Network Empire**
+
+## Pictures (MK1)
+
+All in `docs/marketing/press/`; `sheet.jpg` shows every one, numbered. Remade by `tools/press/make.sh` (`docs/SYSTEMS.md`, Developer tools). Which to use is owner question Q12. Steamworks' names for the slots, and the file for each:
+
+| Steamworks slot | Size | File |
+|---|---|---|
+| Screenshots (5 at least) | 1920×1080 | `press/screens/*.jpg` |
+| Header capsule | 920×430 | `press/capsules/header-920x430.jpg` |
+| Small capsule | 462×174 | `press/capsules/small-462x174.jpg` |
+| Main capsule | 1232×706 | `press/capsules/main-1232x706.jpg` |
+| Vertical capsule | 748×896 | `press/capsules/vertical-748x896.jpg` |
+| Library capsule | 600×900 | `press/capsules/library-600x900.jpg` |
+| Library hero (no lettering, as Steam asks) | 3840×1240 | `press/capsules/library-hero-3840x1240.jpg` |
+| Library logo (transparent) | 1280×720 | `press/capsules/logo-1280x720.png` |
 
 ## Price (D59)
 
