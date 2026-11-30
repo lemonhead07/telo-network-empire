@@ -18,6 +18,9 @@ public static class Bot
     public static (string ActionId, string Why) Choose(Simulation sim, ActorState a, PlanetGen gen)
     {
         var (id, why) = ChooseStep(sim, a, gen);
+        // an evening at home that's yours to answer (EV1): mind the board until bed rather than turn in early
+        if (id == "sleep" && Net.EveningBoard.CallsToCome(sim.State, sim.Content) && Clock.Hour(sim.State) < 21.75)
+            return ("evening:mind", "an evening at home: mind the board until bed");
         // a long trip goes by van: walk to it (if it's on the way), put down what you're carrying in it, and drive
         if (id.StartsWith("go:") && id[3..] is var place && place != a.VanAt
             && Places.DistanceM(gen, sim.Content, a.Place, place) is var trip && trip > LongTripM)

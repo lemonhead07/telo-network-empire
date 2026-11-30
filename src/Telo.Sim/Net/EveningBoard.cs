@@ -100,6 +100,10 @@ public static class EveningBoard
     public static bool CordIn(GameState s, int line) => s.Evening.Cords.ContainsKey(line);
     public static int FreeLine(GameState s) => Enumerable.Range(0, Lines(s)).FirstOrDefault(l => !CordIn(s, l), -1);
 
+    /// <summary>The line whose cord is in this subscriber's port (-1: none).</summary>
+    public static int LineIn(GameState s, string customerId) =>
+        s.Evening.Cords.Where(kv => kv.Value == customerId).Select(kv => kv.Key).DefaultIfEmpty(-1).Min();
+
     /// <summary>The call on this line now (through, not hung up), if any.</summary>
     public static EveningCall? OnLine(GameState s, int line) =>
         Tonight(s)?.Calls.FirstOrDefault(x => x.Line == line && x.ThroughAt >= 0 && x.HungUpAt < 0);
@@ -109,6 +113,17 @@ public static class EveningBoard
 
     /// <summary>A caller is ringing and there is something you can do: a free cord, or one in a port with nobody on it to pull.</summary>
     public static bool CanPutThrough(GameState s) => Ringing(s) && (FreeLine(s) >= 0 || s.Evening.Cords.Keys.Any(l => OnLine(s, l) is null));
+
+    /// <summary>
+    /// An evening that's yours to answer and not over: from half past five (the evening about to begin) while anyone is ringing
+    /// or still to ring tonight. The bot minds the board through it (<c>evening:mind</c>) rather than going to bed early.
+    /// </summary>
+    public static bool CallsToCome(GameState s, ContentDb c)
+    {
+        if (Who(s, c) != Minder.You || s.Minute < Start - 30 || s.Minute >= End) return false;
+        if (Tonight(s) is not { } e) return s.Evening.Day != s.Day;   // not begun yet
+        return e.BedAt < 0 && e.Calls.Any(x => !x.GaveUp && x.ThroughAt < 0 && (x.RingingSince >= 0 || x.RangAt > s.Minute || x.Redialled && x.Redial > s.Minute));
+    }
 
     public static IEnumerable<EveningCall> RingingNow(GameState s) => Tonight(s)?.Calls.Where(x => x.RingingSince >= 0) ?? Enumerable.Empty<EveningCall>();
 
@@ -231,7 +246,7 @@ public static class EveningBoard
     public static PlugResult Answer(GameState s, int line, string customerId)
     {
         if (line < 0 || line >= Lines(s)) return PlugResult.NoLine;
-        if (CordIn(s, line)) return PlugResult.CordIn;
+        if (CordIn(s, line) || LineIn(s, customerId) >= 0) return PlugResult.CordIn;   // one cord to a port
         if (Tonight(s) is { } e && e.Calls.FirstOrDefault(x => x.CustomerId == customerId && x.RingingSince >= 0) is { } call)
         {
             Connect(e, call, line, s.Minute);

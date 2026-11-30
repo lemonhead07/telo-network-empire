@@ -344,13 +344,14 @@ public partial class GameRoot : Node3D
         // The Board's lines in: lamps, empty sockets for cards not yet bought, and the tally of engaged tones.
         _rack = new LineRack { Position = new Vector3(-0.22f, 1.4f, back + 0.04f) };
         room.AddChild(_rack);
+        _switch.RackAt = _rack.Position - _switch.Position;   // the cords' shelf hangs under the rack (EV1)
         _rack.Slot.Prompt = () =>
         {
             var s = Sim.State; var ex = BoardRules.Home(s);
             if (s.LineCards > 0)
                 return (BoardRules.FitNeeds & ~KitOnSite()) != Tools.None ? "A line card is waiting on the van: carry it in here" : "Slot in the line card";
             return s.LastEvening is { } eve
-                ? $"The Board: {ex.LinesIn} line(s) in. Last night {eve.Attempts} calls, {eve.Engaged} engaged tones, busiest at {BoardRules.Clock(eve.BusiestSlot)}"
+                ? $"The Board: {ex.LinesIn} line(s) in. Last night {eve.Attempts} calls, {eve.Engaged} engaged tones{(eve.Missed.Count > 0 ? $", {eve.Missed.Count} rang off unanswered" : "")}, busiest at {BoardRules.Clock(eve.BusiestSlot)}"
                 : $"The Board: {ex.LinesIn} line(s) in";
         };
         _rack.Slot.CanUse = () => Sim.State.LineCards > 0 && (BoardRules.FitNeeds & ~KitOnSite()) == Tools.None;
@@ -884,9 +885,9 @@ public partial class GameRoot : Node3D
         var tonight = BoardRules.Evening(s, s.Day, ex);
         int slot = Mathf.FloorToInt((Hour - BoardRules.FirstHour) * 2);
         string tally = s.LastEvening is { } eve
-            ? $"ENGAGED TONES\nlast night: {eve.Engaged}\nthis month: {s.EngagedThisMonth}" + (eve.GaveUp.Count > 0 ? $"\ngave up: {string.Join(", ", eve.GaveUp.Select(id => s.Customers.FirstOrDefault(c => c.Id == id)?.Name).Where(n => n is not null).Take(3))}" : "")
+            ? $"ENGAGED TONES\nlast night: {eve.Engaged}\nthis month: {s.EngagedThisMonth}" + (eve.Missed.Count > 0 ? $"\nno answer: {eve.Missed.Count}" : "") + (eve.GaveUp.Count > 0 ? $"\ngave up: {string.Join(", ", eve.GaveUp.Select(id => s.Customers.FirstOrDefault(c => c.Id == id)?.Name).Where(n => n is not null).Take(3))}" : "")
             : "ENGAGED TONES\nnone yet";
-        _rack.Show(ex.LinesIn, slot >= 0 && slot < BoardRules.Slots ? tonight.InUse[slot] : 0, tally);
+        _rack.Show(ex.LinesIn, LinesBusyNow(tonight, slot), tally);
         if (s.LastEvening is { GaveUp.Count: > 0 } && step >= OnboardingStep.Free)
         {
             _pip.Once("engaged");
@@ -1044,6 +1045,7 @@ public partial class GameRoot : Node3D
             if (Sim.State.Appointments.Count > 0) _pip.Once("booked");
             if (Sim.State.OnJob is not null) _pip.Once("jobclock");
             WatchTheDay();   // "that's today's jobs done" (TIME2)
+            WatchTheEvening();   // who's ringing the Board, who gave up, Grace at the board (EV1)
             if (SleepRules.Level(Sim.State) >= Tiredness.Tired) _pip.Once("tired");
             foreach (var lot in _town.Lots)
             {

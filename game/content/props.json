@@ -2423,6 +2423,139 @@
     "projects"
    ],
    "status": "box"
+  },
+  {
+   "id": "sw.cord",
+   "name": "A line's cord",
+   "what": "EV1: a brass plug on a cloth cord, one per line in, standing in its hole on the shelf under the line rack. Taken in your hand and plugged into a ringing subscriber's port to put them through; pulled when their lamp flickers. The cord itself stays drawn in code (it sags between any two points); only the plug is a model (today the jumper plug, painted the cord's colour).",
+   "size": [
+    0.016,
+    0.016,
+    0.06
+   ],
+   "pivot": "the plug's tip; cord out of the back",
+   "tris": 120,
+   "colours": [
+    "cord-black",
+    "cord-red",
+    "cord-green",
+    "brass"
+   ],
+   "charm": "A pencilled paper tag on the cord with the line's number.",
+   "anchors": {},
+   "states": [
+    "hanging (standing in its hole)",
+    "in your hand",
+    "plugged into a port"
+   ],
+   "takes": {
+    "plain": "Black cloth cord, a brass plug with a black sleeve.",
+    "old": "Red cloth worn shiny where hands hold it, the brass gone brown.",
+    "bodge": "Green flex from a lamp, the plug taped where it cracked."
+   },
+   "rules": "The colour comes from the material at run time (line 1 black, 2 red, 3 green, and round again).",
+   "replaces": "SwitchboardStation.DrawCords (switch.jumper-plug)",
+   "usedBy": [
+    "switchboard"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "sw.bell",
+   "name": "The switchboard's bell",
+   "what": "EV1: the board's bell on its top edge. Rings in bursts while a caller waits on an evening that's yours to answer; its hammer is a blur.",
+   "size": [
+    0.1,
+    0.06,
+    0.05
+   ],
+   "pivot": "back-centre (on the board's top edge)",
+   "tris": 160,
+   "colours": [
+    "brass",
+    "bell-black"
+   ],
+   "charm": "A scrap of felt stuffed in to quieten it.",
+   "anchors": {},
+   "states": [
+    "quiet",
+    "ringing (the hammer blurs)"
+   ],
+   "takes": {
+    "plain": "A brass trembler bell on a black base.",
+    "old": "A black buzzer box with a cracked lid.",
+    "bodge": "An old doorbell screwed on with one screw."
+   },
+   "replaces": "SwitchboardStation.BuildStatic bell box",
+   "usedBy": [
+    "switchboard"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "sw.cord-shelf",
+   "name": "The cords' shelf",
+   "what": "EV1: a plywood shelf under the line rack with a hole per slot (12), each fitted line's cord standing in its hole, the line's number pencilled below.",
+   "size": [
+    0.6,
+    0.025,
+    0.12
+   ],
+   "pivot": "centre of the shelf",
+   "tris": 60,
+   "colours": [
+    "ply"
+   ],
+   "charm": "A tea ring on the end nobody uses.",
+   "anchors": {},
+   "states": [
+    "one hole per slot; the cords are separate"
+   ],
+   "takes": {
+    "plain": "A plywood offcut on two brackets.",
+    "old": "A kitchen shelf with its brackets painted over.",
+    "bodge": "A plank across two nails."
+   },
+   "replaces": "SwitchboardStation.BuildStatic cord shelf box",
+   "usedBy": [
+    "switchboard"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "staff.grace",
+   "name": "Grace Okafor at the board",
+   "what": "EV1: Tobi's gran, seated at the switchboard from six till eleven on the evenings she minds it. Cardigan, reading glasses on a chain, a headset over her curls, knitting in her lap, on a kitchen chair.",
+   "size": [
+    0.5,
+    1.4,
+    0.6
+   ],
+   "pivot": "floor, centre of the chair; she faces -Z (the board)",
+   "tris": 900,
+   "colours": [
+    "cardigan",
+    "skirt",
+    "skin",
+    "hair",
+    "wool",
+    "wood"
+   ],
+   "charm": "A cushion on the chair she brought from home.",
+   "anchors": {},
+   "states": [
+    "minding the board (evenings)"
+   ],
+   "takes": {
+    "plain": "Knitting in her lap.",
+    "old": "A flask of tea on the floor by the chair.",
+    "bodge": "A crossword folded on her knee, pencil behind her ear."
+   },
+   "replaces": "TheEvening.GraceBox",
+   "usedBy": [
+    "room"
+   ],
+   "status": "box"
   }
  ]
 }
