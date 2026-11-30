@@ -121,6 +121,11 @@ public partial class GameRoot
                 await Snap($"act{act.Index}", force: true);
             }
             var (id, why) = Bot.Choose(Sim, Me, _planet);
+            // --autoplay-until=planned (TIME2): the first early night fills tomorrow's timesheet first, so the next day is a
+            // planned one (the script player plans only at its own bedtime, 21:45; planning every early night costs it hours)
+            if (until == "planned" && id == "sleep" && _plannedDay < 0
+                && Actions.For(Sim, Me, _planet).FirstOrDefault(x => x.Id == "plan:tomorrow") is { Ready: true })
+                (id, why) = ("plan:tomorrow", $"{why}: plan tomorrow first (--autoplay-until=planned)");
             _autoWhy = why;
             _autoLog.Add($"{Sim.State.Date} {Clock.Text(Sim.State)}  {id}  — {why}");
             if (!fast || live) GD.Print("AUTO ", _autoLog[^1]);
@@ -151,7 +156,9 @@ public partial class GameRoot
                 continue;
             }
             if (SkipBySample(id)) continue;
+            var (planned, work, from) = ClockBefore(id);
             await Do(id);
+            WatchJobClock(id, planned, work, from);
             await Snap(Kind(id));
         }
 
@@ -162,6 +169,8 @@ public partial class GameRoot
         GD.Print(summary);
         // HO1: work is done at points on things; any hold that still showed a bar is listed (talking and travelling may)
         GD.Print($"HOLD BARS {HoldBars.Count}{(HoldBars.Count > 0 ? ": " + string.Join(" | ", HoldBars) : "")}");
+        // TIME2: every job on the clock, and every one-hold job, against its planned minutes (short = the clock covered less)
+        Note($"JOB CLOCK jobs={_clockJobs} short={_clockShort}   WORK CLOCK holds={_workJobs} short={_workShort}");
         _autoLog.Add($"HOLD BARS: {string.Join(" | ", HoldBars)}");
         if (_autoDir is not null) Godot.FileAccess.Open($"{_autoDir}/autoplay.txt", Godot.FileAccess.ModeFlags.Write)?.StoreString(string.Join("\n", _autoLog));
         Engine.TimeScale = 1;
@@ -261,8 +270,47 @@ public partial class GameRoot
         // --autoplay-until=act3: play on until that act begins (the acts one after another)
         _ when until.StartsWith("act") && int.TryParse(until[3..], out int act) => Sim.State.ActIndex >= act,
         "farm" => Sim.Content.Premises.Values.Where(p => p.PoleLine is not null).All(p => LedgerRules.StatusOf(Sim.State, p.Id) == PromiseStatus.Served),
+        // TIME2: the first hour, then a day planned the evening before, played through to the next morning
+        "planned" => _plannedDay >= 0 && Sim.State.Day > _plannedDay,
         _ => Onboarding.Current(Sim.State, _content) == OnboardingStep.Free && Sim.State.LiveSubscribers >= 2 && Sim.Installs.Count == 0 && Sim.Benches.Count == 0,
     };
+
+    // ---- TIME2: the clock against the timesheet ------------------------------------------------------
+    private int _plannedDay = -1;
+    private string? _clockKey;
+    private int _clockFrom, _clockPlanned, _clockJobs, _clockShort, _workJobs, _workShort;
+    private int AbsMinute => Sim.State.Day * Clock.MinutesPerDay + Sim.State.Minute;
+
+    /// <summary>Before an action: a one-hold job's planned minutes (Pace.Work, as the rules give them), and the clock now.</summary>
+    private (int Minutes, bool Work, int From) ClockBefore(string id) =>
+        Actions.For(Sim, Me, _planet).FirstOrDefault(x => x.Id == id) is { Ready: true, Pace: Pace.Work } act ? (act.Minutes, true, AbsMinute) : (0, false, AbsMinute);
+
+    /// <summary>After an action: a job that came on the clock, a job that came off it (done or called off), a one-hold job done.</summary>
+    private void WatchJobClock(string id, int planned, bool work, int from)
+    {
+        var j = Sim.State.OnJob;
+        if (_clockKey is not null && j?.Key != _clockKey)
+        {
+            int covered = AbsMinute - _clockFrom;
+            bool off = DayClock.Open(Sim.State, _clockKey);
+            _clockJobs++;
+            if (!off && covered < _clockPlanned) _clockShort++;
+            Note($"   JOB CLOCK {_clockKey}: planned {_clockPlanned} min, the clock covered {covered}{(off ? " (called off)" : "")}");
+            _clockKey = null;
+        }
+        if (j is not null && j.Key != _clockKey)
+        {
+            _clockKey = j.Key; _clockFrom = j.Day * Clock.MinutesPerDay + j.Start; _clockPlanned = j.Planned;
+            Note($"   JOB CLOCK {j.Key}: on the clock from {Telo.Sim.Plan.PlanRules.Clock(j.Start)}, planned till {Telo.Sim.Plan.PlanRules.Clock(j.End)}");
+        }
+        if (work && planned > 0 && AbsMinute != from)
+        {
+            int passed = AbsMinute - from;
+            _workJobs++;
+            if (passed < planned) _workShort++;
+            Note($"   WORK CLOCK {id}: planned {planned} min, the clock covered {passed}");
+        }
+    }
 
     // ---- performing one action --------------------------------------------------------------------
     private async Task Do(string id)
@@ -287,7 +335,13 @@ public partial class GameRoot
             case "sleep": await Use(RoomProp("Bed")); break;
             case "plan":
                 // evening is for planning tomorrow (the bot plans before bed, D63): the timesheet on the wall
+                int planFor = PlanDay();
                 await Use(_sheet.Hot);
+                if (Sim.State.Plans.FirstOrDefault(p => p.Day == planFor && p.Who == "player") is { Slots.Count: > 0 } laid)
+                {
+                    if (_plannedDay < 0) _plannedDay = planFor;
+                    Note($"   PLANNED {new Telo.Sim.Core.GameDate(planFor)}: " + string.Join("; ", laid.Slots.Select(x => $"{Telo.Sim.Plan.PlanRules.Clock(x.Start)} {x.Title} {x.Minutes} min{(x.Grey is null ? "" : $" ({x.Grey})")}")));
+                }
                 await Snap("timesheet", force: true);
                 break;
             case "wait": await Seconds(10); break;

@@ -84,6 +84,81 @@ public partial class WallCalendar : Node3D
     public void Show(string text) => _text.Text = text;
 }
 
+/// <summary>
+/// The clock above the calendar (TIME2): the game's own time, on a face you can read from across the room. When the clock
+/// runs fast (racing at home with nothing to do before the next thing, D63) the minute hand leaves a blur behind it, so the
+/// day is seen going by. Placeholder: code-built (a model can replace it later; the hands stay code-driven).
+/// </summary>
+public partial class WallClock : Node3D
+{
+    public const float Radius = 0.16f;
+    private readonly Node3D _hourHand, _minuteHand;
+    private readonly (Node3D Pivot, StandardMaterial3D Mat)[] _ghosts = new (Node3D, StandardMaterial3D)[7];
+    private float _lastAngle = float.NaN, _speed;   // the minute hand's angle, and how fast it turns (radians a real second)
+
+    public WallClock()
+    {
+        Name = "WallClock";
+        var rim = new Color(0.22f, 0.16f, 0.1f); var face = new Color(0.95f, 0.92f, 0.82f); var ink = new Color(0.12f, 0.1f, 0.08f);
+        // the case and face are cylinders along local Y, turned to face out of the wall (+Z)
+        var body = new LowPoly().Cylinder(Vector3.Zero, Radius + 0.018f, Radius + 0.018f, 0.04f, 24, rim)
+            .Cylinder(new Vector3(0, 0.04f, 0), Radius, Radius, 0.004f, 24, face);
+        for (int i = 0; i < 12; i++)
+        {
+            float a = i / 12f * Mathf.Tau;
+            var dir = new Vector3(Mathf.Sin(a), 0, -Mathf.Cos(a));
+            float len = i % 3 == 0 ? 0.03f : 0.016f;
+            body.Box(new Vector3(0, 0.046f, 0) + dir * (Radius - 0.012f - len / 2), new Vector3(i % 3 == 0 ? 0.01f : 0.006f, 0.003f, len), ink);
+        }
+        AddChild(new MeshInstance3D { Mesh = body.Build(), RotationDegrees = new Vector3(90, 0, 0) });
+        _hourHand = Hand(0.085f, 0.014f, ink, 0.05f, out _);
+        _minuteHand = Hand(0.13f, 0.008f, ink, 0.054f, out _);
+        for (int i = 0; i < _ghosts.Length; i++) _ghosts[i] = (Hand(0.13f, 0.008f, ink, 0.052f - i * 0.0004f, out var mat, ghost: true), mat!);
+        AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.01f, BottomRadius = 0.01f, Height = 0.008f }, Position = new Vector3(0, 0, 0.058f), RotationDegrees = new Vector3(90, 0, 0), MaterialOverride = Ink(ink) });
+    }
+
+    private Node3D Hand(float length, float width, Color col, float z, out StandardMaterial3D? mat, bool ghost = false)
+    {
+        var pivot = new Node3D { Position = new Vector3(0, 0, z) };
+        mat = Ink(col, ghost);
+        pivot.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(width, length, 0.003f) }, Position = new Vector3(0, length / 2 - 0.015f, 0), MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        AddChild(pivot);
+        return pivot;
+    }
+
+    private static StandardMaterial3D Ink(Color col, bool ghost = false) => new()
+    {
+        AlbedoColor = ghost ? new Color(col, 0) : col, Roughness = 0.8f,
+        Transparency = ghost ? BaseMaterial3D.TransparencyEnum.Alpha : BaseMaterial3D.TransparencyEnum.Disabled,
+        ShadingMode = ghost ? BaseMaterial3D.ShadingModeEnum.Unshaded : BaseMaterial3D.ShadingModeEnum.PerPixel,
+    };
+
+    /// <summary>The hands at this hour of the day (0–24, fractional), and the blur from how fast they've been turning.</summary>
+    public void Show(float hour, float delta)
+    {
+        float m = hour * 60f % 60f / 60f * Mathf.Tau, h = hour % 12f / 12f * Mathf.Tau;
+        _minuteHand.Rotation = new Vector3(0, 0, -m);
+        _hourHand.Rotation = new Vector3(0, 0, -h);
+        if (delta > 0 && !float.IsNaN(_lastAngle))
+        {
+            float turned = Mathf.Wrap(m - _lastAngle, -Mathf.Pi, Mathf.Pi);
+            // a jump (sleep, the ferry, a job's minutes passing at once) is not speed
+            float now = Mathf.Abs(turned) > 0.6f ? 0 : turned / delta;
+            _speed = Mathf.Lerp(_speed, now, Mathf.Clamp(delta * 4f, 0, 1));
+        }
+        _lastAngle = m;
+        // the trail covers the last 0.7 s's turn; it shows only when the hand moves faster than an ordinary day's
+        float strength = Mathf.Clamp((_speed - 0.3f) / 0.4f, 0, 1);
+        for (int i = 0; i < _ghosts.Length; i++)
+        {
+            var (pivot, mat) = _ghosts[i];
+            pivot.Rotation = new Vector3(0, 0, -(m - _speed * 0.1f * (i + 1)));
+            mat.AlbedoColor = new Color(mat.AlbedoColor, strength * 0.6f * (1f - i / (float)_ghosts.Length));
+            pivot.Visible = strength > 0.01f;
+        }
+    }
+}
+
 /// <summary>A placeholder person: a member of staff standing where they are waiting or working, with their name over their head.</summary>
 public partial class StaffFigure : Node3D
 {

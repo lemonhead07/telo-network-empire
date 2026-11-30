@@ -36,7 +36,10 @@ public partial class GameRoot
             view.Spot.OnUse = () =>
             {
                 bool crate = !ProjectRules.Started(s, def.Id) && def.Parts == Telo.Sim.Content.PartsBy.Van;
+                // the step's own minutes pass once it's done (TIME2), as the bot's Pace.Work does: judged before the work moves on
+                int minutes = !ProjectRules.Started(s, def.Id) ? YardRules.UnloadMinutes : ProjectRules.Step(s, def)?.Minutes ?? 0;
                 if (!ProjectRules.Do(s, _content, def, KitOnSite())) return;
+                Worked(minutes);
                 // the crate is unloaded at the site: it leaves your hands (the next crate, if you bought another, is on the van)
                 if (crate && _cargo.Items.FirstOrDefault(i => i.Tool == Telo.Sim.Town.Tools.Parts && i.Where != Player.Carryable.Place.Van) is { } used) _cargo.Stow(used);
                 _cargo.Refresh();

@@ -21,6 +21,9 @@ public partial class PhoneView : ModalView
     private TextMessage? _lastText;
     private bool _textsSeen;
 
+    /// <summary>What PIP is saying on the phone right now (null between sayings).</summary>
+    public string? Saying => _saying;
+
     /// <summary>PIP says something now (a tip, a pager beep). Shown on the phone for its reading time, with its sound as it comes up.</summary>
     public void Say(string text, string sound = "pip.text") => _live.Enqueue((text, sound));
 

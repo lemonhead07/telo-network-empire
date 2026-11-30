@@ -67,8 +67,8 @@ public partial class SettingsView : ModalView
                 Name = "Length of a day", Value = () => $"{GameSettings.DayMinutes} minutes",
                 Step = (d, wrap) => GameSettings.DayMinutes = GameSettings.DayMinuteChoices[Cycle(Array.IndexOf(GameSettings.DayMinuteChoices, GameSettings.DayMinutes), GameSettings.DayMinuteChoices.Length, d, wrap)],
                 Hint = () => GameSettings.DayMinutes == 8
-                    ? "Real minutes from six in the morning till ten at night. Eight is the pace the game was made for."
-                    : "A slower day: more time for each job before the sun goes down, and the whole game takes longer to play.",
+                    ? "Real minutes from six in the morning till ten at night, with nothing on. Jobs move the clock as you work them. Eight is the pace the game was made for."
+                    : "A slower day: the clock runs slower by itself and each job takes longer to do, so there's time to spare between jobs. Waiting at home still speeds up.",
             },
             new Row
             {

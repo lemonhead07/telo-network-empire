@@ -20,8 +20,8 @@ namespace Telo.Game;
 public partial class GameRoot : Node3D
 {
     /// <summary>
-    /// Real seconds in a waking day (six in the morning till ten at night); the bed skips the night. The player picks
-    /// 8, 12 or 16 minutes on the settings page (GameSettings). The game's pace is measured at 8, the default.
+    /// Real seconds in a waking day with nothing on (six in the morning till ten at night); the bed skips the night. The player
+    /// picks 8, 12 or 16 minutes on the settings page (GameSettings, D65): the clock's own pace and the holds. Measured at 8.
     /// </summary>
     public static float DayLengthSeconds => GameSettings.DayLengthSeconds;
     /// <summary>One hand-tuned world for now, so the planet is the same every time and content can be placed on it.</summary>
@@ -116,6 +116,7 @@ public partial class GameRoot : Node3D
         _pendingState = null;
         _frontDoor = !_devRun && !loaded;   // the title comes up once the world behind it is built (FrontDoor.cs)
         Sim.Morning += WakeInBed;
+        Sim.CalledOff += text => _phoneView?.Say(text, "pip.beep");   // walked off, slept on, or left for another job (D63)
         Sim.Morning += _ => _autosaveDue = true;   // written once the night is over (FrontDoor.cs)
 
         // The world: a small planet, built from the sim's pure terrain function.
@@ -289,6 +290,7 @@ public partial class GameRoot : Node3D
         view.PlantSpot.OnUse = () =>
         {
             if (!LineRules.Plant(s, _planet, p, KitOnSite())) return;
+            Worked(LineRules.PlantMinutes);
             if (_cargo.Items.FirstOrDefault(i => i.Tool == Tools.Pole && i.Where != Carryable.Place.Van) is { } used) _cargo.Stow(used); // the next pole is on the rack
             Refresh();
         };
@@ -319,6 +321,7 @@ public partial class GameRoot : Node3D
         view.StringSpot.OnUse = () =>
         {
             if (!LineRules.String(s, _content, _planet, p, KitOnSite())) return;
+            Worked(LineRules.StringMinutes);
             if (LineRules.Complete(s, _planet, p)) SoundCue.Coins(after: 0.6);   // the last span: the line's grant is paid
             Refresh();
         };
@@ -361,6 +364,7 @@ public partial class GameRoot : Node3D
         _rack.Slot.OnUse = () =>
         {
             if (!BoardRules.FitCard(Sim.State, KitOnSite())) return;
+            Worked(BoardRules.FitMinutes);
             if (_cargo.Items.FirstOrDefault(i => i.Tool == Tools.LineCard && i.Where != Carryable.Place.Van) is { } used) _cargo.Stow(used);
             _cargo.Refresh();
             _pip.Once("cardfit");
@@ -409,6 +413,8 @@ public partial class GameRoot : Node3D
         _rail.Use = t => { Sfx.Play("paper.slip", _rail.GlobalPosition); if (!_clipboard.Remove(t.Key)) { _clipboard.Add(t.Key); _pip.Once("ticket"); } SyncPaper(); };
         _calendar = new WallCalendar { Position = new Vector3(-RoomBuilder.W / 2 + 0.07f, 1.5f, 0.2f), RotationDegrees = new Vector3(0, 90, 0) };
         room.AddChild(_calendar);
+        _wallClock = new WallClock { Position = new Vector3(-RoomBuilder.W / 2 + 0.05f, 2.25f, 0.2f), RotationDegrees = new Vector3(0, 90, 0) };
+        room.AddChild(_wallClock);
         // the timesheet: tomorrow, hour by hour (spine step 5)
         _sheet = new Timesheet { Position = new Vector3(-RoomBuilder.W / 2 + 0.07f, 1.5f, 1.0f), RotationDegrees = new Vector3(0, 90, 0) };
         room.AddChild(_sheet);
@@ -429,7 +435,7 @@ public partial class GameRoot : Node3D
 
         // Camp bed. Sleeping is how days pass quickly.
         var bed = RoomBuilder.Prop(room, "Bed", new Vector3(-2.2f, 0.22f, 1.4f), new Vector3(0.9f, 0.44f, 1.9f), RoomBuilder.Fabric,
-            () => Guidance.IsQuiet(Sim.State, _content) ? "Sleep until something needs you (days may pass)" : "Sleep until morning",
+            BedPrompt,   // till morning and the next thing on the timesheet, or through the quiet (TheDay.cs)
             () =>
             {
                 int days = 1;
@@ -536,7 +542,7 @@ public partial class GameRoot : Node3D
             var missing = TownRules.RepairNeeds & ~KitOnSite();
             if (capped) return ($"{broken.Name}'s line: {fault.Text}. {BookingRules.CapReason}", null);
             return missing == Tools.None
-                ? ($"Fix {broken.Name}'s line: {fault.Text}", Job(() => Sim.Repair(fault.Id, KitOnSite())))
+                ? ($"Fix {broken.Name}'s line: {fault.Text}", Job(() => { if (Sim.Repair(fault.Id, KitOnSite())) Worked(TownRules.RepairMinutes); }))
                 : ($"{broken.Name} has a fault: {fault.Text}. You need {Cargo.Names(missing)} from the van", null);
         }
         if (OrderRules.OrderAt(s, lot.Id) is { } order && _content.Products.TryGetValue(order.ProductId, out var product)
@@ -559,7 +565,7 @@ public partial class GameRoot : Node3D
         {
             // the shop and the farm aren't enterable yet: the job is still done at the door
             if (capped) return ($"{quick.Title} for {lot.Resident}. {BookingRules.CapReason}", null);
-            return ($"{quick.Title} for {lot.Resident} (+${quick.Pay})", Job(() => { Sim.CompleteJob(quick.Id); SoundCue.Coins(DoorAt(lot)); }));
+            return ($"{quick.Title} for {lot.Resident} (+${quick.Pay})", Job(() => { if (Sim.CompleteJob(quick.Id) is not null) Worked(quick.Hours * 60); SoundCue.Coins(DoorAt(lot)); }));
         }
         var cust = TownRules.CustomerAt(s, lot.Id);
         if (cust is { SocketFitted: false } && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } view)
@@ -574,7 +580,7 @@ public partial class GameRoot : Node3D
         }
         if (cust is { SocketFitted: false })
             return s.Modems > 0
-                ? ($"Fit the wall socket for {cust.Name} (uses a modem)", capped ? null : Job(() => { Sfx.Play("tool.screw", DoorAt(lot)); TownRules.FitSocket(s, cust.Id); }))
+                ? ($"Fit the wall socket for {cust.Name} (uses a modem)", capped ? null : Job(() => { Sfx.Play("tool.screw", DoorAt(lot)); if (TownRules.FitSocket(s, cust.Id)) Worked(TownRules.SocketMinutes); }))
                 : ($"{cust.Name} is waiting for a socket. You have no modems (Sol's Electronics sells them)", null);
         if (cust is not null)
             return (cust.Installed ? $"{lot.Resident}: subscriber, satisfaction {cust.Satisfaction}%" : $"{lot.Resident}: socket fitted. Jumper their line at the switchboard", null);
@@ -943,6 +949,7 @@ public partial class GameRoot : Node3D
             : ($"Buy the parts for {p.Name}: ${p.Cost} ({(byLorry ? "their lorry takes it to the site the next working morning" : "a crate on your van's roof rack")})", () =>
             {
                 if (!Telo.Sim.Build.YardRules.Buy(s, _content, p)) return;
+                Worked(Telo.Sim.Build.YardRules.BuyMinutes);
                 _cargo.Refresh(); SyncProjects();
                 _pip.Once(byLorry ? "lorry" : "yard");
             });
@@ -955,6 +962,7 @@ public partial class GameRoot : Node3D
         if (lot.Kind == LotKind.Yard) return Hold(Telo.Sim.Build.YardRules.BuyMinutes);
         if (TownRules.FaultAt(s, lot.Id) is not null) return Hold(TownRules.RepairMinutes);
         if (TownRules.JobAt(s, lot.Id) is { } job && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: null }) return Hold(job.Hours * 60);
+        if (TownRules.CustomerAt(s, lot.Id) is { SocketFitted: false } && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: null } && s.Modems > 0) return Hold(TownRules.SocketMinutes);
         return 0;
     }
 
@@ -1021,15 +1029,11 @@ public partial class GameRoot : Node3D
     // ---- loop --------------------------------------------------------------------------------
     public override void _Process(double delta)
     {
-        if ((!AnyScreenOpen || _switch.IsOpen) && !_holdClock)
-        {
-            // the day runs on the timesheet (D63, Town/DayClock): on a job the clock follows your progress, walk off and it runs
-            // faster until the job is called off, between planned jobs it gets you there on time, at home it speeds up by itself
-            SphereBody body = _van.Driven ? _van : _player;
-            var here = PlanetBuilder.ToSim(body.GlobalPosition).Normalized();
-            Sim.Live(delta, DayClock.Where(Sim.State, _content, _planet, here, atHome: PlayerIndoorsAtHome(body.GlobalPosition), atDesk: AnyScreenOpen));
-        }
+        // the day runs on the timesheet (D63, TheDay.cs): on a job the clock follows your progress, walk off and it runs faster
+        // until the job is called off, between planned jobs it gets you there on time, at home it speeds up by itself
+        if ((!AnyScreenOpen || _switch.IsOpen) && !_holdClock) LiveTheDay(delta);
         _sky.SetHour(SkyHour(Hour));
+        _wallClock.Show(Hour, _holdClock ? 0 : (float)delta);
         _hud.SetCrosshair(!AnyScreenOpen && !_van.Driven);
         _hud.SetReading(true);   // the phone carries the numbers now
         _phone.Visible = _deviceUp || !AnyScreenOpen;
@@ -1047,6 +1051,7 @@ public partial class GameRoot : Node3D
             if (SleepRules.PastBedtime(Sim.State)) _pip.Once("bedtime");
             if (Sim.State.Appointments.Count > 0) _pip.Once("booked");
             if (Sim.State.OnJob is not null) _pip.Once("jobclock");
+            WatchTheDay();   // "that's today's jobs done" (TIME2)
             if (SleepRules.Level(Sim.State) >= Tiredness.Tired) _pip.Once("tired");
             foreach (var lot in _town.Lots)
             {

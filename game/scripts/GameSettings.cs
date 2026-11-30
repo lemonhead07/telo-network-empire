@@ -38,8 +38,9 @@ public static class GameSettings
     public static float MouseSensitivity => 0.0025f * Mathf.Pow(2f, (Mouse - DefaultMouse) / 3f);
 
     /// <summary>
-    /// Real seconds in a waking day. The game's pace (how much a day holds, the Act 5 script player's timings) is
-    /// measured at 8 minutes; 12 and 16 are for players who want longer at each job, and make the game longer in real time.
+    /// Real seconds in a waking day with nothing on (D65): it paces everything the clock does by itself (bar the speed-up at
+    /// home, <c>Simulation.ClockPace</c>) and how long a held step takes. The game's pace (how much a day holds, the Act 5
+    /// script player's timings) is measured at 8 minutes; 12 and 16 give time to spare between jobs.
     /// </summary>
     public static float DayLengthSeconds => DayMinutes * 60f;
 
