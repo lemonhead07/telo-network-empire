@@ -157,7 +157,7 @@ public partial class GameRoot
             }
             string now = Sig();
             same = id == last && now == before ? same + 1 : 0; last = id; before = now;
-            if (same >= 2 && id != "wait" && id != "sleep")
+            if (same >= 2 && id != "wait" && id != "sleep" && id != "evening:mind")   // waiting at the board in spells is not being stuck (EV1)
             {
                 // the body tried twice and nothing changed: do it directly in the world and carry on (counted, never hidden)
                 await Assist(id);
