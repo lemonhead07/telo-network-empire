@@ -38,6 +38,14 @@ public partial class GameRoot
         float speed = args.FirstOrDefault(a => a.StartsWith("--autoplay-speed=")) is { } sp ? float.Parse(sp.Split('=')[1]) : 1f;
         float minutes = args.FirstOrDefault(a => a.StartsWith("--autoplay-minutes=")) is { } mn ? float.Parse(mn.Split('=')[1]) : 30f;
         Engine.TimeScale = speed;
+        // sped up, the physics takes as many more steps a second, so each step is the normal size: at 3x with 60 steps a
+        // second every step moved bodies three times as far, and the bot caught on doorframes and kerbs it walks past at 1x
+        // (the speed-3 assists in the engineering backlog). Costs more CPU, which a desktop has to spare.
+        if (speed > 1)
+        {
+            Engine.PhysicsTicksPerSecond = Mathf.RoundToInt(60 * speed);
+            Engine.MaxPhysicsStepsPerFrame = Mathf.Max(8, Mathf.CeilToInt(8 * speed));
+        }
         Me.OnSiteOverride = KitInWorkArea;
         // --autoplay-teleport (development): the van jumps to where it's going instead of driving, so the run is all work
         _teleport = args.Contains("--autoplay-teleport");
