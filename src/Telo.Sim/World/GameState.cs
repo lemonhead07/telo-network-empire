@@ -114,8 +114,14 @@ public sealed class EveningReport
     public int Attempts { get; set; }
     /// <summary>Engaged tones heard.</summary>
     public int Engaged { get; set; }
-    /// <summary>Customers who never got through.</summary>
+    /// <summary>Customers who never got through because every line was busy (the engaged tone).</summary>
     public List<string> GaveUp { get; set; } = new();
+    /// <summary>Customers who rang while a line was free and nobody answered (an evening minded by hand, EV1).</summary>
+    public List<string> Missed { get; set; } = new();
+    /// <summary>Customers whose call was cut off by a cord pulled mid-call.</summary>
+    public List<string> CutOff { get; set; } = new();
+    /// <summary>Calls put through by hand or by Grace (0 when the evening was worked out overnight).</summary>
+    public int Through { get; set; }
     public int Peak { get; set; }
     public int BusiestSlot { get; set; }
     /// <summary>Lines in use in each half-hour from 18:00.</summary>
@@ -208,7 +214,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 21;
+    public const int CurrentVersion = 22;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -292,6 +298,8 @@ public sealed class GameState
     /// <summary>Line cards bought but not yet fitted.</summary>
     public int LineCards { get; set; }
     public EveningReport? LastEvening { get; set; }
+    /// <summary>Tonight at the Board as it is lived, and where the cords are (v22, EV1).</summary>
+    public Net.EveningState Evening { get; set; } = new();
     public int EngagedThisMonth { get; set; }
     /// <summary>House installs under way, by customer id.</summary>
     public Dictionary<string, InstallProgress> Installs { get; set; } = new();

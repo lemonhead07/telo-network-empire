@@ -17,7 +17,7 @@ public static class BoardRules
     public const int Slots = 10, FirstHour = 18;
     public const int StartLines = 2, HomeMadeMaxLines = 4, HuntGroupMaxLines = 12;
     public const long CardPrice = 60, LineRentalPerMonth = 6;
-    public const int FitMinutes = 20, GaveUpPenalty = 2;
+    public const int FitMinutes = 20, GaveUpPenalty = 2, CutOffPenalty = 1;
     public const Tools FitNeeds = Tools.LineCard;
     public const string HuntGroupEntry = "alm-hunt";
 
@@ -41,23 +41,10 @@ public static class BoardRules
     /// <param name="onLine">If given, filled with who is on the Board in each half-hour (for the switchboard's lamps).</param>
     public static EveningReport Evening(GameState s, int day, Exchange ex, ContentDb? c = null, List<string>[]? onLine = null)
     {
-        var rng = new DetRng(DetRng.Derive(s.Seed, $"evening:{ex.Id}:{day}"));
         var report = new EveningReport { Day = day, LinesIn = ex.LinesIn, InUse = new int[Slots] };
         var arriving = new List<(string Id, int Len, bool Redial)>[Slots];
         for (int t = 0; t < Slots; t++) arriving[t] = new();
-        int appeal = BoardService.Appeal(s);   // a good shelf brings people in more often
-        foreach (var cust in s.Customers.Where(x => x.Live && x.Installed && x.HasAccount && x.ExchangeId == ex.Id).OrderBy(x => x.Id, StringComparer.Ordinal))
-        {
-            var (calls, min, max, slot) = Habits.GetValueOrDefault(cust.Archetype, Typical);
-            calls = Math.Min(1000, calls * (100 + appeal) / 100);
-            if (!rng.ChancePermille(calls)) continue;
-            int start = Math.Clamp(slot + rng.Range(-2, 3), 0, Slots - 1);
-            int len = rng.Range(min, max + 1);
-            if (c is not null)
-                foreach (var pid in cust.Products)
-                    if (c.Products.TryGetValue(pid, out var prod)) len = Math.Max(1, (len * prod.CallLengthPermille + 500) / 1000);
-            arriving[start].Add((cust.Id, len, false));
-        }
+        foreach (var (id, slot, len) in Arrivals(s, day, ex, c)) arriving[slot].Add((id, len, false));
         var ends = new List<(int End, string Id)>();
         for (int t = 0; t < Slots; t++)
         {
@@ -77,15 +64,45 @@ public static class BoardRules
         return report;
     }
 
-    /// <summary>Yesterday evening happened: the people who never got through remember it.</summary>
+    /// <summary>
+    /// Who rings the Board this evening: each subscriber with an account who calls tonight, the half-hour they first try
+    /// (0 is 18:00) and how many half-hours they stay on. Seeded per day, in a fixed order, so the overnight rules here and
+    /// the evening lived at the board (<see cref="EveningBoard"/>) hear the same callers.
+    /// </summary>
+    public static List<(string Id, int Slot, int Len)> Arrivals(GameState s, int day, Exchange ex, ContentDb? c = null)
+    {
+        var rng = new DetRng(DetRng.Derive(s.Seed, $"evening:{ex.Id}:{day}"));
+        var list = new List<(string, int, int)>();
+        int appeal = BoardService.Appeal(s);   // a good shelf brings people in more often
+        foreach (var cust in s.Customers.Where(x => x.Live && x.Installed && x.HasAccount && x.ExchangeId == ex.Id).OrderBy(x => x.Id, StringComparer.Ordinal))
+        {
+            var (calls, min, max, slot) = Habits.GetValueOrDefault(cust.Archetype, Typical);
+            calls = Math.Min(1000, calls * (100 + appeal) / 100);
+            if (!rng.ChancePermille(calls)) continue;
+            int start = Math.Clamp(slot + rng.Range(-2, 3), 0, Slots - 1);
+            int len = rng.Range(min, max + 1);
+            if (c is not null)
+                foreach (var pid in cust.Products)
+                    if (c.Products.TryGetValue(pid, out var prod)) len = Math.Max(1, (len * prod.CallLengthPermille + 500) / 1000);
+            list.Add((cust.Id, start, len));
+        }
+        return list;
+    }
+
+    /// <summary>
+    /// Yesterday evening happened: the people who never got through remember it. An evening minded at the switchboard (by
+    /// you or by Grace, EV1) is read as it was lived; otherwise (asleep, or the hunt group) it is worked out here.
+    /// </summary>
     public static void ApplyEvening(GameState s, ContentDb c, int day)
     {
-        var report = Evening(s, day, Home(s), c);
+        var report = EveningBoard.Report(s, c, day) ?? Evening(s, day, Home(s), c);
         s.LastEvening = report;
-        if (!Onboarding.Reached(s, c, OnboardingStep.Free)) { report.Engaged = 0; report.GaveUp.Clear(); return; } // not while they are learning the round
+        if (!Onboarding.Reached(s, c, OnboardingStep.Free)) { report.Engaged = 0; report.GaveUp.Clear(); report.Missed.Clear(); return; } // not while they are learning the round
         s.EngagedThisMonth += report.Engaged;
-        foreach (var id in report.GaveUp)
+        foreach (var id in report.GaveUp.Concat(report.Missed))
             if (s.Customers.FirstOrDefault(x => x.Id == id) is { } cust) cust.Satisfaction = Math.Max(0, cust.Satisfaction - GaveUpPenalty);
+        foreach (var id in report.CutOff)
+            if (s.Customers.FirstOrDefault(x => x.Id == id) is { } cust) cust.Satisfaction = Math.Max(0, cust.Satisfaction - CutOffPenalty);
     }
 
     public static bool CanAddLine(GameState s) => Home(s).LinesIn + s.LineCards < MaxLines(s);

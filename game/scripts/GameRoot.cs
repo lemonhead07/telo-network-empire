@@ -516,7 +516,7 @@ public partial class GameRoot : Node3D
         if (lot.Kind == LotKind.Depot)
             return s.HasDepot ? ("1 Main Street: your depot. Staff collect their tickets here each morning and are paid by the week", null)
                 : StaffRules.CanLeaseDepot(s) ? ($"Sign the lease on 1 Main Street: ${StaffRules.DepotDeposit} down, ${StaffRules.DepotRentPerMonth} a month. Your staff will work from here", () => { if (StaffRules.LeaseDepot(s)) { Sfx.Play("paper.page", DoorAt(lot)); _pip.Once("depot"); } })
-                : s.StaffMembers.Count == 0 ? ("TO LET: 1 Main Street. A yard and a workshop. (For when you have someone to put in it.)", null)
+                : !s.StaffMembers.Any(m => m.Does.Count > 0) ? ("TO LET: 1 Main Street. A yard and a workshop. (For when you have someone to put in it.)", null)
                 : ($"TO LET: 1 Main Street. ${StaffRules.DepotDeposit} down; you have ${s.Cash}", null);
         // people keep hours: nobody comes to the door when nobody is in (a job already under way carries on)
         if (!_ignoreHours && !_installs.ContainsKey(lot.Id) && !_oddJobs.ContainsKey(lot.Id) && HomeRules.WhyNot(s, _content, lot) is { } away)

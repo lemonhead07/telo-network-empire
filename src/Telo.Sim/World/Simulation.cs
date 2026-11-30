@@ -140,7 +140,9 @@ public sealed class Simulation
             // nobody lives the small hours: at two you fall asleep where you stand (see Town/SleepRules)
             int limit = State.Minute < SleepRules.Collapse ? SleepRules.Collapse : Clock.MinutesPerDay;
             int step = Math.Min(minutes, limit - State.Minute);
+            int before = State.Minute;
             State.Minute += step; minutes -= step;
+            EveningBoard.Advance(State, Content, before);   // tonight at the Board is lived minute by minute (EV1)
             if (State.Minute >= SleepRules.Collapse && State.Minute < Clock.MinutesPerDay) { PassOut(); break; }
             if (State.Minute >= Clock.MinutesPerDay) { State.Minute = 0; AdvanceDay(); }
             else StaffRules.Clocked(State, Content, _rng);
@@ -249,6 +251,7 @@ public sealed class Simulation
     private void Sleep(bool collapsed)
     {
         CallOff();   // gone to bed with a job half done: called off for today (D63)
+        EveningBoard.Bed(State);   // by hand, the rest of tonight is the overnight rules' (EV1)
         _minuteFrac = 0;
         int wake = SleepRules.Sleep(State, collapsed);
         AdvanceDay();

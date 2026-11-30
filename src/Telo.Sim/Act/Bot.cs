@@ -134,6 +134,14 @@ public static class Bot
                     return (a.Holding != Tools.None ? $"stow:{a.Holding}" : $"take:{carry}", $"take the {Actions.Cargo(carry)} along");
                 }
             }
+            // the kit the job over there needs is lying here (we walked over to fetch it): pick it up and take it along
+            if (a.Kit.ContainsValue(a.Place) && Places.DistanceM(gen, c, a.Place, place) <= Places.DriveOverM)
+            {
+                var there = Actions.For(sim, new ActorState { Id = a.Id, Place = place, VanAt = a.VanAt, IgnoreHours = a.IgnoreHours }, gen);
+                var need = want.SelectMany(prefix => there.Where(x => x.Id.StartsWith(prefix))).Select(x => NeededKit(x.Blocked)).FirstOrDefault(k => k is not null);
+                if (need is { } kit && a.Kit.TryGetValue(kit, out var lying) && lying == a.Place)
+                    return (a.Holding != Tools.None ? $"put:{a.Holding}" : $"take:{kit}", $"take the {Actions.Cargo(kit)} along");
+            }
             if (a.Holding != Tools.None && a.VanAt == a.Place) return ($"stow:{a.Holding}", "pack the van");
             // far away and the van is nearer than the job: fetch the van first
             if (a.Holding == Tools.None && a.VanAt != a.Place && Places.DistanceM(gen, c, a.Place, place) > Places.DriveOverM
@@ -192,7 +200,9 @@ public static class Bot
             return (Places.Pole(p.Id, str ? LineRules.StringSite(line.Strung, n) : line.Planted), new[] { str ? "pole:string" : "pole:plant" });
         }
         string[] room =
-            text.Contains("answering machine") ? new[] { "messages" }
+            text == Guidance.RingingText ? new[] { "evening:answer" }
+            : text.Contains("mind the Board") ? new[] { $"invest:{Net.EveningBoard.WorkId}" }
+            : text.Contains("answering machine") ? new[] { "messages" }
             : text.Contains("line card") ? new[] { "card:fit" }
             : text.Contains("switchboard is full") ? new[] { "switch:panel" }
             : text.Contains("switchboard") || text.Contains("Wire") ? new[] { "switch:read:", "switch:test:", "switch:jumper:", "switch:throw" }

@@ -86,7 +86,7 @@ public static class DayClock
     {
         // (it races on past bedtime too, towards falling asleep where you stand: stopping it at bedtime shifts the script
         // player's path past its act limits, so that waits for the playtest: IDEAS)
-        if (at.Working || !at.AtHome || at.AtDesk || s.MessagesWaiting > 0) return false;
+        if (at.Working || !at.AtHome || at.AtDesk || s.MessagesWaiting > 0 || Net.EveningBoard.Ringing(s)) return false;   // the bell holds it too (EV1)
         if (s.OnJob is { } job && job.Day == s.Day) return false;
         return Due(s) is not { } next || s.Minute < next.Leave;
     }

@@ -43,8 +43,10 @@ public static class WorkRules
         var next = Next(s, c, workId)!;
         s.Cash -= next.Cost;
         s.WorkStage[workId] = s.WorkStage.GetValueOrDefault(workId) + 1;
-        if (next.Mode == WorkMode.Delegated && s.WorkStage[workId] == 1) s.Staff++;
+        if (next.Mode == WorkMode.Delegated && s.WorkStage[workId] == 1 && next.Hire is not { Helper: true }) s.Staff++;
         if (next.Hire is { } hire && s.StaffMembers.All(m => m.Id != workId)) s.StaffMembers.Add(NewMember(workId, hire, next));
+        // automated: a helper who minded it goes home with thanks (and stops being paid)
+        if (next.Mode == WorkMode.Automated && c.Work[workId].Stages.Any(st => st.Hire is { Helper: true })) s.StaffMembers.RemoveAll(m => m.Id == workId);
         s.Emit(EventKind.Work, $"{c.Work[workId].Name}: now {next.Mode.ToString().ToLowerInvariant()} on {next.Interface.ToString().ToLowerInvariant()}. New problem: {next.NewProblem}", workId);
         return UpgradeResult.Ok;
     }

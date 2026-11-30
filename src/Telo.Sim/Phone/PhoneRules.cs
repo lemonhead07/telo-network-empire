@@ -120,7 +120,7 @@ public static class PhoneRules
         foreach (var (id, prog) in s.Projects)
             if (!ProjectRules.Done(s, id) && c.Project(id) is { } pd)
                 building.Add($"{pd.Name} (step {Math.Min(prog.Step + 1, pd.Steps.Count)} of {pd.Steps.Count})");
-        string rest = s.StaffMembers.Count > 0 ? "hand some over, or the rest keeps till tomorrow" : "the rest keeps till tomorrow";
+        string rest = s.StaffMembers.Any(m => m.Does.Count > 0) ? "hand some over, or the rest keeps till tomorrow" : "the rest keeps till tomorrow";
         if (jobs >= 2 && building.Count > 0)
             return $"Today: {jobs} jobs waiting, and {string.Join(" and ", building)}. Two jobs and the driving is a full day: " +
                    $"{(building.Count == 1 ? "that goes" : "those go")} up over a few days between jobs, and nothing you've put up comes down.";
