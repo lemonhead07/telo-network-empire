@@ -60,7 +60,8 @@ public partial class GameRoot
         PlaceEye();
         await Frames(20);   // let the lights, shadows and the world settle before the first frame that counts
         GD.Print($"CLIP START frame={Engine.GetFramesDrawn()}");
-        if ((string?)clip["title"] is { Length: > 0 } title) ShowTitle(title);
+        // --clip-no-title: the long video letters its own titles (tools/press/edit_film.py)
+        if ((string?)clip["title"] is { Length: > 0 } title && !OS.GetCmdlineUserArgs().Contains("--clip-no-title")) ShowTitle(title);
 
         foreach (var node in clip["steps"]!.AsArray())
         {
