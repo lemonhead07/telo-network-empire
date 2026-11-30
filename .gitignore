@@ -11,6 +11,8 @@ game/.import/
 # the export folders at the top only (build/ by hand, dist/ in release.yml): a bare "build/" also hid src/Telo.Sim/Build/ on Windows
 /build/
 /dist/
+# videos, recordings and the bot's watch logs made on the owner's PC (D55: never committed)
+/builds/
 *.x86_64
 *.exe
 *.pck
