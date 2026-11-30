@@ -30,7 +30,7 @@ public partial class GameRoot
     /// <summary>The paper in your hands, if any.</summary>
     private HeldPaper? Reading => _papers.FirstOrDefault(p => p.Held);
     /// <summary>Busy with something in the room: reading, at the Board's terminal, at the switchboard (the clock at home doesn't race then).</summary>
-    private bool Busy => Reading is not null || _board.IsOpen || _switch.IsOpen;
+    private bool Busy => Reading is not null || _board.IsOpen || _switch.InUse;
     /// <summary>The screen that has the pointer on it now (the title letter, the Board), for presses.</summary>
     private WorldScreen? Pointed => _frontDoor ? _titleScreen : _atTerminal && _boardScreen.Aimed is not null ? _boardScreen : null;
 
@@ -49,6 +49,7 @@ public partial class GameRoot
         if (_van.Driven) return;
         if (Reading is { } other && other != paper) PutDownPaper(other);
         if (_cargo.Held is not null) _cargo.Drop();
+        _switch.EmptyHand();   // the probe or a jumper goes back on the shelf
         paper.PickUp(_player.Camera);
     }
 
@@ -72,7 +73,8 @@ public partial class GameRoot
             _hud.SetCrosshair(_titleScreen.Aimed is null);
             return;
         }
-        bool free = _player.Active && !_switch.IsOpen && !_deviceUp;
+        bool free = _player.Active && !_deviceUp;
+        _switch.Aim(cam, free && _player.Focus == _switch.Use, _player.GlobalPosition);   // the switchboard by eye and hand (IW2)
         _atTerminal = free && _terminal.Visible && _player.Focus == _terminalUse;
         if (_atTerminal)
         {
@@ -89,7 +91,6 @@ public partial class GameRoot
         foreach (var p in _papers)
         {
             p.Screen.Keys = p.Held && !_atTerminal && _player.Active;   // keys go to the screen you look at, else the page in your hands (not while driving)
-            if (p.Held) p.Screen.Visible = !_switch.IsOpen;   // tucked away while you lean in at the switchboard (IW2)
         }
         _hud.SetCrosshair(free && !_van.Driven && _boardScreen.Aimed is null);   // on a screen, its own pointer is the crosshair
     }

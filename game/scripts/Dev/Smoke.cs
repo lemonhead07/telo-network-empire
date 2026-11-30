@@ -112,39 +112,37 @@ public partial class GameRoot
             await Physics(30);
         }
 
-        // --- install: sockets, then the switchboard, by real mouse clicks ---
+        // --- install: sockets, then the switchboard, by eye and hand: the crosshair turned onto each spot and E pressed (IW2) ---
         QuickCustomers(3);
-        _switch.Open();
-        await ToSignal(GetTree().CreateTimer(0.6), SceneTreeTimer.SignalName.Timeout);
-        // real mouse clicks on the object: take a jumper, touch the first waiting terminal, touch its port
+        _switch.Sync();
+        StandAtSwitchboard(1.0f);
+        await Physics(10);
+        // take a jumper, touch the first waiting terminal, touch its port
         var firstPos = SwitchRules.Pending(Sim.State)[0];
         int firstRow = Sim.State.Switch.Positions.IndexOf(firstPos);
-        foreach (string key in new[] { "hook", $"terminal:{firstRow}", $"port:{firstPos.AssignedPort}" })
-        {
-            var at = _switch.DisplayPointFor(key, _player.Camera);
-            foreach (bool down in new[] { true, false })
-            {
-                GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = down, Position = at, GlobalPosition = at }, true);
-                await Frames(2);
-            }
-        }
-        bool clicked = firstPos.Jumper == firstPos.AssignedPort;
-        GD.Print($"SWITCHBOARD {(clicked ? "OK" : "FAIL")}: three clicks ran a jumper from terminal {firstRow} to port {firstPos.Jumper}");
-        // the rest the proper way (read, test, spare if bad), then a click on the test switch
+        foreach (string key in new[] { "hook", $"terminal:{firstRow}", $"port:{firstPos.AssignedPort}" }) await PressOnBoard(key);
+        bool clicked = firstPos.Jumper == firstPos.AssignedPort && !_switch.HandFull;
+        GD.Print($"SWITCHBOARD {(clicked ? "OK" : "FAIL")}: three presses ran a jumper from terminal {firstRow} to port {firstPos.Jumper}");
+        // a tool stays in your hand as you step back, and goes back on the shelf when you walk off
+        await PressOnBoard("probe");
+        bool heldProbe = _switch.HandFull;
+        StandAtSwitchboard(SwitchboardStation.LetGoM + 1f);
+        await Physics(4);
+        bool letGo = heldProbe && !_switch.HandFull;
+        GD.Print($"SWITCHBOARD HAND {(letGo ? "OK" : "FAIL")}: probeInHand={heldProbe} backOnTheShelfWhenYouWalkOff={!_switch.HandFull}");
+        clicked &= letGo;
+        StandAtSwitchboard(1.0f);
+        await Physics(6);
+        // the rest the proper way (read, test, spare if bad), then the test switch
         foreach (var pos in SwitchRules.Pending(Sim.State))
         {
             SwitchRules.ReadTag(Sim.State, pos.CustomerId);
             int port = SwitchRules.TestPort(Sim.State, pos.AssignedPort) ? pos.AssignedPort : SwitchRules.SparePorts.First(i => SwitchRules.OnPort(Sim.State, i) is null);
             SwitchRules.Jumper(Sim.State, pos.CustomerId, port);
         }
-        var sw = _switch.DisplayPointFor("switch", _player.Camera);
-        foreach (bool down in new[] { true, false })
-        {
-            GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = down, Position = sw, GlobalPosition = sw }, true);
-            await Frames(2);
-        }
+        _switch.Sync();
+        await PressOnBoard("switch");
         bool perfect = SwitchRules.Pending(Sim.State).Count == 0 && Sim.State.LiveSubscribers >= 3;
-        _switch.Close();
         // --- paper in your hands (IW1): pick it up, it comes with you, G puts it down; back on the desk by morning ---
         var desk = _notebookPaper.Prop.GlobalPosition;
         _player.PlaceAt(desk + _town.Hq.GlobalBasis.Z * 1.0f, -_town.Hq.GlobalBasis.Z);

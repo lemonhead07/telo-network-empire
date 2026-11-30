@@ -413,11 +413,10 @@ public partial class GameRoot
         await Seconds(0.5f);
     }
 
-    /// <summary>The switchboard by hand: real clicks on the board, as the player makes them.</summary>
+    /// <summary>The switchboard by hand: the crosshair turned onto each spot and E pressed, as the player does (IW2).</summary>
     private async Task SwitchWork(string[] parts)
     {
-        await WalkTo(_switch.GlobalPosition + _switch.GlobalBasis.Z * 1.2f, 0.4f);
-        if (!_switch.IsOpen) { _switch.Open(); await Seconds(1.0f); }
+        await WalkTo(_switch.GlobalPosition + _switch.GlobalBasis.Z * 1.0f, 0.4f);   // stand at the board: it's worked under the crosshair (IW2)
         var s = Sim.State;
         int Row(string cust) => s.Switch.Positions.FindIndex(p => p.CustomerId == cust);
         string[] clicks = parts[1] switch
@@ -431,18 +430,13 @@ public partial class GameRoot
         if (parts[1] == "panel") Actions.Perform(Sim, Me, _planet, "switch:panel", advanceClock: false);
         foreach (var key in clicks)
         {
-            var at = _switch.DisplayPointFor(key, _player.Camera);
-            foreach (bool down in new[] { true, false })
-            {
-                GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = down, Position = at, GlobalPosition = at }, true);
-                await Frames(3);
-            }
+            await PressOnBoard(key);
             await Seconds(0.35f);
         }
         await Snap("switch-" + parts[1], force: parts[1] == "throw");
         // step back once nothing else needs doing here
         SyncActor();
-        if (!Bot.Choose(Sim, Me, _planet).ActionId.StartsWith("switch:")) { await Seconds(1.5f); _switch.Close(); await Seconds(0.5f); }
+        if (!Bot.Choose(Sim, Me, _planet).ActionId.StartsWith("switch:")) { _switch.EmptyHand(); _player.Camera.Rotation = Vector3.Zero; await Seconds(0.5f); }
 
         string[] Jumper(string cust)
         {

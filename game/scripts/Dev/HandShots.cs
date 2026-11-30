@@ -1,5 +1,6 @@
 using Godot;
 using Telo.Game.World;
+using Telo.Sim.Net;
 using Telo.Sim.Town;
 
 namespace Telo.Game;
@@ -10,8 +11,9 @@ namespace Telo.Game;
 ///   xvfb-run -a godot --path game -- --shot=/abs/dir/x.png --shots=hands --from=act1
 /// saves x-hands-notebook-street (the notebook in your hands on Main Street, the street round it), x-hands-notebook-work (a
 /// page turned with the wheel), x-hands-almanac (PIP's Almanac in your hands in the room), x-hands-terminal and
-/// x-hands-terminal-2 (standing at the Board's terminal, the crosshair on a menu line and the pointer drawn there), and
-/// x-hands-walk (walked away mid-read: still reading, the street moving past).
+/// x-hands-terminal-2 (standing at the Board's terminal, the crosshair on a menu line and the pointer drawn there),
+/// x-hands-walk (walked away mid-read: still reading, the street moving past), and x-hands-switchboard and
+/// x-hands-switchboard-back (IW2: a jumper in your hand at the board, then a step back with the wire stretching after you).
 /// </summary>
 public partial class GameRoot
 {
@@ -60,6 +62,52 @@ public partial class GameRoot
         await Save("-hands-terminal");
         await StandAtTerminal(2);
         await Save("-hands-terminal-2");
+
+        // the switchboard by eye and hand (IW2): a jumper taken off the hook and started at a waiting subscriber's terminal,
+        // the crosshair on the port their tag names; then a step back with the wire held, the whole board in view
+        if (SwitchRules.Pending(Sim.State).Count == 0 && Sim.State.Switch.Positions.FirstOrDefault(p => p.Jumper >= 0) is { } wired)
+            SwitchRules.Pull(Sim.State, wired.CustomerId);   // everyone's wired by Act 1: unplug one so a line is waiting (pictures only)
+        _switch.Sync();
+        StandAtSwitchboard(1.0f);
+        await Physics(8);
+        if (SwitchRules.Pending(Sim.State).FirstOrDefault() is { } todo)
+        {
+            int row = Sim.State.Switch.Positions.IndexOf(todo);
+            SwitchRules.ReadTag(Sim.State, todo.CustomerId); _switch.Sync();
+            await PressOnBoard("hook");
+            await PressOnBoard($"terminal:{row}");
+            LookAtPoint(_switch.WorldPointFor($"port:{todo.AssignedPort}"));
+            await Physics(4);
+            await Save("-hands-switchboard");
+            GD.Print($"HANDSHOT switchboard: holding={_switch.HandFull} says=\"{_switch.HoverText}\"");
+            StandAtSwitchboard(2.3f);
+            await Physics(8);
+            LookAtPoint(_switch.GlobalPosition - _switch.GlobalBasis.Y * 0.1f);
+            await Physics(4);
+            await Save("-hands-switchboard-back");
+            GD.Print($"HANDSHOT switchboard back: holding={_switch.HandFull}");
+            _switch.EmptyHand();
+        }
+    }
+
+    /// <summary>Stand <paramref name="back"/> metres in front of the switchboard, facing it, on the floor (the bot, checks and pictures).</summary>
+    private void StandAtSwitchboard(float back = 1.0f)
+    {
+        _player.PlaceAt(_switch.ToGlobal(new Vector3(0, -_switch.Position.Y + 0.01f, back)), -_switch.GlobalBasis.Z);
+        _player.Camera.Transform = new Transform3D(Basis.Identity, new Vector3(0, 1.62f, 0));
+    }
+
+    /// <summary>Turn the crosshair onto a spot on the switchboard ("hook", "terminal:2", "port:5", "switch") and press E, as a player does.</summary>
+    private async Task PressOnBoard(string key)
+    {
+        LookAtPoint(_switch.WorldPointFor(key));
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);   // the look ray finds the board
+        await Frames(1);                                                                              // and the hand is aimed there
+        foreach (bool down in new[] { true, false })
+        {
+            Input.ParseInputEvent(new InputEventAction { Action = "interact", Pressed = down });
+            await Frames(2);
+        }
     }
 
     /// <summary>Stand at the Board's terminal, just back from its table, with the crosshair on menu line <paramref name="line"/>.</summary>

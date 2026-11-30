@@ -20,6 +20,7 @@
 
 ## Answered
 
+- **2026-11-30, Q13 (the caller board)**: "Perfect" to option B. The evening's calls are put through by hand on the switchboard, then Grace Okafor minds the board, then the hunt group answers by itself (D66, `BUILD_PLAN.md` EV1).
 - **2026-11-29, Q10 (Act 3 at 8.2 hours)**, settled by its default when TIME1 was done: the limit stays 8 hours, and Act 3 is now 7.3 under the new clock.
 - **2026-11-29, the clean-up plan** (D64): "Go", with its defaults. The clean-up runs before MK1. A session that isn't told idea or dev takes the next launch-path item. Replaced docs move to `docs/archive/`. Claude lists branches to delete and the owner deletes them.
 - **2026-11-26:** `IN_WORLD.md` Q1–Q4 (paper in your hands, the crosshair hand, words on the phone, IW1 before the playtest), and all of `LAUNCH.md` §9 (D54, D59–D62).

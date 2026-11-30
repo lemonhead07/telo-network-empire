@@ -20,8 +20,6 @@ public partial class FirstPersonController : SphereBody
     public const float LookReach = 14f;
     private CollisionShape3D _shape = null!;
 
-    /// <summary>Look and feet both held: the pause, and the switchboard until IW2.</summary>
-    public Func<bool> IsFrozen { get; set; } = () => false;
     /// <summary>Feet held, head free: the title letter, where you look round the room before the game begins.</summary>
     public Func<bool> FeetHeld { get; set; } = () => false;
     public bool Flying { get; private set; }
@@ -74,7 +72,7 @@ public partial class FirstPersonController : SphereBody
 
     public override void _UnhandledInput(InputEvent e)
     {
-        if (!Active || IsFrozen()) return;
+        if (!Active) return;
         if (e is InputEventMouseMotion mm && Input.MouseMode == Input.MouseModeEnum.Captured)
         {
             float k = GameSettings.MouseSensitivity;   // the player's settings page
@@ -101,15 +99,6 @@ public partial class FirstPersonController : SphereBody
     public override void _PhysicsProcess(double delta)
     {
         if (!Active) return;
-        if (IsFrozen())
-        {
-            if (!Flying) MoveOnPlanet(Vector3.Zero, delta);
-            if (_holding is not null && IsInstanceValid(_holding)) _holding.OnHold?.Invoke(0);
-            _holding = null; _held = 0;
-            Focus = null; HoldProgress = 0;
-            return;
-        }
-
         var input = FeetHeld() ? Vector2.Zero : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
         if (Flying)
         {

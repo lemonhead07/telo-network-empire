@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-11-30: the caller board (idea) and IW2, the switchboard by eye and hand (gameplay lane)
+
+- **Idea:** the owner found the lean out of place and asked for calls connected by hand. D66; options A/B/C in IDEAS → Shaped; the owner chose B ("Perfect"): EV1, the evening at the board (by hand, then Grace Okafor, then the hunt group), written to the Definition of Ready.
+- **Built (IW2):** `SwitchboardStation.Aim`/`Press`/`EmptyHand`/`WorldPointFor`, the hover glow, things kept in your hand (drawn at the crosshair or in front of you, a jumper stretching), `LetGoM`, `MakeRoom`; `LeanTo`/`LeanBack`, `IsFrozen` and the HUD's switchboard words removed; `StandAtSwitchboard`/`PressOnBoard` for the bot, smoke and pictures.
+- **Checked:** pictures; `SWITCHBOARD OK`, new `SWITCHBOARD HAND OK`; the first hour: board worked by crosshair, one assist leaving Dot Brennan's house (seen before IW2 too: backlog); the guard lists only the pause, crosshair, fade and the IW3 marks; `tools/check.sh`.
+
 ## 2026-11-30: IW1, screens under the crosshair, paper in your hands (gameplay lane)
 
 - **Built:** `World/HeldPaper.cs` and `Hands.cs` (paper lifted onto the camera, G puts it down or back; the Board and title aimed by the centre of the view, pointer on the glass, E or click presses, typed keys to the screen you look at); `WorldScreen` crosshair API (`CentreOn`, `Aim`, `Press`, `Keys`, `EscBack`, `MouseHand` for the pause only, `OnTop`, `Backing`); numbered choices and pages in `ModalView`; Board, Almanac, notebook and card rewritten (40 big columns; pages on the wheel); the terminal on two tea chests; the title stood in the room (`FeetHeld`); the HUD down to the dot and a hold ring, the prompt on the phone's top line, a faint glow on what you look at; `tools/inworld-check.sh`; `--shots=hands`; `PAPER OK` in `--smoke`.

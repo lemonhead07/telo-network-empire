@@ -7,8 +7,10 @@ namespace Telo.Game.World;
 
 /// <summary>
 /// The switchboard as an object: subscriber terminals with paper tags down the left, Board ports with lamps down the right,
-/// real jumper wires hanging between them, and your tools on the shelf. Lean in and the mouse is your hand.
-/// It only shows and drives the sim's SwitchRules; what a wire does is decided there.
+/// real jumper wires hanging between them, and your tools on the shelf. Worked standing at it with the crosshair (IW2, D51,
+/// D66): look at a spot and press E or click. What you pick up (the probe, the test set, a jumper's end) stays in your hand
+/// as you step back or turn to the line rack; a jumper started at a terminal stretches after you; walk off and it all goes
+/// back on the shelf. It only shows and drives the sim's SwitchRules; what a wire does is decided there.
 /// </summary>
 public partial class SwitchboardStation : Node3D
 {
@@ -28,11 +30,17 @@ public partial class SwitchboardStation : Node3D
     public Func<HashSet<string>> OnLineNow { get; set; } = () => new();
     /// <summary>PIP says something the first time it comes up.</summary>
     public Action<string> Tip { get; set; } = _ => { };
-    public event Action? Opened, Closed;
-    public bool IsOpen { get; private set; }
-    /// <summary>What the hand is over and what a click would do. Shown as the usual small prompt.</summary>
+    /// <summary>Before a tool or a jumper comes off the shelf: whatever else is in your hands is put down (paper, kit).</summary>
+    public Action? MakeRoom { get; set; }
+    /// <summary>What the crosshair is on and what E would do, or what is in your hand: the phone's top line says it.</summary>
     public string HoverText { get; private set; } = "";
     public Interactable Use { get; }
+    /// <summary>Something from the board is in your hand (a tool, a jumper).</summary>
+    public bool HandFull => _hand != Hand.Empty;
+    /// <summary>The crosshair is on the board, or something from it is in your hand: you're working it (the clock at home doesn't race).</summary>
+    public bool InUse => _aimed || HandFull;
+    /// <summary>Walk further than this from the board and what you took from it goes back on the shelf.</summary>
+    public const float LetGoM = 4f;
 
     private readonly List<Hot> _hots = new();
     private readonly Dictionary<int, StandardMaterial3D> _lamps = new();
@@ -42,6 +50,12 @@ public partial class SwitchboardStation : Node3D
     private string _sig = "";
     private int _builtStage = -1;
     private Vector2 _at;
+    private bool _aimed;
+    private Hot? _hover;
+    private MeshInstance3D _hoverMark = null!;
+    /// <summary>Where the hand is drawn when the crosshair is off the board: in front of the eye (world), else null.</summary>
+    private Vector3? _heldAt;
+    private Vector3 _drawnAt = new(99, 99, 99);
     private Dictionary<string, ThrowResult> _lastThrow = new();
     private double _flash;
 
@@ -51,8 +65,20 @@ public partial class SwitchboardStation : Node3D
         AddChild(_static); AddChild(_dynamic); AddChild(_handNode);
         Use = new Interactable();
         Use.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(W, H, 0.12f) } });
-        Use.OnUse = Open;
+        Use.OnUse = Press;
+        Use.CanUse = () => _hover is not null;
         AddChild(Use);
+        // the spot under the crosshair glows faintly (ui.highlight): a terminal, a port, a tool on the shelf
+        _hoverMark = new MeshInstance3D
+        {
+            Mesh = new QuadMesh { Size = Vector2.One }, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            MaterialOverride = new StandardMaterial3D
+            {
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                BlendMode = BaseMaterial3D.BlendModeEnum.Add, AlbedoColor = new Color(1f, 0.9f, 0.6f, 0.14f),
+            },
+        };
+        AddChild(_hoverMark);
     }
 
     // ---- layout ----------------------------------------------------------------------------------
@@ -253,59 +279,62 @@ public partial class SwitchboardStation : Node3D
         }
     }
 
-    // ---- using it --------------------------------------------------------------------------------
-    public void Open()
+    // ---- using it: the crosshair is the hand (IW2) -------------------------------------------------
+    /// <summary>
+    /// Each frame: where the centre of <paramref name="cam"/>'s view meets the board, whether the crosshair is on it
+    /// (<paramref name="focused"/>: the board is what the look ray found), and where the player stands. Lights the spot under
+    /// the crosshair, keeps what's in your hand drawn (on the board, or in front of you when you look away), and puts it all
+    /// back on the shelf if you walk off.
+    /// </summary>
+    public void Aim(Camera3D cam, bool focused, Vector3 standing)
     {
-        if (IsOpen) return;
-        IsOpen = true; _hand = Hand.Empty; _wireFrom = null;
-        Input.MouseMode = Input.MouseModeEnum.Visible;
-        Sync(); DrawHand();
-        Tip("switch");
-        Opened?.Invoke();
+        if (_hand != Hand.Empty && (standing - GlobalPosition).Length() > LetGoM) { EmptyHand(); return; }
+        if (focused && !_aimed) Tip("switch");
+        _aimed = focused;
+        var inv = GlobalTransform.AffineInverse();
+        var o = inv * cam.GlobalPosition;
+        var d = inv.Basis * -cam.GlobalBasis.Z;
+        Vector3? hit = Mathf.Abs(d.Z) > 1e-5f && (Face - o.Z) / d.Z is > 0 and < 3f and var t ? o + d * t : null;
+        _hover = focused && hit is { } h ? _hots.FirstOrDefault(x => x.Area.HasPoint(new Vector2(h.X, h.Y))) : null;
+        if (hit is { } on && focused) { _at = new Vector2(on.X, on.Y); _heldAt = null; }
+        else _heldAt = cam.GlobalTransform * new Vector3(0.16f, -0.17f, -0.42f);   // looking away: it's in your hand, low and to the right
+        HoverText = _hover is not null ? Describe(_hover) : HandText();
+        if (_hover is { } hv)
+        {
+            var c = hv.Area.GetCenter();
+            _hoverMark.Position = new Vector3(c.X, c.Y, Face + 0.036f);
+            _hoverMark.Scale = new Vector3(hv.Area.Size.X, hv.Area.Size.Y, 1);
+        }
+        _hoverMark.Visible = _hover is not null;
+        var drawAt = _heldAt is { } w ? ToLocal(w) : new Vector3(_at.X, _at.Y, 0.16f);
+        if (drawAt.DistanceSquaredTo(_drawnAt) > 1e-6f) { _drawnAt = drawAt; DrawHand(); }
     }
 
-    public void Close()
+    /// <summary>E or a click with the crosshair on the board: do what the spot under it says.</summary>
+    public void Press()
     {
-        if (!IsOpen) return;
-        IsOpen = false; _hand = Hand.Empty; _wireFrom = null; HoverText = "";
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        if (_hover is null) return;
+        Click(_hover);
+        Sync();
+        HoverText = Describe(_hover);
+        _drawnAt = new Vector3(99, 99, 99);
         DrawHand();
-        Closed?.Invoke();
     }
 
-    /// <summary>Where a camera should sit to work at the board.</summary>
-    public Transform3D LeanPose(float fovDeg, float aspect)
+    /// <summary>Whatever you took from the board goes back on the shelf (a sleep, walking off, picking up something else).</summary>
+    public void EmptyHand()
     {
-        float tan = Mathf.Tan(Mathf.DegToRad(fovDeg) / 2);
-        float dist = Mathf.Max((H + 0.16f) / 2 / tan, W / 2 / (tan * aspect)) / 0.9f;
-        return new Transform3D(GlobalBasis.Orthonormalized(), GlobalPosition - GlobalBasis.Y.Normalized() * 0.03f + GlobalBasis.Z.Normalized() * dist);
+        if (_hand == Hand.Empty) return;
+        Sfx.Play("kit.putdown", ToGlobal(new Vector3(HookAt.X, HookAt.Y, Face)), db: -8);
+        _hand = Hand.Empty; _wireFrom = null; HoverText = "";
+        DrawHand();
     }
 
-    /// <summary>Where on the player's display a named spot ("hook", "switch", "terminal:0", "port:3") currently appears. For automated checks.</summary>
-    public Vector2 DisplayPointFor(string key, Camera3D cam)
+    /// <summary>Where a named spot ("hook", "switch", "terminal:0", "port:3") is in the world: to turn the crosshair onto it (the bot, checks, pictures).</summary>
+    public Vector3 WorldPointFor(string key)
     {
         var c = _hots.First(h => h.Key == key).Area.GetCenter();
-        return cam.UnprojectPosition(GlobalTransform * new Vector3(c.X, c.Y, Face));
-    }
-
-    public override void _Input(InputEvent e)
-    {
-        if (!IsOpen) return;
-        if (e.IsActionPressed("cancel")) { Close(); GetViewport().SetInputAsHandled(); return; }
-        if (e is not InputEventMouse m) return;
-        var cam = GetViewport().GetCamera3D();
-        if (cam is null) return;
-        var inv = GlobalTransform.AffineInverse();
-        var o = inv * cam.ProjectRayOrigin(m.Position);
-        var d = inv.Basis * cam.ProjectRayNormal(m.Position);
-        if (Mathf.Abs(d.Z) < 1e-5f) return;
-        var hit = o + d * ((Face - o.Z) / d.Z);
-        _at = new Vector2(hit.X, hit.Y);
-        var hot = _hots.FirstOrDefault(h => h.Area.HasPoint(_at));
-        if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && hot is not null) { Click(hot); Sync(); }
-        HoverText = hot is null ? HandText() : Describe(hot);
-        DrawHand();
-        GetViewport().SetInputAsHandled();
+        return ToGlobal(new Vector3(c.X, c.Y, Face));
     }
 
     private void Click(Hot hot)
@@ -318,8 +347,8 @@ public partial class SwitchboardStation : Node3D
             if (p.Loose) { if (SwitchRules.Reseat(s, p.CustomerId)) { Sfx.Play("sw.jumper.in", at); Tip("reseat"); } }
             else if (p.Jumper >= 0) { Sfx.Play("sw.jumper.out", at); if (SwitchRules.Pull(s, p.CustomerId) is not null) Tip("pulled"); }
         }
-        // a tool off the shelf, or put back
-        void Take(Hand tool) { bool taking = _hand != tool; _hand = taking ? tool : Hand.Empty; _wireFrom = null; Sfx.Play(taking ? "kit.pickup" : "kit.putdown", at, db: -6); }
+        // a tool off the shelf, or put back (one thing in your hands: paper or kit is put down first)
+        void Take(Hand tool) { bool taking = _hand != tool; if (taking) MakeRoom?.Invoke(); _hand = taking ? tool : Hand.Empty; _wireFrom = null; Sfx.Play(taking ? "kit.pickup" : "kit.putdown", at, db: -6); }
         switch (hot.Kind)
         {
             case Spot.Probe: Take(Hand.Probe); break;
@@ -375,7 +404,8 @@ public partial class SwitchboardStation : Node3D
         if (tried.Any(t => t.Result == ThrowResult.Live)) SoundCue.Coins(at, after: 0.6 + tried.Count * 0.16);   // a line live: the modem and the first month paid
     }
 
-    private string HandText() => _hand switch
+    /// <summary>What is in your hand and what to do with it (the phone's line when the crosshair is off the board).</summary>
+    public string HandText() => _hand switch
     {
         Hand.Probe => "Tone probe in hand: touch a smudged tag to read it",
         Hand.TestSet => "Test set in hand: hold it to a port to see if the port is good",
@@ -421,12 +451,13 @@ public partial class SwitchboardStation : Node3D
         }
     }
 
-    /// <summary>What is in your hand follows the cursor; a jumper already started trails back to its terminal.</summary>
+    /// <summary>What is in your hand follows the crosshair on the board, or sits in your hand when you look away; a jumper
+    /// already started trails back to its terminal, stretching as far as you go.</summary>
     private void DrawHand()
     {
         foreach (var n in _handNode.GetChildren()) n.QueueFree();
-        if (!IsOpen || _hand == Hand.Empty) return;
-        var at = new Vector3(_at.X, _at.Y, 0.16f);
+        if (_hand == Hand.Empty) return;
+        var at = _heldAt is { } w ? ToLocal(w) : new Vector3(_at.X, _at.Y, 0.16f);
         var lp = new LowPoly();
         // tools are held with their business end (the probe's tip, the test set's clips) at the cursor, tilted as if in a hand
         Node3D Held(string id, Vector3 tip, Func<Node3D> box)
@@ -452,7 +483,7 @@ public partial class SwitchboardStation : Node3D
                 _handNode.AddChild(plug);
                 var back = at + new Vector3(0, 0, 0.016f);
                 if (_wireFrom is not null && B.Positions.FindIndex(p => p.CustomerId == _wireFrom) is >= 0 and var row)
-                    AddWire(_handNode, TerminalAt(row) + new Vector3(0, 0, 0.015f), back, col, 0.05f);
+                    AddWire(_handNode, TerminalAt(row) + new Vector3(0, 0, 0.015f), back, col, Mathf.Clamp(0.05f * (back - TerminalAt(row)).Length() / 0.7f, 0.03f, 0.25f));   // stretched out behind you, it sags more
                 else lp.Box(at + new Vector3(0, -0.07f, 0.016f), new Vector3(0.012f, 0.12f, 0.012f), col);
                 break;
         }
