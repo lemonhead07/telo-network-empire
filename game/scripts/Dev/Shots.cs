@@ -168,6 +168,8 @@ public partial class GameRoot
         if (OS.GetCmdlineUserArgs().Contains("--shots=title")) { if (await TitleShots(path, cam)) GetTree().Quit(); return; }
         // --shots=look: the outdoors in its light, with the frame rate at each view (LOOK1, LookShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=look")) { await LookShots(Shot); GetTree().Quit(); return; }
+        // --shots=hands (IW1): paper in your hands in the street and the room, the Board's terminal from standing (HandShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=hands")) { await HandShots(path, cam); GetTree().Quit(); return; }
         // --shots=day (TIME2): the wall clock and the sky racing at home, and PIP's warning as you walk off a job (DayShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=day")) { await DayShots(path, cam); GetTree().Quit(); return; }
         // --shots=walkmap (AP1): where a body can walk, seen from above (WalkMapShots.cs)
@@ -275,15 +277,9 @@ public partial class GameRoot
             SwitchRules.HotWire(Sim.State, todo[1].CustomerId);
         }
         _switch.Open(); await Inside("-switchboard"); _switch.Close(); await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
-        _almanac.Open(InterfaceTier.Terminal); await Inside("-pip"); _almanac.Close(); await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
-        _notebook.Open(InterfaceTier.Paper); await Inside("-notebook"); _notebook.Close();
-        // the pointer drawn on each kind of screen: pencil, block, arrow, and the modern hand over a button
-        foreach (var (view, tier, name) in new (ModalView, InterfaceTier, string)[] { (_notebook, InterfaceTier.Paper, "paper"), (_notebook, InterfaceTier.Database, "database"), (_almanac, InterfaceTier.Dashboard, "dashboard") })
-        {
-            await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
-            view.Open(tier); WorldScreen.Of(view)?.ShowPointer(new Vector2(700, 380), onButton: tier == InterfaceTier.Dashboard);
-            await Inside($"-pointer-{name}"); view.Close();
-        }
+        // PIP's Almanac and the notebook, picked up and read in your hands in the room (IW1; more in --shots=hands)
+        Lift(_almanacPaper); await Inside("-pip"); PapersHome(); await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+        Lift(_notebookPaper); await Inside("-notebook"); PapersHome();
         // the Board at half past seven with the whole town on two lines
         for (int i = 0; i < 12 && (Sim.State.Staff == 0 || TownRules.Prospects(Sim.State, _content).Any() || !_lines.All(l => LineRules.Complete(Sim.State, _planet, l.Premise))); i++) Sim.GodNextStage(_planet);
         Sim.AdvanceDays(2);
@@ -336,7 +332,7 @@ public partial class GameRoot
         Sim.GodNextAct(); Sim.AdvanceDays(8);
         Sim.State.Customers.First(c => c.Live && c.Installed).HasAccount = false;
         await ToSignal(GetTree().CreateTimer(0.8), SceneTreeTimer.SignalName.Timeout);
-        _board.Open(InterfaceTier.Terminal); WorldScreen.Of(_board)?.ShowPointer(new Vector2(660, 430)); await Inside("-terminal"); _board.Press(2); await Inside("-terminal-files"); _board.Close();
+        await StandAtTerminal(2); await Inside("-terminal"); _board.Press(2); await Inside("-terminal-files"); _board.Close();
         // Nez: grow past the point it notices you, let a few weeks go by, and look down the street
         for (int i = 0; Sim.State.LiveSubscribers < Telo.Sim.Nez.NezRules.TerritoryAt + 1 && i < 30; i++) Sim.AddCustomer($"Caller {i}", "family", 30);
         Sim.AdvanceDays(21); SyncNez();

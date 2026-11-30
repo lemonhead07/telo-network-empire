@@ -94,7 +94,7 @@ public partial class SettingsView : ModalView
         _hint = Text(Body, "", 21);
         _hint.CustomMinimumSize = new Vector2(0, 64);
 
-        Btn(Footer, "Back [Esc]", Close).AddThemeFontSizeOverride("font_size", 22);
+        Btn(Footer, "Back", Close).AddThemeFontSizeOverride("font_size", 22);
         Btn(Footer, "Defaults", () => { GameSettings.ResetToDefaults(); Changed(); }).AddThemeFontSizeOverride("font_size", 22);
         var keys = new Label { Text = "↑↓ choose   ←→ change   1–6 jump to a line", SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Modulate = new Color(1, 1, 1, 0.7f) };
         keys.AddThemeFontSizeOverride("font_size", 19);

@@ -27,7 +27,7 @@ public partial class GameRoot
         SphereBody body = _van.Driven ? _van : _player;
         var here = PlanetBuilder.ToSim(body.GlobalPosition).Normalized();
         // holding E on something: the clock waits for the job (its minutes pass when it's done, or its step's mark moves)
-        var at = DayClock.Where(Sim.State, _content, _planet, here, atHome: PlayerIndoorsAtHome(body.GlobalPosition), atDesk: AnyScreenOpen,
+        var at = DayClock.Where(Sim.State, _content, _planet, here, atHome: PlayerIndoorsAtHome(body.GlobalPosition), atDesk: Busy,
             working: !_van.Driven && _player.HoldProgress > 0);
         Sim.ClockPace = 8.0 / Mathf.Max(1, GameSettings.DayMinutes);   // the player's day length (D65)
         _speedingUp = DayClock.SpeedingUp(Sim.State, at);

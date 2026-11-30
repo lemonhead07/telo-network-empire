@@ -1,14 +1,13 @@
 namespace Telo.Game.UI;
 
 /// <summary>
-/// PIP talks while you work: one short speech bubble the first time you do each thing, at the moment you do it.
-/// These are hints, not rules, so they live with the presentation. Each is said once per session.
+/// PIP talks while you work: one short line on the phone in your hand the first time you do each thing, at the moment you do it.
+/// These are hints, not rules, so they live with the presentation. Each is said once per session. Only on the phone (IW1).
 /// </summary>
 public sealed class PipTips
 {
-    private readonly Hud _hud;
     private readonly HashSet<string> _said = new();
-    public PipTips(Hud hud) => _hud = hud;
+    public PipTips(PhoneView phone) => Phone = phone;
 
     private static readonly Dictionary<string, string> Lines = new()
     {
@@ -85,13 +84,9 @@ public sealed class PipTips
     }
 
     /// <summary>Say something that isn't a one-off tip. <paramref name="sound"/> is heard as it comes up: a text arriving, or the pager's beep.</summary>
-    public void Say(string text, string sound = "pip.text")
-    {
-        if (Phone is { } p) p.Say(text, sound);
-        else { _hud.Say(text); Telo.Game.Audio.Sfx.Play(sound); }
-    }
-    /// <summary>When set, PIP talks on the phone instead of in a bubble (spine step 4).</summary>
-    public PhoneView? Phone { get; set; }
+    public void Say(string text, string sound = "pip.text") => Phone.Say(text, sound);
+    /// <summary>PIP's phone in your hand: where everything PIP says goes.</summary>
+    public PhoneView Phone { get; }
 
     /// <summary>Mark lines as already known (a loaded save past the first hour shouldn't be talked through it).</summary>
     public void Skip(params string[] keys) { foreach (var k in keys) _said.Add(k); }

@@ -5,8 +5,9 @@ using Telo.Sim.World;
 namespace Telo.Game.UI;
 
 /// <summary>
-/// The sysop's console: the first screen in the game that is a screen in the story too. There is nothing to click.
-/// It is worked with the number keys, the way a bulletin board was. Rules are in the sim's BoardService.
+/// The sysop's console: the first screen in the game that is a screen in the story too. Rules are in the sim's BoardService.
+/// It is read from standing (IW1): forty columns of big letters, as a 1983 terminal had. You work it where it stands: type a
+/// line's number, or look at the line (the blinking block is your pointer) and click. Walk away and it logs you off.
 /// </summary>
 public partial class BoardView : ModalView
 {
@@ -14,107 +15,117 @@ public partial class BoardView : ModalView
     /// <summary>Work at the terminal takes in-game time.</summary>
     public Action<float> SpendMinutes { get; set; } = _ => { };
 
+    /// <summary>Letters big enough to read from standing at the table: forty columns across the screen.</summary>
+    public const int Letters = 48, Columns = 40;
     private enum Page { Main, Callers, Files, OneFile }
     private Page _page = Page.Main;
     private string? _fileId;
     private string _status = "";
-    private readonly List<Action> _keys = new();
+    private readonly Dictionary<int, Action> _keys = new();
 
     public override void Rebuild()
     {
-        Clear(Body); Clear(Footer); _keys.Clear();
+        Clear(Body); Clear(Footer); ClearChoices(); _keys.Clear();
         var s = Sim.State;
         if (!IsOpen) { _page = Page.Main; _status = ""; }
-        Title.Text = "TELO BOARD // SYSOP CONSOLE";
+        Body.AddThemeConstantOverride("separation", 0);
+        Title.Text = Fit($"TELO BOARD{Pad(s.Date.ToString().ToUpperInvariant(), 30)}");
+        Title.AddThemeFontSizeOverride("font_size", Letters);
 
-        void Line(string text, int size = 0) => Text(Body, text, size);
-        void Key(string text, Action act) { _keys.Add(act); Line($" [{_keys.Count}] {text}"); }
+        void Line(string text) => Text(Body, Fit(text), Letters);
+        void Key(string text, Action act, int key = -1)
+        {
+            Choice(Body, Fit(text, 37), () => Do(act), size: Letters, key: key);
+            _keys[key >= 0 ? key : _keys.Count(k => k.Key > 0) + 1] = act;
+        }
 
         switch (_page)
         {
             case Page.Main:
                 var ex = BoardRules.Home(s);
                 int waiting = BoardService.Waiting(s).Count, fresh = BoardService.NewFiles(s).Count;
-                Line($"{s.Date}    {s.Customers.Count(c => c.Live && c.Installed && c.HasAccount)} callers on the books    {ex.LinesIn} lines in");
-                if (s.LastEvening is { } eve) Line($"last night: {eve.Attempts} calls, peak {eve.Peak}/{eve.LinesIn}, {eve.Engaged} engaged tones");
-                Line($"file area: {BoardService.Shelf(s).Count} on the shelf, appeal {BoardService.Appeal(s)}/{BoardService.AppealCap}"
-                     + (s.BoardWarned ? "    ** letter from a solicitor on file **" : ""));
+                Line($"{s.Customers.Count(c => c.Live && c.Installed && c.HasAccount)} CALLERS   {ex.LinesIn} LINES IN");
+                Line(s.LastEvening is { } eve ? $"LAST NIGHT {eve.Attempts} CALLS, {eve.Engaged} ENGAGED" : "NO CALLS YET");
+                Line($"FILES {BoardService.Shelf(s).Count} ON SHELF  APPEAL {BoardService.Appeal(s)}/{BoardService.AppealCap}");
                 if (BoardService.MailOpen(s))
-                    Line(BoardService.MailRunToday(s) ? $"mail: swapped tonight.    phone bill this month: ${s.MailBillCents / 100.0:0.00}"
-                        : $"mail: NOT RUN TONIGHT.    phone bill this month: ${s.MailBillCents / 100.0:0.00}");
-                else Line("mail: none. No other board to ring. (Yet.)");
-                if (BoardService.Delegated(s, Sim.Content)) Line("co-sysop: TOBI is logged in and looking after things.");
+                    Line($"MAIL {(BoardService.MailRunToday(s) ? "SWAPPED" : "NOT RUN")}  BILL ${s.MailBillCents / 100.0:0.00}");
+                if (s.BoardWarned) Line("** SOLICITOR'S LETTER ON FILE **");
+                if (BoardService.Delegated(Sim.State, Sim.Content)) Line("TOBI IS LOGGED IN AND LOOKING AFTER IT");
                 Line("");
-                Key($"Let new callers in ({waiting} waiting)", () => { if (waiting > 0) _page = Page.Callers; else _status = "nobody is waiting."; });
-                Key($"File area ({fresh} new upload{(fresh == 1 ? "" : "s")})", () => { if (fresh > 0) _page = Page.Files; else _status = "nothing new on the upload shelf."; });
+                Key($"LET CALLERS IN ({waiting} WAITING)", () => { if (waiting > 0) _page = Page.Callers; else _status = "nobody is waiting."; });
+                Key($"FILE AREA ({fresh} NEW)", () => { if (fresh > 0) _page = Page.Files; else _status = "nothing new on the shelf."; });
                 if (BoardService.MailOpen(s))
-                    Key($"Run tonight's mail call (about {BoardService.MailMinutes(s)} min long distance)", () =>
+                    Key($"RUN TONIGHT'S MAIL (~{BoardService.MailMinutes(s)} MIN)", () =>
                     {
                         int min = BoardService.RunMail(s);
                         if (min == 0) { _status = "tonight's mail has already gone."; return; }
                         SpendMinutes(BoardService.MailSetupMinutes + min);
-                        _status = $"dialling... handshake... {min} minutes... mail swapped. ${min * BoardService.CentsPerMinute / 100.0:0.00} on the phone bill.";
+                        _status = $"dialling... {min} min... swapped. ${min * BoardService.CentsPerMinute / 100.0:0.00} on the bill.";
                     });
                 break;
 
             case Page.Callers:
                 Line("WAITING TO BE LET IN");
-                foreach (var cust in BoardService.Waiting(s).Take(8))
-                    Key($"{cust.Name}", () => { if (BoardService.LetIn(s, cust.Id)) { SpendMinutes(BoardService.LetInMinutes); _status = $"{cust.Name} has an account."; } if (BoardService.Waiting(s).Count == 0) _page = Page.Main; });
+                foreach (var cust in BoardService.Waiting(s).Take(7))
+                    Key(cust.Name, () => { if (BoardService.LetIn(s, cust.Id)) { SpendMinutes(BoardService.LetInMinutes); _status = $"{cust.Name} has an account."; } if (BoardService.Waiting(s).Count == 0) _page = Page.Main; });
+                Key("BACK", Back, key: 0);
                 break;
 
             case Page.Files:
                 Line("NEW UPLOADS");
-                foreach (var f in BoardService.NewFiles(s).Take(8)) Key(f.Title, () => { _fileId = f.Id; _page = Page.OneFile; });
+                foreach (var f in BoardService.NewFiles(s).Take(7)) Key(f.Title, () => { _fileId = f.Id; _page = Page.OneFile; });
+                Key("BACK", Back, key: 0);
                 break;
 
             case Page.OneFile:
                 var file = s.BoardFiles.FirstOrDefault(f => f.Id == _fileId);
                 if (file is null) { _page = Page.Files; Rebuild(); return; }
-                Line(file.Title);
-                Line(file.Kind switch
+                Text(Body, file.Title, Letters);
+                Text(Body, file.Kind switch
                 {
-                    FileKind.Useful => "Somebody made this. It is exactly what it says.",
-                    FileKind.Fun => "Harmless. Will be the most downloaded thing on the Board by Friday.",
-                    _ => "Everyone will want this. It is not, strictly, anyone here's to give.",
-                }, 15);
+                    FileKind.Useful => "Somebody made this. It is what it says.",
+                    FileKind.Fun => "Harmless. The most downloaded thing on the Board by Friday.",
+                    _ => "Everyone will want it. It isn't, strictly, anyone's to give.",
+                }, Letters - 6);
                 void Decide(FileStatus st, string said)
                 {
                     if (BoardService.Decide(s, file.Id, st)) { SpendMinutes(BoardService.FileMinutes); _status = said; }
                     _page = BoardService.NewFiles(s).Count > 0 ? Page.Files : Page.Main;
                 }
-                Key("Put it on the shelf", () => Decide(FileStatus.Kept, "on the shelf."));
-                Key("Keep it under the counter (regulars only)", () => Decide(FileStatus.Hidden, "under the counter."));
-                Key("Bin it", () => Decide(FileStatus.Binned, "gone."));
+                Key("ON THE SHELF", () => Decide(FileStatus.Kept, "on the shelf."));
+                Key("UNDER THE COUNTER", () => Decide(FileStatus.Hidden, "under the counter, regulars only."));
+                Key("BIN IT", () => Decide(FileStatus.Binned, "gone."));
+                Key("BACK", Back, key: 0);
                 break;
         }
-        Line("");
-        Line(_page == Page.Main ? " [0] Log off" : " [0] Back");
-        if (_status.Length > 0) Line("> " + _status);
-        Line(IsOpen ? "type a number_" : "", 14);
+        if (_status.Length > 0) Text(Body, "> " + _status, Letters - 6);
+        else if (IsOpen) Text(Body, "> _", Letters);
     }
 
-    /// <summary>A number key was pressed while the player is at the terminal.</summary>
+    private void Back() => _page = _page == Page.OneFile ? Page.Files : Page.Main;
+
+    /// <summary>A line's action, from its key or a click: the status line is for what this one did.</summary>
+    private void Do(Action act) { _status = ""; act(); }
+
+    /// <summary>A number key while the terminal is under your crosshair: every key you type clacks.</summary>
     public override bool OnKey(InputEventKey key)
     {
-        int n = key.PhysicalKeycode switch
-        {
-            >= Godot.Key.Key0 and <= Godot.Key.Key9 => (int)(key.PhysicalKeycode - Godot.Key.Key0),
-            >= Godot.Key.Kp0 and <= Godot.Key.Kp9 => (int)(key.PhysicalKeycode - Godot.Key.Kp0),
-            _ => -1,
-        };
-        Telo.Game.Audio.Sfx.Play("ui.key");   // the terminal's keyboard: every key clacks
+        int n = Digit(key);
         if (n < 0) return false;
-        if (n > _keys.Count) Telo.Game.Audio.Sfx.PlayAfter(0.08, "ui.error");   // nothing on that number
+        Telo.Game.Audio.Sfx.Play("ui.key");
+        if (!_keys.ContainsKey(n)) { Telo.Game.Audio.Sfx.PlayAfter(0.08, "ui.error"); return true; }   // nothing on that number
         Press(n);
         return true;
     }
 
+    /// <summary>Press line <paramref name="n"/> now (0 is back), as its key does. Automated checks call this too.</summary>
     public void Press(int n)
     {
-        _status = "";
-        if (n == 0) { if (_page == Page.Main) { Close(); return; } _page = _page == Page.OneFile ? Page.Files : Page.Main; }
-        else if (n <= _keys.Count) _keys[n - 1]();
+        if (_keys.TryGetValue(n, out var act)) Do(act);
         Rebuild();
     }
+
+    /// <summary>Cut to the screen's width (a terminal doesn't wrap a line it can't fit: it just ends).</summary>
+    private static string Fit(string text, int cols = Columns) => text.Length <= cols ? text : text[..(cols - 1)] + "~";
+    private static string Pad(string text, int width) => text.Length >= width ? " " + text : new string(' ', width - text.Length) + text;
 }

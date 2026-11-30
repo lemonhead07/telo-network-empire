@@ -69,7 +69,6 @@ public abstract partial class ModalView : Control
         Sheet.Theme = TierStyle.For(tier);
         Visible = true;
         IsOpen = true;
-        Input.MouseMode = Input.MouseModeEnum.Visible;
         Rebuild();
         Opened?.Invoke();
     }
@@ -79,7 +78,6 @@ public abstract partial class ModalView : Control
         if (!IsOpen) return;
         IsOpen = false;
         Visible = InWorld;
-        Input.MouseMode = Input.MouseModeEnum.Captured;
         Closed?.Invoke();
     }
 
@@ -92,6 +90,92 @@ public abstract partial class ModalView : Control
 
     /// <summary>A key pressed while the player is using this view in the world. Return true if it was used. (Terminals are worked from the keyboard.)</summary>
     public virtual bool OnKey(InputEventKey key) => false;
+
+    /// <summary>The wheel turned while this view is in the player's hands (+1 on, -1 back). Paged views turn a page.</summary>
+    public virtual bool OnWheel(int dir)
+    {
+        if (PageTotal <= 1) return false;
+        int to = Math.Clamp(PageNo + dir, 0, PageTotal - 1);
+        if (to == PageNo) return true;
+        PageNo = to;
+        Telo.Game.Audio.Sfx.Play(Tier == InterfaceTier.Paper ? "paper.page" : "ui.move");
+        Rebuild();
+        return true;
+    }
+
+    /// <summary>The page showing, for views read a page at a time (paper in your hands: the wheel turns them).</summary>
+    public int PageNo { get; set; }
+    /// <summary>How many pages the view had at its last rebuild.</summary>
+    public int PageTotal { get; protected set; } = 1;
+
+    /// <summary>"3 / 7" at the foot of a paged view, like the number at the foot of a page.</summary>
+    protected void PageNumber(int size = 26)
+    {
+        if (PageTotal <= 1) return;
+        var l = new Label { Text = $"{PageNo + 1} / {PageTotal}", HorizontalAlignment = HorizontalAlignment.Right, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        l.AddThemeFontSizeOverride("font_size", size);
+        l.Modulate = new Color(1, 1, 1, 0.6f);
+        Footer.AddChild(l);
+    }
+
+    // ---- numbered choices (IW1): a line you press with its number key, or by looking at it and clicking ----------------
+    private readonly Dictionary<int, (Action Do, bool Enabled)> _choices = new();
+    private int _nextChoice = 1;
+
+    /// <summary>Forget the choices of the last rebuild (call at the top of Rebuild in a view that uses <see cref="Choice"/>).</summary>
+    protected void ClearChoices() { _choices.Clear(); _choiceButtons.Clear(); _nextChoice = 1; }
+    private readonly Dictionary<int, Button> _choiceButtons = new();
+
+    /// <summary>Where numbered line <paramref name="n"/> is on the screen's own pixels (to turn the crosshair onto it: checks, the bot, pictures).</summary>
+    public Vector2? ChoicePoint(int n) => _choiceButtons.TryGetValue(n, out var b) && IsInstanceValid(b) ? b.GetGlobalRect().GetCenter() : null;
+
+    /// <summary>
+    /// A numbered line: "1  Recall the page". Its number key presses it, and so does a click with the pointer on it. A choice
+    /// that can't be made today is greyed out and says why in its own words. <paramref name="key"/> gives it a number of its
+    /// own (0 for "back"); otherwise lines are numbered 1, 2, 3 down the page.
+    /// </summary>
+    protected Button Choice(Container parent, string text, Action onPress, bool enabled = true, int size = 0, int key = -1)
+    {
+        int n = key >= 0 ? key : _nextChoice++;
+        _choices[n] = (onPress, enabled);
+        var b = new Button { Text = $"{n}  {text}", Disabled = !enabled, Alignment = HorizontalAlignment.Left, FocusMode = FocusModeEnum.None,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        if (size > 0) b.AddThemeFontSizeOverride("font_size", size);
+        var flat = new StyleBoxEmpty { ContentMarginLeft = 6, ContentMarginRight = 6, ContentMarginTop = 0, ContentMarginBottom = 0 };
+        b.AddThemeStyleboxOverride("normal", flat);
+        b.AddThemeStyleboxOverride("disabled", flat);
+        b.Pressed += () => PressChoice(n);
+        parent.AddChild(b);
+        _choiceButtons[n] = b;
+        return b;
+    }
+
+    /// <summary>Press numbered choice <paramref name="n"/>, as its key or a click would.</summary>
+    public bool PressChoice(int n)
+    {
+        if (!_choices.TryGetValue(n, out var c) || !c.Enabled) { Telo.Game.Audio.Sfx.Play("ui.error"); return false; }
+        if (ClickSound is { } click) Telo.Game.Audio.Sfx.Play(click);
+        // after the key or click is dealt with: the choice may rebuild this view under the button being pressed
+        Callable.From(() => { c.Do(); if (IsInsideTree()) Rebuild(); }).CallDeferred();
+        return true;
+    }
+
+    /// <summary>The number keys press the numbered choices (views with choices call this from OnKey).</summary>
+    protected bool ChoiceKey(InputEventKey key)
+    {
+        int n = Digit(key);
+        if (n < 0 || _choices.Count == 0) return false;
+        PressChoice(n);
+        return true;
+    }
+
+    /// <summary>The number on a number key (top row or keypad), or -1.</summary>
+    public static int Digit(InputEventKey key) => key.PhysicalKeycode switch
+    {
+        >= Godot.Key.Key0 and <= Godot.Key.Key9 => (int)(key.PhysicalKeycode - Godot.Key.Key0),
+        >= Godot.Key.Kp0 and <= Godot.Key.Kp9 => (int)(key.PhysicalKeycode - Godot.Key.Kp0),
+        _ => -1,
+    };
 
     /// <summary>Esc while the player is using this view in the world. Return true if the view dealt with it (went back a page);
     /// false steps away from the screen, as Esc always has.</summary>
@@ -120,5 +204,4 @@ public abstract partial class ModalView : Control
         return b;
     }
 
-    protected Button CloseButton() => Btn(Footer, InWorld ? "Step back [Esc]" : "Close [Esc]", Close, IsOpen, sound: "ui.back");
 }

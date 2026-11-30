@@ -367,9 +367,10 @@ public partial class GameRoot
                 await Snap("ticket");
                 if (_figures.Values.FirstOrDefault() is { } fig) await Use(fig.Hot);
                 break;
-            case "invest": await AtDesk(RoomProp("Notebook"), () => _notebook.Open(Telo.Sim.Content.InterfaceTier.Paper), () => _notebook.Close(), id); break;
-            case "recall": await AtDesk(RoomProp("Handset"), () => _almanac.Open(Telo.Sim.Content.InterfaceTier.Terminal), () => _almanac.Close(), id); break;
-            case "board": await AtDesk(_terminalUse, () => _board.Open(Telo.Sim.Content.InterfaceTier.Terminal), () => _board.Close(), id); break;
+            // paper is picked up and read in the bot's hands, then put back (IW1); the terminal is worked by looking at it
+            case "invest": await AtDesk(RoomProp("Notebook"), () => Lift(_notebookPaper), () => PutDownPaper(_notebookPaper), id); break;
+            case "recall": await AtDesk(RoomProp("Handset"), () => Lift(_almanacPaper), () => PutDownPaper(_almanacPaper), id); break;
+            case "board": await AtDesk(_terminalUse, () => LookAtPoint(_boardScreen.GlobalPosition), () => _player.Camera.Rotation = Vector3.Zero, id); break;
             default:
                 Actions.Perform(Sim, Me, _planet, id, advanceClock: false);
                 RefreshViews();
@@ -398,7 +399,7 @@ public partial class GameRoot
         await Physics(10);
     }
 
-    /// <summary>A screen on the desk: lean in, let the rules do the thing the screen's button would, look at the result, step back.</summary>
+    /// <summary>A page on the desk or the Board's terminal: pick it up or look at it, let the rules do what its numbered line would, look at the result, put it back.</summary>
     private async Task AtDesk(Interactable prop, Action open, Action close, string id)
     {
         await WalkTo(prop.GlobalPosition, 1.3f);

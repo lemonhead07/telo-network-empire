@@ -20,7 +20,10 @@ public partial class FirstPersonController : SphereBody
     public const float LookReach = 14f;
     private CollisionShape3D _shape = null!;
 
+    /// <summary>Look and feet both held: the pause, and the switchboard until IW2.</summary>
     public Func<bool> IsFrozen { get; set; } = () => false;
+    /// <summary>Feet held, head free: the title letter, where you look round the room before the game begins.</summary>
+    public Func<bool> FeetHeld { get; set; } = () => false;
     public bool Flying { get; private set; }
     public bool Active { get; private set; } = true;
     /// <summary>Walking speed multiplier (carrying something heavy slows you down).</summary>
@@ -107,7 +110,7 @@ public partial class FirstPersonController : SphereBody
             return;
         }
 
-        var input = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
+        var input = FeetHeld() ? Vector2.Zero : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
         if (Flying)
         {
             // Survey mode: fly where you look. Still collides with the world.
@@ -120,7 +123,7 @@ public partial class FirstPersonController : SphereBody
         }
         else
         {
-            if (Input.IsActionJustPressed("jump") && (IsOnFloor() || InWater)) VerticalSpeed = JumpVelocity;
+            if (Input.IsActionJustPressed("jump") && (IsOnFloor() || InWater) && !FeetHeld()) VerticalSpeed = JumpVelocity;
             var dir = (GlobalBasis * new Vector3(input.X, 0, input.Y)).Normalized();
             float speed = InWater ? SwimSpeed : Input.IsActionPressed("sprint") ? SprintSpeed : WalkSpeed;
             MoveOnPlanet(dir * speed * Pace, delta);

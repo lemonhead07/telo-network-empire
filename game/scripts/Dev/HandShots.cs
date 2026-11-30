@@ -1,0 +1,77 @@
+using Godot;
+using Telo.Game.World;
+using Telo.Sim.Town;
+
+namespace Telo.Game;
+
+/// <summary>
+/// --shots=hands (IW1): one eye, one hand, from the player's own eyes with everything they'd see. Run it with --from=act1 so
+/// the Board's terminal is in the room:
+///   xvfb-run -a godot --path game -- --shot=/abs/dir/x.png --shots=hands --from=act1
+/// saves x-hands-notebook-street (the notebook in your hands on Main Street, the street round it), x-hands-notebook-work (a
+/// page turned with the wheel), x-hands-almanac (PIP's Almanac in your hands in the room), x-hands-terminal and
+/// x-hands-terminal-2 (standing at the Board's terminal, the crosshair on a menu line and the pointer drawn there), and
+/// x-hands-walk (walked away mid-read: still reading, the street moving past).
+/// </summary>
+public partial class GameRoot
+{
+    private async Task HandShots(string path, Camera3D cam)
+    {
+        cam.Current = false; _player.Camera.Current = true;
+        _holdClock = true;
+        _dayClock = DayLengthSeconds * (10.5f - 6f) * 60f / SleepRules.Bedtime;   // mid-morning
+        async Task Save(string suffix)
+        {
+            await Frames(10);
+            GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", suffix + ".png"));
+            GD.Print($"HANDSHOT {suffix}: reading={Reading?.Label ?? "nothing"} page={Reading?.View.PageNo} atTerminal={_atTerminal} pointer={_boardScreen.Aimed}");
+        }
+
+        // Main Street, a few steps from the room, looking along the road: the notebook in your hands
+        var stand = TownBuilder.Place(_planet, 14, TownBuilder.StreetSouth + 2.5f, 0, 0.4f);
+        _player.PlaceAt(stand.Origin, TownBuilder.Place(_planet, 40, TownBuilder.StreetSouth).Origin - stand.Origin);
+        _player.Camera.Transform = new Transform3D(Basis.Identity, new Vector3(0, 1.62f, 0));
+        await Physics(20);
+        Lift(_notebookPaper);
+        await Save("-hands-notebook-street");
+        _notebook.OnWheel(1);
+        await Save("-hands-notebook-work");
+        // walk on down the street while reading: nothing holds you still
+        var from = _player.GlobalPosition;
+        Input.ActionPress("move_forward");
+        for (int i = 0; i < 90; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        Input.ActionRelease("move_forward");
+        await Save("-hands-walk");
+        GD.Print($"HANDSHOT walked {(_player.GlobalPosition - from).Length():0.0} m while reading");
+        PapersHome();
+
+        // the room: PIP's Almanac from its stand
+        var room = _town.Hq;
+        float back = -RoomBuilder.D / 2 + 0.1f;
+        _player.PlaceAt(room.ToGlobal(new Vector3(1.3f, 0.1f, back + 1.3f)), room.GlobalBasis * Vector3.Forward);
+        _player.Camera.Rotation = new Vector3(-0.2f, 0, 0);
+        await Physics(10);
+        Lift(_almanacPaper);
+        await Save("-hands-almanac");
+        PapersHome();
+
+        // standing at the Board's terminal, the crosshair on its first menu line, then on its second
+        await StandAtTerminal(1);
+        await Save("-hands-terminal");
+        await StandAtTerminal(2);
+        await Save("-hands-terminal-2");
+    }
+
+    /// <summary>Stand at the Board's terminal, just back from its table, with the crosshair on menu line <paramref name="line"/>.</summary>
+    private async Task StandAtTerminal(int line)
+    {
+        _player.PlaceAt(_terminal.ToGlobal(new Vector3(0, 0.1f - TerminalRaise, 0.78f)), -_terminal.GlobalBasis.Z);   // on the floor, not the chests
+        _player.Camera.Transform = new Transform3D(Basis.Identity, new Vector3(0, 1.62f, 0));
+        await Physics(8);   // standing
+        LookAtPoint(_boardScreen.GlobalPosition);
+        await Physics(6);   // the look ray finds the terminal, and it logs you on
+        await Frames(2);
+        if (_board.ChoicePoint(line) is { } px) LookAtPoint(_boardScreen.WorldPoint(px));
+        await Physics(4);
+    }
+}

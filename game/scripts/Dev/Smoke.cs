@@ -145,8 +145,25 @@ public partial class GameRoot
         }
         bool perfect = SwitchRules.Pending(Sim.State).Count == 0 && Sim.State.LiveSubscribers >= 3;
         _switch.Close();
-        _almanac.Open(InterfaceTier.Terminal); _almanac.Close();
-        _notebook.Open(InterfaceTier.Paper); _notebook.Close();
+        // --- paper in your hands (IW1): pick it up, it comes with you, G puts it down; back on the desk by morning ---
+        var desk = _notebookPaper.Prop.GlobalPosition;
+        _player.PlaceAt(desk + _town.Hq.GlobalBasis.Z * 1.0f, -_town.Hq.GlobalBasis.Z);
+        await Frames(3);
+        Lift(_almanacPaper);
+        bool lifted = _almanacPaper.Held && _almanac.IsOpen && _almanacPaper.Screen.GetParent() == _player.Camera;
+        Lift(_notebookPaper);   // one page at a time: the handset goes back on its stand
+        bool swapped = _notebookPaper.Held && _almanacPaper.At == HeldPaper.Where.Home && !_almanac.IsOpen;
+        _notebook.OnWheel(1);   // the wheel turns a page
+        bool turned = _notebook.PageNo == 1;
+        _player.PlaceAt(_town.Hq.ToGlobal(new Vector3(RoomBuilder.DoorX, 0.3f, RoomBuilder.D / 2 + 6f)), _player.Forward);
+        await Frames(3);
+        PutDownPaper(_notebookPaper);   // out in the street: it lies at your feet
+        bool onGround = _notebookPaper.At == HeldPaper.Where.Ground && _notebookPaper.Ground is { } lying && (lying.GlobalPosition - _player.GlobalPosition).Length() < 2f;
+        _notebookPaper.Ground!.OnUse!();
+        bool again = _notebookPaper.Held;
+        PapersHome();
+        bool paper = lifted && swapped && turned && onGround && again && _notebookPaper.At == HeldPaper.Where.Home && !_notebook.IsOpen;
+        GD.Print($"PAPER {(paper ? "OK" : "FAIL")}: lifted={lifted} oneAtATime={swapped} wheelTurns={turned} downAtFeet={onGround} pickedUpAgain={again} home={_notebookPaper.At}");
         // --- the first automation stage: hire the technician, they connect someone without you, a fault needs a repair visit ---
         bool roadShut = _roadBarrier is not null;
         Sim.State.Cash += 1000; Sim.State.Modems += 3;
@@ -251,12 +268,12 @@ public partial class GameRoot
         _board.Rebuild();
         _board.Press(3);
         bool mailed = BoardService.MailRunToday(Sim.State) && Sim.State.MailBillCents > 0;
-        _board.Press(0);
+        _board.Close();   // walked away: logged off (Hands.cs)
         bool sysop = terminalShown && letIn && mailed && !_board.IsOpen;
         GD.Print($"TERMINAL {(sysop ? "OK" : "FAIL")}: shown={terminalShown} letIn={letIn} mailed={mailed} closed={!_board.IsOpen}");
         Sim.AdvanceDays(700);
         var reloaded = new Simulation(_content, SaveCodec.FromJson(SaveCodec.ToJson(Sim.State)));
-        bool ok = world && doors && paid && house && auto && lineBuilt && catalogue && board && sysop && clicked && perfect && reloaded.State.Day == Sim.State.Day && Sim.State.ActIndex >= 1;
+        bool ok = world && doors && paid && house && auto && lineBuilt && catalogue && board && sysop && clicked && perfect && paper && reloaded.State.Day == Sim.State.Day && Sim.State.ActIndex >= 1;
         GD.Print($"SMOKE {(ok ? "OK" : "FAIL")}: doors={doors} paid={paid} perfect={perfect} {Sim.State.Date} act={Sim.State.ActIndex} subs={Sim.State.LiveSubscribers} cash={Sim.State.Cash}");
         GetTree().Quit(ok ? 0 : 1);
     }

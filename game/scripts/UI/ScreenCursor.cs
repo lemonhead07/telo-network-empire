@@ -12,6 +12,8 @@ namespace Telo.Game.UI;
 public partial class ScreenCursor : Control
 {
     public InterfaceTier Tier { get; set; }
+    /// <summary>How big the pointer is drawn: the Board's block is one of its big character cells (IW1).</summary>
+    public float PointerSize { get; set; } = 1f;
     public Vector2 Point { get; private set; }
     private bool _overButton;
     private double _t;
@@ -42,29 +44,31 @@ public partial class ScreenCursor : Control
     public override void _Draw()
     {
         var p = Point;
+        float k = PointerSize;
         switch (Tier)
         {
             case InterfaceTier.Paper:
                 // a pencil, point first, lying from bottom-right to the point
                 var dir = new Vector2(1, 1.6f).Normalized();
-                var tip = p; var wood = p + dir * 16; var end = p + dir * 70;
-                var side = new Vector2(-dir.Y, dir.X) * 6;
+                var tip = p; var wood = p + dir * 16 * k; var end = p + dir * 70 * k;
+                var side = new Vector2(-dir.Y, dir.X) * 6 * k;
                 DrawColoredPolygon(new[] { tip, wood + side, wood - side }, new Color(0.85f, 0.72f, 0.52f));
-                DrawColoredPolygon(new[] { tip, tip + dir * 6 + side * 0.4f, tip + dir * 6 - side * 0.4f }, new Color(0.2f, 0.2f, 0.22f));
+                DrawColoredPolygon(new[] { tip, tip + dir * 6 * k + side * 0.4f, tip + dir * 6 * k - side * 0.4f }, new Color(0.2f, 0.2f, 0.22f));
                 DrawColoredPolygon(new[] { wood + side, end + side, end - side, wood - side }, new Color(0.92f, 0.75f, 0.2f));
-                DrawColoredPolygon(new[] { end + side, end + dir * 10 + side, end + dir * 10 - side, end - side }, new Color(0.85f, 0.45f, 0.5f));
+                DrawColoredPolygon(new[] { end + side, end + dir * 10 * k + side, end + dir * 10 * k - side, end - side }, new Color(0.85f, 0.45f, 0.5f));
                 break;
             case InterfaceTier.Terminal:
                 // a character cell under the hand, pulsing like the phosphor (never fully off, so you can always find it)
-                var cell = new Vector2(Mathf.Floor(p.X / 12) * 12, Mathf.Floor(p.Y / 24) * 24);
+                // a character cell under the hand: across, it keeps to the columns; up and down it sits on the line you're on
+                var cell = new Vector2(Mathf.Floor(p.X / (12 * k)) * 12 * k, p.Y - 11 * k);
                 float glow = 0.55f + 0.35f * Mathf.Abs(Mathf.Sin((float)_t * 3.2f));
-                DrawRect(new Rect2(cell, new Vector2(12, 22)), new Color(0.35f, 1f, 0.45f, glow));
+                DrawRect(new Rect2(cell, new Vector2(12, 22) * k), new Color(0.35f, 1f, 0.45f, glow * 0.8f));
                 break;
             case InterfaceTier.Database:
-                Arrow(p, 1.8f, Colors.Black, Colors.White, shadow: false);
+                Arrow(p, 1.8f * k, Colors.Black, Colors.White, shadow: false);
                 break;
             default:
-                if (_overButton) Hand(p, 1.6f); else Arrow(p, 1.5f, Colors.White, Colors.Black, shadow: true);
+                if (_overButton) Hand(p, 1.6f * k); else Arrow(p, 1.5f * k, Colors.White, Colors.Black, shadow: true);
                 break;
         }
     }

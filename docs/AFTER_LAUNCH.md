@@ -52,7 +52,7 @@ SD4–SD10 (today's list and walk-ins; the counter at a biscuit tin; 1 Main Stre
 
 5. **[Dev] Doors through Actions** (spine step 1, the rest). *Goal:* `GameRoot.LotAction` asks `Actions.For` instead of repeating the rules, so the player, the bot and Nez share one list. *Done when:* LotAction is a few lines; smoke and script player pass. *Not in scope:* new verbs.
 
-7. **[Dev] The prompt moves to the phone** (step 4, N5). *Goal:* no text under the crosshair; the thing you look at glows faintly and the phone says what E does. *Props:* `ui.highlight` (outline). *Not in scope:* the bubbles (already gone).
+7. ✅ **[Dev] The prompt moves to the phone** (step 4, N5). *Done in IW1, 2026-11-30: the phone's top line, and a faint glow on the thing.* *Goal:* no text under the crosshair; the thing you look at glows faintly and the phone says what E does. *Props:* `ui.highlight` (outline). *Not in scope:* the bubbles (already gone).
 
 8. **[Dev] Pin tickets by hand** (step 5). *Goal:* take a ticket off the rail and pin it into an hour on the timesheet; staff get their own column after the first hire. *Not in scope:* the week and month sheets.
 
