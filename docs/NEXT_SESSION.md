@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-11-30, after IW1 on the gameplay lane (screens under the crosshair, paper in your hands). Before it, TIME2 on the gameplay lane and MK2's long video on the geometry lane. 96 sim tests and `--smoke` pass. Saves are v21. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+*Left off: 2026-11-30, after IW2 on the gameplay lane (the switchboard by eye and hand). Before it, the caller-board idea session (D66) and IW1 (paper in your hands). 96 sim tests and `--smoke` pass. Saves are v21. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
 
 ## Start here
 
@@ -20,12 +20,12 @@
 4. MK2, clips and the trailer, after IW1. Started: `--clip` (`Dev/Clips.cs`) and `tools/press/make_clip.sh` made the owner's reel. `Dev/PressShots.cs`'s stagings (the switchboard mid-patch, an install, Main Street's busiest moment, the half-built pole line) are the clips' opening frames.
 
 **Gameplay lane:**
-1. **IW2**, the switchboard by eye and hand: before launch now (D66, the owner: "the switchboard lean in feels out of place").
-2. **EV1**, the evening at the board: callers lamp up and you put them through with a line's cord, then Grace minds it, then the hunt group (the owner's idea; option B chosen).
-3. **HO2**, verbs you can feel, Acts 0–1. Build its kit-in-hands on IW1's one-thing-in-your-hands rule (`Cargo.MakeRoom`, `HeldPaper`).
-4. The **owner's playtest** (late December). From TIME2: the day length (D65), idling at home after bedtime (IDEAS), the walk-off warning's distance (`DayClock.WarnAway`). From IW1: reading while walking, the Board on its tea chests on the owner's screen.
+1. **EV1**, the evening at the board: callers lamp up and you put them through with a line's cord, then Grace minds it, then the hunt group (the owner's idea and choice, D66). It reuses IW2's hand (`SwitchboardStation.Aim`/`Press`, things kept in your hand).
+2. **HO2**, verbs you can feel, Acts 0–1. Build its kit-in-hands on the one-thing-in-your-hands rule (`Cargo.MakeRoom`, `HeldPaper`, `SwitchboardStation.MakeRoom`).
+3. The **owner's playtest** (late December). From TIME2: the day length (D65), idling at home after bedtime (IDEAS), the walk-off warning's distance (`DayClock.WarnAway`). From IW1/IW2: reading while walking, the Board on its tea chests on the owner's screen, the switchboard without the lean.
 
 **Recent work, newest first** (details in `docs/archive/SESSION_LOG.md` and `docs/archive/BUILD_PLAN_DONE.md`):
+- **2026-11-30, IW2, the switchboard by eye and hand:** no lean, no free mouse. Stand at the board and look at a spot: it glows faintly and the phone says what E does there. What you take (probe, test set, a jumper's end) stays in your hand as you step back; a half-run jumper stretches after you; walk off and it goes back on the shelf. Nothing leans in any more. Pictures: `--shots=hands`.
 - **2026-11-30, the caller board (idea session):** the owner found the switchboard's lean out of place and asked for calls connected by hand. D66: IW2 before launch, then EV1, the evening at the board (by hand, then Grace Okafor, then the hunt group). Options A/B/C in `IDEAS.md` → Shaped; the owner chose B.
 - **2026-11-30, IW1, screens under the crosshair, paper in your hands:** E picks up the notebook, PIP's Almanac and the early-access card and you read them in your hands while you walk (wheel turns pages, number keys choose, G puts it down: back on the desk if you're beside it). The Board's terminal is worked where it stands (look at a line and click, or type its number); it now stands on two tea chests so its 40 big columns read from standing. The title letter is read standing in the room. No text under the crosshair: what you look at glows faintly and PIP's phone's top line says what it is and what E does; the HUD is the crosshair dot and a hold ring. `tools/inworld-check.sh` guards the rule. Only the switchboard still leans in (IW2). Pictures: `docs/img/iw1-*.jpg`, `--shots=hands`.
 - **2026-11-30, TIME2, the day runs on the timesheet (in the world):** holding E stops the clock and one-hold jobs pass their minutes when done (`Simulation.Worked`, shared with the bot). A code-built wall clock above the calendar blurs its minute hand while the clock races at home. PIP's phone warns as you walk off a job half done, says when it's called off, names the day's planned jobs in the morning, and says when they're done; the bed names the next thing. Settings' day length paces the clock (D65). `--shots=day`; `--autoplay` logs `JOB CLOCK`/`WORK CLOCK` and plays `--autoplay-until=planned`. The first hour plays with 0 assists; over three or four days every job and hold covered its planned minutes, but walking spots past the first hour still need assists, and the bot hands a planned install to Jory (both in IDEAS).

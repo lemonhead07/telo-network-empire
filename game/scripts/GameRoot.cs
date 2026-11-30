@@ -93,18 +93,16 @@ public partial class GameRoot : Node3D
     private readonly List<(PremiseDef Premise, PoleLineView View)> _lines = new();
     /// <summary>Automated checks pretend all the kit is to hand.</summary>
     private bool _kitEverywhere;
-    private Transform3D _cameraHome;
-    private Tween? _lean;
     /// <summary>House installs under way, by lot. Not saved: a half-done job is simply started again.</summary>
     private Dictionary<string, InstallJob> _installs => Sim.Installs;   // the sim keeps the jobs; the houses show them
 
     private float Hour => (6f + _dayClock / DayLengthSeconds * SleepRules.Bedtime / 60f) % 24f;
     /// <summary>Something has the player's attention: a screen in the world, the title letter, PIP's handset held up (FrontDoor.cs), or the early-access card (Halden.cs).</summary>
     /// <summary>
-    /// Something holds the player still: the switchboard (leaned into until IW2), the title letter (feet only: you look round the
-    /// room), or PIP's handset raised at the pause. Reading paper or working the Board's terminal never does (IW1, Hands.cs).
+    /// Something holds the player still: the title letter (feet only: you look round the room) or PIP's handset raised at the
+    /// pause. Reading paper, working the Board's terminal or the switchboard never does (IW1, IW2, Hands.cs).
     /// </summary>
-    private bool AnyScreenOpen => _switch.IsOpen || _frontDoor || _deviceUp;
+    private bool AnyScreenOpen => _frontDoor || _deviceUp;
 
     public override void _Ready()
     {
@@ -143,7 +141,7 @@ public partial class GameRoot : Node3D
         _board = new BoardView { Sim = Sim };
         BuildRoom(_town.Hq);
 
-        _player = new FirstPersonController { SeaRadius = radius, IsFrozen = () => _switch.IsOpen || _deviceUp, FeetHeld = () => _frontDoor, StepSound = GroundSound };
+        _player = new FirstPersonController { SeaRadius = radius, FeetHeld = () => _frontDoor, StepSound = GroundSound };   // the pause stops the tree, so nothing else holds you
         AddChild(_player);
         _player.GlobalTransform = _town.PlayerSpawn;
 
@@ -152,7 +150,7 @@ public partial class GameRoot : Node3D
         _van.GlobalTransform = _town.VanSpawn;
         _cargo = new Cargo(_van, _player, this, () => Sim.State.Modems - _installs.Values.Count(j => j.IsDone(InstallStep.Modem)), () => Sim.State.LineCards,
             () => Telo.Sim.Build.YardRules.OnVan(Sim.State));
-        _cargo.MakeRoom = () => { if (Reading is { } page) PutDownPaper(page); };   // one thing in your hands: kit puts the page down
+        _cargo.MakeRoom = () => { if (Reading is { } page) PutDownPaper(page); _switch.EmptyHand(); };   // one thing in your hands: kit puts the rest down
         _van.Door.Prompt = () => _cargo.Held is { } h ? $"Put the {h.Label} back on the van" : "Drive the van";
         _van.Door.OnUse = () => { if (_cargo.Held is not null) _cargo.StowHeld(sound: true); else EnterVan(); };
 
@@ -339,9 +337,9 @@ public partial class GameRoot : Node3D
         // The frame: a backboard on the wall. Its face is the work surface.
         _switch = new SwitchboardStation { Sim = Sim, Position = new Vector3(-1.4f, 1.36f, back + 0.02f), Tip = key => _pip.Once(key), OnLineNow = WhoIsOnTheBoard };
         room.AddChild(_switch);
-        _switch.Use.Prompt = SwitchPrompt;
-        _switch.Opened += () => { var size = GetViewport().GetVisibleRect().Size; LeanTo(_switch.LeanPose(_player.Camera.Fov, size.X / size.Y)); };
-        _switch.Closed += LeanBack;
+        // worked standing at it under the crosshair (IW2, Hands.cs): the phone says what the spot under it is and what E does
+        _switch.Use.Prompt = () => _switch.HoverText.Length > 0 ? _switch.HoverText : SwitchPrompt();
+        _switch.MakeRoom = () => { if (Reading is { } page) PutDownPaper(page); if (_cargo.Held is not null) _cargo.Drop(); };
 
         // The Board's lines in: lamps, empty sockets for cards not yet bought, and the tally of engaged tones.
         _rack = new LineRack { Position = new Vector3(-0.22f, 1.4f, back + 0.04f) };
@@ -473,24 +471,6 @@ public partial class GameRoot : Node3D
         s.Position = pos; s.RotationDegrees = rotDeg;
         room.AddChild(s);
         return s;
-    }
-
-    /// <summary>The switchboard's lean (until IW2): the camera eased to the board's pose; <see cref="LeanBack"/> returns it.</summary>
-    private void LeanTo(Transform3D pose)
-    {
-        var cam = _player.Camera;
-        if (_lean is null || !_lean.IsRunning()) _cameraHome = cam.Transform;
-        _lean?.Kill();
-        _lean = CreateTween();
-        _lean.TweenProperty(cam, "global_transform", pose, 0.35).SetTrans(Tween.TransitionType.Sine);
-    }
-
-    private void LeanBack()
-    {
-        _lean?.Kill();
-        _lean = CreateTween();
-        _lean.TweenProperty(_player.Camera, "transform", _cameraHome, 0.25).SetTrans(Tween.TransitionType.Sine);
-        RefreshIdleScreens();
     }
 
     /// <summary>Screens show live information even when nobody is using them.</summary>
@@ -1017,7 +997,7 @@ public partial class GameRoot : Node3D
     private void WakeInBed(bool collapsed)
     {
         if (_player is null || _town is null) return;
-        if (_switch?.IsOpen == true) _switch.Close();
+        _switch?.EmptyHand();
         PapersHome();   // a night's sleep puts every page back where it lives (IW1)
         if (_van.Driven) ExitVan(quiet: true);
         if (collapsed)
@@ -1100,13 +1080,12 @@ public partial class GameRoot : Node3D
 
         var biome = _planet.BiomeAt(PlanetBuilder.ToSim(who.GlobalPosition));
         string where = $"{biome}  alt {who.Altitude:0} m" + (_van.Driven ? $"  {Mathf.Abs(_van.Speed) * 3.6f:0} km/h{(_van.OnRoad ? "" : " (off-road)")}" : _player.Flying ? "  SURVEY FLIGHT" : "");
-        // what the crosshair is on and what E does: on PIP's phone, never under the crosshair (IW1); the switchboard keeps its
-        // hover words there until IW2
-        _hud.SetSwitchboard(_switch.IsOpen ? (_switch.HoverText.Length > 0 ? _switch.HoverText : "Esc steps back") : null);
+        // what the crosshair is on and what E does: on PIP's phone, never under the crosshair (IW1, IW2)
         string here = AnyScreenOpen ? ""
             : _van.Driven ? "E get out   W/S drive   A/D steer"
             : _player.Focus is { } f && f.Prompt() is { Length: > 0 } said ? (!f.CanUse() ? "" : f.HoldSeconds() > 0 ? "Hold E  " : "E  ") + said + (f.AltPrompt() is { } alt ? $"   R  {alt}" : "")
             : Reading is { } inHand ? $"Reading {inHand.Label}   G puts it down" + (inHand.View.PageTotal > 1 ? "   wheel turns" : "")
+            : _switch.HandFull ? _switch.HandText()
             : _cargo.Held is { } held ? $"Carrying the {held.Label}   G puts it down" : "";
         Highlight(_player.Focus);
         _phoneView.Tick((float)delta, Hour, AnyScreenOpen ? "" : "▶ " + next, where, here);

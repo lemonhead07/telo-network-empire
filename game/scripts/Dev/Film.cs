@@ -46,7 +46,7 @@ public partial class GameRoot
         float dt = Mathf.Clamp(delta, 1f / 240, 0.1f);
         var want = src.GlobalTransform;
         var have = _film.GlobalTransform;
-        bool open = AnyScreenOpen || _switch.IsOpen;
+        bool open = AnyScreenOpen || _switch.InUse;
         float rp = open ? 25f : 14f;    // position: close behind
         float rr = open ? 25f : 4.5f;   // turning: eased, like a head
         if (have.Origin.DistanceTo(want.Origin) > 12f) _film.GlobalTransform = want;   // a cut

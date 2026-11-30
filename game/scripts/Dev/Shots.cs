@@ -276,7 +276,7 @@ public partial class GameRoot
             Sim.ThrowSwitch();
             SwitchRules.HotWire(Sim.State, todo[1].CustomerId);
         }
-        _switch.Open(); await Inside("-switchboard"); _switch.Close(); await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+        StandAtSwitchboard(1.0f); await Physics(8); LookAtPoint(_switch.GlobalPosition); await Inside("-switchboard"); await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
         // PIP's Almanac and the notebook, picked up and read in your hands in the room (IW1; more in --shots=hands)
         Lift(_almanacPaper); await Inside("-pip"); PapersHome(); await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
         Lift(_notebookPaper); await Inside("-notebook"); PapersHome();
