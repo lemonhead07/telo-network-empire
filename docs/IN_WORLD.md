@@ -69,7 +69,7 @@ The game is already halfway there. Every screen is drawn on an object (`WorldScr
 ## Build items (in `BUILD_PLAN.md`; IW1 and IW2 are Ready)
 
 - **IW1. Screens under the crosshair, paper in your hands.** ✅ Done 2026-11-30 (`archive/BUILD_PLAN_DONE.md`; how it works: `SYSTEMS.md` → "In the world"). The Notebook, Almanac and early-access card are picked up and read in your hands; the Board's terminal and the title letter are worked by looking at them; you can walk and look the whole time; PIP's words go only to the phone; the HUD is just the crosshair and its hold ring. Folds in "the prompt moves to the phone" (Earlier list, item 7). Adds the guard script below.
-- **IW2. The switchboard by eye and hand.** Q2a on `SwitchboardStation`.
+- **IW2. The switchboard by eye and hand.** Q2a on `SwitchboardStation`. Before launch (D66, owner 2026-11-30: the lean feels out of place); then EV1 puts the evening's calls through on the same board by hand.
 - **IW3. Physical tells instead of floating marks** (after launch). ▼ $ ! become things you can see from the street.
 - **IW4. Story events delivered by things** (after launch; waits on the owner's gameplay detail). Each `EventKind` gets a deliverer: phone text (default today), letter on the mat, fax roll, knock at the door, radio news. Takes over the old backlog lines "wall calendar, cash tin, pager, fax roll".
 
@@ -78,4 +78,4 @@ The game is already halfway there. Every screen is drawn on an object (`WorldScr
 - **D51** in `DECISIONS.md`, a paragraph in `CLAUDE.md` ("No floating menus"), and this doc.
 - **Definition of Ready** (`SESSIONS.md`) asks every new item how the player sees and works it under the crosshair.
 - **The guard script** (built in IW1, 2026-11-30): `tools/inworld-check.sh` lists every line in `game/scripts` that breaks the rule: a free mouse (`MouseModeEnum.Visible`), a camera tween (`LeanTo`), a frozen walk (`IsFrozen`), a screen overlay (`CanvasLayer`, `Hud.Say`), a floating label (`Label3D` with `FixedSize`), against a short allow-list (the pause handset). Run before finishing any change that touches what the player sees. Not in CI (CI stays cheap). It starts life as the conversion to-do list and ends as a guard.
-- Since IW1 only the switchboard leans in, until IW2 (after launch, or before it if the playtest says the lean jars); the guard lists it, the ▼ $ ! marks (IW3) and the allowed pause. **Anything new is built the new way.**
+- Since IW1 only the switchboard leans in, until IW2 (before launch: D66); the guard lists it, the ▼ $ ! marks (IW3) and the allowed pause. **Anything new is built the new way.**

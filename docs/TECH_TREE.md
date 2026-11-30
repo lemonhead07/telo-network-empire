@@ -198,6 +198,7 @@ Creates: Labels decay. Every jumper is a future fault.  Chaos shortcut: Reuse a 
 | Jumper a new customer | Click line, then port. Tone-probe to confirm. | Junior tech working from your job sheets · 85% | Ticket database shows bad pairs · 92% (alm-monitoring) |
 | Relabel smudged blocks | Probe each pair and write a fresh tag. | Apprentice on quiet afternoons · 90% | Label printer: tags stop fading |
 | Reroute a faulty port | Test it and move it to a spare. | Tech with a spares list · 85% | Spare-pair register flags reroutes before customers notice |
+| Put the evening's callers through *(EV1, D66)* | A caller's lamp rings: plug a line's cord into their port, pull it when they hang up. | Grace Okafor minds the board 6 till 11 · 85%: now and then a forgotten cord holds a line all night | The hunt group rolls calls to a free line by itself (A2, `alm-hunt`) |
 
 #### A2 Hunt Group · `lines.hunt` · Act 1 · Recall alm-hunt
 
