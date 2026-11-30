@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-11-30: TIME2, the day runs on the timesheet: in the world (gameplay lane)
+
+- **Built:** `game/scripts/TheDay.cs` (the game lives the clock; E held is working; `Worked` passes a one-hold job's minutes, via the new `Simulation.Worked` the bot's `Pace.Work` shares), a code-built `WallClock` above the calendar whose minute hand blurs when the clock races, PIP's words in `PhoneRules` (`Leaving`, `CalledOff` through `Simulation.CalledOff`, `Planned` in the morning text, `DayDone`/`DoneForToday`, `Next` for the bed), `Simulation.ClockPace` for Settings' day length (D65), `--shots=day`, and `JOB CLOCK`/`WORK CLOCK` logs and `--autoplay-until=planned` in `Autoplay`.
+- **Checked:** the first hour, 0 assists; the pictures (clock racing and still, the street's light over a racing hour, the phone's warning); 96 sim tests with the script player unchanged at 29.4 h; smoke.
+- **Tried and left (IDEAS):** stopping the speed-up at bedtime or midnight (script player past its limits), planning before every early night (32.6 h), keeping planned tickets from Jory (34.0 h). Walking assists past the first hour are the old spots.
+
 ## 2026-11-30: the acts played through, an 8-minute video (owner's ask; MK2, recorded on the owner's PC)
 
 - **Built:** `--film` (`Dev/Film.cs`, `Dev/FilmRig.cs`): a steady camera on the `--autoplay` bot, the phone kept in its corner, `FILM frame=N` log lines, `--film-minutes`. Autoplay: `--autoplay-all-projects`, `--autoplay-build=<project>`. `--clip-no-title`. `tools/press/make_film.sh` (Movie Maker to OGV, then mp4), `tools/press/edit_film.py` (edit lists to a 1080p video with act titles, the logo and an end card). `make_clip.sh` records in a window when there's a screen.
