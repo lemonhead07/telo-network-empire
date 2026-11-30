@@ -5,7 +5,7 @@
 ## 2026-11-30: EV1, the evening at the board (gameplay lane)
 
 - **Built:** `Net/EveningBoard.cs` (tonight lived minute by minute from `AdvanceMinutes`: rings, redials, give-ups split into `Missed` and the engaged tone, cords kept overnight; `Answer`, `Pull`, bed ends it; Grace at 85%, spotting dead cords when a lamp lights with none free), `BoardRules.Arrivals`, work kind `answer` (Grace a `Helper`, the hunt group), saves v22; the cords' shelf, flashing lamps and the bell in `SwitchboardStation`, `TheEvening.cs` (phone lines, Grace's chair), the bot's `evening:answer`/`evening:mind` and a kit-fetching fix.
-- **Checked:** four `EveningBoardTests`; `-hands-evening` pictures; 100 tests; smoke; the script player 34.7 h. Six seeds showed the old game at 32.0–36.0 h except 1983 (29.4), EV1 the same on average, so the pace test fails only past that spread now (Q14, backlog).
+- **Checked:** four `EveningBoardTests`; `-hands-evening` pictures; `--autoplay` from a new game puts its first evening's caller through by clicks, no assists that evening; 100 tests; smoke; the script player 34.7 h. Six seeds showed the old game at 32.0–36.0 h except 1983 (29.4), EV1 the same on average, so the pace test fails only past that spread now (Q14, backlog).
 - **Left:** the pace fix; boxes for the shelf, bell and Grace; IDEAS lines.
 
 ## 2026-11-30: the caller board (idea) and IW2, the switchboard by eye and hand (gameplay lane)
