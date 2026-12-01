@@ -44,6 +44,14 @@ public partial class RunVerb : Verb
         _clip.HoldSeconds = () => _clip.CanUse() ? HoldNow : 0f;
         _clip.HoldSound = () => Rods(_step) ? "tool.thump" : "tool.cable";
         _clip.DoneSound = () => "tool.clip";
+        _clip.OnHold = t =>
+        {
+            // the work shows on the thing (no bar, HO1): the clip slides home on the pole or the stake
+            if (_clipMark is null) return;
+            _clipMark.Position = Point(_click) + new Vector3(0, 0, 0.1f * (1 - t));
+            foreach (var gi in _clipMark.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>().Append(_clipMark as GeometryInstance3D).OfType<GeometryInstance3D>())
+                gi.Transparency = 0.6f * (1 - t);
+        };
         _clip.OnUse = () =>
         {
             bool last = _click + 1 >= StepDef(_step).Clicks;

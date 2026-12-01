@@ -207,6 +207,15 @@ public partial class ProjectSiteView : Node3D
         Spot.CollisionLayer = open && !built && !verb ? 2u : 0u;
     }
 
+    /// <summary>A verb setting this stage in place (HO2): its ghost turns solid as you hold (t 0..1; 0 puts the ghost back).</summary>
+    public void FadeStage(int stage, float t)
+    {
+        foreach (var (n, part) in _stages)
+            if (n == stage && part.Visible)
+                foreach (var gi in part.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>().Append(part as GeometryInstance3D).OfType<GeometryInstance3D>())
+                    if (gi.Transparency > 0 || t > 0) gi.Transparency = 0.6f * (1 - t);
+    }
+
     /// <summary>The next stage stands as a see-through outline while you build it.</summary>
     private static void Ghost(Node3D part, bool ghost)
     {

@@ -38,6 +38,7 @@ public partial class CarryVerb : Verb
         _setDown.StartSound = () => PoleStep(_step) ? "kit.drum" : "kit.crate";
         _setDown.HoldSound = () => PoleStep(_step) ? "tool.dig" : "work.tick";
         _setDown.DoneSound = () => PoleStep(_step) ? "tool.hammer" : "kit.crate";
+        _setDown.OnHold = SettingDown;
         _setDown.OnUse = () =>
         {
             bool pole = PoleStep(_step);
@@ -48,6 +49,20 @@ public partial class CarryVerb : Verb
         _pickUp.Prompt = () => $"{StepDef(_step).Verb}: pick it up (two hands: you walk slower)";
         _pickUp.CanUse = () => _live && W.Hand.Empty;
         _pickUp.OnUse = () => W.Hand.Take(Def.Id, "part", 0, PartMesh(0.7f), VerbHand.BothHands, twoHanded: true);
+    }
+
+    /// <summary>The work shows on the thing (no bar, HO1): the pole sinks into its hole and stands solid; a part's ghost turns solid.</summary>
+    private void SettingDown(float t)
+    {
+        if (!_live) return;
+        int click = Click;
+        if (PoleStep(_step) && click > 0 && _poles.TryGetValue((_step, click), out var pole))
+        {
+            pole.Position = Spot(click) + new Vector3(0, 0.5f * (1 - t), 0);
+            foreach (var gi in pole.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>().Append(pole as GeometryInstance3D).OfType<GeometryInstance3D>())
+                gi.Transparency = 0.6f * (1 - t);
+        }
+        else Site.View.FadeStage(Site.View.StageOf(_step), t);
     }
 
     private bool PoleStep(int i) => i >= 0 && i < Def.Steps.Count && Def.Steps[i].Kind == StepKind.Carry && Def.Steps[i].Needs.Contains("pole");

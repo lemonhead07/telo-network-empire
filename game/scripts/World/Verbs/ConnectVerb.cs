@@ -57,6 +57,13 @@ public partial class ConnectVerb : Verb
             hot.HoldSeconds = () => hot.CanUse() ? HoldNow : 0f;
             hot.HoldSound = () => "tool.screw";
             hot.DoneSound = () => "tool.clip";
+            // the work shows on the thing (no bar, HO1): the pair's wire reaches across to its terminal as you screw it down
+            hot.OnHold = t =>
+            {
+                var lead = _leads[k - 1];
+                if (t <= 0) { Sync(_step, Click, _live); return; }
+                VerbKit.Stretch(lead, BundleAt + new Vector3(0, 0.04f, 0.02f), (BundleAt + new Vector3(0, 0.04f, 0.02f)).Lerp(TermAt(k) + new Vector3(0, 0.012f, 0.012f), t));
+            };
             hot.OnUse = () => { if (W.Done(Def, false)) W.Hand.Used(); };
             // the chaos option: on it goes, near enough, in half the time (the rules decide where it really went)
             hot.AltPrompt = () => _live && HoldingPair && WhyNot is null && ProjectRules.CanHurry(S, Def) ? "In a hurry: on it goes, near enough (half the time)" : null;

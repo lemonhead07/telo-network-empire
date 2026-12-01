@@ -92,6 +92,8 @@ public partial class HandOverVerb : Verb
         hot.HoldSeconds = () => hot.CanUse() ? HoldNow : 0f;
         hot.HoldSound = () => "paper.page";
         hot.DoneSound = () => "paper.slip";
+        // the work shows on the thing (no bar, HO1): they take the card and look it over
+        hot.OnHold = t => { card.Visible = t > 0 || index < _click; card.Scale = Vector3.One * Mathf.Max(0.05f, t > 0 ? t : 1f); };
         hot.OnUse = () => { if (W.Done(Def, false)) W.Hand.Used(); };
         body.AddChild(hot);
         _people.Add((body, hot, card));

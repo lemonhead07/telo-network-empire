@@ -32,6 +32,8 @@ public partial class WaitVerb : Verb
         _letter.HoldSeconds = () => _letter.CanUse() ? HoldNow : 0f;
         _letter.HoldSound = () => "paper.page";
         _letter.DoneSound = () => "paper.slip";
+        // the work shows on the thing (no bar, HO1): the letter lifts off its pin towards you as you read it
+        _letter.OnHold = t => { _paper.Position = _letter.Position + new Vector3(0, 0.05f * t, 0.12f * t); _paper.Rotation = new Vector3(-0.5f * t, 0, 0); };
         _letter.OnUse = () => W.Done(Def, false);
     }
 
