@@ -19,7 +19,7 @@
 3. MK2, clips and the trailer. Started: `--clip` (`Dev/Clips.cs`) and `tools/press/make_clip.sh` made the owner's reel. `Dev/PressShots.cs`'s stagings are the clips' opening frames.
 
 **Gameplay lane:**
-1. **QU1** strange jobs, the system and Act 0's two (the ghost of Church Lane, the party line), with **WD1** the trade's words for Acts 0–1: before the playtest, so the owner plays them and the demo has them. Design: `docs/STRANGE_JOBS.md`, `docs/GLOSSARY.md`; every new step starts from its chain in `docs/JOB_CHAINS.md` (D67).
+1. **Next, when the owner says go: QU1** strange jobs, the system and Act 0's two (the ghost of Church Lane, the party line), with **WD1** the trade's words for Acts 0–1, before the playtest so the owner plays them and the demo has them. Write-ups in `BUILD_PLAN.md`; design `docs/STRANGE_JOBS.md` §1–4, words `docs/GLOSSARY.md`, chains `docs/JOB_CHAINS.md` (D67).
 2. **TREE1** the memory wall, then **MAP1** the line plan (`docs/THE_WALL.md`, D70).
 3. The **owner's playtest** (late December), then the fix pass. From HO2: do the poles, the cable and the terminals feel like doing the job; is fetching each pole from the van (five times at Kettle Cross) a chore (IDEAS has a way out); does anyone find R at the terminals. From TIME2: the day length (D65), idling at home after bedtime (IDEAS), the walk-off warning's distance (`DayClock.WarnAway`). From IW1/IW2: reading while walking, the Board on its tea chests, the switchboard without the lean. From EV1: does an evening at the board feel like work or like a chore, and how long did Acts 0–2 take (Q14).
 4. **HO4**, no jobs done at the door. Repairs reuse the install's points; the test set and the hand are HO2's (`World/Verbs/`).

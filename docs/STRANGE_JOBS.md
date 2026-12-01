@@ -45,10 +45,10 @@ A **strange job** is a proper side quest, small enough to finish in an evening:
 | 8 | The Coils of 1961 | 4 | The Garroways, Highmoor | Keep track: what the records forgot | the 1961 crew's thermos |
 | 9 | The Box Nobody Owns | 5 | Tobi Okafor and the gamers | Keep track: knowing what you run | the box's brass name plate |
 
-### 1. The Ghost of Church Lane (Act 0, after the Church Lane poles)
+### 1. The Ghost of Church Lane (Act 0, once Mrs. Feeney's line is live)
 
-*A message on the machine, 3:12 am:* Mrs. Feeney's phone rings in the night whenever it rains, and nobody's there. Church Lane has decided it's her late husband Con, who never trusted the phone. Father Roe has offered to bless it.
-- **Listen:** be at her house on a wet night (the wait is the rain on the window). It rings: one short, ghostly ting.
+*A message on the machine:* Mrs. Feeney's phone rings in the night whenever it rains, and nobody's there. Church Lane has decided it's her late husband Con, who never trusted the phone. Father Roe has offered to bless it.
+- **Listen:** in her kitchen she hands you the list she has kept of every night it rang, and Con's opinion of each. Every one was a wet night. *(The game has no weather yet: hearing it ring on a rainy night yourself waits for weather, after launch.)*
 - **Test:** the insulation tester across her pair at the main socket reads low. Something is wet.
 - **Follow the lead-in** back to the terminal by the churchyard: the old joint NezTel left in 1977 is full of water, and a frog.
 - **Choice:** let Father Roe bless the phone first (a night lost, he's delighted, and the lane's goodwill rises), or don't.
@@ -57,10 +57,9 @@ A **strange job** is a proper side quest, small enough to finish in an evening:
 
 ### 2. Two Longs and a Short (Act 0, from `Free`)
 
-*At the door:* Gus Pike and Hilde Moss share one of NezTel's party lines, each with their own ring: two longs and a short for Gus, one long for Hilde. Lately both bells ring for every call, they keep answering each other's, and they're no longer speaking. Gus says it's the cheapest phone in town and he's keeping it. This grows out of today's "Settle a party-line dispute" odd job.
+*At the door (from `Free`, while both are still NezTel's; if either is already yours, Eamon Reyes and Rosa Vasquez across the street have the same trouble):* Gus Pike and Hilde Moss share one of NezTel's party lines, each with their own ring: two longs and a short for Gus, one long for Hilde. Lately both bells ring for every call, they keep answering each other's, and they're no longer speaking. Gus says it's the cheapest phone in town and he's keeping it. This grows out of today's "Settle a party-line dispute" odd job.
 - **Test** at both houses with the test set. Both bells are wired to the same leg.
-- **Climb** to the terminal: NezTel's man wired both bells from the A leg to earth. A party line rings one bell on each leg; that is how each house gets only its own calls.
-- **Connect** Hilde's bell to the B leg. Each house now rings only for itself.
+- **Open Hilde's bell box** on the rug (the odd-job bench: open up, trace, fix, test, hand back): NezTel's man wired both bells from the A leg to earth. A party line rings one bell on each leg; that is how each house gets only its own calls. **Connect** Hilde's bell to the B leg; test: each house now rings only for itself.
 - **Twist:** with the line fixed they can hear each other pick up again, and within the week both ask you for lines of their own (two new customers).
 - *Field note:* "A party line is one pair shared by several houses. Each house gets its own ring, and on two-party lines its own leg. Wire both bells to one leg and everyone rings for everyone."
 
