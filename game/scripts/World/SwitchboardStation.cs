@@ -15,8 +15,8 @@ namespace Telo.Game.World;
 public partial class SwitchboardStation : Node3D
 {
     public const float W = 1.6f, H = 1.36f, Face = 0.04f;
-    private enum Hand { Empty, Probe, TestSet, Wire, Dirty }
-    private enum Spot { Terminal, Port, Probe, TestSet, Hook, DirtyHook, Switch, Panel }
+    private enum Hand { Empty, Probe, TestSet, Wire, Dirty, Cord }
+    private enum Spot { Terminal, Port, Probe, TestSet, Hook, DirtyHook, Switch, Panel, Cord }
     private sealed record Hot(Rect2 Area, Spot Kind, int Index, string Key);
 
     private static readonly Color[] WireColours =
@@ -37,10 +37,19 @@ public partial class SwitchboardStation : Node3D
     public Interactable Use { get; }
     /// <summary>Something from the board is in your hand (a tool, a jumper).</summary>
     public bool HandFull => _hand != Hand.Empty;
-    /// <summary>The crosshair is on the board, or something from it is in your hand: you're working it (the clock at home doesn't race).</summary>
-    public bool InUse => _aimed || HandFull;
+    /// <summary>
+    /// The crosshair is on the board, something from it is in your hand, or you're standing at it on an evening it's yours to
+    /// answer (EV1): you're working it (the clock at home doesn't race).
+    /// </summary>
+    public bool InUse => _aimed || HandFull || _near && EveningBoard.Tonight(Sim.State) is { Minder: Minder.You, BedAt: < 0 };
+    /// <summary>Where the line rack hangs, in the board's space: the cords' shelf is under it (EV1). Set before the first <see cref="Sync"/>.</summary>
+    public Vector3 RackAt { get; set; } = new(1.18f, 0.04f, 0.02f);
+    /// <summary>How many cords the shelf has room for (the rack's slots).</summary>
+    public const int CordSlots = 12;
     /// <summary>Walk further than this from the board and what you took from it goes back on the shelf.</summary>
     public const float LetGoM = 4f;
+    /// <summary>Standing this close to the board on an evening it's yours, you're minding it (EV1).</summary>
+    public const float NearM = 2.2f;
 
     private readonly List<Hot> _hots = new();
     private readonly Dictionary<int, StandardMaterial3D> _lamps = new();
@@ -58,6 +67,12 @@ public partial class SwitchboardStation : Node3D
     private Vector3 _drawnAt = new(99, 99, 99);
     private Dictionary<string, ThrowResult> _lastThrow = new();
     private double _flash;
+    /// <summary>The line whose cord is in your hand (EV1).</summary>
+    private int _cordLine = -1;
+    private bool _near;
+    private double _bellAt;
+    private Node3D? _bell;
+    private CollisionShape3D _shelfShape = null!;
 
     public SwitchboardStation()
     {
@@ -65,6 +80,9 @@ public partial class SwitchboardStation : Node3D
         AddChild(_static); AddChild(_dynamic); AddChild(_handNode);
         Use = new Interactable();
         Use.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(W, H, 0.12f) } });
+        // the cords' shelf under the line rack is part of the board's hand too (EV1)
+        _shelfShape = new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.64f, 0.22f, 0.16f) } };
+        Use.AddChild(_shelfShape);
         Use.OnUse = Press;
         Use.CanUse = () => _hover is not null;
         AddChild(Use);
@@ -89,6 +107,13 @@ public partial class SwitchboardStation : Node3D
     private Vector3 TerminalAt(int row) => new(-0.4f, RowY(row), Face + 0.02f);
     private Vector3 PortAt(int port) => new(0.3f, RowY(PortRow(port)), Face + 0.02f);
     private static string PortName(int port) => port >= SwitchRules.SpareBase ? $"S{port - SwitchRules.SpareBase + 1}" : $"{port + 1}";
+    // the cords (EV1): a shelf under the line rack, one hole per slot, each fitted line's cord standing in its hole
+    private float ShelfY => RackAt.Y - 0.53f;
+    private Vector3 HoleAt(int line) => new(RackAt.X - 0.2475f + line * 0.045f, ShelfY, 0.1f);
+    /// <summary>Where a cord's plug sits in a port: between the port's number and its lamp, standing proud of the board.</summary>
+    private Vector3 CordPlugAt(int port) => PortAt(port) + new Vector3(0.13f, 0, 0.03f);
+    private static readonly Color[] CordColours = { new(0.08f, 0.08f, 0.09f), new(0.62f, 0.1f, 0.08f), new(0.12f, 0.4f, 0.16f) };
+    private static Color CordColour(int line) => CordColours[line % CordColours.Length];
     private static readonly Vector2 ProbeAt = new(-0.64f, -0.58f), TestAt = new(-0.38f, -0.58f), HookAt = new(-0.12f, -0.53f), DirtyAt = new(0.06f, -0.53f), SwitchAt = new(0.62f, -0.52f), PanelAt = new(0.64f, 0.625f);
 
     // where the tools lie on the shelf (its top is at y -0.62): their centres, so the models rest on the plank
@@ -186,6 +211,18 @@ public partial class SwitchboardStation : Node3D
         _hots.Add(new Hot(new Rect2(HookAt.X - 0.085f, HookAt.Y - 0.07f, 0.17f, 0.18f), Spot.Hook, 0, "hook"));
         _hots.Add(new Hot(new Rect2(DirtyAt.X - 0.055f, DirtyAt.Y - 0.07f, 0.11f, 0.18f), Spot.DirtyHook, 0, "dirty"));
         _hots.Add(new Hot(new Rect2(SwitchAt.X - 0.09f, SwitchAt.Y - 0.11f, 0.18f, 0.24f), Spot.Switch, 0, "switch"));
+        // the cords' shelf under the line rack (EV1): a plank with a hole per slot, its line's number pencilled below
+        _shelfShape.Position = new Vector3(RackAt.X, ShelfY + 0.01f, 0.07f);
+        Part("sw.cord-shelf", new Vector3(RackAt.X, ShelfY - 0.0125f, 0.08f), () => new LowPoly().Box(Vector3.Zero, new Vector3(0.6f, 0.025f, 0.12f), Ply * 0.8f)
+            .Box(new Vector3(0, -0.05f, -0.055f), new Vector3(0.6f, 0.08f, 0.012f), Ply * 0.7f).Instance());
+        for (int line = 0; line < CordSlots; line++)
+        {
+            Text($"{line + 1}", HoleAt(line) + new Vector3(0, -0.04f, -0.035f), 0.022f, dark);
+            _hots.Add(new Hot(new Rect2(HoleAt(line).X - 0.0225f, ShelfY - 0.12f, 0.045f, 0.22f), Spot.Cord, line, $"cord:{line}"));
+        }
+        // the board's bell on its top edge (EV1): rings while a caller waits
+        _bell = Part("sw.bell", new Vector3(-0.66f, 0.71f, Face + 0.03f), () => new LowPoly().Box(new Vector3(0, -0.01f, -0.015f), new Vector3(0.1f, 0.02f, 0.02f), Brass * 0.7f)
+            .Box(new Vector3(0, 0.02f, 0), new Vector3(0.07f, 0.05f, 0.05f), Brass).Instance());
         if (B.Stage < SwitchRules.MaxStage(B))
         {
             Part("switch.upgrade-panel", new Vector3(PanelAt.X, PanelAt.Y, Face), () => new LowPoly().Box(new Vector3(0, 0, 0.005f), new Vector3(0.28f, 0.06f, 0.01f), new Color(0.3f, 0.3f, 0.32f)).Instance());
@@ -199,7 +236,8 @@ public partial class SwitchboardStation : Node3D
     {
         var s = Sim.State;
         if (_builtStage != B.Stage) BuildStatic();
-        string sig = string.Join("|", B.Positions.Select(p => $"{p.CustomerId},{p.AssignedPort},{p.TagRead},{p.Jumper},{p.HotWired},{p.Loose},{SwitchRules.IsLive(s, p)}"));
+        string sig = string.Join("|", B.Positions.Select(p => $"{p.CustomerId},{p.AssignedPort},{p.TagRead},{p.Jumper},{p.HotWired},{p.Loose},{SwitchRules.IsLive(s, p)}"))
+                     + $"#{EveningBoard.Lines(s)}:{_cordLine}:" + string.Join(",", s.Evening.Cords.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}={kv.Value}"));
         if (sig != _sig)
         {
             _sig = sig;
@@ -230,18 +268,9 @@ public partial class SwitchboardStation : Node3D
                 }
                 AddWire(_dynamic, TerminalAt(row) + new Vector3(0, 0, 0.015f), end, col, p.Loose ? 0.16f : 0.07f);
             }
+            DrawCords();
         }
-        var onLine = OnLineNow();
-        bool blink = (int)(_flash * 6) % 2 == 0;
-        foreach (var (port, mat) in _lamps)
-        {
-            var on = SwitchRules.OnPort(s, port);
-            Color col = new(0.05f, 0.05f, 0.05f); bool lit = false;
-            if (on is not null && _lastThrow.TryGetValue(on.CustomerId, out var r) && r == ThrowResult.Crossed && _flash > 0) { col = new Color(1f, 0.1f, 0.1f); lit = blink; }
-            else if (on is not null && SwitchRules.IsLive(s, on)) { col = new Color(1f, 0.72f, 0.18f); lit = onLine.Contains(on.CustomerId); if (!lit) col *= 0.45f; }
-            else if (SwitchRules.KnownGood(s, port) is { } good) col = good ? new Color(0.1f, 0.4f, 0.15f) : new Color(0.75f, 0.08f, 0.06f);
-            mat.AlbedoColor = col; mat.Emission = lit ? col : Colors.Black;
-        }
+        UpdateLamps();
         if (_blade is not null) _blade.Rotation = new Vector3(_flash > 0 ? 1.15f : 0, 0, 0);   // the knife swings out while the lines are tried
     }
 
@@ -259,6 +288,70 @@ public partial class SwitchboardStation : Node3D
     public override void _Process(double delta)
     {
         if (_flash > 0) { _flash -= delta; Sync(); }
+        else UpdateLamps();
+        // the bell rings while a caller waits on an evening that's yours to answer (EV1); its hammer is a blur
+        bool ringing = EveningBoard.Ringing(Sim.State);
+        double now = Time.GetTicksMsec() / 1000.0;
+        if (ringing && now - _bellAt > BellEvery) { _bellAt = now; Sfx.Play("sw.bell", _bell?.GlobalPosition ?? GlobalPosition); }
+        if (_bell is not null) _bell.Rotation = ringing && now - _bellAt < 0.6 ? new Vector3(0, 0, Mathf.Sin((float)now * 90f) * 0.05f) : Vector3.Zero;
+    }
+
+    /// <summary>Seconds between the bell's bursts while somebody's ringing.</summary>
+    public const double BellEvery = 3.0;
+
+    /// <summary>
+    /// The port lamps, every frame: a caller ringing flashes, a call through burns, a call hung up with the cord still in
+    /// flickers (EV1); otherwise a live line glows dim, bright while it's on the Board (the overnight rules), and a tested
+    /// port shows green or red. The throw's crossed lines blink red.
+    /// </summary>
+    private void UpdateLamps()
+    {
+        var s = Sim.State;
+        bool tonight = EveningBoard.Tonight(s) is not null;
+        var onLine = tonight ? null : OnLineNow();
+        double now = Time.GetTicksMsec() / 1000.0;
+        bool blink = (int)(_flash * 6) % 2 == 0, flash = (int)(now * 4) % 2 == 0, flicker = (int)(now * 13) % 3 != 0 && (int)(now * 5) % 4 != 1;
+        var amber = new Color(1f, 0.72f, 0.18f);
+        foreach (var (port, mat) in _lamps)
+        {
+            var on = SwitchRules.OnPort(s, port);
+            Color col = new(0.05f, 0.05f, 0.05f); bool lit = false;
+            var lamp = on is not null && tonight ? EveningBoard.LampOf(s, on.CustomerId) : Lamp.Off;
+            if (on is not null && _lastThrow.TryGetValue(on.CustomerId, out var r) && r == ThrowResult.Crossed && _flash > 0) { col = new Color(1f, 0.1f, 0.1f); lit = blink; }
+            else if (lamp == Lamp.Ringing) { col = amber; lit = flash; if (!lit) col *= 0.35f; }
+            else if (lamp == Lamp.Through) { col = amber; lit = true; }
+            else if (lamp == Lamp.HungUp) { col = amber * 0.8f; lit = flicker; if (!lit) col *= 0.4f; }
+            else if (on is not null && SwitchRules.IsLive(s, on)) { col = amber; lit = onLine?.Contains(on.CustomerId) == true; if (!lit) col *= 0.45f; }
+            else if (SwitchRules.KnownGood(s, port) is { } good) col = good ? new Color(0.1f, 0.4f, 0.15f) : new Color(0.75f, 0.08f, 0.06f);
+            mat.AlbedoColor = col; mat.Emission = lit ? col : Colors.Black;
+        }
+    }
+
+    /// <summary>
+    /// Each fitted line's cord (EV1): standing in its hole on the shelf, or plugged into a subscriber's port with the cord
+    /// running back to its hole. The one in your hand is drawn by <see cref="DrawHand"/>.
+    /// </summary>
+    private void DrawCords()
+    {
+        var s = Sim.State;
+        for (int line = 0; line < Math.Min(EveningBoard.Lines(s), CordSlots); line++)
+        {
+            if (_hand == Hand.Cord && _cordLine == line) continue;
+            var col = CordColour(line);
+            var plug = Plug(col);
+            if (s.Evening.Cords.TryGetValue(line, out var who) && SwitchRules.Pos(s, who) is { Jumper: >= 0 } p)
+            {
+                plug.Position = CordPlugAt(p.Jumper);
+                _dynamic.AddChild(plug);
+                AddWire(_dynamic, HoleAt(line), plug.Position + new Vector3(0, 0, 0.016f), col, 0.12f);
+            }
+            else
+            {
+                plug.Position = HoleAt(line) + new Vector3(0, 0.025f, 0);
+                plug.Rotation = new Vector3(-Mathf.Pi / 2, 0, 0);   // standing in its hole, tip up
+                _dynamic.AddChild(plug);
+            }
+        }
     }
 
     private static void AddWire(Node3D parent, Vector3 from, Vector3 to, Color col, float sag)
@@ -288,6 +381,7 @@ public partial class SwitchboardStation : Node3D
     /// </summary>
     public void Aim(Camera3D cam, bool focused, Vector3 standing)
     {
+        _near = (standing - GlobalPosition).Length() < NearM;
         if (_hand != Hand.Empty && (standing - GlobalPosition).Length() > LetGoM) { EmptyHand(); return; }
         if (focused && !_aimed) Tip("switch");
         _aimed = focused;
@@ -326,8 +420,10 @@ public partial class SwitchboardStation : Node3D
     {
         if (_hand == Hand.Empty) return;
         Sfx.Play("kit.putdown", ToGlobal(new Vector3(HookAt.X, HookAt.Y, Face)), db: -8);
-        _hand = Hand.Empty; _wireFrom = null; HoverText = "";
+        bool cord = _hand == Hand.Cord;
+        _hand = Hand.Empty; _wireFrom = null; _cordLine = -1; HoverText = "";
         DrawHand();
+        if (cord) Sync();
     }
 
     /// <summary>Where a named spot ("hook", "switch", "terminal:0", "port:3") is in the world: to turn the crosshair onto it (the bot, checks, pictures).</summary>
@@ -348,7 +444,15 @@ public partial class SwitchboardStation : Node3D
             else if (p.Jumper >= 0) { Sfx.Play("sw.jumper.out", at); if (SwitchRules.Pull(s, p.CustomerId) is not null) Tip("pulled"); }
         }
         // a tool off the shelf, or put back (one thing in your hands: paper or kit is put down first)
-        void Take(Hand tool) { bool taking = _hand != tool; if (taking) MakeRoom?.Invoke(); _hand = taking ? tool : Hand.Empty; _wireFrom = null; Sfx.Play(taking ? "kit.pickup" : "kit.putdown", at, db: -6); }
+        void Take(Hand tool) { bool taking = _hand != tool; if (taking) MakeRoom?.Invoke(); _hand = taking ? tool : Hand.Empty; _wireFrom = null; _cordLine = -1; Sfx.Play(taking ? "kit.pickup" : "kit.putdown", at, db: -6); }
+        // a cord out of a port: back on the shelf, its line free (pulled mid-call, the caller is cut off)
+        void PullCord(int line)
+        {
+            bool talking = EveningBoard.OnLine(s, line) is not null;
+            if (EveningBoard.Pull(s, line) is null) return;
+            Sfx.Play("sw.jumper.out", at);
+            Tip(talking ? "cutoff" : "cordpull");
+        }
         switch (hot.Kind)
         {
             case Spot.Probe: Take(Hand.Probe); break;
@@ -361,6 +465,27 @@ public partial class SwitchboardStation : Node3D
                 else if (_hand == Hand.Dirty) { if (SwitchRules.HotWire(s, p.CustomerId)) { Sfx.Play("sw.jumper.in", at, pitch: 0.85f); _hand = Hand.Empty; Tip("hotwire"); } }
                 else if (_hand == Hand.Empty) EmptyHandOn(p);
                 break;
+            case Spot.Cord when hot.Index < EveningBoard.Lines(s):
+                if (_hand == Hand.Cord && _cordLine == hot.Index) { _hand = Hand.Empty; _cordLine = -1; Sfx.Play("kit.putdown", at, db: -8); }
+                else if (EveningBoard.CordIn(s, hot.Index)) { if (_hand == Hand.Empty) PullCord(hot.Index); }
+                else { MakeRoom?.Invoke(); _hand = Hand.Cord; _cordLine = hot.Index; _wireFrom = null; Sfx.Play("sw.jumper.out", at, db: -6); }
+                break;
+            case Spot.Port when _hand == Hand.Cord:
+                if (SwitchRules.OnPort(s, hot.Index) is not { } caller || !SwitchRules.IsLive(s, caller)) { Sfx.Play("ui.error", at, db: -10); break; }
+                var put = EveningBoard.Answer(s, _cordLine, caller.CustomerId);
+                if (put is PlugResult.Through or PlugResult.Quiet)
+                {
+                    Sfx.Play("sw.jumper.in", at);
+                    Tip(put == PlugResult.Through ? "through" : "quietport");
+                    _hand = Hand.Empty; _cordLine = -1;
+                }
+                else Sfx.Play("ui.error", at, db: -10);
+                break;
+            case Spot.Port when _hand == Hand.Empty && SwitchRules.OnPort(s, hot.Index) is { } corded && EveningBoard.LineIn(s, corded.CustomerId) is var inPort and >= 0:
+                PullCord(inPort);
+                break;
+            case Spot.Port when _hand == Hand.Empty && SwitchRules.OnPort(s, hot.Index) is { } bell && EveningBoard.LampOf(s, bell.CustomerId) == Lamp.Ringing:
+                break;   // a ringing port wants a cord, not its jumper pulled
             case Spot.Port:
                 if (_hand == Hand.TestSet) { bool good = SwitchRules.TestPort(s, hot.Index); Sfx.Play(good ? "sw.test.ok" : "sw.test.bad", at); if (!good) Tip("badport"); }
                 else if (_hand == Hand.Wire && _wireFrom is not null)
@@ -411,6 +536,7 @@ public partial class SwitchboardStation : Node3D
         Hand.TestSet => "Test set in hand: hold it to a port to see if the port is good",
         Hand.Wire => _wireFrom is null ? "Jumper in hand: touch a subscriber's terminal" : "Now touch the port the tag names",
         Hand.Dirty => "An old jumper in hand: touch a terminal to hot-wire it. Quick, and it will come back to you",
+        Hand.Cord => $"Line {_cordLine + 1}'s cord in hand: plug it into the port whose lamp is flashing",
         _ => "",
     };
 
@@ -430,6 +556,7 @@ public partial class SwitchboardStation : Node3D
             case Spot.Hook: return _hand == Hand.Wire ? "Hang the jumper back up" : "Take a jumper wire";
             case Spot.DirtyHook: return _hand == Hand.Dirty ? "Hang it back up" : "Take an old dirty jumper (hot-wire: fast, works today, trouble later)";
             case Spot.Switch: return SwitchRules.Pending(s).Any(p => p.Jumper >= 0) ? "Throw the test switch: try every new line" : "The test switch (nothing new is jumpered)";
+            case Spot.Cord: return DescribeCord(hot.Index);
             case Spot.Panel: return SwitchRules.CanAddPanel(s) ? $"Bolt on another panel: ${SwitchRules.PanelPrice}, room for {SwitchRules.Size(s.Switch) + 8} subscribers" : $"Another panel is ${SwitchRules.PanelPrice}. You have ${s.Cash}";
             case Spot.Terminal:
                 if (hot.Index >= B.Positions.Count) return "An empty terminal";
@@ -445,10 +572,39 @@ public partial class SwitchboardStation : Node3D
                 string port = $"Port {PortName(hot.Index)}";
                 string state = SwitchRules.KnownGood(s, hot.Index) is { } good ? (good ? " (tested good)" : " (tested BAD)") : "";
                 if (_hand == Hand.TestSet) return $"Test {port.ToLowerInvariant()}{state}";
+                var sub = SwitchRules.OnPort(s, hot.Index);
+                var lamp = sub is null ? Lamp.Off : EveningBoard.LampOf(s, sub.CustomerId);
+                if (_hand == Hand.Cord)
+                    return sub is null || !SwitchRules.IsLive(s, sub) ? $"{port}: nobody's line is live here"
+                        : EveningBoard.LineIn(s, sub.CustomerId) >= 0 ? $"{Person(sub)}: a cord's already in"
+                        : lamp == Lamp.Ringing ? $"Put {Person(sub)} through on line {_cordLine + 1}"
+                        : $"Plug line {_cordLine + 1} into {Person(sub)}'s port (nobody's ringing there: it keeps the line busy)";
+                if (_hand == Hand.Empty && sub is not null && EveningBoard.LineIn(s, sub.CustomerId) is var cin and >= 0)
+                    return lamp == Lamp.Through ? $"{Person(sub)}: talking on line {cin + 1}. Pulling the cord cuts them off"
+                        : $"{Person(sub)}: line {cin + 1}'s cord is in{(lamp == Lamp.HungUp ? ", and they've hung up" : "")}. Click to pull it";
+                if (_hand == Hand.Empty && sub is not null && lamp == Lamp.Ringing)
+                    return $"{Person(sub)}'s ringing: take a cord from the shelf under the rack";
                 if (_hand == Hand.Wire && _wireFrom is not null)
                     return SwitchRules.OnPort(s, hot.Index) is { } taken && SwitchRules.IsLive(s, taken) ? $"{port}: {Person(taken)} is LIVE on it. Plugging here cuts them off" : $"Plug the jumper into {port.ToLowerInvariant()}{state}";
                 return SwitchRules.OnPort(s, hot.Index) is { } on ? OnWire(on) : port + (SwitchRules.IsSpare(B, hot.Index) ? ", a spare: for someone whose own port is bad" : "") + state;
         }
+    }
+
+    private string DescribeCord(int line)
+    {
+        var s = Sim.State;
+        if (line >= EveningBoard.Lines(s)) return "An empty hole: a line card in the rack brings another cord";
+        if (_hand == Hand.Cord && _cordLine == line) return $"Put line {line + 1}'s cord back";
+        if (s.Evening.Cords.TryGetValue(line, out var who))
+        {
+            string name = s.Customers.FirstOrDefault(c => c.Id == who)?.Name ?? "someone";
+            var lamp = EveningBoard.LampOf(s, who);
+            return lamp == Lamp.Through ? $"Line {line + 1}: {name} is talking. Pulling the cord cuts them off"
+                : $"Line {line + 1}'s cord is in {name}'s port{(lamp == Lamp.HungUp ? " and they've hung up" : "")}. Click to pull it";
+        }
+        var ringing = EveningBoard.RingingNow(s).FirstOrDefault();
+        string caller = ringing is null ? "" : $" ({s.Customers.FirstOrDefault(c => c.Id == ringing.CustomerId)?.Name ?? "someone"} is ringing)";
+        return $"Take line {line + 1}'s cord{caller}";
     }
 
     /// <summary>What is in your hand follows the crosshair on the board, or sits in your hand when you look away; a jumper
@@ -470,6 +626,15 @@ public partial class SwitchboardStation : Node3D
         }
         switch (_hand)
         {
+            case Hand.Cord:
+                var cordCol = CordColour(Math.Max(0, _cordLine));
+                var cordPlug = Plug(cordCol);
+                cordPlug.Position = at;
+                _handNode.AddChild(cordPlug);
+                var hole = HoleAt(Math.Max(0, _cordLine));
+                var tail = at + new Vector3(0, 0, 0.016f);
+                AddWire(_handNode, hole, tail, cordCol, Mathf.Clamp(0.06f * (tail - hole).Length() / 0.7f, 0.04f, 0.3f));
+                break;
             case Hand.Probe:
                 Held("tool.tone-probe", new Vector3(0.13f, 0, 0), () => new LowPoly().Box(Vector3.Zero, new Vector3(0.2f, 0.045f, 0.045f), new Color(0.95f, 0.8f, 0.15f)).Box(new Vector3(0.12f, 0, 0), new Vector3(0.05f, 0.018f, 0.018f), new Color(0.7f, 0.7f, 0.72f)).Instance());
                 break;

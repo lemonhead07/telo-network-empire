@@ -66,6 +66,7 @@ public static class SaveCodec
         if (s.Version < 19 && s.ActIndex >= 5) s.ActIndex++;   // v19 (D46): Act 5 is now The Core; mobile and later acts move up one
         if (s.Version < 20) s.Parts ??= new();   // v20 (EA2b): parts bought at the Yard; a project already under way keeps going
         if (s.Version < 21) s.OnJob = null;      // v21 (D63): the clock follows the job on it; an older save had none, so it starts on the next one
+        if (s.Version < 22) s.Evening = new();   // v22 (EV1): the evening at the board; an older save has no cords in and starts with tonight
         s.Version = GameState.CurrentVersion;
         return s;
     }

@@ -139,10 +139,13 @@ public static class Actions
         }
     }
 
+    /// <summary>Game minutes of one spell minding the board (EV1): short, so a caller's ten minutes of ringing is never missed.</summary>
+    public const int MindMinutes = 5;
+
     /// <summary>Things at the desk, the Board's terminal and the switchboard: being at them isn't idling at home.</summary>
     private static bool DeskThing(string id) =>
         id.StartsWith("switch:") || id.StartsWith("plan:") || id.StartsWith("board:") || id.StartsWith("invest:") || id.StartsWith("recall:") || id.StartsWith("ticket:")
-        || id.StartsWith("ads:") || id.StartsWith("card:") || id == "messages";
+        || id.StartsWith("ads:") || id.StartsWith("card:") || id.StartsWith("evening:") || id == "messages";
 
     /// <summary>Why can't this be done? Null if it can (or if there is no such action here).</summary>
     public static string? WhyNot(Simulation sim, ActorState a, PlanetGen gen, string id) =>
@@ -177,6 +180,12 @@ public static class Actions
         }
         if (SwitchRules.Pending(s).Any(p => p.Jumper >= 0))
             list.Add(new("switch:throw", "Throw the test switch", 1, null, () => sim.ThrowSwitch()));
+        // the evening at the board (EV1): stand at it while the calls come in; a cord into each lit port, the dead ones pulled first
+        if (EveningBoard.CallsToCome(s, c))
+            list.Add(new("evening:mind", "Mind the board", MindMinutes, null, () => { }, Pace: Pace.Wait));
+        if (EveningBoard.Ringing(s))
+            list.Add(new("evening:answer", "Put the callers through", EveningBoard.PlugMinutes * 2,
+                EveningBoard.CanPutThrough(s) ? null : "every line's cord is in a call", () => EveningBoard.PutThrough(s)));
 
         // the notebook: hire help
         foreach (var w in c.Work.Keys)

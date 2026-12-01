@@ -88,6 +88,47 @@ public partial class GameRoot
             GD.Print($"HANDSHOT switchboard back: holding={_switch.HandFull}");
             _switch.EmptyHand();
         }
+        await EveningShots(Save);
+    }
+
+    /// <summary>
+    /// The evening at the board (EV1): half past seven, callers lamped up, two put through with their cords in, a third
+    /// ringing with a free cord in your hand and the crosshair on their flashing port; then a step back, the rack and its
+    /// shelf of cords in view.
+    /// </summary>
+    private async Task EveningShots(Func<string, Task> save)
+    {
+        var s = Sim.State;
+        if (EveningBoard.Who(s, _content) != Minder.You) { GD.Print("HANDSHOT evening: the board isn't answered by hand in this save"); return; }
+        BoardRules.Home(s).LinesIn = Math.Max(4, BoardRules.Home(s).LinesIn);   // room for two calls and a cord in hand (pictures only)
+        s.Evening = new EveningState();
+        s.Minute = EveningBoard.Start - 1;
+        EveningCall? waiting = null;
+        while (s.Minute < EveningBoard.End)
+        {
+            Sim.AdvanceMinutes(1);
+            int talking = EveningBoard.Tonight(s)!.Calls.Count(c => c.ThroughAt >= 0 && c.HungUpAt < 0);
+            foreach (var hung in s.Evening.Cords.Keys.Where(l => EveningBoard.OnLine(s, l) is null).ToList()) EveningBoard.Pull(s, hung);
+            waiting = EveningBoard.RingingNow(s).FirstOrDefault(c => SwitchRules.Pos(s, c.CustomerId) is { Jumper: >= 0 });
+            if (talking >= 2 && waiting is not null && s.Minute >= EveningBoard.Start + 75) break;
+            if (talking < 2 && waiting is not null && EveningBoard.FreeLine(s) is var free and >= 0) EveningBoard.Answer(s, free, waiting.CustomerId);
+        }
+        if (waiting is null) { GD.Print("HANDSHOT evening: nobody ringing"); return; }
+        _switch.Sync();
+        StandAtSwitchboard(1.0f);
+        await Physics(8);
+        await PressOnBoard($"cord:{EveningBoard.FreeLine(s)}");
+        var port = SwitchRules.Pos(s, waiting.CustomerId)!.Jumper;
+        LookAtPoint(_switch.WorldPointFor($"port:{port}"));
+        await Physics(4);
+        await save("-hands-evening");
+        GD.Print($"HANDSHOT evening {Clock.Text(s)}: cords in={s.Evening.Cords.Count} ringing={EveningBoard.RingingNow(s).Count()} holding={_switch.HandFull} says=\"{_switch.HoverText}\"");
+        StandAtSwitchboard(1.6f);
+        await Physics(8);
+        LookAtPoint(_switch.ToGlobal(_switch.RackAt + new Vector3(0.25f, -0.2f, 0)));   // the rack and its shelf of cords, the ports to the left
+        await Physics(4);
+        await save("-hands-evening-back");
+        _switch.EmptyHand();
     }
 
     /// <summary>Stand <paramref name="back"/> metres in front of the switchboard, facing it, on the floor (the bot, checks and pictures).</summary>

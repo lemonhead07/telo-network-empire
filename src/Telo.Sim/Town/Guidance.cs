@@ -12,6 +12,7 @@ namespace Telo.Sim.Town;
 public static class Guidance
 {
     public const string QuietText = "Quiet day. Sleep until something needs you, or read PIP's Almanac.";
+    public const string RingingText = "The Board's ringing: put the callers through at the switchboard.";
     /// <summary>Nothing needs the player right now.</summary>
     public static bool IsQuiet(GameState s, ContentDb c) => Next(s, c).Text == QuietText;
 
@@ -37,6 +38,9 @@ public static class Guidance
         // a booked window, starting soon or on now: they're staying in for you
         if (Plan.AppointmentRules.Today(s).FirstOrDefault(a => s.Minute >= a.Start - 45 && s.Minute < a.End) is { } appt)
             return ($"Booked {Plan.PlanRules.Clock(appt.Start)}-{Plan.PlanRules.Clock(appt.End)}: {appt.Title}.", appt.LotId);
+
+        // the Board's ringing of an evening and it's yours to answer (EV1): a cord into each lit port
+        if (EveningBoard.CanPutThrough(s)) return (RingingText, null);
 
         // a VIP booking: by their day, no bodges, test the line
         if (s.Customers.FirstOrDefault(x => x.Live && x.VipDay is not null && !x.SocketFitted) is { } vip)
@@ -65,6 +69,10 @@ public static class Guidance
             if (BoardService.MailOpen(s) && !BoardService.MailRunToday(s) && Clock.Hour(s) >= 17) return ("Run tonight's mail call at the Board's terminal.", null);
             if (BoardService.NewFiles(s).Count >= 3) return ($"The Board has {BoardService.NewFiles(s).Count} new uploads to look through.", null);
         }
+
+        // somebody to mind the board of an evening (EV1): cheap, and the evenings are yours again
+        if (EveningBoard.Who(s, c) == Minder.You && WorkRules.CanUpgrade(s, c, EveningBoard.WorkId) == UpgradeResult.Ok && WorkRules.Next(s, c, EveningBoard.WorkId) is { Hire: { } minder } mind)
+            return ($"Hire {minder.Name} to mind the Board in the evenings (${mind.Cost}), in the company notebook in your room.", null);
 
         // the Board is full of an evening: more lines in
         if (s.LineCards > 0) return ("Fit the line card in the rack beside the switchboard.", null);

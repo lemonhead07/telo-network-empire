@@ -73,6 +73,12 @@ public sealed class PipTips
         ["reseat"] = "Pushed home. That was going to be a fault in a few weeks, and now it isn't. Worth a look whenever Jory's been at the board.",
         ["thrown"] = "Lamps on. Those lines are live, and they've paid to be connected.",
         ["thrownbad"] = "Not all of them lit. Dark means the wrong port or a bad one. Two blinking red means crossed: someone can hear a stranger.",
+        ["evening"] = "The Board's ringing. Take a cord from the shelf under the rack and plug it into the port whose lamp is flashing. Go to bed and it rings on without you: no harm done.",
+        ["through"] = "Through. When their lamp flickers they've hung up: pull the cord, or that line stays busy.",
+        ["quietport"] = "Nobody was ringing on that port. The cord sits there keeping its line busy until you pull it.",
+        ["cordpull"] = "Cord back on the shelf. That line's free for the next caller.",
+        ["cutoff"] = "They were still talking. You've just hung up on them. They'll mention it.",
+        ["grace"] = "Grace Okafor has the board from six till eleven, with her knitting. She pulls most of the cords. Most.",
         ["closed"] = "Road closed. The council is resurfacing it. Nobody has seen the council.",
         ["ferry"] = "Farland. Forty minutes on the ferry each way, so make a trip count. The van comes too if you leave it on the slipway; leave it at home and you're on foot over here.",
     };

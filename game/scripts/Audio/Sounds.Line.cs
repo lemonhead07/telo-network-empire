@@ -25,6 +25,7 @@ public static partial class Sounds
         Add(L, "sw.test.bad", "the test set: a bad port (a low flat buzz)", LineKit.TestBad, gainDb: -17);
         Add(L, "sw.throw", "the big switch: a heavy clunk, then relays rippling across the board", LineKit.Throw, gainDb: -6);
         Add(L, "sw.card", "a line card slid into the rack and seated", LineKit.Card, gainDb: -10);
+        Add(L, "sw.bell", "the switchboard's bell: a small trembler bell, one quick burst (rung again while a caller waits)", LineKit.SwBell, gainDb: -12);
         // PIP, the pocket handset from the future, sounding like a small 1980s pager.
         Add(L, "pip.beep", "PIP's pager beep: something needs you (bip-bip-beep)", LineKit.PipBeep, gainDb: -18);
         Add(L, "pip.text", "a text arriving on PIP: a soft two-note chime", LineKit.PipText, gainDb: -16);
@@ -367,6 +368,25 @@ public static partial class Sounds
             }
             x.Shape(t => Math.Min(1, (len - t * len) / 0.6));
             return x.LowPass(5500).Room(0.7, 0.22).Normalize();
+        }
+
+        /// <summary>The board's own bell (EV1): smaller and higher than a house phone, one quick burst of the trembler.</summary>
+        public static float[] SwBell(int v)
+        {
+            var r = new Synth.Rng(Seed("sw.bell", v));
+            const double len = 1.2;
+            var gong = Synth.Modal(len, 1640, new[] { (1.0, 1.0, 0.55), (1.005, 0.55, 0.5), (2.71, 0.4, 0.3), (5.1, 0.12, 0.1) });
+            var x = Synth.Silence(len);
+            const double step = 1 / 46.0;
+            int k = 0;
+            for (double t = 0.01; t < 0.62; t += step, k++)
+            {
+                double warm = Math.Min(1, 0.45 + 0.15 * k), at = t + U(ref r, -0.0004, 0.0004);
+                x.MixAt(gong, at, warm * U(ref r, 0.8, 1));
+                x.MixAt(Tick(3100, 1.3), at, 0.3 * warm);   // the hammer's tap on the dome
+            }
+            x.Shape(t => Math.Min(1, (len - t * len) / 0.45));
+            return x.LowPass(6500).Room(0.6, 0.18).Normalize();
         }
 
         // ------------------------------------------------------------ the switchboard

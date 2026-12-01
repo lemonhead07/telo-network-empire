@@ -38,6 +38,14 @@ public partial class GameRoot
         float speed = args.FirstOrDefault(a => a.StartsWith("--autoplay-speed=")) is { } sp ? float.Parse(sp.Split('=')[1]) : 1f;
         float minutes = args.FirstOrDefault(a => a.StartsWith("--autoplay-minutes=")) is { } mn ? float.Parse(mn.Split('=')[1]) : 30f;
         Engine.TimeScale = speed;
+        // sped up, the physics takes as many more steps a second, so each step is the normal size: at 3x with 60 steps a
+        // second every step moved bodies three times as far, and the bot caught on doorframes and kerbs it walks past at 1x
+        // (the speed-3 assists in the engineering backlog). Costs more CPU, which a desktop has to spare.
+        if (speed > 1)
+        {
+            Engine.PhysicsTicksPerSecond = Mathf.RoundToInt(60 * speed);
+            Engine.MaxPhysicsStepsPerFrame = Mathf.Max(8, Mathf.CeilToInt(8 * speed));
+        }
         Me.OnSiteOverride = KitInWorkArea;
         // --autoplay-teleport (development): the van jumps to where it's going instead of driving, so the run is all work
         _teleport = args.Contains("--autoplay-teleport");
@@ -149,7 +157,7 @@ public partial class GameRoot
             }
             string now = Sig();
             same = id == last && now == before ? same + 1 : 0; last = id; before = now;
-            if (same >= 2 && id != "wait" && id != "sleep")
+            if (same >= 2 && id != "wait" && id != "sleep" && id != "evening:mind")   // waiting at the board in spells is not being stuck (EV1)
             {
                 // the body tried twice and nothing changed: do it directly in the world and carry on (counted, never hidden)
                 await Assist(id);
@@ -353,6 +361,8 @@ public partial class GameRoot
             case "buy" when lot?.Counter is { } counter: await Use(counter, alt: parts[1] == "card"); break;
             case "bench" when lot is not null && _oddJobs.TryGetValue(lot.Lot.Id, out var bench): await Use(bench.Bench, alt: parts[1] == "thump"); break;
             case "switch": await SwitchWork(parts); break;
+            case "evening" when parts[1] == "mind": await MindTheBoard(); break;
+            case "evening": await EveningWork(); break;
             case "pole":
                 var view = _lines.First().View;
                 await Use(parts[1] == "plant" ? view.PlantSpot : view.StringSpot);
@@ -444,6 +454,44 @@ public partial class GameRoot
             int port = SwitchRules.KnownGood(s, p.AssignedPort) == false ? SwitchRules.SparePorts.First(i => SwitchRules.OnPort(s, i) is null) : p.AssignedPort;
             return new[] { "hook", $"terminal:{Row(cust)}", $"port:{port}" };
         }
+    }
+
+    /// <summary>Stand at the board for a spell on an evening that's yours (EV1): the clock runs at its cruise there, and the bell will say when.</summary>
+    private async Task MindTheBoard()
+    {
+        if ((BodyPos() - _switch.GlobalPosition).Length() > SwitchboardStation.NearM) await WalkTo(_switch.GlobalPosition + _switch.GlobalBasis.Z * 1.0f, 0.4f);
+        LookAtPoint(_switch.WorldPointFor("port:0"));
+        int until = Sim.State.Minute + Actions.MindMinutes;
+        for (int i = 0; i < 200 && Sim.State.Minute < until && !EveningBoard.Ringing(Sim.State); i++) await Seconds(0.1f);
+        await Snap("evening-mind");
+    }
+
+    /// <summary>
+    /// The evening at the board by hand (EV1), as a player does it: stand at the board, pull each cord whose caller has hung
+    /// up (or that sits in a quiet port), then a free cord off the shelf into each flashing port.
+    /// </summary>
+    private async Task EveningWork()
+    {
+        await WalkTo(_switch.GlobalPosition + _switch.GlobalBasis.Z * 1.0f, 0.4f);
+        StandAtSwitchboard(1.0f);
+        await Physics(4);
+        var s = Sim.State;
+        foreach (var line in s.Evening.Cords.Keys.Where(l => EveningBoard.OnLine(s, l) is null).OrderBy(l => l).ToList())
+        {
+            await PressOnBoard($"cord:{line}");
+            await Seconds(0.3f);
+        }
+        foreach (var call in EveningBoard.RingingNow(s).ToList())
+        {
+            int free = EveningBoard.FreeLine(s);
+            if (free < 0 || Telo.Sim.Net.SwitchRules.Pos(s, call.CustomerId) is not { Jumper: >= 0 } p) break;
+            await PressOnBoard($"cord:{free}");
+            await PressOnBoard($"port:{p.Jumper}");
+            await Seconds(0.3f);
+        }
+        await Snap("evening");
+        _switch.EmptyHand();
+        _player.Camera.Rotation = Vector3.Zero;
     }
 
     // ---- moving the body --------------------------------------------------------------------------

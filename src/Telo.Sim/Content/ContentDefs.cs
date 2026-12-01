@@ -111,6 +111,11 @@ public sealed record HireDef
     /// <summary>Paid per job until there is a depot.</summary>
     public long PieceRate { get; init; }
     public long WeeklyWage { get; init; }
+    /// <summary>
+    /// A neighbour helping out for pin money (Grace at the board, EV1), not staff: doesn't count toward "staff" (the Act 0
+    /// milestone, the terminal, the road, the pager) and goes home when the work is automated.
+    /// </summary>
+    public bool Helper { get; init; }
 }
 
 public sealed record WorkStageDef

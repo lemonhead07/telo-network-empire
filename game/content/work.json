@@ -187,5 +187,35 @@
         }
       }
     ]
+  },
+  {
+    "id": "answer",
+    "name": "Answering the Board",
+    "stages": [
+      {
+        "mode": "manual",
+        "interface": "paper",
+        "description": "You at the switchboard of an evening: a line's cord from the rack into each port that lights up."
+      },
+      {
+        "mode": "delegated",
+        "interface": "paper",
+        "accuracyPermille": 850,
+        "cost": 20,
+        "requiresSubscribers": 3,
+        "description": "Grace Okafor, Tobi's gran, minds the board from six till eleven with her knitting, for tea money.",
+        "newProblem": "Grace knows everyone's business now. And now and then a cord stays in after the call.",
+        "hire": { "name": "Grace Okafor", "does": [], "weeklyWage": 5, "helper": true }
+      },
+      {
+        "mode": "automated",
+        "interface": "terminal",
+        "accuracyPermille": 1000,
+        "cost": 150,
+        "requiresEntry": "alm-hunt",
+        "description": "A hunt group: a call rolls to the next free line by itself. No cords, no lamps to watch. Grace goes back to her crossword.",
+        "newProblem": "When every line is busy, nobody tells them to try after nine."
+      }
+    ]
   }
 ]
