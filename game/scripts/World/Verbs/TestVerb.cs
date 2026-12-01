@@ -35,11 +35,15 @@ public partial class TestVerb : Verb
         _point.OnHold = Reading;
         _point.OnUse = () =>
         {
-            bool bad = ProjectRules.ProgressOf(S, Def.Id).Crossed is not null;
+            // a crossed pair reads red; so does a strange job's test that finds the fault (its "reads", QU1)
+            bool bad = W.Prog(Def).Crossed is not null || ReadsBad(Now);
             if (!W.Done(Def, false)) return;
             Show(bad);
         };
     }
+
+    /// <summary>A strange job's scripted reading finds something wrong ("low: …", "bad: …").</summary>
+    public static bool ReadsBad(ProjectStepDef? st) => st?.Reads is { } r && (r.StartsWith("low") || r.StartsWith("bad"));
 
     private Vector3 At(int step) =>
         (Site.View.ModelPoint(Site.View.StageOf(step)) ?? new Vector3(0, 1.0f, Site.View.Front)) + new Vector3(0, 0, 0.06f);
@@ -69,7 +73,8 @@ public partial class TestVerb : Verb
     private void Show(bool bad)
     {
         MakeSet();
-        _set!.Visible = true;
+        _set!.Position = _point.Position + new Vector3(0.12f, -0.02f, 0.06f);   // hung where the hold put it (a click with no hold too)
+        _set.Visible = true;
         _reading = 5f;
         _lampMat!.AlbedoColor = bad ? VerbKit.Bad : VerbKit.Lamp;
         _lampMat.EmissionEnabled = true;

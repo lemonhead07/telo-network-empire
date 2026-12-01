@@ -94,6 +94,35 @@ public sealed class Fault
     public string Text { get; set; } = "";
     public string Source { get; set; } = "";
     public int OpenedDay { get; set; }
+    /// <summary>
+    /// The strange job that planted it (QU1). A quest's fault is kept on its <see cref="QuestState"/>, never in
+    /// <see cref="GameState.Faults"/>: nobody can be sent to fix it, and it goes when the job is done.
+    /// </summary>
+    public string? QuestId { get; set; }
+}
+
+public enum QuestStage { Offered, Under, WriteUp, Done }
+
+/// <summary>A strange job offered to you, under way or done (v24, QU1, see Town/QuestRules).</summary>
+public sealed class QuestState
+{
+    public QuestStage Stage { get; set; }
+    /// <summary>Which of the quest's casts it went to (a fallback pair when the first was already yours).</summary>
+    public int Cast { get; set; }
+    public int OfferedDay { get; set; }
+    /// <summary>The part under way.</summary>
+    public int Part { get; set; }
+    /// <summary>The part's person has told you their side (their story heard, what they hand you in the notebook).</summary>
+    public bool Heard { get; set; }
+    /// <summary>The step under way in the part, its clicks, and a wait (a night lost to a blessing).</summary>
+    public ProjectProgress Prog { get; set; } = new();
+    /// <summary>The answer you gave, by its id; null until asked (or never asked).</summary>
+    public string? Choice { get; set; }
+    public int DoneDay { get; set; }
+    /// <summary>The ending's people have asked for their lines (the party line's twist).</summary>
+    public bool FollowedUp { get; set; }
+    /// <summary>The scripted fault on the job's customer's line while it is open.</summary>
+    public Fault? Fault { get; set; }
 }
 
 /// <summary>How far a hand-built pole line has got.</summary>
@@ -220,7 +249,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 23;
+    public const int CurrentVersion = 24;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -247,6 +276,8 @@ public sealed class GameState
     /// <summary>Projects under way (v17, see Build/ProjectRules): which step, how many of its actions done, and when a wait ends.</summary>
     public Dictionary<string, ProjectProgress> Projects { get; set; } = new();
     public HashSet<string> ProjectsDone { get; set; } = new();
+    /// <summary>Strange jobs offered, under way or done, by quest id (v24, QU1).</summary>
+    public Dictionary<string, QuestState> Quests { get; set; } = new();
     /// <summary>Parts bought at the Yard for projects not yet started, by project id (v20, EA2b).</summary>
     public Dictionary<string, PartsOrder> Parts { get; set; } = new();
     /// <summary>Subscribers signed so far in each region a project opened (by project id): towns counted as a block (v17).</summary>

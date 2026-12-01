@@ -27,7 +27,7 @@ public partial class ConnectVerb : Verb
     public ConnectVerb(VerbSite site) : base(site) { }
 
     private int Terminals => Math.Max(MinTerminals, Def.Steps.Where(x => x.Kind == StepKind.Connect).Select(x => x.Clicks).DefaultIfEmpty(1).Max());
-    private int Pair => ProjectRules.PairTag(S, Def);
+    private int Pair => W.PairTag(Def);
     private bool HoldingPair => W.Hand.Holds(Def.Id, "pair");
     private Vector3 TermAt(int n) => _strip + new Vector3((n - 1 - (Terminals - 1) / 2f) * Pitch, 0, 0.03f);
     private Vector3 BundleAt => _strip + new Vector3(-(Terminals / 2f) * Pitch - 0.14f, -0.14f, 0.05f);
@@ -66,7 +66,7 @@ public partial class ConnectVerb : Verb
             };
             hot.OnUse = () => { if (W.Done(Def, false)) W.Hand.Used(); };
             // the chaos option: on it goes, near enough, in half the time (the rules decide where it really went)
-            hot.AltPrompt = () => _live && HoldingPair && WhyNot is null && ProjectRules.CanHurry(S, Def) ? "In a hurry: on it goes, near enough (half the time)" : null;
+            hot.AltPrompt = () => _live && HoldingPair && WhyNot is null && W.CanHurry(Def) ? "In a hurry: on it goes, near enough (half the time)" : null;
             hot.OnAlt = () => { if (W.Done(Def, true)) W.Hand.Used(); };
             AddChild(hot);
             _terms.Add(hot);
@@ -87,17 +87,17 @@ public partial class ConnectVerb : Verb
     private Dictionary<int, int> OnTerminals()
     {
         var on = new Dictionary<int, int>();
-        var prog = ProjectRules.ProgressOf(S, Def.Id);
-        bool built = ProjectRules.Done(S, Def.Id);
+        var prog = W.Prog(Def);
+        bool built = W.Built(Def);
         for (int j = 0; j < Def.Steps.Count; j++)
         {
             if (Def.Steps[j].Kind != StepKind.Connect) continue;
             int clicks = Def.Steps[j].Clicks;
             bool done = built || j < prog.Step;
-            int n = done ? clicks : j == prog.Step ? (ProjectRules.Revisiting(S, Def) ? clicks : prog.Click) : 0;
+            int n = done ? clicks : j == prog.Step ? (W.Revisiting(Def) ? clicks : prog.Click) : 0;
             for (int p = 1; p <= n; p++)
             {
-                if (j == prog.Step && ProjectRules.Revisiting(S, Def) && p == prog.CrossedPair) continue;   // pulled off, to go on right
+                if (j == prog.Step && W.Revisiting(Def) && p == prog.CrossedPair) continue;   // pulled off, to go on right
                 bool crossed = !built && prog.Crossed == j && prog.CrossedPair == p;
                 on[p] = crossed ? p % Terminals + 1 : p;
             }
@@ -110,7 +110,7 @@ public partial class ConnectVerb : Verb
     public override void Sync(int step, int click, bool live)
     {
         _step = step; _live = live;
-        bool started = ProjectRules.Started(S, Def.Id) || ProjectRules.Done(S, Def.Id);
+        bool started = W.Started(Def) || W.Built(Def);
         int first = Enumerable.Range(0, Def.Steps.Count).First(i => Def.Steps[i].Kind == StepKind.Connect);
         if (_bundle is null)
         {

@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-01: QU1, strange jobs, Act 0's two (gameplay lane)
+
+- **Built:** `game/content/quests.json` (the Ghost of Church Lane, Two Longs and a Short) on a new system: `QuestDef` and `ContentDb.ValidateQuests`, `Town/QuestRules.cs` (offered one at a time on a seeded morning, from the seed not the dice; a scripted fault kept on the quest, never a repair ticket; parts, a person to hear out, a question with E/R answers, the rug; written up in the notebook; endings by answer; sign-ups a week on), saves v24. In the game (`Quests.cs`): HO2's verbs read progress through the `VerbWorld`, so each part is a quest-mode `ProjectSiteView` with its `VerbSite`; the machine plays the message first, the giver waits at the door, the notebook's Strange jobs page, the keepsake shelf under the window, six PIP tips.
+- **Checked:** two `QuestTests` (a choice changes the ending; a save at the churchyard loads back to the same question); 103 tests with the Act 5 script player unchanged; `--shots=quests` (16 pictures, `docs/img/qu1-quests.jpg`); `inworld-check.sh`; `tools/check.sh`.
+- **Left:** WD1 (next); weather for the ghost's wet nights; the props as models; IDEAS lines (two places at once, offer order, the rug's floating title).
+
 ## 2026-12-01: jobs from their end, strange jobs, the wall (idea session)
 
 - **Decided:** D67 every job is one chain from 1983 to 2035, designed from its final form (the Almanac's last page), and an act's version is the chain minus what isn't invented and what's off your hands; D68 the trade's own words, Australian, explained once; D69 nine strange jobs (side quests with weird stories that each teach one real thing) for early access; D70 the line plan and the memory wall on your room's walls.

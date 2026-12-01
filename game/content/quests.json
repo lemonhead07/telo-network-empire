@@ -1,0 +1,90 @@
+[
+  {
+    "id": "quest-ghost-church-lane",
+    "name": "The Ghost of Church Lane",
+    "act": 0,
+    "cast": [ { "giver": "lot-cl-s2", "priest": "lot-cl-n1" } ],
+    "opens": { "customer": "giver", "built": ["proj-church-poles"] },
+    "delivery": "machine",
+    "message": "{giver}, Church Lane: \"It's the phone. It rings in the night, three in the morning, and there's nobody there. Only when it rains. The lane says it's Con, my late husband, who never trusted the thing. {priest} has offered to bless it. Before I let him, would you come and look? I've kept a list.\"",
+    "fault": "rings by itself at night when it's wet",
+    "parts": [
+      {
+        "id": "her-list", "where": "{giver}'s, Church Lane: her lead-in at the front wall",
+        "at": "giver", "east": -3.6, "south": 2.96, "person": "giver",
+        "story": "{giver} hands you her list: every night the phone rang since September, with Con's opinion of each. Every one of them was a wet night. Test her pair where the lead-in meets the house.",
+        "gives": "Mrs. Feeney's list (in pencil, on the back of a NezTel bill):\n4 Sept, pouring. Con furious.\n19 Sept, drizzle. Con sulking.\n2 Oct, the big storm. Con rang twice.\n30 Oct, wet all night. Con wanted the fire lit.\n12 Nov, rain. I told Con to go to bed.\n\"Never once on a dry night. He always hated getting wet.\"",
+        "steps": [
+          { "verb": "Clip the insulation tester across her pair where the lead-in comes in", "kind": "test", "minutes": 10, "needs": ["toolbox"],
+            "reads": "low: something on her pair is wet. The fault is out along the lead-in, not in the house" }
+        ]
+      },
+      {
+        "id": "the-joint", "where": "the old terminal by the churchyard wall, the west end of Church Lane",
+        "site": "town-start", "east": -77, "south": -47.5, "yaw": 0, "model": "site.churchyard-terminal",
+        "story": "Her lead-in runs back up the lane to an old cast terminal on a leaning pole by the churchyard wall. NezTel joined it there in 1977, and it hasn't been opened since. {priest} is waiting by it, with his book.",
+        "choice": {
+          "who": "priest",
+          "question": "{priest}: \"I've brought the holy water. Shall I bless it first? It can't hurt, and the lane would like it.\"",
+          "options": [
+            { "id": "bless", "text": "Let him bless it first (it'll be morning before you can start)", "says": "{priest} blesses the terminal, the pole, the wall and, for good measure, you. It takes the evening. The whole lane comes out to watch.",
+              "waitDays": 1, "goodwill": 100,
+              "lots": ["lot-cl-n1", "lot-cl-n2", "lot-cl-n3", "lot-cl-n4", "lot-cl-n5", "lot-cl-n6", "lot-cl-s1", "lot-cl-s2", "lot-cl-s3", "lot-cl-s4", "lot-cl-s5", "lot-cl-s6"] },
+            { "id": "plain", "text": "Thank him, and get on with the joint", "says": "{priest} says he'll pray for it from home, then. He stays to watch anyway." }
+          ]
+        },
+        "steps": [
+          { "verb": "Open the old joint (it's full of water, and a frog)", "kind": "remove", "minutes": 10, "needs": ["toolbox"] },
+          { "verb": "Re-make the joint in a sealed sleeve", "kind": "fasten", "clicks": 2, "minutes": 12, "needs": ["toolbox"] },
+          { "verb": "Test her pair again from the terminal", "kind": "test", "minutes": 8, "reads": "high: dry as a sermon. The pair is sound" }
+        ]
+      }
+    ],
+    "endings": [
+      { "choice": "bless", "text": "{priest} blessed it and you re-made the joint the next morning. {giver}'s phone hasn't rung at three since. Church Lane says it was the blessing. You know it was the sleeve. Nobody needs to be told.",
+        "reward": { "satisfaction": 15, "goodwill": 50 } },
+      { "choice": "plain", "text": "You re-made the joint and the pair tested dry. {giver}'s phone hasn't rung at night since. She says Con has made his peace. {priest} says he'll bless it on Sunday anyway.",
+        "reward": { "satisfaction": 20 } }
+    ],
+    "keepsake": "keep.joint-jar",
+    "fieldNote": "THE GHOST OF CHURCH LANE\nOld paper-insulated cable hates water. Wet, the A and B legs leak into each other, and now and then the exchange's ringing finds its way through: a bell that rings by itself.\nDry cable reads very high on the insulation tester. Hers read low.\nThe fault was a 1977 joint by the churchyard, full of rain and one frog. A sealed sleeve keeps it dry."
+  },
+  {
+    "id": "quest-party-line",
+    "name": "Two Longs and a Short",
+    "act": 0,
+    "cast": [ { "giver": "lot-n6", "other": "lot-n5" }, { "giver": "lot-s5", "other": "lot-s6" } ],
+    "opens": { "notYours": ["giver", "other"] },
+    "delivery": "door",
+    "message": "{giver}: \"You're the phone man. {other} and I share NezTel's party line: two longs and a short is me, one long is her. Lately both bells go for every call. I keep answering hers, she keeps answering mine, and we're not speaking. It's the cheapest phone in town and I'm keeping it. Can you sort it out?\"",
+    "parts": [
+      {
+        "id": "his-bell", "where": "{giver}'s: NezTel's bell box by the front door",
+        "at": "giver", "east": -1.05, "south": 3.0, "model": "keep.party-bell",
+        "story": "NezTel's bell box hangs by {giver}'s front door, where the party line comes in. Ring his number from the test set and see which bells answer.",
+        "steps": [
+          { "verb": "Clip the test set on at the bell box and ring two longs and a short", "kind": "test", "minutes": 10,
+            "reads": "bad: his bell rings, and so does {other}'s, next door. Both bells answer his ring" }
+        ]
+      },
+      {
+        "id": "her-bell", "where": "{other}'s front room: her bell box, on the rug",
+        "at": "other", "indoors": true,
+        "story": "{other} lets you in, stiffly. Her bell box is on the rug, off the wall. \"His ring. Every time. At teatime.\"",
+        "steps": [
+          { "verb": "Ring her number from the test set: one long", "kind": "test", "minutes": 6, "reads": "bad: both bells again" },
+          { "verb": "Open her bell box", "kind": "remove", "minutes": 4, "needs": ["toolbox"] },
+          { "verb": "Trace the bell's wires: from the A leg to earth, the same as his", "kind": "fasten", "clicks": 2, "minutes": 5 },
+          { "verb": "Move her bell to the B leg", "kind": "connect", "minutes": 8, "needs": ["toolbox"] },
+          { "verb": "Ring both numbers again: one bell each", "kind": "test", "minutes": 6, "reads": "good: two longs and a short rings his, one long rings hers" }
+        ]
+      }
+    ],
+    "endings": [
+      { "text": "Each house rings only for itself now. Then, with the line fixed, they could hear each other pick up again, which it turns out was the real trouble. Within the week {giver} and {other} have both asked you for lines of their own.",
+        "reward": { "goodwill": 100, "signUp": ["giver", "other"], "signUpDays": 5 } }
+    ],
+    "keepsake": "keep.party-bell",
+    "fieldNote": "TWO LONGS AND A SHORT\nA party line is one pair shared by several houses. Each house gets its own ring, and on a two-party line its own leg: one bell from the A leg to earth, the other from the B leg.\nWire both bells to one leg and everyone rings for everyone.\nNezTel's man did both from the A leg. Hers is on the B leg now."
+  }
+]

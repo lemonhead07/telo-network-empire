@@ -271,6 +271,11 @@ public sealed record ProjectStepDef
     /// <c>wp-sn-…</c> points); unset means the step's own index, -1 none (a wait, a word with someone). No rule reads it.
     /// </summary>
     public int? Stage { get; init; }
+    /// <summary>
+    /// A strange job's test (QU1): what the set reads, in words ("low: something is wet"). Unset reads good; a reading that
+    /// starts "low" or "bad" lights the lamp red. Only on test steps.
+    /// </summary>
+    public string? Reads { get; init; }
 }
 
 /// <summary>What finishing a project changes.</summary>
@@ -344,4 +349,124 @@ public sealed record TravelDef
     public double DriveFactor { get; init; } = 1;
     /// <summary>Game minutes to park, get out and get in again, added to every drive.</summary>
     public int ParkMinutes { get; init; } = 1;
+}
+
+/// <summary>How a strange job reaches you (D51: by a thing in the world, never a quest log).</summary>
+public enum QuestDelivery { Machine, Door }
+
+/// <summary>When a strange job can be offered (all must hold, besides its act and the first hour being learned).</summary>
+public sealed record QuestOpensDef
+{
+    /// <summary>A role in the cast whose line must be live and yours (Mrs. Feeney's).</summary>
+    public string? Customer { get; init; }
+    /// <summary>Roles in the cast who must not be yours yet (still on NezTel's party line).</summary>
+    public List<string> NotYours { get; init; } = new();
+    /// <summary>Projects that must be built first.</summary>
+    public List<string> Built { get; init; } = new();
+}
+
+/// <summary>One answer to a strange job's question: what it costs in time, and who thinks better of you.</summary>
+public sealed record QuestOptionDef
+{
+    public required string Id { get; init; }
+    /// <summary>What you say (the phone's top line names E and R by these).</summary>
+    public string Text { get; init; } = "";
+    /// <summary>What happens, in a line (PIP's phone).</summary>
+    public string Says { get; init; } = "";
+    /// <summary>Days lost before the work can go on (a night for the blessing).</summary>
+    public int WaitDays { get; init; }
+    /// <summary>Goodwill (permille on a knock) in each of <see cref="Lots"/>.</summary>
+    public int Goodwill { get; init; }
+    public List<string> Lots { get; init; } = new();
+}
+
+/// <summary>A choice put to you before a part's work, by a person who stands there (E for the first answer, R for the second).</summary>
+public sealed record QuestChoiceDef
+{
+    /// <summary>The role who asks (they stand at the part's place).</summary>
+    public required string Who { get; init; }
+    public string Question { get; init; } = "";
+    public List<QuestOptionDef> Options { get; init; } = new();
+}
+
+/// <summary>
+/// One part of a strange job (STRANGE_JOBS.md §3): a real place, a story, and a few steps in the project step shape, played by
+/// HO2's verbs; or, indoors, on the rug in someone's front room like an odd job.
+/// </summary>
+public sealed record QuestPartDef
+{
+    public required string Id { get; init; }
+    /// <summary>Where it is, in a few words ("Mrs. Feeney's, Church Lane"): the notebook's page.</summary>
+    public string Where { get; init; } = "";
+    /// <summary>A role in the cast: the part is at their house (<see cref="East"/>/<see cref="South"/> from their lot).</summary>
+    public string? At { get; init; }
+    /// <summary>Without <see cref="At"/>: the site the part stands on (east/south from its centre).</summary>
+    public string? Site { get; init; }
+    public double East { get; init; }
+    public double South { get; init; }
+    public double Yaw { get; init; }
+    /// <summary>What stands there (a prop id; a labelled box until it is modelled).</summary>
+    public string? Model { get; init; }
+    /// <summary>A role who stands there and tells it: you hear them out before the work (E on them).</summary>
+    public string? Person { get; init; }
+    /// <summary>What you learn when the part opens (PIP's phone), with {role} for names.</summary>
+    public string Story { get; init; } = "";
+    /// <summary>What they hand you, written into the notebook's Strange jobs page (Mrs. Feeney's list).</summary>
+    public string Gives { get; init; } = "";
+    /// <summary>Done on the rug in <see cref="At"/>'s front room (the odd-job bench), not at a site outside.</summary>
+    public bool Indoors { get; init; }
+    public List<List<double>> Route { get; init; } = new();
+    public List<ProjectStepDef> Steps { get; init; } = new();
+    /// <summary>Asked before the steps.</summary>
+    public QuestChoiceDef? Choice { get; init; }
+}
+
+/// <summary>What finishing a strange job leaves in the world.</summary>
+public sealed record QuestRewardDef
+{
+    public long Cash { get; init; }
+    /// <summary>Added to the satisfaction of the <see cref="QuestOpensDef.Customer"/> role's line.</summary>
+    public int Satisfaction { get; init; }
+    /// <summary>Goodwill (permille on a knock) at each of the cast's houses.</summary>
+    public int Goodwill { get; init; }
+    /// <summary>Roles who ask you for lines of their own, <see cref="SignUpDays"/> after (the party line's twist).</summary>
+    public List<string> SignUp { get; init; } = new();
+    public int SignUpDays { get; init; }
+}
+
+/// <summary>How it ends: the first ending whose <see cref="Choice"/> matches the one you made (null matches any).</summary>
+public sealed record QuestEndingDef
+{
+    public string? Choice { get; init; }
+    public string Text { get; init; } = "";
+    public QuestRewardDef Reward { get; init; } = new();
+}
+
+/// <summary>
+/// A strange job (QU1, D69, quests.json): a named person with a strange problem, investigated with the verbs you already have,
+/// sometimes a choice, an ending that stays in the world, a keepsake for the shelf and a field note that teaches. Optional:
+/// it never gates an act, a project or a page, and the script player never takes one.
+/// </summary>
+public sealed record QuestDef
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    public int Act { get; init; }
+    /// <summary>
+    /// Who's in it: role → lot id, the first set that fits the <see cref="Opens"/> conditions (a fallback pair when the first
+    /// is already yours). The role "giver" brings it to you.
+    /// </summary>
+    public List<Dictionary<string, string>> Cast { get; init; } = new();
+    public QuestOpensDef Opens { get; init; } = new();
+    public QuestDelivery Delivery { get; init; } = QuestDelivery.Machine;
+    /// <summary>What the giver says on the machine or at the door, with {role} for names.</summary>
+    public string Message { get; init; } = "";
+    /// <summary>A scripted fault on the <see cref="QuestOpensDef.Customer"/> role's line while the job is open (its words).</summary>
+    public string? Fault { get; init; }
+    public List<QuestPartDef> Parts { get; init; } = new();
+    public List<QuestEndingDef> Endings { get; init; } = new();
+    /// <summary>The prop that goes on the keepsake shelf in your room.</summary>
+    public string Keepsake { get; init; } = "";
+    /// <summary>What you write up last, in the trade's words: what really happened (the notebook's page).</summary>
+    public string FieldNote { get; init; } = "";
 }

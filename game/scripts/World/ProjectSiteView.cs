@@ -29,35 +29,46 @@ public partial class ProjectSiteView : Node3D
     private readonly List<(int Stage, Node3D Part)> _stages = new();
     private readonly List<Node3D> _crates = new();
     private readonly bool _shownElsewhere;
+    /// <summary>A strange job's part (QU1): what stands there is always there; no signboard, crates or floating name.</summary>
+    private readonly bool _quest;
+    private readonly List<(Node3D Part, int After, bool Shown)> _after = new();
     private readonly float _left, _right, _front, _top;
     private Vector3 _signAt;
     private int _step;
     private bool _started;
 
     /// <param name="frame">False where something else shows the work (the data centre): no growing frame, just crates of parts.</param>
-    public ProjectSiteView(ProjectDef def, bool frame = true)
+    /// <param name="quest">
+    /// A strange job's part (QU1, Quests.cs): <paramref name="stands"/> builds what is there until it is modelled (or an empty spot);
+    /// it stands whole from the start, with parts named <c>hidden-after-N</c> / <c>shown-after-N</c> going or coming once step N is
+    /// done (the old joint out, the frog, the new sleeve); no signboard, crates or floating name.
+    /// </param>
+    public ProjectSiteView(ProjectDef def, bool frame = true, bool quest = false, Func<Node3D>? stands = null)
     {
         Def = def;
-        Name = def.Id;
+        Name = def.Id.Replace(':', '_');
         _shownElsewhere = !frame;
+        _quest = quest;
         // the thing being built, if it has a model: its size places the sign, the crates and the work spot
         float left = -1.0f, right = 1.0f, front = 0.6f, top = 1.0f;
-        bool model = def.Model is { } m && Props.HasModel(m);
+        bool model = def.Model is { } m && Props.HasModel(m) || quest;
         if (model || !frame)
         {
-            _built = model ? Props.Make(def.Model!) : new Node3D { Name = "Nothing" };
+            _built = quest ? (def.Model is { } qm ? Props.Make(qm, stands) : stands?.Invoke() ?? new Node3D { Name = "Nothing" })
+                : model ? Props.Make(def.Model!) : new Node3D { Name = "Nothing" };
             AddChild(_built);
+            foreach (var part in Props.Parts(_built, "hidden-after-").Select(n => (n, false)).Concat(Props.Parts(_built, "shown-after-").Select(n => (n, true))))
+                if (part.n.Name.ToString().Split('-') is { Length: > 2 } bits && int.TryParse(bits[2], out int after)) _after.Add((part.n, after, part.Item2));
             foreach (var part in Props.Parts(_built, "stage-"))
                 if (part.Name.ToString().Split('-') is { Length: > 1 } bits && int.TryParse(bits[1], out int n))
                     _stages.Add((n, part));
             _built.Visible = _stages.Count > 0;   // a model with no stages only shows once built
-            if (model)
+            if (model && Props.Bounds(_built) is { Size.X: > 0 } b)
             {
-                var b = Props.Bounds(_built);
                 left = Mathf.Min(b.Position.X, -1.0f); right = Mathf.Max(b.End.X, 1.0f); front = Mathf.Max(b.End.Z, 0.6f); top = Mathf.Min(b.End.Y, 6f);
             }
             // crates of parts beside it: full when the parts arrive, emptying as the work goes on
-            foreach (var (x, z, y, yaw) in new[] { (0.6f, -0.2f, 0f, 0.1f), (0.7f, 0.8f, 0f, -0.2f), (0.65f, 0.3f, 0.6f, 0.05f), (1.6f, 0.4f, 0f, 0.6f) })
+            foreach (var (x, z, y, yaw) in quest ? Array.Empty<(float, float, float, float)>() : new[] { (0.6f, -0.2f, 0f, 0.1f), (0.7f, 0.8f, 0f, -0.2f), (0.65f, 0.3f, 0.6f, 0.05f), (1.6f, 0.4f, 0f, 0.6f) })
             {
                 var c = Props.Make("site.parts-crate", () => new LowPoly().Box(new Vector3(0, 0.3f, 0), new Vector3(0.8f, 0.6f, 0.6f), new Color(0.72f, 0.58f, 0.36f)).Instance());
                 c.Position = new Vector3(right + x, y, front + z - 1.0f); c.Rotation = new Vector3(0, yaw, 0); c.Visible = false;
@@ -71,18 +82,21 @@ public partial class ProjectSiteView : Node3D
         var post = new LowPoly().Box(new Vector3(sx, 0.9f, front), new Vector3(0.1f, 1.8f, 0.1f), new Color(0.4f, 0.3f, 0.2f))
             .Box(new Vector3(sx, 1.55f, front + 0.06f), new Vector3(1.3f, 0.8f, 0.04f), new Color(0.95f, 0.92f, 0.82f)).Instance();
         AddChild(post);
+        post.Visible = !quest;
         _board = new Label3D
         {
             Text = def.Name, Position = _signAt, FontSize = 40, PixelSize = 0.0028f, Width = 430,
             AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(0.12f, 0.1f, 0.08f), OutlineSize = 0, DoubleSided = false,
         };
         AddChild(_board);
+        _board.Visible = !quest;
         _label = new Label3D
         {
             Text = def.Name, Position = new Vector3(0, Mathf.Max(3.6f, top + 1.0f), 0), FontSize = 48, PixelSize = 0.006f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             Modulate = new Color(1f, 0.93f, 0.7f), OutlineSize = 10, OutlineModulate = new Color(0.1f, 0.08f, 0.04f),
         };
         AddChild(_label);
+        _label.Visible = !quest;
         // the placeholder: a frame that grows with the work (only when there is no model)
         _mat = new StandardMaterial3D { AlbedoColor = new Color(0.55f, 0.6f, 0.62f) };
         _frame = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(1.6f, 1f, 1.2f) }, MaterialOverride = _mat, Visible = _built is null };
@@ -191,7 +205,7 @@ public partial class ProjectSiteView : Node3D
                 Ghost(part, ghost);
             }
         }
-        else if (_built is not null) _built.Visible = built;
+        else if (_built is not null) _built.Visible = built || _quest;
         else
         {
             float h = Mathf.Lerp(0.15f, 2.6f, fraction);
@@ -199,6 +213,7 @@ public partial class ProjectSiteView : Node3D
             _frame.Position = new Vector3(0, h / 2, 0);
             _mat.AlbedoColor = built ? new Color(0.35f, 0.62f, 0.4f) : fraction > 0 ? new Color(0.85f, 0.7f, 0.3f) : new Color(0.55f, 0.6f, 0.62f);
         }
+        foreach (var (part, after, shown) in _after) part.Visible = (built || step > after) == shown;
         // the parts left to fit, in crates: full when they arrive, emptying as you go, gone once built
         int crates = built || !partsHere ? 0 : Mathf.Max(1, Mathf.RoundToInt((1 - fraction) * _crates.Count));
         for (int i = 0; i < _crates.Count; i++) _crates[i].Visible = i < crates;
