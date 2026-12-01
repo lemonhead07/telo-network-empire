@@ -67,19 +67,19 @@ About one session a week in each lane. Pictures and the demo have hard dates; ev
 | Week of | Geometry lane | Gameplay lane | Owner |
 |---|---|---|---|
 | 30 Nov | **LOOK1** light and land | ✅ EA7 sound; **AP1** the bot walks; **TIME1** the day on the timesheet (rules) | Steamworks account and fee; Ko-fi page and first post |
-| 7 Dec | **MK1** store pictures | ✅ TIME2 and ✅ IW1 (both done early, 30 Nov); **IW2** the switchboard by hand (D66) | Fill in the store page; **submit it for review by Fri 11 Dec** (Valve takes a few working days and slows over the holidays) |
-| 14 Dec | **LOOK2** surfaces | **EV1** the evening at the board (D66) | The page goes live as "Coming soon". Post it everywhere (§6). Show the $20 Ko-fi shop item |
-| 21 Dec | **ROOM1** rooms | **HO2** verbs, Acts 0–1 | |
+| 7 Dec | **MK1** store pictures | ✅ TIME2, IW1, IW2, EV1 and HO2 (all done early, by 1 Dec); **QU1** strange jobs with **WD1** the trade's words (D68–D69) | Fill in the store page; **submit it for review by Fri 11 Dec** (Valve takes a few working days and slows over the holidays) |
+| 14 Dec | **LOOK2** surfaces | **TREE1** the memory wall, **MAP1** the line plan (D70) | The page goes live as "Coming soon". Post it everywhere (§6). Show the $20 Ko-fi shop item |
+| 21 Dec | **ROOM1** rooms | Spare: fixes to QU1, TREE1 and MAP1 before the playtest | |
 | 28 Dec | | | **Playtest:** one evening, Acts 0–2, with a notebook (what confused you, when you got bored, what felt fake) |
 | 4 Jan | **ROOM2** the last boxes | Fix pass from the playtest, then **HO4** | **Register for Next Fest by Sun 10 Jan, 11:59pm Pacific**; swap in new pictures on the page |
 | 11 Jan | spare | **LK1** + **DEMO1** | Make the demo's app in Steamworks. **First build to Ko-fi buyers** (after LK1) |
 | 18 Jan | **MK2** clips | Demo fixes | |
 | 25 Jan | **MK2** trailer | **HO3** verbs, Acts 2–5 | Upload the demo; **submit it for review by Mon 1 Feb** (Valve asks for three weeks) |
-| 8 Feb | | **HO3** continued | Next Fest materials and the trailer due **Mon 8 Feb** |
+| 8 Feb | | **HO3** continued; **QU2** the other strange jobs | Next Fest materials and the trailer due **Mon 8 Feb** |
 | **22 Feb** | | Small fixes only | **Next Fest** (to 1 Mar): answer every forum post, post a clip a day |
 | 1 Mar | | The launch build; fixes from Next Fest | Set the release date; submit the full build for review |
 | **Thu 11 Mar** | | Watch the forums; fix what breaks | **Early access.** A 10% launch discount for the week, which ends as the Spring Sale starts (18–25 Mar). Send Ko-fi buyers their keys; the Ko-fi shop item now points to Steam |
-| Apr–Jun | | A named free update every 4–6 weeks (§8), starting with whatever HO3 didn't reach | One post per update |
+| Apr–Jun | | A named free update every 4–6 weeks (§8), starting with whatever HO3 and QU2 didn't reach, then FX1, BH1, RC1 (`AFTER_LAUNCH.md`) | One post per update |
 
 ## 5. Steam settings worth knowing
 

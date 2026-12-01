@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-01: jobs from their end, strange jobs, the wall (idea session)
+
+- **Decided:** D67 every job is one chain from 1983 to 2035, designed from its final form (the Almanac's last page), and an act's version is the chain minus what isn't invented and what's off your hands; D68 the trade's own words, Australian, explained once; D69 nine strange jobs (side quests with weird stories that each teach one real thing) for early access; D70 the line plan and the memory wall on your room's walls.
+- **Written:** `docs/JOB_CHAINS.md` (the seven jobs of a network: build, connect, carry, fix, keep track, charge, guard, plus keeping it running), `GLOSSARY.md`, `STRANGE_JOBS.md`, `THE_WALL.md`. Items QU1, WD1, TREE1, MAP1, QU2 in the launch path; FX1, BH1, RC1, QU3, WALL2 after launch; Q15–Q17; ROOM1 leaves two walls and a shelf free; HO3 names steps from the chains.
+- **Left:** the owner's answers to Q15–Q17 (defaults are being built on).
+
 ## 2026-12-01: HO2, verbs you can feel, Acts 0–1 (gameplay lane)
 
 - **Built:** `kind` on every project step (`StepKind`; the 28 Act 0–1 steps and every wait tagged; `Validate()` checks waits and that a connect is tested), `route` per project (looks only); a hurried connect can cross a pair that the next test finds and sends you back for (`Simulation.ProjectStep`, `ProjectRules.Minutes`/`CanHurry`/`Revisiting`, saves v23); PIP's morning text when a wait ends; `game/scripts/World/Verbs/` (carry, run, connect, test, hand over, wait; `VerbSite`, `VerbHand`), `Projects.cs` through `ProjectDone`; the bot's `PlayVerb`; `--shots=verbs`, `--shot-projects --aerial --only=a,b`; prop briefs for the pieces.

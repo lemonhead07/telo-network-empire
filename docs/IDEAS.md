@@ -3,6 +3,7 @@
 The parking lot. Dev sessions **add** one-liners to the Inbox and never build from here. Idea sessions shape them, then promote ready ones into `BUILD_PLAN.md` (see `docs/SESSIONS.md`).
 
 ## Inbox
+- 2026-12-01 · **Progress is one long road.** Every project needs the one before (`requiresProjects`), so there is never a choice of what to build next; TREE1's wall will show it plainly. Loosening a few gates (a village or the weather station in either order) would give choices, but moves the pace: only with the script player on several seeds (Q14). The tech-tree track (TT1–TT3) is the real fix. From the 2026-12-01 idea session.
 - 2026-11-26 · **Maps and satnav as an unlock** (owner, answering D63): a tech-tree node, early (a road atlas and a trip meter for the van in the 80s, then satnav once its Almanac page is recalled), that shortens the planned gap between jobs, shows the route to the next job on the van's dashboard, or both. Needs TIME1's planned gaps first; check `TECH_TREE.md` for the branch it belongs to.
 - 2026-11-26 · **Why a day holds about two jobs** (owner played it: "I could only really fully do 2 tasks in a single day"). The clock runs at 3 game minutes a real second, so a 100 m walk costs about 1 h 45 of the day and a 1 km drive about 3 h 20; the daily cap of three jobs (`BookingRules.PlayerCap`) is rarely reached. The morning text now says so (below, in `NEXT_SESSION.md`). For the playtest to judge: whether the day feels too short at 8 real minutes (Settings has 12 and 16), and whether the phone's weekly capacity should count the player as two jobs a day, not three. Don't change the clock or the cap before AP1's honest travel times are in.
 *(one line each: date, idea, where it came from)*
@@ -90,6 +91,7 @@ The parking lot. Dev sessions **add** one-liners to the Inbox and never build fr
 
 ## Shaped
 *(talked through, not ready to build; link to TECH_TREE / HANDOFF sections where relevant)*
+- 2026-12-01 · **Jobs from their end, the trade's words, strange jobs and the wall** shaped into `docs/JOB_CHAINS.md`, `GLOSSARY.md`, `STRANGE_JOBS.md` and `THE_WALL.md` (D67–D70). Ready: QU1, WD1, TREE1, MAP1, QU2. After launch: FX1, BH1, RC1, QU3, WALL2. Open: Q15–Q17.
 
 - 2026-11-30 · **The caller board** (owner: "the switchboard lean in feels out of place, maybe we could set up a caller board where you literally have to connect calls on the board?"; D66, Q13). Today the evening's calls into the Board (D18: 18:00–23:00, `BoardRules.Evening`) are worked out by themselves: a free line in answers, a full Board gives the engaged tone (redial once, then give up, −2 satisfaction). The port lamps on the switchboard already burn while someone is on. Three shapes:
   - **A. The switchboard by hand, nothing more (IW2 alone).** No lean; jumpers wired with the crosshair. One session, no rule changes, no balance risk. The board stays a job you do once per new subscriber.
