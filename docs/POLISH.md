@@ -47,8 +47,8 @@ All 119 project steps in Acts 0–5 fall into a few kinds of work. Build each ki
 **Bare holds still in the game:**
 | What | Today | Fixed by |
 |---|---|---|
-| 32 projects in Acts 0–5 (119 steps, about 250 holds) | ✅ Points on the staged model since HO1 (2026-11-26); the verbs still to come | HO2 (Acts 0–1 verbs), HO3 (Acts 2–5 verbs) |
-| Pole line: plant a pole, string a span | ✅ Points round the pole since HO1 (the span is still strung from the foot: climb is HO2) | HO2 |
+| 32 projects in Acts 0–5 (119 steps, about 250 holds) | ✅ Points on the staged model since HO1 (2026-11-26); ✅ Acts 0–1 played as verbs since HO2 (2026-12-01: carry, run, connect, test, hand over, wait); Acts 2–5 still points | HO3 (Acts 2–5 verbs, and climb) |
+| Pole line: plant a pole, string a span | ✅ Points round the pole since HO1 (the farm line's span is still strung from the foot; climb came out of HO2 for HO3, with the dish) | HO3 |
 | A line card into the rack | ✅ Points at the next slot since HO1 | — |
 | Repairs | One hold at the front door | HO4 |
 | Odd jobs at Sol's and the farm | One hold at the door | HO4 |

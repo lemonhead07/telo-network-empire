@@ -533,6 +533,21 @@ public sealed class Simulation
     }
 
     /// <summary>Throw the switchboard's test switch: every waiting subscriber with a jumper is tried, and the good ones go live.</summary>
+    /// <summary>
+    /// One action on a project (HO2). In a hurry (a connect step only) it takes half the minutes and the end may go on the
+    /// wrong terminal: the dice are thrown only then, so careful play draws nothing from the seed.
+    /// </summary>
+    public bool ProjectStep(ProjectDef p, Tools onSite, bool hurry = false)
+    {
+        bool crosses = false;
+        if (hurry && ProjectRules.CanHurry(State, p))
+        {
+            crosses = _rng.ChancePermille(ProjectRules.CrossPermille);
+            State.RngState = _rng.State;
+        }
+        return ProjectRules.Do(State, Content, p, onSite, crosses);
+    }
+
     public List<(string CustomerId, ThrowResult Result)> ThrowSwitch()
     {
         var s = State;

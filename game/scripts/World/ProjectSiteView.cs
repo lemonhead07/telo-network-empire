@@ -95,7 +95,40 @@ public partial class ProjectSiteView : Node3D
     }
 
     /// <summary>The model stage step <paramref name="i"/> builds (-1: none).</summary>
-    private int StageOf(int i) => i < 0 || i >= Def.Steps.Count ? -1 : Def.Steps[i].Stage ?? i;
+    public int StageOf(int i) => i < 0 || i >= Def.Steps.Count ? -1 : Def.Steps[i].Stage ?? i;
+
+    // ---- where things are, for the verbs (HO2, World/Verbs) ----
+    /// <summary>The project's model (null for the old placeholder frame).</summary>
+    public Node3D? Model => _built;
+    /// <summary>The front of the thing (its face, +Z in the site's space).</summary>
+    public float Front => _front;
+    /// <summary>The middle of the signboard's face.</summary>
+    public Vector3 SignAt => _signAt;
+    /// <summary>Where the parts crates stand.</summary>
+    public Vector3 CrateAt => _crates.Count > 0 ? _crates[0].Position : new Vector3(_right + 1.6f, 0, _front);
+
+    /// <summary>The model's parts for a stage, as a box in the site's space (null when the model has none).</summary>
+    public Aabb? StageBounds(int stage)
+    {
+        Aabb? box = null;
+        if (!IsInsideTree()) return null;
+        var inv = GlobalTransform.AffineInverse();
+        foreach (var (n, part) in _stages)
+        {
+            if (n != stage || !part.IsInsideTree()) continue;
+            var b = inv * part.GlobalTransform * Props.Bounds(part);
+            foreach (var gi in part is GeometryInstance3D g ? new[] { g } : Array.Empty<GeometryInstance3D>()) b = b.Merge(inv * gi.GlobalTransform * gi.GetAabb());
+            box = box is { } a ? a.Merge(b) : b;
+        }
+        return box;
+    }
+
+    /// <summary>The model's first work point for a stage (its <c>wp-s&lt;stage&gt;-01-…</c> empty), in the site's space.</summary>
+    public Vector3? ModelPoint(int stage)
+    {
+        if (_built is null || !_built.IsInsideTree() || stage < 0) return null;
+        return Props.Parts(_built, $"wp-s{stage}-").OrderBy(n => n.Name.ToString(), StringComparer.Ordinal).Select(n => (Vector3?)ToLocal(n.GlobalPosition)).FirstOrDefault();
+    }
 
     /// <summary>
     /// Where the hands go for the next piece of work: starting, at the crates (or the signboard, for paperwork); then the
@@ -136,7 +169,10 @@ public partial class ProjectSiteView : Node3D
     /// <param name="line">The floating line above the site.</param>
     /// <param name="board">What the signboard says (the step, or the wait and until when).</param>
     /// <param name="partsHere">The parts are at the site (unloaded, or left by the lorry): crates stand there.</param>
-    public void Sync(bool open, int step, bool started, bool built, bool waiting, float fraction, string line, string board, bool partsHere = true)
+    /// <param name="verb">The step under way is played by a verb (HO2): the work spot steps aside so only the verb's things are under the crosshair.</param>
+    /// <param name="stageSet">The model's stage for the step under way already stands (a pole line's first pole, planted).</param>
+    public void Sync(bool open, int step, bool started, bool built, bool waiting, float fraction, string line, string board, bool partsHere = true,
+        bool verb = false, bool stageSet = false)
     {
         Visible = open && !(built && _shownElsewhere);   // where something else shows the work, the sign goes once it's built
         _step = step; _started = started;
@@ -149,7 +185,7 @@ public partial class ProjectSiteView : Node3D
             int now = built ? -1 : StageOf(step);
             foreach (var (n, part) in _stages)
             {
-                bool solid = built || n < found || n <= doneUpTo;
+                bool solid = built || n < found || n <= doneUpTo || stageSet && n == now;
                 bool ghost = !solid && started && !waiting && n == now;
                 part.Visible = solid || ghost;
                 Ghost(part, ghost);
@@ -168,7 +204,7 @@ public partial class ProjectSiteView : Node3D
         for (int i = 0; i < _crates.Count; i++) _crates[i].Visible = i < crates;
         _label.Text = line;
         _board.Text = board;
-        Spot.CollisionLayer = open && !built ? 2u : 0u;
+        Spot.CollisionLayer = open && !built && !verb ? 2u : 0u;
     }
 
     /// <summary>The next stage stands as a see-through outline while you build it.</summary>

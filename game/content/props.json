@@ -2556,6 +2556,256 @@
     "room"
    ],
    "status": "box"
+  },
+  {
+   "id": "piece.cable-end",
+   "name": "Cable end",
+   "what": "The end of a cable taken off the drum and walked along a route (HO2, run): black sheath, a stub of copper showing. Also a pair's end at a terminal strip, with a paper tag.",
+   "size": [
+    0.036,
+    0.2,
+    0.036
+   ],
+   "pivot": "the sheath's cut end, centre",
+   "tris": 60,
+   "colours": [
+    "cable-black",
+    "copper"
+   ],
+   "charm": "A twist of insulating tape where it was cut, already coming loose.",
+   "anchors": {
+    "grip": [
+     0,
+     0.05,
+     0
+    ],
+    "tip": [
+     0,
+     0.2,
+     0
+    ]
+   },
+   "states": [
+    "on the drum",
+    "in the hand",
+    "clipped",
+    "on a terminal"
+   ],
+   "takes": {
+    "plain": "Black sheath, copper tip.",
+    "paired": "Two coloured cores fanned from the sheath.",
+    "tagged": "A brown paper tag on string: PAIR 2."
+   },
+   "replaces": "World/Verbs/VerbKit.cs End",
+   "usedBy": [
+    "site.pole-stack",
+    "site.street-cabinet"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "piece.rods",
+   "name": "Drain rods",
+   "what": "Yellow rods screwed end to end and pushed along an old duct to clear it before a cable is pulled through (HO2, run with the toolbox).",
+   "size": [
+    0.024,
+    0.5,
+    0.024
+   ],
+   "pivot": "the end in your hand",
+   "tris": 40,
+   "colours": [
+    "rod-yellow",
+    "steel"
+   ],
+   "charm": "One rod is a different yellow, borrowed and never given back.",
+   "states": [
+    "in the toolbox",
+    "in the hand",
+    "in the duct"
+   ],
+   "takes": {
+    "plain": "Yellow fibreglass rods.",
+    "old": "Cane rods, brass ends.",
+    "bodge": "A broom handle taped on the end."
+   },
+   "replaces": "World/Verbs/VerbKit.cs End(rods)",
+   "status": "box"
+  },
+  {
+   "id": "piece.test-clip",
+   "name": "Test set",
+   "what": "A pocket line tester clipped on to a terminal strip (HO2, test): a needle in a window, a lamp that reads green or red, two leads with crocodile clips.",
+   "size": [
+    0.12,
+    0.16,
+    0.05
+   ],
+   "pivot": "centre of the back",
+   "tris": 120,
+   "colours": [
+    "tester-black",
+    "dial-cream",
+    "lamp-red"
+   ],
+   "charm": "A strip of masking tape on the back: PROPERTY OF TELO. DO NOT LEND TO NEZTEL.",
+   "anchors": {
+    "clip-a": [
+     -0.07,
+     -0.02,
+     0.02
+    ],
+    "clip-b": [
+     -0.09,
+     -0.04,
+     0.02
+    ],
+    "lamp": [
+     0.035,
+     -0.05,
+     0.028
+    ]
+   },
+   "states": [
+    "in the toolbox",
+    "clipped on, needle swinging",
+    "green",
+    "red"
+   ],
+   "takes": {
+    "plain": "Black bakelite, cream dial.",
+    "army": "Ex-army olive green, stencilled.",
+    "modern": "A grey plastic one from Sol's, still with its price sticker."
+   },
+   "replaces": "World/Verbs/TestVerb.cs MakeSet",
+   "usedBy": [
+    "site.street-cabinet"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "piece.pole-planted",
+   "name": "Line pole, planted",
+   "what": "A wooden line pole as it stands once planted on a pole line's route (HO2, carry): 6 m, crossarm, two insulators, steps up the side, tamped earth round the foot.",
+   "size": [
+    1.0,
+    6.0,
+    0.36
+   ],
+   "pivot": "foot, centre, at ground level",
+   "tris": 300,
+   "colours": [
+    "pole-brown",
+    "wood-dark",
+    "insulator",
+    "steel",
+    "earth"
+   ],
+   "charm": "A number plate nailed on at eye height, and the creosote darker near the ground.",
+   "states": [
+    "ghost in its hole",
+    "planted",
+    "wired"
+   ],
+   "takes": {
+    "plain": "Brown pole, white insulators.",
+    "new": "Fresh-creosoted, almost black.",
+    "leaning": "A few degrees off, planted in a hurry."
+   },
+   "replaces": "World/Verbs/VerbKit.cs Pole",
+   "usedBy": [
+    "site.pole-stack"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "piece.route-stake",
+   "name": "Route stake",
+   "what": "A marker stake with a hook and a yellow flag, where a cable is clipped along a verge, a trench or a duct (HO2, run).",
+   "size": [
+    0.07,
+    0.9,
+    0.07
+   ],
+   "pivot": "foot, centre",
+   "tris": 40,
+   "colours": [
+    "wood-light",
+    "steel",
+    "flag-yellow"
+   ],
+   "charm": "The flag is a strip of an old raincoat.",
+   "states": [
+    "marked",
+    "cable clipped"
+   ],
+   "takes": {
+    "plain": "Pale wood, yellow flag.",
+    "metal": "A steel pin with a plastic cap.",
+    "bodge": "A garden cane."
+   },
+   "replaces": "World/Verbs/VerbKit.cs Stake",
+   "status": "box"
+  },
+  {
+   "id": "piece.wrapped-part",
+   "name": "Wrapped part",
+   "what": "A project's part as the Yard sends it (HO2, carry): cardboard and strapping the size of what it becomes (the cabinet, the terminal), the Yard's docket on the side. Carried in both hands to its outline.",
+   "size": [
+    1.0,
+    1.2,
+    0.45
+   ],
+   "pivot": "bottom-centre",
+   "tris": 40,
+   "colours": [
+    "cardboard",
+    "strap",
+    "docket"
+   ],
+   "charm": "THIS WAY UP, with the arrow pointing sideways.",
+   "states": [
+    "by the crates",
+    "in both hands",
+    "set down (becomes the part)"
+   ],
+   "takes": {
+    "plain": "Brown card, darker straps.",
+    "crate": "A slatted crate.",
+    "bodge": "Wrapped in an old carpet."
+   },
+   "replaces": "World/Verbs/CarryVerb.cs PartMesh",
+   "status": "box"
+  },
+  {
+   "id": "person.club-member",
+   "name": "Thursday club member",
+   "what": "One of Wrenfold's Thursday club, waiting at the reading room to be shown how to log in (HO2, hand over). Holds the instructions once shown.",
+   "size": [
+    0.72,
+    1.78,
+    0.3
+   ],
+   "pivot": "feet, centre",
+   "tris": 400,
+   "colours": [
+    "coat",
+    "trousers",
+    "skin",
+    "hair-grey"
+   ],
+   "charm": "A rain hood folded into a little plastic pouch, worn as a brooch.",
+   "states": [
+    "waiting",
+    "shown (holding the card)"
+   ],
+   "takes": {
+    "plain": "Coat, flat cap.",
+    "keen": "Notebook already out.",
+    "sceptical": "Arms folded."
+   },
+   "replaces": "World/Verbs/HandOverVerb.cs AddPerson",
+   "status": "box"
   }
  ]
 }

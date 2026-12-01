@@ -150,7 +150,7 @@ public partial class GameRoot : Node3D
         _van.GlobalTransform = _town.VanSpawn;
         _cargo = new Cargo(_van, _player, this, () => Sim.State.Modems - _installs.Values.Count(j => j.IsDone(InstallStep.Modem)), () => Sim.State.LineCards,
             () => Telo.Sim.Build.YardRules.OnVan(Sim.State));
-        _cargo.MakeRoom = () => { if (Reading is { } page) PutDownPaper(page); _switch.EmptyHand(); };   // one thing in your hands: kit puts the rest down
+        _cargo.MakeRoom = () => { if (Reading is { } page) PutDownPaper(page); _switch.EmptyHand(); _verbHand.LetGo(); };   // one thing in your hands: kit puts the rest down
         _van.Door.Prompt = () => _cargo.Held is { } h ? $"Put the {h.Label} back on the van" : "Drive the van";
         _van.Door.OnUse = () => { if (_cargo.Held is not null) _cargo.StowHeld(sound: true); else EnterVan(); };
 
@@ -339,7 +339,7 @@ public partial class GameRoot : Node3D
         room.AddChild(_switch);
         // worked standing at it under the crosshair (IW2, Hands.cs): the phone says what the spot under it is and what E does
         _switch.Use.Prompt = () => _switch.HoverText.Length > 0 ? _switch.HoverText : SwitchPrompt();
-        _switch.MakeRoom = () => { if (Reading is { } page) PutDownPaper(page); if (_cargo.Held is not null) _cargo.Drop(); };
+        _switch.MakeRoom = () => { if (Reading is { } page) PutDownPaper(page); if (_cargo.Held is not null) _cargo.Drop(); _verbHand.LetGo(); };
 
         // The Board's lines in: lamps, empty sockets for cards not yet bought, and the tally of engaged tones.
         _rack = new LineRack { Position = new Vector3(-0.22f, 1.4f, back + 0.04f) };
@@ -984,6 +984,7 @@ public partial class GameRoot : Node3D
 
     private void EnterVan()
     {
+        _verbHand.LetGo(quiet: true);   // a cable end or a part isn't driven off with (HO2)
         VanDoor();
         _player.SetActive(false);
         _van.SetDriven(true);
@@ -999,6 +1000,7 @@ public partial class GameRoot : Node3D
     {
         if (_player is null || _town is null) return;
         _switch?.EmptyHand();
+        _verbHand.LetGo(quiet: true);   // a cable end slips back to its last clip, a part goes back by the crates (HO2)
         PapersHome();   // a night's sleep puts every page back where it lives (IW1)
         if (_van.Driven) ExitVan(quiet: true);
         if (collapsed)
@@ -1106,7 +1108,7 @@ public partial class GameRoot : Node3D
     {
         if (AnyScreenOpen) return;
         if (_van.Driven && e.IsActionPressed("interact")) { ExitVan(); GetViewport().SetInputAsHandled(); }
-        else if (e.IsActionPressed("drop") && !_van.Driven) { if (Reading is { } page) PutDownPaper(page); else _cargo.Drop(); }
+        else if (e.IsActionPressed("drop") && !_van.Driven) { if (Reading is { } page) PutDownPaper(page); else if (!_verbHand.Empty) _verbHand.LetGo(); else _cargo.Drop(); }
         // god keys (the owner's testing tool) work in the editor and debug runs only, never in a player's build (EA6)
         else if (!OS.IsDebugBuild() && e.IsAction("god_help", true) | e.IsAction("god_cash", true) | e.IsAction("god_day", true) | e.IsAction("god_stage", true) | e.IsAction("god_act", true)) { }
         else if (e.IsActionPressed("god_help")) _pip.Say("God keys. F2: $500. F3: next day. F4: finish what the game is asking for. F6: jump to the next act.");

@@ -38,6 +38,7 @@ public static class PhoneRules
         }
         else body = Yesterday(s);
         if (Today(s, c) is { } today) body += " " + today;
+        if (WaitOver(s, c) is { } over) body += " " + over;
         Add(s, new TextMessage { Day = s.Day, Body = body });
     }
 
@@ -54,6 +55,15 @@ public static class PhoneRules
             ? "Today: " + string.Join(", then ", today.Select(x => $"{PlanRules.Clock(x.Start)} {x.Title}")) + "."
             : null;
         return lead is null ? Busy(s, c) : Busy(s, c) is { } busy ? lead + " " + busy : lead;
+    }
+
+    /// <summary>A project's wait ended this morning (HO2, the wait verb): the word that it's over. Null otherwise.</summary>
+    public static string? WaitOver(GameState s, ContentDb c)
+    {
+        var over = s.Projects.Where(kv => kv.Value.WaitUntil == s.Day)
+            .Select(kv => c.Project(kv.Key)).OfType<ProjectDef>()
+            .Where(p => ProjectRules.Step(s, p) is { Kind: StepKind.Wait }).Select(p => p.Name).ToList();
+        return over.Count == 0 ? null : $"The wait is over: {string.Join(" and ", over)} can go on.";
     }
 
     /// <summary>The player's jobs planned for this day, in order: the timesheet's slots (not the greyed ones) and confirmed bookings.</summary>

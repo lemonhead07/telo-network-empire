@@ -1,6 +1,7 @@
 using Godot;
 using Telo.Game.Player;
 using Telo.Game.World;
+using Telo.Game.World.Verbs;
 using Telo.Sim.Act;
 using Telo.Sim.Ledger;
 using Telo.Sim.Minigames.Install;
@@ -107,7 +108,7 @@ public partial class GameRoot
 
         ulong started = Time.GetTicksMsec();
         string last = ""; int same = 0;
-        string Sig() => $"{Sim.State.Day}:{Sim.State.Minute / 20}:{Me.Place}:{Me.Holding}:{string.Join(",", Me.Kit)}:{Sim.State.Cash}:{string.Join(",", Sim.Installs.Values.Select(j => j.ElapsedMinutes))}:{string.Join(",", Sim.Benches.Values.Select(b => b.Task.ElapsedMinutes))}:{Sim.State.Customers.Count}:{Sim.State.Switch.Positions.Sum(p => p.Jumper + (p.TagRead ? 1 : 0))}";
+        string Sig() => $"{Sim.State.Day}:{Sim.State.Minute / 20}:{Me.Place}:{Me.Holding}:{string.Join(",", Me.Kit)}:{Sim.State.Cash}:{string.Join(",", Sim.Installs.Values.Select(j => j.ElapsedMinutes))}:{string.Join(",", Sim.Benches.Values.Select(b => b.Task.ElapsedMinutes))}:{Sim.State.Customers.Count}:{Sim.State.Switch.Positions.Sum(p => p.Jumper + (p.TagRead ? 1 : 0))}:{Sim.State.ProjectsDone.Count}:{Sim.State.Projects.Values.Sum(p => p.Step * 100 + p.Click)}";
         string before = "";
         // --autoplay-fast (development, with --autoplay-sample): everything but the jobs shown in full runs at the rules' speed,
         // like the script player, so a run sweeps through the acts; a job picked to show is played live in the world
@@ -368,7 +369,10 @@ public partial class GameRoot
                 await Use(parts[1] == "plant" ? view.PlantSpot : view.StringSpot);
                 break;
             case "card": await Use(_rack.Slot); break;
-            case "project" when Places.IsProject(Me.Place, out var projId) && _projects.TryGetValue(projId, out var site): await Use(site.Spot); break;
+            case "project" when Places.IsProject(Me.Place, out var projId) && _projects.TryGetValue(projId, out var site):
+                if (_verbSites.TryGetValue(projId, out var verbs) && VerbSite.IsLive(Sim.State, site.Def)) await PlayVerb(verbs);
+                else await Use(site.Spot);
+                break;
             case "ticket":
                 var ticket = StaffRules.Tickets(Sim.State, _content).FirstOrDefault(t => t.Key == $"{parts[1]}:{parts[2]}");
                 if (ticket is null) break;
@@ -386,6 +390,37 @@ public partial class GameRoot
                 RefreshViews();
                 break;
         }
+    }
+
+    /// <summary>
+    /// One click of a project step played as its verb (HO2), as a person would: whatever the verb says is next (the pole from
+    /// the van, the cable end off the drum, the pair's end from the bundle, the instructions off the signpost), then the thing
+    /// it goes to (the hole, the next clip, its terminal, the person), until the click lands. A verb that gets stuck is an assist.
+    /// </summary>
+    private async Task PlayVerb(VerbSite verbs)
+    {
+        var def = verbs.Def;
+        (int, int, bool) Mark() { var p = Telo.Sim.Build.ProjectRules.ProgressOf(Sim.State, def.Id); return (p.Step, p.Click, Telo.Sim.Build.ProjectRules.Done(Sim.State, def.Id)); }
+        var before = Mark();
+        for (int guard = 0; guard < 6 && Mark() == before; guard++)
+        {
+            if (verbs.Next() is not { } it) { Note($"   (verb at {def.Name}: nothing to press, {verbs.Live?.Kind.ToString() ?? "no verb"})"); break; }
+            // go to it first: what's in reach is judged where you stand (the end of a cable run is a long way from the toolbox)
+            await WalkTo(it.GlobalPosition, 1.4f);
+            string was = it.Prompt();
+            if (!it.CanUse()) { Note($"   (verb at {def.Name}: {it.Name} says \"{was}\")"); break; }
+            await Use(it);
+            await Physics(2);
+            if (Mark() == before && verbs.Next() == it && it.Prompt() == was) Note($"   (verb at {def.Name}: {it.Name} pressed, nothing changed: \"{was}\")");
+        }
+        if (Mark() != before) return;
+        // stuck: do the click by decree so the run goes on, and count it
+        _assists++;
+        Note($"   (assist: the {verbs.Live?.Kind.ToString().ToLowerInvariant() ?? "verb"} at {def.Name} done by decree)");
+        _verbHand.LetGo(quiet: true);
+        int minutes = Telo.Sim.Build.ProjectRules.Minutes(Sim.State, def);
+        if (Sim.ProjectStep(def, Tools.All)) Worked(minutes);   // its minutes pass, as a click by hand's do
+        SyncProjects(); RefreshViews();
     }
 
     /// <summary>A line for the run's log that is also printed (headless runs keep no log file).</summary>
@@ -876,7 +911,8 @@ public partial class GameRoot
                 // person's might straight after the last piece: press again, as they would
                 string before = it.Prompt();
                 await Tap("interact");
-                for (int again = 0; again < 2 && it.Pieces is not null && IsInstanceValid(it) && it.CanUse() && it.Prompt() == before && _player.Focus == it; again++)
+                // (and a verb's single press, taking a cable end, a part or a card off the signpost, HO2: the same first miss)
+                for (int again = 0; again < 2 && (it.Pieces is not null || it.GetParent() is Verb) && IsInstanceValid(it) && it.CanUse() && it.Prompt() == before && _player.Focus == it; again++)
                 {
                     await Physics(6);
                     await Tap("interact");

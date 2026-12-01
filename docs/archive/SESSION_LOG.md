@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-01: HO2, verbs you can feel, Acts 0–1 (gameplay lane)
+
+- **Built:** `kind` on every project step (`StepKind`; the 28 Act 0–1 steps and every wait tagged; `Validate()` checks waits and that a connect is tested), `route` per project (looks only); a hurried connect can cross a pair that the next test finds and sends you back for (`Simulation.ProjectStep`, `ProjectRules.Minutes`/`CanHurry`/`Revisiting`, saves v23); PIP's morning text when a wait ends; `game/scripts/World/Verbs/` (carry, run, connect, test, hand over, wait; `VerbSite`, `VerbHand`), `Projects.cs` through `ProjectDone`; the bot's `PlayVerb`; `--shots=verbs`, `--shot-projects --aerial --only=a,b`; prop briefs for the pieces.
+- **Checked:** the crossed-pair test; 101 tests and the Act 5 script player; `--smoke`; `--autoplay` playing Church Lane, the Eastgate cabinet, Wrenfold's poles, wait and reading room in the world with no verb assists; pictures `docs/img/ho2-verbs.jpg`; `inworld-check.sh`.
+- **Left:** climb (HO3, the dish), the pieces as models, a walk to the van per pole (playtest), careful hands never cross a pair (IDEAS).
+
 ## 2026-12-01: LOOK2, surfaces (geometry lane)
 
 - **Built:** `game/content/surfaces.json` (what each of the models' 352 palette-named materials is made of; 172 textured, the small things plain; per-model exceptions), `tools/textures/make.py` (21 greyscale 256 px tiles, mipmapped), `game/shaders/surface.gdshader` (colour × detail, laid flat on each face), `World/Surfaces.cs` (positions in the model's space baked into UV/UV2 once per mesh, so brick courses carry across wall pieces; `ForColour`, `MadeOf`, `ForRoad`), asphalt on streets and roads, kerbs and pavements, your room's floor and walls, the Hall's raised floor; `--shots=surfaces`, `--no-surfaces`; the kit warns of a colour with no surface. No model rebuilt (the plan said all 135: the names already said enough).

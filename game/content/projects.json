@@ -1,83 +1,83 @@
 [
-  { "id": "proj-church-poles", "model": "site.pole-stack", "name": "Poles up Church Lane", "act": 0, "site": "town-start", "east": -92, "south": -20, "cost": 60,
+  { "id": "proj-church-poles", "model": "site.pole-stack", "name": "Poles up Church Lane", "act": 0, "site": "town-start", "east": -92, "south": -20, "route": [[1.5, -7], [1.5, -14]], "cost": 60,
     "requires": [ { "kind": "ledgerServed", "value": 1 }, { "kind": "subscribers", "value": 6 } ],
     "story": "Church Lane has no poles of its own: NezTel ran the lane off a junction that rotted in 1977. Plant two along Mill Row and string them up the lane.",
     "doneText": "Church Lane has wire. Father Roe rang the bell for it, which nobody asked him to do.",
     "steps": [
-      { "verb": "Plant a pole along Mill Row", "clicks": 2, "minutes": 30, "needs": ["pole"] },
-      { "verb": "String the wire up Church Lane", "clicks": 2, "minutes": 15, "needs": ["cableDrum", "ladder"] },
-      { "verb": "Fit the lane's terminal box", "clicks": 1, "minutes": 20, "needs": ["toolbox"] }
+      { "kind": "carry", "verb": "Plant a pole along Mill Row", "clicks": 2, "minutes": 30, "needs": ["pole"] },
+      { "kind": "run", "verb": "String the wire up Church Lane", "clicks": 2, "minutes": 15, "needs": ["cableDrum", "ladder"] },
+      { "kind": "fasten", "verb": "Fit the lane's terminal box", "clicks": 1, "minutes": 20, "needs": ["toolbox"] }
     ] },
 
-  { "id": "proj-eastgate-cabinet", "model": "site.street-cabinet", "name": "Eastgate street cabinet", "act": 1, "site": "eastgate", "east": 55, "south": 3, "cost": 250,
+  { "id": "proj-eastgate-cabinet", "model": "site.street-cabinet", "name": "Eastgate street cabinet", "act": 1, "site": "eastgate", "east": 55, "south": 3, "route": [[5, 0.5], [10, -1], [14, -4]], "cost": 250,
     "requiresProjects": ["proj-church-poles"], "requires": [ { "kind": "subscribers", "value": 12 } ],
     "story": "Eastgate's lines all run back to one NezTel box that floods every winter. Stand your own cabinet at the end of the High Street and run pairs back to town.",
     "doneText": "A green cabinet at the end of Eastgate High Street, humming. The post office has already put a notice on it.",
     "steps": [
-      { "verb": "Dig the cabinet's base", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
-      { "verb": "Stand the cabinet", "clicks": 1, "minutes": 25, "needs": ["toolbox"] },
-      { "verb": "Run trunk pairs back towards town", "clicks": 3, "minutes": 15, "needs": ["cableDrum"] },
-      { "verb": "Wire the cabinet", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
-      { "verb": "Test every pair", "clicks": 1, "minutes": 10 }
+      { "kind": "fasten", "verb": "Dig the cabinet's base", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "carry", "verb": "Stand the cabinet", "clicks": 1, "minutes": 25, "needs": ["toolbox"] },
+      { "kind": "run", "verb": "Run trunk pairs back towards town", "clicks": 3, "minutes": 15, "needs": ["cableDrum"] },
+      { "kind": "connect", "verb": "Wire the cabinet", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "test", "verb": "Test every pair", "clicks": 1, "minutes": 10 }
     ] },
 
-  { "id": "proj-wrenfold-poles", "model": "site.pole-stack", "name": "Poles out to Wrenfold", "act": 1, "site": "wrenfold", "east": -46, "south": 2, "cost": 300,
+  { "id": "proj-wrenfold-poles", "model": "site.pole-stack", "name": "Poles out to Wrenfold", "act": 1, "site": "wrenfold", "east": -46, "south": 2, "route": [[-7, 1], [-14, 1.5], [-21, 2]], "cost": 300,
     "requiresProjects": ["proj-eastgate-cabinet"], "requires": [ { "kind": "subscribers", "value": 20 } ],
     "story": "Wrenfold, up the other road, is ten houses, a school and a shop that NezTel calls 'uneconomic' in writing. Nobody there has had a new line since 1971. Run your own poles in along the lane and they're yours to sign up, one door at a time.",
     "doneText": "Wrenfold has wire. Ten front doors to knock on, and the school has already written to ask.",
     "reward": { "panels": 1 },
     "steps": [
-      { "verb": "Plant poles along the Wrenfold lane", "clicks": 4, "minutes": 30, "needs": ["pole"] },
-      { "verb": "String the wire in from the road", "clicks": 3, "minutes": 15, "needs": ["cableDrum", "ladder"] },
-      { "stage": -1, "verb": "Wait for the council to pass the wayleave", "clicks": 1, "minutes": 10, "waitDays": 9, "waitText": "the parish council is arguing about the poles" },
-      { "stage": 2, "verb": "Fit the village's terminal box", "clicks": 2, "minutes": 20, "needs": ["toolbox"] }
+      { "kind": "carry", "verb": "Plant poles along the Wrenfold lane", "clicks": 4, "minutes": 30, "needs": ["pole"] },
+      { "kind": "run", "verb": "String the wire in from the road", "clicks": 3, "minutes": 15, "needs": ["cableDrum", "ladder"] },
+      { "kind": "wait", "stage": -1, "verb": "Wait for the council to pass the wayleave", "clicks": 1, "minutes": 10, "waitDays": 9, "waitText": "the parish council is arguing about the poles" },
+      { "kind": "fasten", "stage": 2, "verb": "Fit the village's terminal box", "clicks": 2, "minutes": 20, "needs": ["toolbox"] }
     ] },
 
-  { "id": "proj-wrenfold-room", "model": "site.street-cabinet", "name": "A Board terminal in Wrenfold's reading room", "act": 1, "site": "wrenfold", "east": 46, "south": 2, "cost": 180,
+  { "id": "proj-wrenfold-room", "model": "site.street-cabinet", "name": "A Board terminal in Wrenfold's reading room", "act": 1, "site": "wrenfold", "east": 46, "south": 2, "route": [[-7, 0.5], [-14, 0.5]], "cost": 180,
     "requiresProjects": ["proj-wrenfold-poles"], "requires": [ { "kind": "subscribers", "value": 34 } ],
     "story": "Half of Wrenfold has a line now, and the other half comes to the reading room to see what the fuss is about. Put a terminal on the Board in there, on the parish's account, and teach the Thursday club to use it.",
     "doneText": "The reading room's terminal is on the Board. The Thursday club has already started a file area about marrows.",
     "reward": { "monthlyRevenue": 20 },
     "steps": [
-      { "stage": 1, "verb": "Carry the terminal in and set it up", "clicks": 1, "minutes": 25, "needs": ["toolbox"] },
-      { "stage": 2, "verb": "Run a line from the terminal box", "clicks": 2, "minutes": 15, "needs": ["cableDrum", "ladder"] },
-      { "stage": 3, "verb": "Fit the socket and the acoustic coupler", "clicks": 2, "minutes": 15, "needs": ["toolbox"] },
-      { "stage": 4, "verb": "Show the Thursday club how to log in", "clicks": 2, "minutes": 30 }
+      { "kind": "carry", "stage": 1, "verb": "Carry the terminal in and set it up", "clicks": 1, "minutes": 25, "needs": ["toolbox"] },
+      { "kind": "run", "stage": 2, "verb": "Run a line from the terminal box", "clicks": 2, "minutes": 15, "needs": ["cableDrum", "ladder"] },
+      { "kind": "fasten", "stage": 3, "verb": "Fit the socket and the acoustic coupler", "clicks": 2, "minutes": 15, "needs": ["toolbox"] },
+      { "kind": "handOver", "stage": 4, "verb": "Show the Thursday club how to log in", "clicks": 2, "minutes": 30 }
     ] },
 
-  { "id": "proj-kettle-poles", "model": "site.pole-stack", "name": "Poles over to Kettle Cross", "act": 1, "site": "kettle-cross", "east": -46, "south": 2, "cost": 450,
+  { "id": "proj-kettle-poles", "model": "site.pole-stack", "name": "Poles over to Kettle Cross", "act": 1, "site": "kettle-cross", "east": -46, "south": 2, "route": [[-7, 1], [-14, 1.5], [-21, 2], [-28, 2.5]], "cost": 450,
     "requiresProjects": ["proj-wrenfold-room"],
     "story": "Kettle Cross sits at a crossroads nobody uses since the bypass, with a garage, a pub, a surgery and a waiting list NezTel keeps in a drawer. It is a long run of poles from town, but at the end of it are ten more doors.",
     "doneText": "Kettle Cross is on your wire. The Drover's Arms has put your number on a beer mat.",
     "reward": { "panels": 1 },
     "steps": [
-      { "verb": "Plant poles along the old crossroads road", "clicks": 5, "minutes": 30, "needs": ["pole"] },
-      { "verb": "String the wire in from the road", "clicks": 4, "minutes": 15, "needs": ["cableDrum", "ladder"] },
-      { "stage": -1, "verb": "Wait for NezTel to move its old drop wire", "clicks": 1, "minutes": 10, "waitDays": 8, "waitText": "NezTel's linesman is 'scheduled'" },
-      { "stage": 2, "verb": "Fit the village's terminal box", "clicks": 2, "minutes": 20, "needs": ["toolbox"] }
+      { "kind": "carry", "verb": "Plant poles along the old crossroads road", "clicks": 5, "minutes": 30, "needs": ["pole"] },
+      { "kind": "run", "verb": "String the wire in from the road", "clicks": 4, "minutes": 15, "needs": ["cableDrum", "ladder"] },
+      { "kind": "wait", "stage": -1, "verb": "Wait for NezTel to move its old drop wire", "clicks": 1, "minutes": 10, "waitDays": 8, "waitText": "NezTel's linesman is 'scheduled'" },
+      { "kind": "fasten", "stage": 2, "verb": "Fit the village's terminal box", "clicks": 2, "minutes": 20, "needs": ["toolbox"] }
     ] },
 
-  { "id": "proj-kettle-surgery", "model": "site.street-cabinet", "name": "A private line for the Kettle Cross surgery", "act": 1, "site": "kettle-cross", "east": 46, "south": 2, "cost": 250,
+  { "id": "proj-kettle-surgery", "model": "site.street-cabinet", "name": "A private line for the Kettle Cross surgery", "act": 1, "site": "kettle-cross", "east": 46, "south": 2, "route": [[-7, 0.5], [-14, 0.5]], "cost": 250,
     "requiresProjects": ["proj-kettle-poles"], "requires": [ { "kind": "subscribers", "value": 42 } ],
     "story": "The surgery wants its records sent to the hospital at night, by modem, on a line nobody else can pick up. Dr. Achterberg has drawn you a diagram. It is wrong, but she means well.",
     "doneText": "The surgery's night line works. The hospital rang to ask who you were.",
     "reward": { "monthlyRevenue": 30 },
     "steps": [
-      { "stage": 2, "verb": "Run a separate pair from the terminal box", "clicks": 2, "minutes": 20, "needs": ["cableDrum", "ladder"] },
-      { "stage": 3, "verb": "Fit the surgery's modem and lock", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
-      { "stage": 4, "verb": "Send a night's records as a test", "clicks": 1, "minutes": 30 }
+      { "kind": "run", "stage": 2, "verb": "Run a separate pair from the terminal box", "clicks": 2, "minutes": 20, "needs": ["cableDrum", "ladder"] },
+      { "kind": "connect", "stage": 3, "verb": "Fit the surgery's modem and lock", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "test", "stage": 4, "verb": "Send a night's records as a test", "clicks": 1, "minutes": 30 }
     ] },
 
-  { "id": "proj-eastgate-trunk", "model": "site.street-cabinet", "name": "A second trunk cable to Eastgate", "act": 1, "site": "eastgate", "east": -62, "south": 2, "cost": 150,
+  { "id": "proj-eastgate-trunk", "model": "site.street-cabinet", "name": "A second trunk cable to Eastgate", "act": 1, "site": "eastgate", "east": -62, "south": 2, "route": [[7, 0.5], [14, 0.5], [21, 0.5], [28, 0.5]], "cost": 150,
     "requiresProjects": ["proj-kettle-surgery"], "requires": [ { "kind": "subscribers", "value": 46 } ],
     "story": "The pairs you ran back from the Eastgate cabinet are all taken, and Kettle Cross and Wrenfold both ride through it. A second trunk cable down the road, in NezTel's old duct if they'll let you, or on your own poles if they won't.",
     "doneText": "The second trunk is in. NezTel let you use the duct in the end, and then invoiced you for the privilege of being let.",
     "steps": [
-      { "stage": 2, "verb": "Rod the old duct along the road", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
-      { "stage": -1, "verb": "Wait for NezTel to answer about the duct", "clicks": 1, "minutes": 10, "waitDays": 12, "waitText": "NezTel's wayleave office is 'considering' your letter" },
-      { "verb": "Pull the cable through", "clicks": 4, "minutes": 15, "needs": ["cableDrum"] },
-      { "verb": "Joint it into the cabinet", "clicks": 2, "minutes": 25, "needs": ["toolbox"] },
-      { "verb": "Test every new pair", "clicks": 1, "minutes": 15 }
+      { "kind": "run", "stage": 2, "verb": "Rod the old duct along the road", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "wait", "stage": -1, "verb": "Wait for NezTel to answer about the duct", "clicks": 1, "minutes": 10, "waitDays": 12, "waitText": "NezTel's wayleave office is 'considering' your letter" },
+      { "kind": "run", "verb": "Pull the cable through", "clicks": 4, "minutes": 15, "needs": ["cableDrum"] },
+      { "kind": "connect", "verb": "Joint it into the cabinet", "clicks": 2, "minutes": 25, "needs": ["toolbox"] },
+      { "kind": "test", "verb": "Test every new pair", "clicks": 1, "minutes": 15 }
     ] },
 
   { "id": "proj-highmoor-poles", "model": "site.pole-stack", "name": "Poles up to Highmoor", "act": 2, "site": "highmoor", "east": -58, "south": 2, "cost": 600,
@@ -88,7 +88,7 @@
     "steps": [
       { "verb": "Plant poles up the hill road", "clicks": 6, "minutes": 30, "needs": ["pole"] },
       { "verb": "String the wire up the hill", "clicks": 5, "minutes": 15, "needs": ["cableDrum", "ladder"] },
-      { "stage": -1, "verb": "Wait for a day calm enough to tension the span", "clicks": 1, "minutes": 10, "waitDays": 6, "waitText": "it's blowing a gale on Highmoor" },
+      { "kind": "wait", "stage": -1, "verb": "Wait for a day calm enough to tension the span", "clicks": 1, "minutes": 10, "waitDays": 6, "waitText": "it's blowing a gale on Highmoor" },
       { "stage": 2, "verb": "Fit the village's terminal box", "clicks": 2, "minutes": 20, "needs": ["toolbox"] }
     ] },
 
@@ -122,7 +122,7 @@
     "reward": { "perSubscriber": 5, "monthlyCost": 120 },
     "steps": [
       { "verb": "Fill in NezTel's leased-line form at their box", "clicks": 1, "minutes": 20 },
-      { "verb": "Test the line at handover", "clicks": 1, "minutes": 15, "waitDays": 10, "waitText": "NezTel's engineer is booked" }
+      { "kind": "wait", "verb": "Test the line at handover", "clicks": 1, "minutes": 15, "waitDays": 10, "waitText": "NezTel's engineer is booked" }
     ] },
 
   { "id": "proj-microwave", "model": "site.microwave-tower", "name": "Microwave hop over the ridge", "act": 2, "site": "farm-hollow", "east": 22, "south": 26, "cost": 600,
@@ -168,7 +168,7 @@
     "reward": { "monthlyCost": 250 },
     "steps": [
       { "verb": "Pour the station's floor", "clicks": 2, "minutes": 25, "needs": ["toolbox"] },
-      { "verb": "Wait for the concrete (and the council)", "clicks": 1, "minutes": 10, "waitDays": 5, "waitText": "the concrete is setting and the council is meeting" },
+      { "kind": "wait", "verb": "Wait for the concrete (and the council)", "clicks": 1, "minutes": 10, "waitDays": 5, "waitText": "the concrete is setting and the council is meeting" },
       { "verb": "Fit out the power and the racks", "clicks": 2, "minutes": 25, "needs": ["cableDrum", "toolbox"] }
     ] },
 
@@ -179,7 +179,7 @@
     "reward": { "region": 260, "regionName": "the Farland coast", "regionFee": 18, "regionCost": 14, "monthlyCost": 400 },
     "steps": [
       { "verb": "Haul the shore end up the beach", "clicks": 2, "minutes": 20, "needs": ["cableDrum"] },
-      { "verb": "Wait for the ship to lay the cable", "clicks": 1, "minutes": 10, "waitDays": 7, "waitText": "the cable ship is at sea" },
+      { "kind": "wait", "verb": "Wait for the ship to lay the cable", "clicks": 1, "minutes": 10, "waitDays": 7, "waitText": "the cable ship is at sea" },
       { "verb": "Splice the last fibre on the beach", "clicks": 3, "minutes": 15, "needs": ["toolbox"] },
       { "verb": "Light it up end to end", "clicks": 1, "minutes": 10 }
     ] },
@@ -203,7 +203,7 @@
     "steps": [
       { "verb": "Trench the ring's first leg", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
       { "verb": "Blow the fibre through the ducts", "clicks": 3, "minutes": 15, "needs": ["cableDrum"] },
-      { "verb": "Wait for the crews to finish the far side", "clicks": 1, "minutes": 10, "waitDays": 10, "waitText": "the crews are trenching round the bay" },
+      { "kind": "wait", "verb": "Wait for the crews to finish the far side", "clicks": 1, "minutes": 10, "waitDays": 10, "waitText": "the crews are trenching round the bay" },
       { "verb": "Splice the ring closed", "clicks": 2, "minutes": 15, "needs": ["toolbox"] }
     ] },
 
@@ -214,7 +214,7 @@
     "reward": { "region": 1000, "regionName": "Farland city", "regionFee": 22, "regionCost": 18, "monthlyCost": 1200 },
     "steps": [
       { "verb": "Ship the racks over", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
-      { "verb": "Wait for the building to be fitted", "clicks": 1, "minutes": 10, "waitDays": 12, "waitText": "the Farland crew is fitting out the building" },
+      { "kind": "wait", "verb": "Wait for the building to be fitted", "clicks": 1, "minutes": 10, "waitDays": 12, "waitText": "the Farland crew is fitting out the building" },
       { "verb": "Commission the exchange", "clicks": 3, "minutes": 15, "needs": ["cableDrum", "toolbox"] }
     ] },
 
@@ -227,7 +227,7 @@
       { "verb": "Buy the land at the council office", "clicks": 1, "minutes": 20 },
       { "verb": "Peg out the slab and lay the shuttering", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
       { "verb": "Pour the concrete", "clicks": 2, "minutes": 25 },
-      { "verb": "Put the portacabin on the slab", "clicks": 1, "minutes": 20, "needs": ["toolbox"], "waitDays": 5, "waitText": "the slab is curing" }
+      { "kind": "wait", "verb": "Put the portacabin on the slab", "clicks": 1, "minutes": 20, "needs": ["toolbox"], "waitDays": 5, "waitText": "the slab is curing" }
     ] },
 
   { "id": "proj-dc-shell", "name": "Raise the hall", "act": 5, "site": "halden", "east": -4, "south": -14, "cost": 2500, "parts": "lorry",
@@ -238,7 +238,7 @@
     "steps": [
       { "verb": "Bolt up the steel frame", "clicks": 4, "minutes": 25, "needs": ["ladder", "toolbox"] },
       { "verb": "Clad the walls and the roof", "clicks": 3, "minutes": 20, "needs": ["ladder", "toolbox"] },
-      { "verb": "Hang the roller door", "clicks": 1, "minutes": 25, "needs": ["toolbox"], "waitDays": 7, "waitText": "the roller door is on a lorry somewhere" },
+      { "kind": "wait", "verb": "Hang the roller door", "clicks": 1, "minutes": 25, "needs": ["toolbox"], "waitDays": 7, "waitText": "the roller door is on a lorry somewhere" },
       { "verb": "Mark out the rooms on the floor in chalk", "clicks": 2, "minutes": 15 }
     ] },
 
@@ -250,7 +250,7 @@
     "steps": [
       { "verb": "Run the grid feed in from the substation", "clicks": 3, "minutes": 20, "needs": ["cableDrum"] },
       { "verb": "Carry in the battery string", "clicks": 6, "minutes": 10, "needs": ["toolbox"] },
-      { "verb": "Bolt down and wire the generator", "clicks": 2, "minutes": 25, "needs": ["cableDrum", "toolbox"], "waitDays": 6, "waitText": "the generator is being delivered on a very slow lorry" },
+      { "kind": "wait", "verb": "Bolt down and wire the generator", "clicks": 2, "minutes": 25, "needs": ["cableDrum", "toolbox"], "waitDays": 6, "waitText": "the generator is being delivered on a very slow lorry" },
       { "verb": "Pull the mains on purpose", "clicks": 1, "minutes": 15 }
     ] },
 
@@ -296,7 +296,7 @@
     "steps": [
       { "verb": "Rack the valley end beside the modem bank", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
       { "verb": "Dig the first stretch of trench out of Main Street", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
-      { "verb": "Blow the fibre through to Halden", "clicks": 2, "minutes": 15, "needs": ["cableDrum"], "waitDays": 6, "waitText": "the trench crew is digging out to Halden Flats" },
+      { "kind": "wait", "verb": "Blow the fibre through to Halden", "clicks": 2, "minutes": 15, "needs": ["cableDrum"], "waitDays": 6, "waitText": "the trench crew is digging out to Halden Flats" },
       { "verb": "Patch both ends and test end to end", "clicks": 1, "minutes": 20 }
     ] },
 
@@ -308,7 +308,7 @@
     "steps": [
       { "verb": "Rack the Eastgate end in the cabinet", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
       { "verb": "Trench from the cabinet towards Halden", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
-      { "verb": "Pull the second string back to the valley", "clicks": 2, "minutes": 15, "needs": ["cableDrum"], "waitDays": 6, "waitText": "the crew is trenching the ring round to the valley" },
+      { "kind": "wait", "verb": "Pull the second string back to the valley", "clicks": 2, "minutes": 15, "needs": ["cableDrum"], "waitDays": 6, "waitText": "the crew is trenching the ring round to the valley" },
       { "verb": "Patch both strings and test each way round", "clicks": 2, "minutes": 15 }
     ] },
 
@@ -319,7 +319,7 @@
     "reward": { "monthlyRevenue": 600, "cancels": "proj-cold-store" },
     "steps": [
       { "verb": "Label a slot in the hall for every server", "clicks": 2, "minutes": 15, "needs": ["toolbox"] },
-      { "verb": "Carry the servers into the hall", "clicks": 4, "minutes": 10, "waitDays": 2, "waitText": "waiting for a quiet night (Sol's page can only go dark between one and five)" },
+      { "kind": "wait", "verb": "Carry the servers into the hall", "clicks": 4, "minutes": 10, "waitDays": 2, "waitText": "waiting for a quiet night (Sol's page can only go dark between one and five)" },
       { "verb": "Fasten and connect each one", "clicks": 4, "minutes": 10, "needs": ["toolbox", "cableDrum"] },
       { "verb": "Check every customer's light before Sol opens", "clicks": 1, "minutes": 15 }
     ] },
@@ -332,7 +332,7 @@
     "steps": [
       { "verb": "Bolt a second dish on the hut's mast", "clicks": 2, "minutes": 20, "needs": ["ladder", "toolbox"] },
       { "verb": "Aim it at Halden until the signal peaks", "clicks": 3, "minutes": 10 },
-      { "verb": "Splice the fibre back to the valley", "clicks": 2, "minutes": 20, "needs": ["toolbox"], "waitDays": 8, "waitText": "the fibre crew is going round the long way" },
+      { "kind": "wait", "verb": "Splice the fibre back to the valley", "clicks": 2, "minutes": 20, "needs": ["toolbox"], "waitDays": 8, "waitText": "the fibre crew is going round the long way" },
       { "verb": "Patch both ends and test each way round", "clicks": 1, "minutes": 15 }
     ] },
 
@@ -343,9 +343,9 @@
     "reward": { "monthlyCost": 600 },
     "steps": [
       { "verb": "Trench from the landing station up to Halden", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
-      { "verb": "Blow the fibre through to the Meet-Me Room", "clicks": 2, "minutes": 15, "needs": ["cableDrum"], "waitDays": 8, "waitText": "the crew is trenching up from the shore" },
+      { "kind": "wait", "verb": "Blow the fibre through to the Meet-Me Room", "clicks": 2, "minutes": 15, "needs": ["cableDrum"], "waitDays": 8, "waitText": "the crew is trenching up from the shore" },
       { "verb": "Post the lease for a second path to Nadir", "clicks": 1, "minutes": 15 },
-      { "verb": "Splice in the leased path and test both", "clicks": 2, "minutes": 20, "needs": ["toolbox"], "waitDays": 10, "waitText": "NezTel's legal department is reading the lease, slowly" }
+      { "kind": "wait", "verb": "Splice in the leased path and test both", "clicks": 2, "minutes": 20, "needs": ["toolbox"], "waitDays": 10, "waitText": "NezTel's legal department is reading the lease, slowly" }
     ] },
 
   { "id": "proj-dc-lit", "name": "Light the board", "act": 5, "site": "halden", "east": 7, "south": -4.5, "cost": 1500, "parts": "none",
@@ -390,7 +390,7 @@
     "steps": [
       { "stage": -1, "verb": "Agree the sites (church, tank, chimney)", "clicks": 2, "minutes": 15 },
       { "verb": "Fit the first of the coast masts", "clicks": 3, "minutes": 20, "needs": ["ladder", "toolbox"] },
-      { "verb": "Wait for the crews to fit the rest", "clicks": 1, "minutes": 10, "waitDays": 14, "waitText": "the mast crews are working down the coast" },
+      { "kind": "wait", "verb": "Wait for the crews to fit the rest", "clicks": 1, "minutes": 10, "waitDays": 14, "waitText": "the mast crews are working down the coast" },
       { "verb": "Hand calls between the masts on a drive down the coast", "clicks": 2, "minutes": 15 }
     ] },
 
@@ -402,7 +402,7 @@
     "steps": [
       { "stage": -1, "verb": "Plan the backhaul routes", "clicks": 1, "minutes": 20 },
       { "verb": "Blow fibre to the nearest masts", "clicks": 3, "minutes": 15, "needs": ["cableDrum"] },
-      { "verb": "Wait for the crews to reach the rest", "clicks": 1, "minutes": 10, "waitDays": 10, "waitText": "the crews are blowing fibre down the coast" },
+      { "kind": "wait", "verb": "Wait for the crews to reach the rest", "clicks": 1, "minutes": 10, "waitDays": 10, "waitText": "the crews are blowing fibre down the coast" },
       { "verb": "Swap the copper out at the last mast", "clicks": 2, "minutes": 15, "needs": ["toolbox"] }
     ] }
 ]

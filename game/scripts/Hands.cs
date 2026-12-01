@@ -50,6 +50,7 @@ public partial class GameRoot
         if (Reading is { } other && other != paper) PutDownPaper(other);
         if (_cargo.Held is not null) _cargo.Drop();
         _switch.EmptyHand();   // the probe or a jumper goes back on the shelf
+        _verbHand.LetGo();     // a project's cable end, part or pair (HO2)
         paper.PickUp(_player.Camera);
     }
 

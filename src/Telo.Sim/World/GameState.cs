@@ -70,6 +70,12 @@ public sealed class ProjectProgress
     public int Click { get; set; }
     /// <summary>The day the current step can start (after a wait), or 0.</summary>
     public int WaitUntil { get; set; }
+    /// <summary>A connect step whose pair went on the wrong terminal in a hurry (v23, HO2). Nobody knows until a test finds it.</summary>
+    public int? Crossed { get; set; }
+    /// <summary>Which pair was crossed (its tag, for the words).</summary>
+    public int CrossedPair { get; set; }
+    /// <summary>The test step to go back to once the crossed pair is put right: you are on a revisit. Null otherwise.</summary>
+    public int? Back { get; set; }
 }
 
 /// <summary>A project's parts, bought at the Yard (v20, see Build/YardRules) and not yet unloaded at the site.</summary>
@@ -214,7 +220,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 22;
+    public const int CurrentVersion = 23;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
