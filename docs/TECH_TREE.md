@@ -13,6 +13,7 @@ Written 2026-11-15 against an older `master`; `feature/gameplay-rapid` has since
 - **Already built:** walk-in houses and the hands-on install (≈ `lines.drop`), van kit and carrying (≈ `field.van`), the switchboard (`Net/SwitchRules`, ≈ `lines.frame`; its verb is `switchboard`, not `frame`), the Board and line cards (≈ `room.bbs`), Jory Pike and job tickets handed over in person (≈ `people.hire` + the hand-off rung), pay day and the wall calendar, faults and repairs, the pole line to Hollow Farm.
 - **Actors and actions (`NEZ_AND_THE_SPINE.md`):** a tree **task is an action**; a **stage says which actor performs it** (player, staff, a machine, or Nez) and at what speed and accuracy. "You're always the fastest" becomes: the player's speed is the best of any actor for that action. Build the spine's steps 1–2 first, then TT1.
 - **Phone, not notebook:** where this doc says the tree shows in PIP's Almanac or the notebook, read "on the phone" if the spine's phone decision holds.
+- **Jobs designed from their end (D67, `JOB_CHAINS.md`):** every task belongs to a job chain written from 2035 back to 1983, in the trade's words (D68, `GLOSSARY.md`). Before adding a task here, add its step to its chain; TT1 gives tasks a `chain` and `step` id.
 - Where this doc and the spine disagree, the spine wins until an idea session decides otherwise.
 
 ## 1. The rule

@@ -170,11 +170,15 @@ public partial class GameRoot
         if (OS.GetCmdlineUserArgs().Contains("--shots=look")) { await LookShots(Shot); GetTree().Quit(); return; }
         // --shots=hands (IW1): paper in your hands in the street and the room, the Board's terminal from standing (HandShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=hands")) { await HandShots(path, cam); GetTree().Quit(); return; }
+        // --shots=verbs (HO2): each verb mid-way, the thing in your hands (VerbShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=verbs")) { await VerbShots(path, cam); GetTree().Quit(); return; }
         // --shots=day (TIME2): the wall clock and the sky racing at home, and PIP's warning as you walk off a job (DayShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=day")) { await DayShots(path, cam); GetTree().Quit(); return; }
         // --shots=walkmap (AP1): where a body can walk, seen from above (WalkMapShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=walkmap")) { await WalkMapShots(path, cam); GetTree().Quit(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--shots=roads")) { await RoadShots(Shot); GetTree().Quit(); return; }
+        // --shots=surfaces (LOOK2): things up close, and every model material with no surface (SurfaceShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=surfaces")) { await SurfaceShots(Shot); GetTree().Quit(); return; }
         var hq = _town.Centre; var up = hq.Normalized();
         await Shot("-town", TownBuilder.Place(_planet, 22, 40, 0, 7).Origin, hq + up * 2);
         await Shot("-shop", TownBuilder.Place(_planet, 70, 20, 0, 2.2f).Origin, TownBuilder.Place(_planet, 76, 1, 0, 2).Origin);

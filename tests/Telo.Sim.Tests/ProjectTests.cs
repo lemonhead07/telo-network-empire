@@ -87,6 +87,53 @@ public class ProjectTests
         Assert.NotNull(ProjectRules.Locked(s, c, c.Project("proj-cold-store")!));   // the datacentre is the boom's (Act 3)
     }
     [Fact]
+    public void A_crossed_pair_is_found_by_the_test_and_costs_a_revisit_never_progress()
+    {
+        // HO2: the Eastgate cabinet is dug, stood and trunked; "Wire the cabinet" (connect, two ends) is next, then "Test every pair"
+        var sim = Simulation.NewGame(TestContent.Db, 11);
+        var s = sim.State; var c = sim.Content;
+        s.ActIndex = 1;
+        var cab = c.Project("proj-eastgate-cabinet")!;
+        int wire = cab.Steps.FindIndex(x => x.Kind == StepKind.Connect), test = cab.Steps.FindIndex(x => x.Kind == StepKind.Test);
+        Assert.True(wire >= 0 && test > wire);
+        s.Projects[cab.Id] = new ProjectProgress { Step = wire };
+
+        // a hurry takes half the time; the first end goes on the wrong terminal, and nothing says so
+        Assert.True(ProjectRules.CanHurry(s, cab));
+        Assert.Equal((cab.Steps[wire].Minutes + 1) / 2, ProjectRules.Minutes(s, cab, hurry: true));
+        Assert.True(ProjectRules.Do(s, c, cab, Tools.All, crosses: true));
+        Assert.True(ProjectRules.Do(s, c, cab, Tools.All));
+        Assert.Equal(test, ProjectRules.ProgressOf(s, cab.Id).Step);
+        int events = s.Log.Count;
+
+        // the test finds it: back to that one end (the rest of the wiring stands), with a word why
+        Assert.True(ProjectRules.Do(s, c, cab, Tools.All));
+        var prog = ProjectRules.ProgressOf(s, cab.Id);
+        Assert.Equal(wire, prog.Step);
+        Assert.Equal(cab.Steps[wire].Clicks - 1, prog.Click);
+        Assert.True(ProjectRules.Revisiting(s, cab));
+        Assert.False(ProjectRules.CanHurry(s, cab));   // put right carefully
+        Assert.Equal(events + 1, s.Log.Count);
+        Assert.Contains("crossed", s.Log[^1].Text);
+        Assert.Contains("pair 1", ProjectRules.NextVerb(s, cab));
+
+        // one end put right, then the test again, and it's built: what was done stayed done
+        Assert.True(ProjectRules.Do(s, c, cab, Tools.All));
+        Assert.Equal(test, ProjectRules.ProgressOf(s, cab.Id).Step);
+        Assert.True(ProjectRules.Do(s, c, cab, Tools.All));
+        Assert.True(ProjectRules.Done(s, cab.Id));
+
+        // careful work draws nothing from the seed (the script player's runs don't move); a hurry does, the same on every run
+        var a = Simulation.NewGame(TestContent.Db, 5); var b = Simulation.NewGame(TestContent.Db, 5);
+        foreach (var sm in new[] { a, b }) { sm.State.ActIndex = 1; sm.State.Projects[cab.Id] = new ProjectProgress { Step = wire }; }
+        ulong before = a.State.RngState;
+        a.ProjectStep(cab, Tools.All);
+        Assert.Equal(before, a.State.RngState);
+        b.ProjectStep(cab, Tools.All, hurry: true);
+        Assert.NotEqual(before, b.State.RngState);
+    }
+
+    [Fact]
     public void The_core_ends_when_the_board_is_lit_masts_wait_for_it_and_old_mobile_saves_move_up_an_act()
     {
         var sim = Simulation.NewGame(TestContent.Db, 11);

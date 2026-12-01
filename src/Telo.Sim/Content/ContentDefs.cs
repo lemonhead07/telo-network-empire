@@ -225,10 +225,40 @@ public sealed record LotDef
     public bool Business { get; init; }
 }
 
+/// <summary>
+/// What kind of work a project step is, and so how it plays in the world (HO2, docs/POLISH.md §2). The sim keeps every step's
+/// minutes and outcome whatever its kind; only <see cref="Connect"/> and <see cref="Test"/> change a rule: a connection made in a
+/// hurry can go on the wrong terminal, and the project's next test finds it and sends you back (a revisit, never lost progress).
+/// </summary>
+public enum StepKind
+{
+    /// <summary>Work points on the part (HO1): bolts, clamps, screws, spadefuls. The default.</summary>
+    Fasten,
+    /// <summary>Walk the cable (or rods, or a spade) along a route, clipping it at each point.</summary>
+    Run,
+    /// <summary>Each end to its terminal by its tag; in a hurry one can go on the wrong one.</summary>
+    Connect,
+    /// <summary>Clip the test set on and read it; a crossed pair sends you back to it.</summary>
+    Test,
+    /// <summary>Pick the part up where it was left and set it down in its outline.</summary>
+    Carry,
+    /// <summary>Ladder against it, and the points at the top come within reach (HO3: the dish).</summary>
+    Climb,
+    /// <summary>Walk the form or the thing to a person and give it to them.</summary>
+    HandOver,
+    /// <summary>Nothing to hold: a date on the signboard, a word on the phone when it's over.</summary>
+    Wait,
+    /// <summary>Work points that take something away.</summary>
+    Remove,
+}
+
 /// <summary>One step of a project: an action held for a while, a few times over, with the kit it needs here.</summary>
 public sealed record ProjectStepDef
 {
+    /// <summary>The step in words ("String the wire up Church Lane"). Its kind of work is <see cref="Kind"/>.</summary>
     public required string Verb { get; init; }
+    /// <summary>How it plays in the world (HO2); untagged steps are worked at points (fasten).</summary>
+    public StepKind Kind { get; init; } = StepKind.Fasten;
     public int Clicks { get; init; } = 1;
     public int Minutes { get; init; } = 15;
     public List<string> Needs { get; init; } = new();
@@ -280,6 +310,11 @@ public sealed record ProjectDef
     public string? Model { get; init; }
     public double East { get; init; }
     public double South { get; init; }
+    /// <summary>
+    /// Looks only (HO2): where a pole line's poles stand and a cable runs, as [east, south] metres from the project, nearest
+    /// first. No rule reads it. A step that needs more points carries on straight past the last.
+    /// </summary>
+    public List<List<double>> Route { get; init; } = new();
     /// <summary>What its parts cost at the Yard (or, for a project with no parts, what it costs to start).</summary>
     public long Cost { get; init; }
     /// <summary>How the parts get there (EA2b): on your van (the default), on the Yard's lorry, or none to buy.</summary>

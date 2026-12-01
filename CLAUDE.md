@@ -102,7 +102,7 @@ Every built system and how it works (the town and the first hour, the Board and 
 Decision D15 (changed 2026-11-12). Two stages:
 
 - **Prototype in code.** Every new thing ships first as a labelled box built with the `LowPoly` builder (boxes, cylinders/cones, gems, gable roofs; flat-shaded, vertex-coloured, one shared material, sRGB colours). Gameplay never waits for art.
-- **Then a real model.** Models and textures are made in **Blender from Python scripts** (`blender -b --python tools/<name>.py`), exported as `.glb` into `game/assets/`, and imported by Godot (`godot --headless --path game --import`). Scripts are committed so any model can be regenerated. Small textures (128–512 px) are allowed. What to make and in what order: `docs/ASSET_LIST.md`.
+- **Then a real model.** Models and textures are made in **Blender from Python scripts** (`blender -b --python tools/<name>.py`), exported as `.glb` into `game/assets/`, and imported by Godot (`godot --headless --path game --import`). Scripts are committed so any model can be regenerated. Small textures (128–512 px) are allowed. **Surfaces** (LOOK2): what each model material is made of (brick, roof tile, asphalt …) is `game/content/surfaces.json`, keyed by its palette colour's name; a new colour needs a line there (the kit warns). Textures: `tools/textures/make.py`. What to make and in what order: `docs/ASSET_LIST.md`.
 - Style: low-poly, early-1980s small town, a few colours per object, small readable details (nameplate, dial, sticker).
 - **Sound is synthesised in code** (EA7): no sound files. How sounds are made, played and checked without ears, and how models line up with code (`tools/models/town.py` in Godot coordinates; collision stays code-built): `docs/SYSTEMS.md` → "Assets and sound".
 

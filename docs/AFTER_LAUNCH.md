@@ -64,6 +64,17 @@ SD4–SD10 (today's list and walk-ins; the counter at a biscuit tin; 1 Main Stre
 
 15. **[Dev] TT2 Tree rules.** *Goal:* nodes unlock from recalls, conditions and required nodes; grants apply; automated stages wear without upkeep. *Where:* `Tree/TreeRules.cs`, `Work/TaskRules.cs`. *Done when:* two tests (unlock gating; wear drops a stage). *Not in scope:* UI.
 
+### From strange jobs and the job chains (idea session 2026-12-01, D67–D70; `STRANGE_JOBS.md`, `JOB_CHAINS.md`, `THE_WALL.md`)
+
+*The kinds of play strange jobs show off once become systems here, in whichever order players liked them.*
+
+- [ ] **FX1 Faults in the street.** Faults on shared cable, not only at a house: a wet joint in a pit takes out the whole street below it (`NetPlan`). Test from the frame says what it is (dis, short, cross, earth, wet, noisy) and how far away (loop resistance per metre); sectionalise at the pillar and the terminal; fix; prove it. The Fix chain (`JOB_CHAINS.md` §3.2). Needs MAP1.
+- [ ] **BH1 The busy hour.** A tally sheet by the board at seven, a call counter later; count the traffic, pick a grade of service, buy the lines it says. The Carry chain (§3.4).
+- [ ] **RC1 Records that drift.** Delegated work at 85% sometimes writes down the wrong pair; the line plan grows pencil crosses; a records audit walk on quiet afternoons (handed to staff later). The Keep-track chain (§3.5). Needs MAP1.
+- [ ] **QU3 More strange jobs.** `STRANGE_JOBS.md` §5, two per update, plus whatever QU2 didn't reach.
+- [ ] **WALL2 The wall grows up.** The memory wall and the line plan as green-text pages on the Board's terminal (Act 2), a copy of the memory wall in Halden's Planning Room (Act 5), and the pin board (DC4) reading `NetPlan`.
+- [ ] **TT1 gets chains:** each tree task carries a `chain` and `step` id, an era's version of a job is computed from its chain, and `ContentDb.Validate()` checks that every automated step had a manual stage before it (D67).
+
 ### Tech tree track (after Up next; one branch per session or two)
 
 - [ ] TT3 Tree in the world: tech nodes in PIP's Almanac (on the phone, per the spine), people/money nodes in the notebook; backlog props (job-sheet pile, blinking machine).

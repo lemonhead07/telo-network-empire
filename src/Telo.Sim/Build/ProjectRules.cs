@@ -82,15 +82,46 @@ public static class ProjectRules
         if (!Started(s, p.Id)) return YardRules.NotOnSite(s, c, p, onSite);
         var prog = ProgressOf(s, p.Id);
         if (prog.WaitUntil > s.Day) return $"{(st.WaitText.Length > 0 ? st.WaitText : "waiting")} until {new GameDate(prog.WaitUntil)}";
-        var missing = Needs(st) & ~onSite;
+        var missing = NeedsOf(st) & ~onSite;
         return missing == Tools.None ? null : $"bring the {Act.Actions.Names(missing)} from the van";
+    }
+
+    /// <summary>How often a connection made in a hurry goes on the wrong terminal (HO2), in thousandths.</summary>
+    public const int CrossPermille = 400;
+
+    /// <summary>The step under way can be done in a hurry: a connect step, and not while putting a crossed pair right (that's done carefully).</summary>
+    public static bool CanHurry(GameState s, ProjectDef p) =>
+        Started(s, p.Id) && Step(s, p) is { Kind: StepKind.Connect } && ProgressOf(s, p.Id).Back is null;
+
+    /// <summary>
+    /// The game minutes the next action takes: unloading to start, else the step's own; a hurried connection takes half
+    /// (and may go on the wrong terminal). The caller passes them (the game's <c>Worked</c>, the bot's pace).
+    /// </summary>
+    public static int Minutes(GameState s, ProjectDef p, bool hurry = false)
+    {
+        if (!Started(s, p.Id)) return YardRules.UnloadMinutes;
+        if (Step(s, p) is not { } st) return 0;
+        return hurry && CanHurry(s, p) ? Math.Max(1, (st.Minutes + 1) / 2) : st.Minutes;
+    }
+
+    /// <summary>Putting a crossed pair right: back at the connect step after a test found it, before the test again.</summary>
+    public static bool Revisiting(GameState s, ProjectDef p) => Started(s, p.Id) && ProgressOf(s, p.Id).Back is not null;
+
+    /// <summary>The tag of the end the next connect click puts on (pair 1, 2 …), or the crossed one being put right.</summary>
+    public static int PairTag(GameState s, ProjectDef p)
+    {
+        var prog = ProgressOf(s, p.Id);
+        return prog.Back is not null ? prog.CrossedPair : prog.Click + 1;
     }
 
     /// <summary>
     /// One action on the project. The first unloads its parts at the site (or, for paperwork, pays to start) and starts it;
     /// after that each one does one click of the current step, moves on, and finishes it.
+    /// HO2: <paramref name="crosses"/> (a hurried connection that went wrong, decided by <c>Simulation.ProjectStep</c>'s dice)
+    /// puts this end on the wrong terminal. Nobody knows: the step goes on as if it were right, until the project's next test
+    /// step finds it and sends you back to that one end, then to the test again. Time lost, never progress.
     /// </summary>
-    public static bool Do(GameState s, ContentDb c, ProjectDef p, Tools onSite)
+    public static bool Do(GameState s, ContentDb c, ProjectDef p, Tools onSite, bool crosses = false)
     {
         if (Blocked(s, c, p, onSite) is not null) return false;
         if (!Started(s, p.Id))
@@ -104,7 +135,20 @@ public static class ProjectRules
         }
         var prog = s.Projects[p.Id];
         var st = p.Steps[prog.Step];
+        if (crosses && CanHurry(s, p) && prog.Crossed is null) { prog.Crossed = prog.Step; prog.CrossedPair = prog.Click + 1; }
         if (++prog.Click < st.Clicks) return true;
+        // the crossed end is on its own terminal again: straight back to the test that found it
+        if (prog.Back is { } back) { prog.Step = back; prog.Click = 0; prog.Back = null; return true; }
+        // a test reads what was connected before it: a crossed pair sends you back to that one end (the test is done again after)
+        if (st.Kind == StepKind.Test && prog.Crossed is { } bad && bad < prog.Step)
+        {
+            prog.Back = prog.Step;
+            prog.Step = bad;
+            prog.Click = p.Steps[bad].Clicks - 1;
+            prog.Crossed = null;
+            s.Emit(EventKind.Defect, $"{p.Name}: the test set reads pair {prog.CrossedPair} crossed. One end went on the wrong terminal; back to it.", p.Id);
+            return true;
+        }
         prog.Step++; prog.Click = 0;
         if (prog.Step >= p.Steps.Count) { Finish(s, c, p); return true; }
         if (p.Steps[prog.Step].WaitDays > 0) prog.WaitUntil = s.Day + p.Steps[prog.Step].WaitDays;
@@ -172,7 +216,14 @@ public static class ProjectRules
 
     /// <summary>The next action's words: starting it, or the current step.</summary>
     public static string? NextVerb(GameState s, ProjectDef p) =>
-        Step(s, p) is not { } st ? null : Started(s, p.Id) ? $"{st.Verb} ({ProgressOf(s, p.Id).Click + 1} of {st.Clicks})" : StartVerb(p);
+        Step(s, p) is not { } st ? null
+        : !Started(s, p.Id) ? StartVerb(p)
+        : Revisiting(s, p) ? $"Put pair {ProgressOf(s, p.Id).CrossedPair} on its own terminal (the test found it crossed)"
+        : $"{st.Verb} ({ProgressOf(s, p.Id).Click + 1} of {st.Clicks})";
+
+    /// <summary>The kind of work the next action is (unloading to start counts as carrying the crate in).</summary>
+    public static StepKind KindNow(GameState s, ProjectDef p) =>
+        !Started(s, p.Id) ? StepKind.Carry : Step(s, p)?.Kind ?? StepKind.Fasten;
 
     /// <summary>Built by decree (god keys, skipped autoplay jobs, act starts): pays for the parts if nobody has yet.</summary>
     public static void GodBuild(GameState s, ContentDb c, ProjectDef p)
@@ -185,7 +236,8 @@ public static class ProjectRules
     /// <summary>Enough cash to start this project and still pay next month's bills.</summary>
     public static bool CanAffordStart(GameState s, ContentDb c, ProjectDef p) => s.Cash >= p.Cost + Reserve(s, c, p);
 
-    private static Tools Needs(ProjectStepDef st) =>
+    /// <summary>The kit a step needs on site, as flags.</summary>
+    public static Tools NeedsOf(ProjectStepDef st) =>
         st.Needs.Aggregate(Tools.None, (t, n) => t | (Enum.TryParse<Tools>(n, true, out var x) ? x : Tools.None));
 
     private static string Words(ConditionKind k) => k switch

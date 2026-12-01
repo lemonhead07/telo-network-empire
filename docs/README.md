@@ -36,6 +36,10 @@ Known cases:
 | `LAUNCH.md` | Launch dates, the owner's Steam jobs, price, Ko-fi, money and tax pointers. |
 | `POLISH.md` | The polish bar for launch (D56–D58): looks finished, every task hands-on. |
 | `IN_WORLD.md` | Everything in the world under the crosshair (D51): the screen review, IW1–IW4. |
+| `JOB_CHAINS.md` | Every job designed from its end (D67): the seven jobs of a network and each one's chain from 1983 to 2035. Start here before designing any new step. |
+| `GLOSSARY.md` | The trade's words, Australian (D68): each with the plain line the player is told once. |
+| `STRANGE_JOBS.md` | Side quests with weird stories (D69): what a strange job is, its rules and data, the nine for early access, more for after. |
+| `THE_WALL.md` | Seeing the network and the tech tree (D70): the line plan and the memory wall on your room's walls. |
 | `WORK_POINTS.md` | How a held step becomes 2–5 work points on the thing (HO1). |
 | `TOWNS_AND_ROADS.md` | Roads that meet the streets (RD1–RD3), and new towns from a recipe. |
 | `ASSET_LIST.md` | What to model, texture and animate, and in what order. |

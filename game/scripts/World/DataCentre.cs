@@ -143,9 +143,8 @@ public partial class DataCentre : Node3D
         _cooling = Group("Cooling", _hall);
         foreach (var x in new[] { -4.5f, 0f, 4.5f }) Place(_cooling, "dc.crac-unit", new Vector3(x, 0, -11.1f));
         var floor = new LowPoly().Box(new Vector3(0, 0.015f, -3.2f), new Vector3(13.8f, 0.03f, 14.6f), new Color(0.62f, 0.64f, 0.66f));
-        for (float x = -6.3f; x < 7f; x += 0.6f) floor.Box(new Vector3(x, 0.031f, -3.2f), new Vector3(0.015f, 0.002f, 14.6f), new Color(0.5f, 0.52f, 0.55f));
         foreach (var z in new[] { -5.7f, -2.3f }) floor.Box(new Vector3(0, 0.033f, z), new Vector3(11f, 0.003f, 0.08f), Tape);
-        _cooling.AddChild(floor.Instance("RaisedFloor"));
+        _cooling.AddChild(floor.Instance("RaisedFloor").MadeOf("floor-tile"));   // 600 mm tiles (LOOK2)
         Sign(_cooling, "COLD AISLE", new Vector3(0, 0.04f, -4f), 0, 0.006f, flat: true);
 
         _meetme = Group("MeetMe", _hall);

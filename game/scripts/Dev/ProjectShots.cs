@@ -8,7 +8,7 @@ namespace Telo.Game;
 /// <summary>
 /// A quick look at every project site part-built (HO1), without the full --shot run:
 ///   xvfb-run -a godot --path game -- --shot-projects=/abs/path/p.png [--only=cabinet]   → p-&lt;project id&gt;.png and
-///   p-&lt;project id&gt;-hands.png (close on the next point) for each, then quits. Add --from=act5 for the data centre's rooms.
+///   p-&lt;project id&gt;-hands.png (close on the next point) for each, then quits; --aerial adds p-&lt;id&gt;-aerial.png from 40 m up. Add --from=act5 for the data centre's rooms.
 /// Each project is put halfway through its steps (a wait, if that step has one, shows on the signboard) and the first
 /// work point of the step under way is done, so the picture shows built stages, the ghost of the next, and the points.
 /// Developer tool only: it pokes the state the way the god keys do, puts it back after each picture, and is never saved.
@@ -29,7 +29,7 @@ public partial class GameRoot
         int shots = 0;
         foreach (var def in _content.Projects)
         {
-            if (only is not null && !def.Id.Contains(only)) continue;
+            if (only is not null && !only.Split(',').Any(def.Id.Contains)) continue;   // --only=cabinet,church-poles
             if (!_projects.TryGetValue(def.Id, out var view)) continue;
             // on Halden Flats the work is inside the data centre: put up what stands before it (by decree, for the picture)
             if (def.Site == "halden")
@@ -49,6 +49,13 @@ public partial class GameRoot
             cam.LookAtFromPosition(view.ToGlobal(spot + new Vector3(-0.9f, 0.7f, 2.0f)), view.ToGlobal(new Vector3(0, 1.0f, spot.Z - 1.6f)), up);
             await Frames(12);
             GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", $"-{def.Id}.png"));
+            // --aerial: straight down from 40 m over the site (east to the right, south down), for laying out routes and lines
+            if (OS.GetCmdlineUserArgs().Contains("--aerial"))
+            {
+                cam.LookAtFromPosition(view.GlobalPosition + up * 40f, view.GlobalPosition, -view.GlobalBasis.Z);
+                await Frames(8);
+                GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", $"-{def.Id}-aerial.png"));
+            }
             // close up on the point to work next, from where a player would stand (eye height, in front)
             if (view.Spot.Pieces is { Next: { } next })
             {

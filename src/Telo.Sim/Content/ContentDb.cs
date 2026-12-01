@@ -138,16 +138,23 @@ public sealed class ContentDb
             var p = Projects[i];
             if (Projects.Take(i).Any(x => x.Id == p.Id)) e.Add($"project {p.Id}: duplicate id");
             if (p.Steps.Count == 0) e.Add($"project {p.Id}: no steps");
+            if (p.Route.Any(r => r.Count != 2)) e.Add($"project {p.Id}: each route point is [east, south]");
             foreach (var r in p.RequiresProjects)
                 if (!Projects.Take(i).Any(x => x.Id == r)) e.Add($"project {p.Id}: requires '{r}', which must be an earlier project");
             if (p.RequiresEntry is { } re && !Almanac.ContainsKey(re)) e.Add($"project {p.Id}: unknown entry '{re}'");
             if (p.Reward.Cancels is { } cx && Project(cx) is null) e.Add($"project {p.Id}: cancels unknown '{cx}'");
             if (p.Act >= Acts.Count && Acts.Count > 0) e.Add($"project {p.Id}: act {p.Act} doesn't exist");
             foreach (var cond in p.Requires) CheckBuilt(cond, $"project {p.Id}");
-            foreach (var st in p.Steps)
+            for (int k = 0; k < p.Steps.Count; k++)
             {
+                var st = p.Steps[k];
                 if (st.Clicks < 1 || st.Minutes < 1) e.Add($"project {p.Id}: step '{st.Verb}' needs clicks and minutes");
                 foreach (var n in st.Needs) if (!Enum.TryParse<Town.Tools>(n, true, out _)) e.Add($"project {p.Id}: unknown kit '{n}'");
+                // HO2: a step's kind is a real one; a wait waits (and only a wait does); a connection is always tested later
+                if (!Enum.IsDefined(st.Kind)) e.Add($"project {p.Id}: step '{st.Verb}' has an unknown kind");
+                if ((st.Kind == StepKind.Wait) != (st.WaitDays > 0)) e.Add($"project {p.Id}: step '{st.Verb}' must be a wait exactly when it has waitDays");
+                if (st.Kind == StepKind.Connect && !p.Steps.Skip(k + 1).Any(x => x.Kind == StepKind.Test))
+                    e.Add($"project {p.Id}: connect step '{st.Verb}' has no test after it to find a crossed pair");
             }
         }
         return e;

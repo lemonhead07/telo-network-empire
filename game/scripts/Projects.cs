@@ -1,6 +1,9 @@
 using Godot;
 using Telo.Game.World;
+using Telo.Game.World.Verbs;
 using Telo.Sim.Build;
+using Telo.Sim.Content;
+using Telo.Sim.Town;
 
 namespace Telo.Game;
 
@@ -8,9 +11,60 @@ namespace Telo.Game;
 public partial class GameRoot
 {
     private readonly Dictionary<string, ProjectSiteView> _projects = new();
+    /// <summary>Each site's verbs (HO2): how the step under way plays when it isn't worked at points.</summary>
+    private readonly Dictionary<string, VerbSite> _verbSites = new();
+    /// <summary>What a project's verb has put in your hands (a cable end, a part, a pair, a card).</summary>
+    private VerbHand _verbHand = null!;
+    private VerbWorld? _verbWorld;
+
+    /// <summary>The kit to hand for a project: what's in reach, and while you hold its cable end (or part, or pair) the step's own kit, brought with it.</summary>
+    private Tools ProjectKit(ProjectDef def)
+    {
+        var kit = KitOnSite();
+        if (_verbHand.HoldsFor(def.Id) && ProjectRules.Step(Sim.State, def) is { } st) kit |= ProjectRules.NeedsOf(st);
+        return kit;
+    }
+
+    /// <summary>
+    /// One click of a project done, at the spot or by a verb: the rules (a hurry may cross a pair), then the step's minutes pass
+    /// (TIME2, as the bot's Pace.Work does: judged before the work moves on), then the views.
+    /// </summary>
+    private bool ProjectDone(ProjectDef def, bool hurry)
+    {
+        var s = Sim.State;
+        bool crate = !ProjectRules.Started(s, def.Id) && def.Parts == PartsBy.Van;
+        int minutes = ProjectRules.Minutes(s, def, hurry);
+        if (!Sim.ProjectStep(def, ProjectKit(def), hurry)) return false;
+        Worked(minutes);
+        // the crate is unloaded at the site: it leaves your hands (the next crate, if you bought another, is on the van)
+        if (crate && _cargo.Items.FirstOrDefault(i => i.Tool == Tools.Parts && i.Where != Player.Carryable.Place.Van) is { } used) _cargo.Stow(used);
+        _cargo.Refresh();
+        _pip.Once("project");
+        SyncProjects();
+        RefreshIdleScreens();
+        return true;
+    }
+
+    private VerbWorld VerbWorld() => _verbWorld ??= new VerbWorld
+    {
+        State = () => Sim.State, Hand = _verbHand,
+        Blocked = def => ProjectRules.Blocked(Sim.State, _content, def, ProjectKit(def)),
+        Hold = minutes => Hold(minutes),
+        Done = ProjectDone,
+        Holding = () => _cargo.Held?.Tool ?? Tools.None,
+        StowPole = () => { if (_cargo.Held is { Tool: Tools.Pole } pole) _cargo.Stow(pole); },
+        Pole = () => _cargo.Items.FirstOrDefault(i => i.Tool == Tools.Pole),
+        Feet = () => _player.GlobalPosition,
+        KitEverywhere = () => _kitEverywhere,
+    };
 
     private void BuildProjects()
     {
+        _verbHand ??= new VerbHand(() => _player)
+        {
+            // one thing in your hands: a verb's end or part puts down paper, kit and the switchboard's tools
+            MakeRoom = () => { if (Reading is { } page) PutDownPaper(page); _switch?.EmptyHand(); if (_cargo?.Held is not null) _cargo.Drop(); },
+        };
         foreach (var def in _content.Projects)
         {
             if (_planet.SiteById(def.Site) is not { } site) continue;
@@ -23,35 +77,34 @@ public partial class GameRoot
             view.Spot.Prompt = () => ProjectRules.Step(s, def) is not null
                 ? ProjectRules.Blocked(s, _content, def, KitOnSite()) is { } why ? $"{def.Name}: {why}" : ProjectRules.NextVerb(s, def)!
                 : $"{def.Name}: built";
-            view.Spot.CanUse = () => ProjectRules.Blocked(s, _content, def, KitOnSite()) is null;
+            view.Spot.CanUse = () => ProjectRules.Blocked(s, _content, def, KitOnSite()) is null && !VerbSite.IsLive(s, def);
             // the step's time while there is work here you could do: the points stay out (with the reason) when only kit is
             // missing; none while the project is locked, the parts aren't bought or delivered, or the step waits on someone
-            view.Spot.HoldSeconds = () => ProjectRules.Step(s, def) is not { } st || ProjectRules.Locked(s, _content, def) is not null ? 0f
+            view.Spot.HoldSeconds = () => ProjectRules.Step(s, def) is not { } st || ProjectRules.Locked(s, _content, def) is not null || VerbSite.IsLive(s, def) ? 0f
                 : !ProjectRules.Started(s, def.Id) ? (YardRules.NotOnSite(s, _content, def, Telo.Sim.Town.Tools.Parts) is null ? Hold(YardRules.UnloadMinutes) : 0f)
                 : ProjectRules.ProgressOf(s, def.Id).WaitUntil > s.Day ? 0f : Hold(st.Minutes);
             // unloading the parts starts the job (a crate set down, or the paperwork for a project with no parts); then each step sounds like what it says
             view.Spot.HoldSound = () => ProjectRules.Started(s, def.Id) && ProjectRules.Step(s, def) is { } st ? SoundCue.ForStep(st.Verb).Hold : "work.tick";
             view.Spot.DoneSound = () => !ProjectRules.Started(s, def.Id) ? (def.Parts == Telo.Sim.Content.PartsBy.None ? "paper.page" : "kit.crate")
                 : ProjectRules.Step(s, def) is { } st ? SoundCue.ForStep(st.Verb).Done : "work.done";
-            view.Spot.OnUse = () =>
-            {
-                bool crate = !ProjectRules.Started(s, def.Id) && def.Parts == Telo.Sim.Content.PartsBy.Van;
-                // the step's own minutes pass once it's done (TIME2), as the bot's Pace.Work does: judged before the work moves on
-                int minutes = !ProjectRules.Started(s, def.Id) ? YardRules.UnloadMinutes : ProjectRules.Step(s, def)?.Minutes ?? 0;
-                if (!ProjectRules.Do(s, _content, def, KitOnSite())) return;
-                Worked(minutes);
-                // the crate is unloaded at the site: it leaves your hands (the next crate, if you bought another, is on the van)
-                if (crate && _cargo.Items.FirstOrDefault(i => i.Tool == Telo.Sim.Town.Tools.Parts && i.Where != Player.Carryable.Place.Van) is { } used) _cargo.Stow(used);
-                _cargo.Refresh();
-                _pip.Once("project");
-                SyncProjects();
-                RefreshIdleScreens();
-            };
+            view.Spot.OnUse = () => ProjectDone(def, false);
             // no bar (HO1): each click of a step is worked at points on the thing (the model's wp-s<stage>-… empties)
             WorkPoints.Attach(view.Spot, view.Places);
+            // the verbs (HO2): carry, run, connect, test, hand over, wait; the route laid on the ground in the site's space
+            var route = def.Route.Select(r => view.ToLocal(Ground(site, (float)(def.East + r[0]), (float)(def.South + r[1])))).ToList();
+            var verbs = new VerbSite(view, VerbWorld(), route);
+            view.AddChild(verbs);
+            _verbSites[def.Id] = verbs;
         }
         BuildHalden();
         SyncProjects();
+    }
+
+    /// <summary>The ground (the terrain's own height) at metres east and south of a site's centre, in world space.</summary>
+    private Vector3 Ground(Telo.Sim.Planet.Site site, float east, float south)
+    {
+        var dir = TownBuilder.Place(_planet, site, east, south).Origin.Normalized();
+        return dir * (float)(_planet.RadiusM + _planet.Height(PlanetBuilder.ToSim(dir)));
     }
 
     private void SyncProjects()
@@ -78,7 +131,8 @@ public partial class GameRoot
                 : $"{def.Name}\n{YardRules.NotOnSite(s, _content, def, Telo.Sim.Town.Tools.Parts) ?? ProjectRules.StartVerb(def)}";
             // crates stand at the site once the parts are there: unloaded, or left by the Yard's lorry
             view.Sync(open, built ? def.Steps.Count : prog.Step, started, built, waiting, clicks == 0 ? 0 : (float)done / clicks, line, board,
-                started || YardRules.LorryArrived(s, id));
+                started || YardRules.LorryArrived(s, id), verb: VerbSite.IsLive(s, def), stageSet: VerbSite.StageSet(s, def));
+            if (_verbSites.TryGetValue(id, out var verbs)) verbs.Sync();
         }
         SyncHalden();
     }
