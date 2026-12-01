@@ -24,6 +24,7 @@ public static class Props
         {
             var model = scene.Instantiate<Node3D>();
             model.Name = id.Replace('.', '_');
+            Surfaces.Apply(model, id);   // what it's made of (LOOK2)
             return model;
         }
         return placeholder?.Invoke() ?? Box(id);
@@ -48,7 +49,7 @@ public static class Props
         void Walk(Node n) { foreach (var c in n.GetChildren()) { if (mesh is null && c is MeshInstance3D mi) mesh = mi.Mesh; Walk(c); } }
         Walk(root);
         root.Free();
-        return mesh;
+        return mesh is null ? null : Surfaces.Prepare(mesh, Transform3D.Identity, id);
     }
 
     /// <summary>Box around everything drawn under <paramref name="root"/>, in root's own space (works before it is in the tree).</summary>

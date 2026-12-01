@@ -90,7 +90,7 @@ public static class TownBuilder
             HqEntry = Place(gen, HqDriveEast, StreetSouth, 0, 0.3f).Origin,
         };
         // your own driveway: the van lives here, off the street
-        hq.AddChild(new LowPoly().Box(new Vector3(HqDriveEast, -0.07f, (3f + StreetSouth - StreetHalfWidth) / 2), new Vector3(3.0f, 0.06f, StreetSouth - StreetHalfWidth - 3f), Concrete).Instance("Driveway"));
+        hq.AddChild(new LowPoly().Box(new Vector3(HqDriveEast, -0.07f, (3f + StreetSouth - StreetHalfWidth) / 2), new Vector3(3.0f, 0.06f, StreetSouth - StreetHalfWidth - 3f), Concrete).Instance("Driveway").MadeOf("concrete"));
 
         // --- buildings from content ---------------------------------------------------------------
         var palette = new[] { new Color(0.80f, 0.72f, 0.58f), new Color(0.70f, 0.76f, 0.78f), new Color(0.82f, 0.62f, 0.52f), new Color(0.74f, 0.78f, 0.64f), new Color(0.86f, 0.82f, 0.72f) };
@@ -133,16 +133,30 @@ public static class TownBuilder
         // --- the streets: Main Street, Church Lane and Mill Row in town, one through each village, Market Street in Millbrook
         var road = new LowPoly().Box(Vector3.Zero, new Vector3(6.3f, 0.08f, StreetHalfWidth * 2), new Color(0.27f, 0.27f, 0.29f))
             .Box(new Vector3(0, 0.045f, 0), new Vector3(2.2f, 0.01f, 0.16f), new Color(0.85f, 0.8f, 0.6f)).Build();
+        // LOOK2: a kerb and a paved pavement either side, flush with the road (looks only: no collision, nothing walks differently)
+        Mesh Pavement(int side) => new LowPoly()
+            .Box(new Vector3(0, 0.015f, side * (StreetHalfWidth + 0.08f)), new Vector3(6.3f, 0.13f, 0.16f), new Color(0.66f, 0.65f, 0.62f))
+            .Box(new Vector3(0, 0.0f, side * (StreetHalfWidth + 0.16f + PavementWidth / 2)), new Vector3(6.3f, 0.1f, PavementWidth), new Color(0.6f, 0.59f, 0.56f)).Build();
+        var pavements = new[] { Pavement(-1), Pavement(1) };
+        var asphalt = Surfaces.ForVertexColour("asphalt");
+        var paving = Surfaces.ForVertexColour("paving");
         var pole = PoleMesh();
         foreach (var st in Streets)
         {
             if (gen.SiteById(st.Site) is not { } site) continue;
             for (float x = st.From; x <= st.To + 0.01f; x += 6)
-                root.AddChild(new MeshInstance3D
+            {
+                var at = st.NorthSouth ? Place(gen, site, st.At, x, 90, 0.05f) : Place(gen, site, x, st.At, 0, 0.05f);
+                root.AddChild(new MeshInstance3D { Mesh = road, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, MaterialOverride = asphalt, Transform = at });
+                for (int s = 0; s < 2; s++)
                 {
-                    Mesh = road, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                    Transform = st.NorthSouth ? Place(gen, site, st.At, x, 90, 0.05f) : Place(gen, site, x, st.At, 0, 0.05f),
-                });
+                    // no pavement across another street's carriageway (where Mill Row meets Main Street, say)
+                    float off = (s == 0 ? -1 : 1) * (StreetHalfWidth + 1f);
+                    (float e, float so) = st.NorthSouth ? (st.At - off, x) : (x, st.At + off);   // a N-S street turned 90°: local -z is east
+                    if (Streets.Any(o => o != st && o.Site == st.Site && o.Covers(e, so))) continue;
+                    root.AddChild(new MeshInstance3D { Mesh = pavements[s], CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, MaterialOverride = paving, Transform = at });
+                }
+            }
             // telephone poles: the incumbent's network, already here before you
             if (!st.NorthSouth)
                 foreach (float x in st.Poles())
@@ -159,11 +173,20 @@ public static class TownBuilder
     public sealed record Street(string Site, bool NorthSouth, float At, float From, float To, string Name)
     {
         public float PoleLine => At - 5f;
+        /// <summary>Whether a point (metres east and south of the site's centre) is on this street's carriageway or its pavements.</summary>
+        public bool Covers(float east, float south)
+        {
+            var (along, across) = NorthSouth ? (south, east) : (east, south);
+            return along >= From - 3.15f && along <= To + 3.15f   // the street's 6.3 m pieces stand from From to To
+                && Mathf.Abs(across - At) <= StreetHalfWidth + PavementWidth + 0.2f;
+        }
         public IEnumerable<float> Poles() { for (float x = Mathf.Ceil(From / 30f) * 30f; x <= To; x += 30) yield return x; }
     }
 
     /// <summary>Main Street: its centre line is this far south of the town centre, it is this wide, and runs this far east and west.</summary>
     public const float StreetSouth = 16.5f, StreetHalfWidth = 3.25f, StreetEnd = 112f;
+    /// <summary>The paved pavement beyond each kerb (LOOK2): it stops short of the pole line (5 m out) and the street lamps stand on it.</summary>
+    public const float PavementWidth = 1.45f;
 
     public static readonly Street[] Streets =
     {
@@ -234,7 +257,7 @@ public static class TownBuilder
             float start = house ? -2.6f : front, end = zStreet - StreetHalfWidth;
             if (end > start + 2)
             {
-                body.AddChild(new LowPoly().Box(new Vector3(driveX, 0.03f, (start + end) / 2), new Vector3(3.0f, 0.06f, end - start), Concrete).Instance("Driveway"));
+                body.AddChild(new LowPoly().Box(new Vector3(driveX, 0.03f, (start + end) / 2), new Vector3(3.0f, 0.06f, end - start), Concrete).Instance("Driveway").MadeOf("concrete"));
                 park = xf * new Vector3(driveX, 0.3f, front + 4.2f);
                 entry = xf * new Vector3(driveX, 0.3f, zStreet);
             }
@@ -358,6 +381,23 @@ public static class TownBuilder
         foreach (var road in gen.Roads)
         {
             var lp = new LowPoly();
+            int part = 0;
+            Vector3? from = null, to = null;
+            // LOOK2: the road goes out in stretches of about 150 m, each with its asphalt laid in its own flat plane
+            void Flush()
+            {
+                if (lp.TriangleCount > 0 && from is { } a && to is { } b)
+                {
+                    var up = (a + b).Normalized();
+                    var dir = (b - a) - up * (b - a).Dot(up);
+                    var mi = lp.Instance($"{road.Id}-{part++}");
+                    mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+                    if (dir.LengthSquared() > 1e-12f) mi.MaterialOverride = Surfaces.ForRoad("asphalt", dir.Normalized(), up);
+                    root.AddChild(mi);
+                }
+                from = lp.TriangleCount > 0 ? to : null;   // the next stretch starts where this one ended
+                lp = new LowPoly();
+            }
             var centre = new List<Vector3>();
             for (int i = 0; i < road.Points.Count - 1; i++)
                 for (int k = 0; k < 4; k++)
@@ -384,6 +424,8 @@ public static class TownBuilder
                 bool skip = gen.Sites.Any(s => (PlanetBuilder.ToGodot(s.Dir) - c).Length() * R < s.RadiusM * 0.75f); // the drawn road starts where the streets end
                 if (!skip && l is { } L && r is { } Rr && m is { } M && pl is { } PL && pr is { } PR && pc is { } PC)
                 {
+                    from ??= c;
+                    to = c;
                     lp.Quad(PL, PR, Rr, L, asphalt, c);
                     if (i % 2 == 0) lp.Quad(PC - side * 0.09f + c * 0.03f, PC + side * 0.09f + c * 0.03f, M + side * 0.09f + c * 0.03f, M - side * 0.09f + c * 0.03f, paint, c);
                     // the verges: from just under the asphalt's edge out into the grass, a little lower than the road
@@ -392,13 +434,9 @@ public static class TownBuilder
                     if (vr is { } VR && pvr is { } PVR) verges.Strip(In(PR, PC), In(Rr, M), VR - c * 0.04f, PVR - c * 0.04f, 1f, 0f, c);
                 }
                 (pl, pr, pc, pvl, pvr) = (l, r, m, vl, vr);
+                if (from is { } f0 && (c - f0).Length() * R > 150) Flush();
             }
-            if (lp.TriangleCount > 0)
-            {
-                var mi = lp.Instance(road.Id);
-                mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
-                root.AddChild(mi);
-            }
+            Flush();
         }
         if (verges.Count > 0) root.AddChild(verges.Instance("Verges"));
     }

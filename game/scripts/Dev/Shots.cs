@@ -175,6 +175,8 @@ public partial class GameRoot
         // --shots=walkmap (AP1): where a body can walk, seen from above (WalkMapShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=walkmap")) { await WalkMapShots(path, cam); GetTree().Quit(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--shots=roads")) { await RoadShots(Shot); GetTree().Quit(); return; }
+        // --shots=surfaces (LOOK2): things up close, and every model material with no surface (SurfaceShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=surfaces")) { await SurfaceShots(Shot); GetTree().Quit(); return; }
         var hq = _town.Centre; var up = hq.Normalized();
         await Shot("-town", TownBuilder.Place(_planet, 22, 40, 0, 7).Origin, hq + up * 2);
         await Shot("-shop", TownBuilder.Place(_planet, 70, 20, 0, 2.2f).Origin, TownBuilder.Place(_planet, 76, 1, 0, 2).Origin);

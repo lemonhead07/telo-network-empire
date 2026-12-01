@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-01: LOOK2, surfaces (geometry lane)
+
+- **Built:** `game/content/surfaces.json` (what each of the models' 352 palette-named materials is made of; 172 textured, the small things plain; per-model exceptions), `tools/textures/make.py` (21 greyscale 256 px tiles, mipmapped), `game/shaders/surface.gdshader` (colour × detail, laid flat on each face), `World/Surfaces.cs` (positions in the model's space baked into UV/UV2 once per mesh, so brick courses carry across wall pieces; `ForColour`, `MadeOf`, `ForRoad`), asphalt on streets and roads, kerbs and pavements, your room's floor and walls, the Hall's raised floor; `--shots=surfaces`, `--no-surfaces`; the kit warns of a colour with no surface. No model rebuilt (the plan said all 135: the names already said enough).
+- **Checked:** `SURFACES every model material has a surface`; pictures (`docs/img/look2-*.jpg`, `textures.jpg`); Low frame rate unchanged; `tools/check.sh` (100 tests, smoke, docs); the store pictures re-rendered.
+- **Left:** garden walls and fences (one mesh each), wood grain on upright parts (IDEAS).
+
 ## 2026-11-30: EV1, the evening at the board (gameplay lane)
 
 - **Built:** `Net/EveningBoard.cs` (tonight lived minute by minute from `AdvanceMinutes`: rings, redials, give-ups split into `Missed` and the engaged tone, cords kept overnight; `Answer`, `Pull`, bed ends it; Grace at 85%, spotting dead cords when a lamp lights with none free), `BoardRules.Arrivals`, work kind `answer` (Grace a `Helper`, the hunt group), saves v22; the cords' shelf, flashing lamps and the bell in `SwitchboardStation`, `TheEvening.cs` (phone lines, Grace's chair), the bot's `evening:answer`/`evening:mind` and a kit-fetching fix.

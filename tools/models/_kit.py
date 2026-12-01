@@ -5,6 +5,7 @@
 Blender axes: X right, Y forward (the model's front), Z up. The glTF export turns that into Godot's
 X right, Y up, front facing -Z, which is what the game's scripts expect.
 """
+import json
 import math
 import os
 import sys
@@ -46,10 +47,24 @@ def reset():
 _mats = {}
 
 
+_surfaces = None
+
+
+def surface_of(name):
+    """What a palette colour is made of in the game (game/content/surfaces.json, LOOK2), or None if it doesn't say yet."""
+    global _surfaces
+    if _surfaces is None:
+        with open(os.path.join(ROOT, "game", "content", "surfaces.json"), encoding="utf-8") as f:
+            _surfaces = json.load(f)["materials"]
+    return _surfaces.get(name)
+
+
 def mat(name, rough=0.85, metal=0.0):
-    """One material per palette colour, reused across the model."""
+    """One material per palette colour, reused across the model. The game names its surface by this name (surfaces.json)."""
     if name in _mats:
         return _mats[name]
+    if surface_of(name) is None:
+        print(f"NO SURFACE for '{name}': add it to game/content/surfaces.json (a surface, or plain)")
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     bsdf = m.node_tree.nodes["Principled BSDF"]
