@@ -5,7 +5,7 @@
 ## 2026-12-02: WD1, the trade's words, Acts 0–1 (gameplay lane)
 
 - **Built:** Acts 0–1's names and step text in the trade's words (D68, `GLOSSARY.md`): the Eastgate pillar (footing, main cable, main pairs), a second main cable in NezTel's old conduit and their easements office, Wrenfold's easement, pole terminals in every village, the install's lead-in and main socket (also the second line, the crackling line's lead-in joint, the door's socket fitting); later acts' mentions of the same box say pillar. Ids, enums and model ids unchanged. PIP's word lines (`PipTips.Words`, `Spot`): thirteen words, each said once the first time you do something named with it (`FirstPersonController.Did`, plus the step's own words in `ProjectDone`/`QuestDone`); the switchboard's first tip names the frame. The test step stops saying "test set" when it names the insulation tester; How to Play's stale lines (leaning in, the bar, words in the middle of the view) fixed.
-- **Checked:** `tools/check.sh` (103 tests, the Act 5 script player, `--smoke`, docs); a grep of Act 0–1 text for the "Say this, not that" list is empty; `tools/inworld-check.sh`.
+- **Checked:** `tools/check.sh` (103 tests, the Act 5 script player, `--smoke`, docs); a grep of Act 0–1 text for the "Say this, not that" list is empty; `--smoke` checks PIP explains the jumper when you take one; `tools/inworld-check.sh`.
 - **Left:** Acts 2–5's words (HO3); whether the first install's run of PIP lines is too many (the playtest).
 
 ## 2026-12-01: QU1, strange jobs, Act 0's two (gameplay lane)

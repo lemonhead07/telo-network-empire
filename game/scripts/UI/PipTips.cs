@@ -139,6 +139,9 @@ public sealed class PipTips
     /// <summary>PIP's phone in your hand: where everything PIP says goes.</summary>
     public PhoneView Phone { get; }
 
+    /// <summary>This line has been said (or skipped). For the smoke test.</summary>
+    public bool Said(string key) => _said.Contains(key);
+
     /// <summary>Mark lines as already known (a loaded save past the first hour shouldn't be talked through it).</summary>
     public void Skip(params string[] keys) { foreach (var k in keys) _said.Add(k); }
 }

@@ -121,8 +121,9 @@ public partial class GameRoot
         var firstPos = SwitchRules.Pending(Sim.State)[0];
         int firstRow = Sim.State.Switch.Positions.IndexOf(firstPos);
         foreach (string key in new[] { "hook", $"terminal:{firstRow}", $"port:{firstPos.AssignedPort}" }) await PressOnBoard(key);
-        bool clicked = firstPos.Jumper == firstPos.AssignedPort && !_switch.HandFull;
-        GD.Print($"SWITCHBOARD {(clicked ? "OK" : "FAIL")}: three presses ran a jumper from terminal {firstRow} to port {firstPos.Jumper}");
+        bool told = _pip.Said("w.jumper");   // WD1: taking the jumper (E, through FirstPersonController.Did) has PIP say what one is
+        bool clicked = firstPos.Jumper == firstPos.AssignedPort && !_switch.HandFull && told;
+        GD.Print($"SWITCHBOARD {(clicked ? "OK" : "FAIL")}: three presses ran a jumper from terminal {firstRow} to port {firstPos.Jumper}; PIP explained the jumper: {told}");
         // a tool stays in your hand as you step back, and goes back on the shelf when you walk off
         await PressOnBoard("probe");
         bool heldProbe = _switch.HandFull;
