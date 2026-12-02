@@ -2,6 +2,8 @@
 
 *Idea session, 2026-12-01 (D69). The owner: "ideas… so we have some variety as well as tasks for early access content… move away from just lines, there should be side quests that are proper quests for weird jobs with weird stories. It would be awesome for it to teach some network knowledge every now and then." Every name, story and number here is Claude's first draft: change freely. Open questions Q15–Q16.*
 
+*Built (QU1, 2026-12-01): the system and jobs 1 and 2. How it works and where the code is: `SYSTEMS.md` → "Strange jobs (QU1)". Jobs 3–9 are QU2.*
+
 ## 1. What a strange job is
 
 A **strange job** is a proper side quest, small enough to finish in an evening:

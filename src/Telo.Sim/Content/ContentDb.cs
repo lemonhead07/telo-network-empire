@@ -21,6 +21,8 @@ public sealed class ContentDb
     public IReadOnlyList<ProjectDef> Projects { get; }
     /// <summary>Real routes against the crow's (travel.json, AP1): what every trip's metres are multiplied by.</summary>
     public TravelDef Travel { get; }
+    /// <summary>Strange jobs (quests.json, QU1): side quests with weird stories, optional, in no particular order.</summary>
+    public IReadOnlyList<QuestDef> Quests { get; }
 
     public static readonly JsonSerializerOptions Json = new()
     {
@@ -35,8 +37,9 @@ public sealed class ContentDb
     public ContentDb(IEnumerable<ActDef> acts, IEnumerable<AnnouncementDef> announcements,
         IEnumerable<AlmanacEntryDef> almanac, IEnumerable<WorkKindDef> work, IEnumerable<PremiseDef> premises,
         IEnumerable<LotDef>? lots = null, IEnumerable<ProductDef>? products = null, IEnumerable<ChapterDef>? plot = null, IEnumerable<AssemblyDef>? assemblies = null,
-        IEnumerable<ProjectDef>? projects = null, TravelDef? travel = null)
+        IEnumerable<ProjectDef>? projects = null, TravelDef? travel = null, IEnumerable<QuestDef>? quests = null)
     {
+        Quests = (quests ?? Array.Empty<QuestDef>()).ToList();
         Travel = travel ?? new TravelDef();
         Projects = (projects ?? Array.Empty<ProjectDef>()).ToList();
         Acts = acts.OrderBy(a => a.Index).ToList();
@@ -63,12 +66,13 @@ public sealed class ContentDb
         // travel.json is one object, not a list; missing (or an empty list, as in the content tests) means no measured factors yet
         var travel = files.TryGetValue("travel.json", out var tj) && tj.TrimStart().StartsWith('{') ? JsonSerializer.Deserialize<TravelDef>(tj, Json) : null;
         return new ContentDb(Load<ActDef>("acts"), Load<AnnouncementDef>("announcements"),
-            Load<AlmanacEntryDef>("almanac"), Load<WorkKindDef>("work"), Load<PremiseDef>("premises"), Load<LotDef>("lots"), Load<ProductDef>("products"), Load<ChapterDef>("plot"), Load<AssemblyDef>("assemblies"), Load<ProjectDef>("projects"), travel);
+            Load<AlmanacEntryDef>("almanac"), Load<WorkKindDef>("work"), Load<PremiseDef>("premises"), Load<LotDef>("lots"), Load<ProductDef>("products"), Load<ChapterDef>("plot"), Load<AssemblyDef>("assemblies"), Load<ProjectDef>("projects"), travel, Load<QuestDef>("quests"));
     }
 
-    public static readonly string[] FileNames = { "acts.json", "announcements.json", "almanac.json", "work.json", "premises.json", "lots.json", "products.json", "plot.json", "assemblies.json", "projects.json", "travel.json" };
+    public static readonly string[] FileNames = { "acts.json", "announcements.json", "almanac.json", "work.json", "premises.json", "lots.json", "products.json", "plot.json", "assemblies.json", "projects.json", "travel.json", "quests.json" };
 
     public ProjectDef? Project(string id) => Projects.FirstOrDefault(p => p.Id == id);
+    public QuestDef? Quest(string id) => Quests.FirstOrDefault(q => q.Id == id);
 
     public ActDef ActAt(int index) => Acts[Math.Clamp(index, 0, Acts.Count - 1)];
 
@@ -157,12 +161,83 @@ public sealed class ContentDb
                     e.Add($"project {p.Id}: connect step '{st.Verb}' has no test after it to find a crossed pair");
             }
         }
+        ValidateQuests(e);
         return e;
 
         // a "built" condition names a real project
         void CheckBuilt(Condition cond, string where)
         {
             if (cond.Kind == ConditionKind.Built && (cond.Id is not { } id || Project(id) is null)) e.Add($"{where}: built condition names unknown project '{cond.Id}'");
+        }
+    }
+
+    /// <summary>
+    /// Strange jobs (QU1): ids unique; every cast names real lots and the same roles, with a giver; every role a part, a choice,
+    /// a condition or a reward names is in the cast; places are real; steps are real kinds with real kit; a test's reading only on
+    /// a test; a choice has two or three answers; an ending for every answer (or one for any); a keepsake and a field note.
+    /// </summary>
+    private void ValidateQuests(List<string> e)
+    {
+        for (int i = 0; i < Quests.Count; i++)
+        {
+            var q = Quests[i];
+            string w = $"quest {q.Id}";
+            if (Quests.Take(i).Any(x => x.Id == q.Id)) e.Add($"{w}: duplicate id");
+            if (q.Act >= Acts.Count && Acts.Count > 0) e.Add($"{w}: act {q.Act} doesn't exist");
+            if (q.Cast.Count == 0) { e.Add($"{w}: no cast"); continue; }
+            var roles = q.Cast[0].Keys.ToHashSet();
+            if (!roles.Contains("giver")) e.Add($"{w}: the cast has no giver");
+            foreach (var cast in q.Cast)
+            {
+                if (!cast.Keys.ToHashSet().SetEquals(roles)) e.Add($"{w}: every cast must have the same roles");
+                foreach (var (role, lot) in cast) if (!Lots.ContainsKey(lot)) e.Add($"{w}: {role} is unknown lot '{lot}'");
+            }
+            void Role(string? r, string what) { if (r is not null && !roles.Contains(r)) e.Add($"{w}: {what} names '{r}', who isn't in the cast"); }
+            Role(q.Opens.Customer, "opens.customer");
+            foreach (var r in q.Opens.NotYours) Role(r, "opens.notYours");
+            foreach (var b in q.Opens.Built) if (Project(b) is null) e.Add($"{w}: opens on unknown project '{b}'");
+            if (q.Fault is not null && q.Opens.Customer is null) e.Add($"{w}: a fault needs a customer to have it");
+            if (q.Parts.Count == 0) e.Add($"{w}: no parts");
+            var answers = new List<string>();
+            foreach (var part in q.Parts)
+            {
+                string pw = $"{w} part {part.Id}";
+                Role(part.At, $"{part.Id}.at"); Role(part.Person, $"{part.Id}.person");
+                if (part.At is null && (part.Site is null || part.Site.Length == 0)) e.Add($"{pw}: needs a role to be at, or a site");
+                if (part.Indoors && part.At is null) e.Add($"{pw}: indoors needs a house (at)");
+                if (part.Route.Any(r => r.Count != 2)) e.Add($"{pw}: each route point is [east, south]");
+                if (part.Steps.Count == 0) e.Add($"{pw}: no steps");
+                foreach (var st in part.Steps)
+                {
+                    if (st.Clicks < 1 || st.Minutes < 1) e.Add($"{pw}: step '{st.Verb}' needs clicks and minutes");
+                    if (!Enum.IsDefined(st.Kind)) e.Add($"{pw}: step '{st.Verb}' has an unknown kind");
+                    foreach (var n in st.Needs) if (!Enum.TryParse<Town.Tools>(n, true, out _)) e.Add($"{pw}: unknown kit '{n}'");
+                    if (st.Reads is not null && st.Kind != StepKind.Test) e.Add($"{pw}: only a test reads ('{st.Verb}')");
+                    if ((st.Kind == StepKind.Wait) != (st.WaitDays > 0)) e.Add($"{pw}: step '{st.Verb}' must be a wait exactly when it has waitDays");
+                    if (part.Indoors && st.Kind != StepKind.Fasten && st.Kind != StepKind.Test && st.Kind != StepKind.Connect && st.Kind != StepKind.Remove)
+                        e.Add($"{pw}: on the rug a step is worked by hand (fasten, remove, connect, test), not '{st.Kind}'");
+                }
+                if (part.Choice is { } ch)
+                {
+                    Role(ch.Who, $"{part.Id}.choice.who");
+                    if (ch.Options.Count is < 2 or > 3) e.Add($"{pw}: a choice has two or three answers");
+                    foreach (var o in ch.Options)
+                    {
+                        answers.Add(o.Id);
+                        foreach (var l in o.Lots) if (!Lots.ContainsKey(l)) e.Add($"{pw}: answer {o.Id} names unknown lot '{l}'");
+                    }
+                }
+            }
+            if (q.Endings.Count == 0) e.Add($"{w}: no ending");
+            foreach (var end in q.Endings)
+            {
+                if (end.Choice is { } c && !answers.Contains(c)) e.Add($"{w}: an ending for '{c}', which no choice offers");
+                foreach (var r in end.Reward.SignUp) Role(r, "reward.signUp");
+            }
+            foreach (var a in answers.Append(null))
+                if (!q.Endings.Any(x => x.Choice is null || x.Choice == a) && (a is not null || answers.Count == 0)) e.Add($"{w}: no ending for '{a ?? "no choice"}'");
+            if (q.Keepsake.Length == 0) e.Add($"{w}: no keepsake");
+            if (q.FieldNote.Length == 0) e.Add($"{w}: no field note");
         }
     }
 }

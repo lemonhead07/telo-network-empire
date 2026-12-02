@@ -91,6 +91,7 @@ public sealed class Simulation
         if (s.Date.IsFirstOfMonth) MonthEnd();
         while (ActRules.TryAdvance(s, Content)) AlmanacRules.RefreshStatuses(s, Content);
         Plan.AppointmentRules.Overnight(s, Content, _rng);   // missed windows remembered; today's requests answered
+        QuestRules.Day(s, Content);   // a strange job on the machine or at a door (QU1: seeded from the seed, not the dice)
         Phone.PhoneRules.Morning(s, Content);   // one text in, every morning
         s.RngState = _rng.State;
     }
@@ -241,6 +242,25 @@ public sealed class Simulation
         if (job is not null) FinishJob($"job:{jobId}", clean: !bodged);
         return job;
     }
+
+    // ---- strange jobs (QU1, Town/QuestRules) ------------------------------------------------------
+    /// <summary>Take on a strange job: its message heard on the machine, or its giver at the door.</summary>
+    public bool TakeQuest(string id) => QuestRules.Take(State, Content, id);
+    /// <summary>Hear the part's person out.</summary>
+    public bool QuestHear(string id) => QuestRules.Hear(State, Content, id);
+    /// <summary>Answer the part's question.</summary>
+    public bool QuestChoose(string id, string option) => QuestRules.Choose(State, Content, id, option);
+    /// <summary>One click of a strange job's step outdoors; the caller passes its minutes (judged before the work moves on).</summary>
+    public bool QuestStep(string id, Tools onSite) => QuestRules.Do(State, Content, id, onSite);
+    /// <summary>An indoors part handed back on the rug: the visit is over (the clock was on it as a job).</summary>
+    public bool QuestBenchDone(string id)
+    {
+        if (!QuestRules.BenchDone(State, Content, id)) return false;
+        FinishJob($"job:{id}", clean: true);
+        return true;
+    }
+    /// <summary>Write the job up in the notebook: it's done, and ends as your answer decided.</summary>
+    public Content.QuestEndingDef? QuestWriteUp(string id) => QuestRules.WriteUp(State, Content, id);
 
     /// <summary>Every morning begins in bed. The presentation puts the player there when this fires (true: they collapsed and were brought home).</summary>
     public event Action<bool>? Morning;

@@ -375,7 +375,7 @@ public partial class GameRoot : Node3D
         // Desk with answering machine, PIP's handset on a stand, and the notebook lying open.
         Dress(RoomBuilder.Box(room, new Vector3(1.3f, 0.37f, back + 0.45f), new Vector3(1.7f, 0.74f, 0.8f), RoomBuilder.Wood, solid: true), "room.desk");
         var answering = RoomBuilder.Prop(room, "AnsweringMachine", new Vector3(0.72f, 0.8f, back + 0.4f), new Vector3(0.26f, 0.1f, 0.2f), new Color(0.08f, 0.08f, 0.08f),
-            () => Sim.State.MessagesWaiting > 0 ? $"Play messages ({Sim.State.MessagesWaiting} waiting)" : "No new messages", PlayMessages);
+            () => MessagesOnMachine > 0 ? $"Play messages ({MessagesOnMachine} waiting)" : "No new messages", PlayMessages);
         Dress(answering, "room.answering-machine");
         _answering = answering;
 
@@ -389,8 +389,9 @@ public partial class GameRoot : Node3D
         _almanacPaper = Paper(handset, _pipScreen, "PIP's Almanac", () => InterfaceTier.Terminal, new Color(0.09f, 0.1f, 0.12f), 0.018f);
 
         var notebook = RoomBuilder.Prop(room, "Notebook", new Vector3(1.85f, 0.745f, back + 0.5f), new Vector3(0.52f, 0.02f, 0.34f), new Color(0.5f, 0.12f, 0.1f),
-            () => Onboarding.DeskOpen(Sim.State, _content) ? "Pick up the company notebook" : "The company notebook. Nothing in it yet: there is no company",
-            () => { if (Onboarding.DeskOpen(Sim.State, _content)) Lift(_notebookPaper); });
+            () => !Onboarding.DeskOpen(Sim.State, _content) ? "The company notebook. Nothing in it yet: there is no company"
+                : QuestRules.ToWriteUp(Sim.State, _content) is { } writeUp ? $"Write up {writeUp.Name} in the company notebook" : "Pick up the company notebook",
+            () => { if (Onboarding.DeskOpen(Sim.State, _content)) UseNotebook(); });   // a strange job is written up first (Quests.cs)
         Dress(notebook, "room.notebook");
         _notebookScreen = Screen(room, _notebook, 0.48f, new Vector3(1.85f, 0.758f, back + 0.5f), new Vector3(-90, 0, 0), glows: false);
         _notebookPaper = Paper(notebook, _notebookScreen, "the company notebook", () => WorkRules.InterfaceFor(Sim.State, Sim.Content, "billing"), new Color(0.42f, 0.1f, 0.08f), 0.02f);
@@ -464,6 +465,7 @@ public partial class GameRoot : Node3D
                 RefreshIdleScreens();
             });
         Dress(bed, "room.camp-bed");
+        BuildShelf(room);   // the keepsake shelf under the window (QU1, Quests.cs)
     }
 
     private static WorldScreen Screen(Node3D room, ModalView view, float widthM, Vector3 pos, Vector3 rotDeg, bool glows)
@@ -505,6 +507,7 @@ public partial class GameRoot : Node3D
 
     private void PlayMessages()
     {
+        if (PlayQuestMessage()) return;   // a strange job's message plays before any enquiry (QU1, Quests.cs)
         if (Sim.State.MessagesWaiting == 0) return;
         Sfx.Play("am.beep", _answering?.GlobalPosition);
         if (Sim.TakeEnquiry() is not null) _pip.Once("customer");
@@ -538,6 +541,7 @@ public partial class GameRoot : Node3D
                 ? ($"Fix {broken.Name}'s line: {fault.Text}", Job(() => { if (Sim.Repair(fault.Id, KitOnSite())) Worked(TownRules.RepairMinutes); }))
                 : ($"{broken.Name} has a fault: {fault.Text}. You need {Cargo.Names(missing)} from the van", null);
         }
+        if (QuestAtDoor(lot) is { } quest) return quest;   // a strange job: the giver waiting to tell you, or a part on their rug (QU1)
         if (OrderRules.OrderAt(s, lot.Id) is { } order && _content.Products.TryGetValue(order.ProductId, out var product)
             && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } orderHome)
         {
@@ -672,7 +676,8 @@ public partial class GameRoot : Node3D
             bodged => Sim.CompleteOrder(order.Id, bodged), () => Sim.State.Orders.Any(o => o.Id == order.Id), "order");
 
     /// <summary>A small job done by hand indoors: the thing sits on the rug, E works through its steps, R thumps it.</summary>
-    private void StartBenchJob(LotView view, OddJobTask? task, string kind, string refId, Color colour, string handBack, Action<bool> complete, Func<bool> wanted, string pipKey)
+    /// <param name="thump">R gives it a thump and calls it done (odd jobs, orders); a strange job's rug is done properly (QU1).</param>
+    private void StartBenchJob(LotView view, OddJobTask? task, string kind, string refId, Color colour, string handBack, Action<bool> complete, Func<bool> wanted, string pipKey, bool thump = true)
     {
         if (task is null) return;
         var bench = new Interactable { Position = new Vector3(1.5f, TownBuilder.HouseFloor + 0.17f, -0.9f), CollisionLayer = 2, CollisionMask = 0 };
@@ -697,7 +702,7 @@ public partial class GameRoot : Node3D
             SoundCue.Coins(bench.GlobalPosition);   // handed back, and paid
             EndOddJob(view.Lot.Id);
         };
-        bench.AltPrompt = () => task.Done ? null : "Give it a thump and call it done";
+        bench.AltPrompt = () => task.Done || !thump ? null : "Give it a thump and call it done";
         bench.HoldSeconds = () => task.Done ? 0f : Hold(task.MinutesFor(task.Next!));
         // no bar (HO1): each step is worked at points on the thing itself, its front and top
         WorkPoints.Attach(bench, w =>
@@ -711,7 +716,7 @@ public partial class GameRoot : Node3D
         // each step sounds like what it says: open it up, trace the fault, fix it, test it
         bench.HoldSound = () => task.Next is { } d ? SoundCue.ForStep(d.Verb).Hold : null;
         bench.DoneSound = () => task.Next is { } d ? SoundCue.ForStep(d.Verb).Done : null;
-        bench.OnAlt = () => { if (task.Bodge()) { Sim.JobStep(view.Lot.Id); Sfx.Play("tool.thump", bench.GlobalPosition); _pip.Once("thump"); } };
+        bench.OnAlt = () => { if (thump && task.Bodge()) { Sim.JobStep(view.Lot.Id); Sfx.Play("tool.thump", bench.GlobalPosition); _pip.Once("thump"); } };
         view.Body.AddChild(bench);
         _oddJobs[view.Lot.Id] = (task, bench, wanted);
         Sim.StartJob(view.Lot.Id, new Telo.Sim.Act.Bench(task, kind, refId));   // on the clock from now (D63)
@@ -1042,6 +1047,7 @@ public partial class GameRoot : Node3D
         {
             _slowTick = 0.5f;
             SyncProjects();
+            SyncQuests();   // strange jobs' sites, people and the keepsake shelf (Quests.cs)
             SyncQuays();
             if (SleepRules.PastBedtime(Sim.State)) _pip.Once("bedtime");
             if (Sim.State.Appointments.Count > 0) _pip.Once("booked");

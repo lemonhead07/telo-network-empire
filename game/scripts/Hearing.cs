@@ -141,19 +141,19 @@ public partial class GameRoot
         if (_answering is not null && _answering.IsInsideTree())
         {
             var machine = _answering.GlobalPosition;
-            if (_messagesHeard >= 0 && s.MessagesWaiting > _messagesHeard && !_frontDoor)
+            if (_messagesHeard >= 0 && MessagesOnMachine > _messagesHeard && !_frontDoor)
             {
                 if (s.Day == _messagesDay) { Sfx.Play("phone.ring", machine); Sfx.PlayAfter(2.6, "am.beep", machine); }
                 else Sfx.Play("am.beep", machine);
                 _messageBeepIn = 20f;
             }
             _messageBeepIn -= seconds;
-            if (s.MessagesWaiting > 0 && _messageBeepIn <= 0 && !_frontDoor && !_van.Driven && machine.DistanceTo(_player.GlobalPosition) < 5f)
+            if (MessagesOnMachine > 0 && _messageBeepIn <= 0 && !_frontDoor && !_van.Driven && machine.DistanceTo(_player.GlobalPosition) < 5f)
             {
                 Sfx.Play("am.beep", machine, db: -4);
                 _messageBeepIn = 20f;
             }
-            _messagesHeard = s.MessagesWaiting; _messagesDay = s.Day;
+            _messagesHeard = MessagesOnMachine; _messagesDay = s.Day;   // a strange job's message counts too (QU1)
         }
 
         if (!_van.Driven && _town.Lots.FirstOrDefault(l => l.Counter is not null) is { Counter: { } counter } sol && counter.IsInsideTree())

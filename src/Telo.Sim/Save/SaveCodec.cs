@@ -68,6 +68,7 @@ public static class SaveCodec
         if (s.Version < 21) s.OnJob = null;      // v21 (D63): the clock follows the job on it; an older save had none, so it starts on the next one
         if (s.Version < 22) s.Evening = new();   // v22 (EV1): the evening at the board; an older save has no cords in and starts with tonight
         // v23 (HO2): a project's crossed pair and revisit; an older save has neither, so nothing is crossed (the fields' defaults)
+        if (s.Version < 24) s.Quests ??= new();   // v24 (QU1): strange jobs; an older save has none offered yet
         s.Version = GameState.CurrentVersion;
         return s;
     }

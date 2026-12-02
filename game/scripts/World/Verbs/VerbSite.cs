@@ -28,6 +28,33 @@ public sealed class VerbWorld
     public required Func<Vector3> Feet { get; init; }
     /// <summary>Screenshots and the smoke test: every piece of kit counts as in your hands.</summary>
     public required Func<bool> KitEverywhere { get; init; }
+
+    // ---- whose progress the verbs play: a project's (the default), or a strange job's part (QU1, Quests.cs) ----
+    /// <summary>The progress of the work the verbs play (null: not started). Unset: the project's own, in the state.</summary>
+    public Func<ProjectDef, ProjectProgress?>? ProgressOf { get; init; }
+    /// <summary>The work is finished. Unset: the project is built.</summary>
+    public Func<ProjectDef, bool>? BuiltOf { get; init; }
+    /// <summary>The game minutes of the next click. Unset: the project's (half in a hurry).</summary>
+    public Func<ProjectDef, int>? MinutesOf { get; init; }
+
+    public ProjectProgress? Progress(ProjectDef d) => ProgressOf is { } f ? f(d) : State().Projects.GetValueOrDefault(d.Id);
+    public ProjectProgress Prog(ProjectDef d) => Progress(d) ?? new ProjectProgress();
+    public bool Started(ProjectDef d) => Progress(d) is not null;
+    public bool Built(ProjectDef d) => BuiltOf is { } f ? f(d) : ProjectRules.Done(State(), d.Id);
+    /// <summary>The step under way (the first before it starts), or null once finished.</summary>
+    public ProjectStepDef? Step(ProjectDef d) => Built(d) || d.Steps.Count == 0 ? null : Prog(d).Step < d.Steps.Count ? d.Steps[Prog(d).Step] : null;
+    public int Minutes(ProjectDef d) => MinutesOf is { } f ? f(d) : ProjectRules.Minutes(State(), d);
+    /// <summary>A connection can be made in a hurry (projects only: a strange job's are done carefully).</summary>
+    public bool CanHurry(ProjectDef d) => ProgressOf is null && ProjectRules.CanHurry(State(), d);
+    /// <summary>Putting a crossed pair right (as <see cref="ProjectRules.Revisiting"/>).</summary>
+    public bool Revisiting(ProjectDef d) => Started(d) && Prog(d).Back is not null;
+    /// <summary>The tag of the end the next connect click puts on (as <see cref="ProjectRules.PairTag"/>).</summary>
+    public int PairTag(ProjectDef d) => Prog(d).Back is not null ? Prog(d).CrossedPair : Prog(d).Click + 1;
+    /// <summary>
+    /// The step under way is played by a verb right now: started, not finished, and not still waiting on someone (as
+    /// <see cref="VerbSite.IsLive"/>, for whichever progress this is).
+    /// </summary>
+    public bool Live(ProjectDef d) => Started(d) && Step(d) is { } st && VerbSite.Plays(st.Kind) && Prog(d).WaitUntil <= State().Day;
 }
 
 /// <summary>
@@ -57,12 +84,12 @@ public abstract partial class Verb : Node3D
     public virtual void Tick(double delta) { }
 
     protected ProjectStepDef StepDef(int i) => Def.Steps[Math.Clamp(i, 0, Def.Steps.Count - 1)];
-    protected ProjectStepDef? Now => ProjectRules.Step(S, Def);
+    protected ProjectStepDef? Now => W.Step(Def);
     protected string? WhyNot => W.Blocked(Def);
     /// <summary>The hold for the click under way (0 when it can't be done now, so the phone just says why).</summary>
-    protected float HoldNow => W.Hold(ProjectRules.Minutes(S, Def));
+    protected float HoldNow => W.Hold(W.Minutes(Def));
     protected int Clicks => Now?.Clicks ?? 1;
-    protected int Click => ProjectRules.ProgressOf(S, Def.Id).Click;
+    protected int Click => W.Prog(Def).Click;
     protected string Of => $"({Click + 1} of {Clicks})";
 }
 
@@ -117,10 +144,10 @@ public partial class VerbSite : Node3D
     {
         if (!IsInsideTree()) return;
         var s = World.State();
-        bool built = ProjectRules.Done(s, Def.Id);
-        var prog = ProjectRules.ProgressOf(s, Def.Id);
+        bool built = World.Built(Def);
+        var prog = World.Prog(Def);
         int step = built ? Def.Steps.Count : prog.Step;
-        bool live = !built && View.Visible && IsLive(s, Def);
+        bool live = !built && View.Visible && World.Live(Def);
         Live = null;
         foreach (var v in _verbs)
         {

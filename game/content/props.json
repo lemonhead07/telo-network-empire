@@ -2806,6 +2806,125 @@
    },
    "replaces": "World/Verbs/HandOverVerb.cs AddPerson",
    "status": "box"
+  },
+  {
+   "id": "room.keepsake-shelf",
+   "name": "The keepsake shelf",
+   "what": "A pine shelf under the room's window where each strange job's keepsake stands once it is written up (QU1, STRANGE_JOBS.md).",
+   "size": [
+    0.9,
+    0.06,
+    0.2
+   ],
+   "pivot": "back centre, against the wall",
+   "charm": "A ruler of pencil marks along its front edge, one for each job.",
+   "states": [
+    "empty",
+    "with keepsakes"
+   ],
+   "takes": {
+    "plain": "Plain pine on two black brackets.",
+    "painted": "Painted green, chipped.",
+    "bodge": "A plank on two bricks."
+   },
+   "anchors": {
+    "slot-0": [
+     -0.3,
+     0.03,
+     0.0
+    ],
+    "slot-1": [
+     0.0,
+     0.03,
+     0.0
+    ],
+    "slot-2": [
+     0.3,
+     0.03,
+     0.0
+    ]
+   },
+   "usedBy": [
+    "room"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "keep.joint-jar",
+   "name": "The old joint in a jam jar",
+   "what": "The Ghost of Church Lane's keepsake: NezTel's 1977 joint, black and wet, in a jam jar.",
+   "size": [
+    0.09,
+    0.12,
+    0.09
+   ],
+   "pivot": "bottom centre",
+   "charm": "A frog-shaped smudge on the glass.",
+   "states": [
+    "on the shelf"
+   ],
+   "takes": {
+    "plain": "Clear jar, gingham lid.",
+    "label": "A jar with half a marmalade label.",
+    "bodge": "A pickle jar."
+   },
+   "usedBy": [
+    "keepsake shelf"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "keep.party-bell",
+   "name": "NezTel's party-line bell",
+   "what": "NezTel's twin-gong bell box from a party line: on the front wall in Two Longs and a Short, then the keepsake on your shelf.",
+   "size": [
+    0.22,
+    0.16,
+    0.08
+   ],
+   "pivot": "back centre (it hangs on a wall)",
+   "charm": "Two brass gongs, one polished by years of fingers.",
+   "states": [
+    "on the wall",
+    "on the shelf"
+   ],
+   "takes": {
+    "plain": "Cream bakelite box, two gongs.",
+    "old": "Painted over three times.",
+    "bodge": "Gongs off a bicycle."
+   },
+   "usedBy": [
+    "quest-party-line",
+    "keepsake shelf"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "site.churchyard-terminal",
+   "name": "The old terminal by the churchyard",
+   "what": "An old cast terminal on a leaning pole beside a stretch of churchyard wall, Church Lane's west end: where NezTel joined the lane in 1977 (The Ghost of Church Lane).",
+   "size": [
+    4.0,
+    3.4,
+    0.6
+   ],
+   "pivot": "ground at the foot of the pole; the wall runs along x behind it",
+   "charm": "Ivy over the wall and a pole that leans like it's listening.",
+   "states": [
+    "old joint",
+    "opened (a frog)",
+    "re-made in a sleeve"
+   ],
+   "nodes": "wp-s0-/s1-/s2- work points at the terminal; parts named hidden-after-0 (the old joint), shown-after-0 (the frog), shown-after-1 (the new sleeve).",
+   "takes": {
+    "plain": "Grey cast box on a wooden pole, stone wall.",
+    "rusty": "Rust streaks down the pole.",
+    "bodge": "The terminal wired to a fence post."
+   },
+   "usedBy": [
+    "quest-ghost-church-lane"
+   ],
+   "status": "box"
   }
  ]
 }

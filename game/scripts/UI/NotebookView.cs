@@ -1,5 +1,7 @@
 using Godot;
+using Telo.Sim.Content;
 using Telo.Sim.Ledger;
+using Telo.Sim.Town;
 using Telo.Sim.Work;
 using Telo.Sim.World;
 
@@ -8,7 +10,8 @@ namespace Telo.Game.UI;
 /// <summary>
 /// The company notebook: how each kind of work gets done (earned automation) and the Promise Ledger. Read in your hands
 /// (IW1): the first page says where the company stands and lists what's inside; the wheel turns the pages, and a page's
-/// number keys do what is written on it (invest, promise, connect).
+/// number keys do what is written on it (invest, promise, connect). Strange jobs (QU1) have a page each once offered: what it is,
+/// where to go, what you were handed, and once written up how it ended and the field note.
 /// </summary>
 public partial class NotebookView : ModalView
 {
@@ -24,7 +27,11 @@ public partial class NotebookView : ModalView
         var people = c.Premises.Values.Where(p => p.Act <= s.ActIndex + 1).ToList();
         int ledgerPages = Math.Max(1, (people.Count + LedgerPerPage - 1) / LedgerPerPage);
         int firstLedger = 1 + work.Count;
-        PageTotal = firstLedger + ledgerPages;
+        var quests = Quests();
+        int firstQuest = firstLedger + ledgerPages;
+        PageTotal = firstQuest + quests.Count;
+        if (_showQuest is { } wanted && quests.FindIndex(q => q.Id == wanted) is >= 0 and var qi) PageNo = firstQuest + qi;
+        _showQuest = null;
         PageNo = Math.Clamp(PageNo, 0, PageTotal - 1);
         Title.AddThemeFontSizeOverride("font_size", Head);
 
@@ -40,7 +47,9 @@ public partial class NotebookView : ModalView
             if (exit.Length > 0) Text(Body, $"To move on: {exit}", Small);
             Choice(Body, "How the work gets done", () => PageNo = 1, size: Big);
             Choice(Body, "The Promise Ledger", () => PageNo = firstLedger, size: Big);
+            if (quests.Count > 0) Choice(Body, $"Strange jobs ({quests.Count(q => !QuestRules.Done(s, q.Id))} open)", () => PageNo = firstQuest, size: Big);
         }
+        else if (PageNo >= firstQuest) QuestPage(quests[PageNo - firstQuest]);
         else if (PageNo < firstLedger)
         {
             var w = work[PageNo - 1];
@@ -88,4 +97,42 @@ public partial class NotebookView : ModalView
     }
 
     public override bool OnKey(InputEventKey key) => ChoiceKey(key);
+
+    private string? _showQuest;
+
+    /// <summary>Open at this strange job's page (written up, or its keepsake looked at).</summary>
+    public void ShowQuest(string id) { _showQuest = id; Rebuild(); }
+
+    /// <summary>Strange jobs offered so far, open ones first.</summary>
+    private List<QuestDef> Quests() =>
+        Sim.Content.Quests.Where(q => QuestRules.StateOf(Sim.State, q.Id) is not null).OrderBy(q => QuestRules.Done(Sim.State, q.Id)).ToList();
+
+    private void QuestPage(QuestDef q)
+    {
+        var s = Sim.State; var c = Sim.Content;
+        var st = QuestRules.StateOf(s, q.Id)!;
+        string W(string text) => QuestRules.Words(s, c, q, text);
+        Title.Text = "STRANGE JOBS";
+        Text(Body, $"{q.Name}  [{st.Stage switch { QuestStage.Offered => "waiting for you", QuestStage.Under => "under way", QuestStage.WriteUp => "to write up", _ => "done" }}]", Big);
+        switch (st.Stage)
+        {
+            case QuestStage.Offered:
+                Text(Body, q.Delivery == QuestDelivery.Machine ? "A message on the answering machine." : $"{QuestRules.Who(s, c, q, "giver")} wants a word: at their door.", Small);
+                break;
+            case QuestStage.Under when QuestRules.Part(s, q) is { } part:
+                Text(Body, $"Where: {W(part.Where)}.", Small);
+                Text(Body, W(q.Message), Small);
+                break;
+            case QuestStage.WriteUp:
+                Text(Body, "Put right. Write it up: pick up this notebook at your desk.", Small);
+                break;
+            default:
+                Text(Body, W(QuestRules.Ending(q, st.Choice).Text), Small);
+                Text(Body, q.FieldNote, Small);
+                break;
+        }
+        // what you were handed along the way (her list) stays on the page
+        for (int i = 0; i < Math.Min(st.Part + (st.Heard ? 1 : 0), q.Parts.Count); i++)
+            if (q.Parts[i].Gives.Length > 0 && st.Stage != QuestStage.Done) Text(Body, W(q.Parts[i].Gives), Small);
+    }
 }
