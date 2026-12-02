@@ -184,7 +184,8 @@ public partial class GameRoot : Node3D
         _pip = new PipTips(_phoneView);
         _lastStep = Onboarding.Current(Sim.State, _content);
         if (_lastStep == OnboardingStep.Enquiry && !_frontDoor) _pip.Once("hello");   // after the title, PIP says it once you start
-        if (_lastStep == OnboardingStep.Free) _pip.Skip("customer", "van", "carry", "install", "step", "modem", "dial", "signed", "frame", "oddjob", "knock", "free");
+        if (_lastStep == OnboardingStep.Free) _pip.Skip("customer", "van", "carry", "install", "step", "modem", "dial", "signed", "switch", "oddjob", "knock", "free", "w.leadin", "w.socket", "w.jumper");
+        _player.Did = _pip.Spot;   // the trade's words: explained the first time you do something named with one (WD1)
         if (Sim.State.Staff > 0) _pip.Skip("canhire", "hired");
         _cargo.PickedUp += _ => _pip.Once("carry");
         // a save made in the middle of a house install comes back with the door open and the job where it was
@@ -577,7 +578,7 @@ public partial class GameRoot : Node3D
         }
         if (cust is { SocketFitted: false })
             return s.Modems > 0
-                ? ($"Fit the wall socket for {cust.Name} (uses a modem)", capped ? null : Job(() => { Sfx.Play("tool.screw", DoorAt(lot)); if (TownRules.FitSocket(s, cust.Id)) Worked(TownRules.SocketMinutes); }))
+                ? ($"Fit the main socket for {cust.Name} (uses a modem)", capped ? null : Job(() => { Sfx.Play("tool.screw", DoorAt(lot)); if (TownRules.FitSocket(s, cust.Id)) Worked(TownRules.SocketMinutes); }))
                 : ($"{cust.Name} is waiting for a socket. You have no modems (Sol's Electronics sells them)", null);
         if (cust is not null)
             return (cust.Installed ? $"{lot.Resident}: subscriber, satisfaction {cust.Satisfaction}%" : $"{lot.Resident}: socket fitted. Jumper their line at the switchboard", null);
@@ -939,7 +940,7 @@ public partial class GameRoot : Node3D
             var lorry = s.Parts.FirstOrDefault(o => o.Value.Lorry && o.Value.ArrivesDay > s.Day);
             return lorry.Key is { } due && _content.Project(due) is { } dp
                 ? ($"{lot.Resident}: your order for {dp.Name} goes out on the lorry on {new Telo.Sim.Core.GameDate(lorry.Value.ArrivesDay)}", null)
-                : ($"{lot.Resident}: poles, cable, cabinets, racks. \"Nothing on order for you, love. Come back when you're building something.\"", null);
+                : ($"{lot.Resident}: poles, cable, pillars, racks. \"Nothing on order for you, love. Come back when you're building something.\"", null);
         }
         bool byLorry = p.Parts == PartsBy.Lorry;
         return Telo.Sim.Build.YardRules.CantBuy(s, _content, p) is { } why

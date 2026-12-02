@@ -12,7 +12,7 @@ namespace Telo.Game;
 ///   xvfb-run -a godot --path game -- --shot=/abs/dir/x.png --shots=verbs
 /// saves x-verb-carry-pole (a pole in your hands, its hole's ghost along the Wrenfold lane), x-verb-carry-part (the Eastgate
 /// cabinet, wrapped, carried to its outline), x-verb-run-poles (the cable end in hand between two poles, the cable paying
-/// out behind you), x-verb-run-back (the same, looking back at the clip), x-verb-run-verge (the second trunk cable along Eastgate's verge, stakes ahead), x-verb-connect (pair 2's
+/// out behind you), x-verb-run-back (the same, looking back at the clip), x-verb-run-verge (the second main cable along Eastgate's verge, stakes ahead), x-verb-connect (pair 2's
 /// end held to the strip, pair 1 already on), x-verb-test (the test set clipped on, needle swinging) and x-verb-test-bad (the
 /// red lamp: a pair crossed in a hurry), x-verb-handover (the instructions in hand, the Thursday club waiting) and
 /// x-verb-wait (the letter pinned to the signboard once the wait is over). Each project is put at that point by decree, as
@@ -75,7 +75,7 @@ public partial class GameRoot
         await Shot("run-poles", "proj-wrenfold-poles", 1, 1, Take, v => (v.RouteAt(0) + new Vector3(-3.5f, 0, 1.8f), v.RouteAt(1) + new Vector3(0, 2.0f, 0)));
         // run: looking back along the same line from the next pole, the cable from the last clip to your hand
         await Shot("run-back", "proj-wrenfold-poles", 1, 1, Take, v => (v.RouteAt(0) + new Vector3(-4.5f, 0, 1.5f), v.RouteAt(0) + new Vector3(0, 2.0f, 0)));
-        // run: the second trunk cable along Eastgate's verge, two stakes clipped, the cable trailing back
+        // run: the second main cable along Eastgate's verge, two stakes clipped, the cable trailing back
         await Shot("run-verge", "proj-eastgate-trunk", 2, 2, Take, v => (v.RouteAt(1) + new Vector3(3.5f, 0, 1.2f), v.RouteAt(2) + new Vector3(0, 0.8f, 0)));
         // connect: pair 1 on its terminal, pair 2's end in your hand at the strip
         await Shot("connect", "proj-eastgate-cabinet", 3, 1, Take, v => (new Vector3(0.1f, 0, v.View.Front + 0.9f), (v.View.ModelPoint(v.View.StageOf(3)) ?? new Vector3(0, 1, 0)) + new Vector3(0, 0.1f, 0)));

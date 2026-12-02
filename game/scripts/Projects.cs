@@ -34,12 +34,14 @@ public partial class GameRoot
         var s = Sim.State;
         bool crate = !ProjectRules.Started(s, def.Id) && def.Parts == PartsBy.Van;
         int minutes = ProjectRules.Minutes(s, def, hurry);
+        string verb = ProjectRules.Step(s, def)?.Verb ?? "";
         if (!Sim.ProjectStep(def, ProjectKit(def), hurry)) return false;
         Worked(minutes);
         // the crate is unloaded at the site: it leaves your hands (the next crate, if you bought another, is on the van)
         if (crate && _cargo.Items.FirstOrDefault(i => i.Tool == Tools.Parts && i.Where != Player.Carryable.Place.Van) is { } used) _cargo.Stow(used);
         _cargo.Refresh();
         _pip.Once("project");
+        _pip.Spot(verb);   // the step's own words ("Stand the pillar"), which a verb's prompt may not repeat
         SyncProjects();
         RefreshIdleScreens();
         return true;

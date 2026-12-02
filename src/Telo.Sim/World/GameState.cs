@@ -21,7 +21,7 @@ public sealed class Customer
     public string? PremiseId { get; set; }
     /// <summary>The building they live in, if any.</summary>
     public string? LotId { get; set; }
-    /// <summary>The wall socket and modem are in at their house. Needed before the switchboard work means anything.</summary>
+    /// <summary>The main socket and modem are in at their house. Needed before the switchboard work means anything.</summary>
     public bool SocketFitted { get; set; } = true;
     /// <summary>Which exchange their line runs to (v4).</summary>
     public string ExchangeId { get; set; } = "ex-town";

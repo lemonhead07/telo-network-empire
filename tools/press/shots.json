@@ -16,7 +16,7 @@
     "note": "Your rented room at night: the plywood switchboard mid-patch, one jumper done properly, one hot-wired, the callers' lamps lit." },
   { "id": "install", "from": "hire", "hour": 19.9, "setup": "install", "frame": "node",
     "camera": [1.6, 1.75, 9.5], "target": [-2.2, 1.3, 3.5], "fov": 55,
-    "note": "An install at someone's front door: the ladder up, the kit put down by the wall, the drop wire run from the street." },
+    "note": "An install at someone's front door: the ladder up, the kit put down by the wall, the lead-in run from the street." },
   { "id": "main-street-dusk", "from": "hire", "hour": 20.3, "setup": "walkers", "frame": "walkers",
     "camera": [-10, 2.2, 0.8], "target": [22, 1.0, -1.5], "fov": 58, "realHours": true,
     "note": "Main Street at dusk: people walking home, lit windows, the poles and lamps." },

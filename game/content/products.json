@@ -26,7 +26,7 @@
   { "id": "prod-secondline", "name": "Second line", "pitch": "One of us is always on it. We need another.",
     "price": 45, "cost": 35, "monthlyExtra": 8, "callLengthPermille": 1400, "archetypes": ["small-business", "family", "gamer", "student"],
     "steps": [
-      { "verb": "Clip a second drop wire", "clicks": 3, "minutes": 6, "needs": ["cableDrum", "ladder"] },
+      { "verb": "Clip a second lead-in", "clicks": 3, "minutes": 6, "needs": ["cableDrum", "ladder"] },
       { "verb": "Fit the second socket", "clicks": 2, "minutes": 5, "needs": ["toolbox"] },
       { "verb": "Test both lines at once", "clicks": 1, "minutes": 4 } ],
     "bodgeDefect": "a second line that is really the first line twice" },

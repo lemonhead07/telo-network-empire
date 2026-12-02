@@ -48,7 +48,7 @@ public static class SoundCue
             : Has("climb") ? "step.metal"
             : Has("re-jumper", "cut ") ? "sw.jumper.in"
             : Has("feed in") ? "paper.slip"
-            : Has("cable", "wire", "pull", "run ", "string", "blow", "rod ", "haul", "splice", "joint", "patch", "duct", "fibre", "pair") ? "tool.cable"
+            : Has("cable", "wire", "pull", "run ", "string", "blow", "rod ", "haul", "splice", "joint", "patch", "duct", "conduit", "lead-in", "fibre", "pair") ? "tool.cable"
             : Has("open it up", "unbox", "swap", "screw", "bolt", "fit", "mount", "fasten", "stand the", "hang", "rack", "install", "clad", "frame",
                   "put it back together", "set up", "raise", "clear out") ? "tool.screw"
             : Has("fix", "switches", "clip", "lay the") ? "tool.clip"

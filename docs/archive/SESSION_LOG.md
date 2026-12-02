@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-02: WD1, the trade's words, Acts 0–1 (gameplay lane)
+
+- **Built:** Acts 0–1's names and step text in the trade's words (D68, `GLOSSARY.md`): the Eastgate pillar (footing, main cable, main pairs), a second main cable in NezTel's old conduit and their easements office, Wrenfold's easement, pole terminals in every village, the install's lead-in and main socket (also the second line, the crackling line's lead-in joint, the door's socket fitting); later acts' mentions of the same box say pillar. Ids, enums and model ids unchanged. PIP's word lines (`PipTips.Words`, `Spot`): thirteen words, each said once the first time you do something named with it (`FirstPersonController.Did`, plus the step's own words in `ProjectDone`/`QuestDone`); the switchboard's first tip names the frame. The test step stops saying "test set" when it names the insulation tester; How to Play's stale lines (leaning in, the bar, words in the middle of the view) fixed.
+- **Checked:** `tools/check.sh` (103 tests, the Act 5 script player, `--smoke`, docs); a grep of Act 0–1 text for the "Say this, not that" list is empty; `tools/inworld-check.sh`.
+- **Left:** Acts 2–5's words (HO3); whether the first install's run of PIP lines is too many (the playtest).
+
 ## 2026-12-01: QU1, strange jobs, Act 0's two (gameplay lane)
 
 - **Built:** `game/content/quests.json` (the Ghost of Church Lane, Two Longs and a Short) on a new system: `QuestDef` and `ContentDb.ValidateQuests`, `Town/QuestRules.cs` (offered one at a time on a seeded morning, from the seed not the dice; a scripted fault kept on the quest, never a repair ticket; parts, a person to hear out, a question with E/R answers, the rug; written up in the notebook; endings by answer; sign-ups a week on), saves v24. In the game (`Quests.cs`): HO2's verbs read progress through the `VerbWorld`, so each part is a quest-mode `ProjectSiteView` with its `VerbSite`; the machine plays the message first, the giver waits at the door, the notebook's Strange jobs page, the keepsake shelf under the window, six PIP tips.

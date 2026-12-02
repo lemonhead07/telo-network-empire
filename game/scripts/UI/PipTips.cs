@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace Telo.Game.UI;
 
 /// <summary>
@@ -32,7 +34,7 @@ public sealed class PipTips
         ["nodial"] = "No dial tone. One thing you fitted is bad. Its marker is back: redo it and test again.",
         ["dial"] = "Dial tone. Sign the job sheet by the door and collect your kit.",
         ["signed"] = "House done. The line is still dead until you jumper it at the switchboard in your room.",
-        ["switch"] = "The switchboard. Take a jumper from the hook, touch the customer's terminal, then the port their tag names. Then throw the test switch.",
+        ["switch"] = "The switchboard. Its left half is the frame: each customer's pair from the street lands on a terminal there. The Board's ports are on the right. A jumper from the hook joins the two.",
         ["oddjob"] = "One subscriber. That won't cover rent. A neighbour has an odd job: look for the $.",
         ["knock"] = "Cash in hand. Customers won't all ring you: go and knock on a door.",
         ["free"] = "You know the round now. The phone will start ringing by itself, and my Almanac and your notebook are open on the desk.",
@@ -86,8 +88,45 @@ public sealed class PipTips
         ["cutoff"] = "They were still talking. You've just hung up on them. They'll mention it.",
         ["grace"] = "Grace Okafor has the board from six till eleven, with her knitting. She pulls most of the cords. Most.",
         ["closed"] = "Road closed. The council is resurfacing it. Nobody has seen the council.",
+        // the trade's words (WD1, D68, docs/GLOSSARY.md): each said once, the first time you do something named with it (Spot)
+        ["w.leadin"] = "That's the lead-in: the cable from the street to one house. Every customer gets their own.",
+        ["w.socket"] = "The main socket: the first socket inside the house. Your network ends there and theirs begins. They'll ring you about their side anyway.",
+        ["w.pair"] = "A pair: two copper wires twisted together. One pair, one phone line.",
+        ["w.jumper"] = "A jumper: the short wire on the frame from a customer's terminal to their port. One jumper, one line. Touch their terminal, then the port their tag names, then throw the test switch.",
+        ["w.testset"] = "The test set: the linesman's handset. Clip it on a line, or hold it to a port, and it tells you whether there's dial tone.",
+        ["w.insulation"] = "The insulation tester checks that the two legs and earth aren't leaking into each other. Dry cable reads very high. Low means water.",
+        ["w.legs"] = "A pair's two wires are its A and B legs. Swap them, or hang two bells on one, and phones ring wrong.",
+        ["w.terminal"] = "The pole terminal: where each house's lead-in is joined to the street's cable.",
+        ["w.pillar"] = "A pillar: the green box in the street where the main cable's pairs are joined to the pairs going out to the houses. No electronics, just a great many screws.",
+        ["w.maincable"] = "The main cable: the big one from your exchange out to a pillar, with a pair in it for every line beyond.",
+        ["w.conduit"] = "A conduit: the pipe a cable runs in under the road. Rodding is pushing rods through to clear it; the rope you leave behind pulls the cable.",
+        ["w.easement"] = "An easement: the right to run your cable across somebody else's land. Getting one takes a letter, a meeting, and longer than either should.",
+        ["w.joint"] = "A joint: where cables are spliced together. Whoever makes it is the jointer. Today, that's you.",
         ["ferry"] = "Farland. Forty minutes on the ferry each way, so make a trip count. The van comes too if you leave it on the slipway; leave it at home and you're on foot over here.",
     };
+
+    /// <summary>
+    /// The trade's words (WD1, D68): a word is explained once, like an apprentice's first day, when it is first in your hands: in
+    /// the prompt of something you just did, not on a sign drifting past. In order, so the plainer word comes first when several
+    /// turn up at once. A spot with a capital letter matches only as written ("A leg"); the rest in any case, as whole words.
+    /// </summary>
+    private static readonly (string Key, string[] Spots)[] Words =
+    {
+        ("w.leadin", new[] { "lead-in" }), ("w.socket", new[] { "main socket" }), ("w.pair", new[] { "pair", "pairs" }),
+        ("w.jumper", new[] { "jumper" }), ("w.testset", new[] { "test set" }), ("w.insulation", new[] { "insulation tester" }),
+        ("w.legs", new[] { "A leg", "B leg", "A and B legs" }), ("w.terminal", new[] { "pole terminal" }), ("w.pillar", new[] { "pillar" }),
+        ("w.maincable", new[] { "main cable", "main pairs" }), ("w.conduit", new[] { "conduit" }), ("w.easement", new[] { "easement" }),
+        ("w.joint", new[] { "joint" }),
+    };
+
+    /// <summary>The words of the thing you just did (its prompt): PIP explains each trade word in it the first time.</summary>
+    public void Spot(string did)
+    {
+        if (did.Length == 0) return;
+        foreach (var (key, spots) in Words)
+            if (!_said.Contains(key) && spots.Any(w => Regex.IsMatch(did, $@"\b{Regex.Escape(w)}\b", w.Any(char.IsUpper) ? RegexOptions.None : RegexOptions.IgnoreCase)))
+                Once(key);
+    }
 
     /// <summary>Say this line if it hasn't been said yet.</summary>
     public void Once(string key)

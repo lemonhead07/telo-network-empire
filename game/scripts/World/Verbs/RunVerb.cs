@@ -4,7 +4,7 @@ using Telo.Sim.Content;
 namespace Telo.Game.World.Verbs;
 
 /// <summary>
-/// Run (HO2): take the cable end off the drum (or the rods from the toolbox, to rod a duct) and walk the route point to point;
+/// Run (HO2): take the cable end off the drum (or the rods from the toolbox, to rod a conduit) and walk the route point to point;
 /// the cable lays behind you, and holding E at each point clips it there (one click of the step). On a pole line the points
 /// are the poles you planted; elsewhere marker stakes along the verge or the trench. Let go and the end slips back to the last
 /// clip, where you pick it up again. Once the step is done a pole line's wire is pulled up to the crossarms.
@@ -32,7 +32,7 @@ public partial class RunVerb : Verb
 
         _take.Prompt = () => _click > 0 ? $"Pick up the {Thing} at the last clip"
             : WhyNot is { } why ? $"{Def.Name}: {why}"
-            : Rods(_step) ? "Take the rods from the toolbox and push them into the duct" : "Take the cable end off the drum";
+            : Rods(_step) ? "Take the rods from the toolbox and push them into the conduit" : "Take the cable end off the drum";
         _take.CanUse = () => _live && !Holding && (_click > 0 || WhyNot is null);
         _take.OnUse = () => W.Hand.Take(Def.Id, Rods(_step) ? "rods" : "end", 0, VerbKit.End(Rods(_step)), VerbHand.OneHand);
         _take.DoneSound = () => "kit.pickup";
@@ -101,7 +101,7 @@ public partial class RunVerb : Verb
                 if (up) { a = k == 0 ? Site.PoleFoot + new Vector3(0, 5.72f, 0) : Top(k - 1); b = Top(k); }
                 VerbKit.Stretch(strand, a, b);
             }
-            // a finished rodding run leaves nothing to see but the duct; the cable pulled through it does
+            // a finished rodding run leaves nothing to see but the conduit; the cable pulled through it does
             if (j < step && Rods(j)) foreach (var st in strands) st.Visible = false;
             // marker stakes where there's no pole: out from the moment this run starts
             for (int k = 0; k < clicks; k++)

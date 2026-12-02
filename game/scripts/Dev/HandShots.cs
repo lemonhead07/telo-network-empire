@@ -79,7 +79,7 @@ public partial class GameRoot
             LookAtPoint(_switch.WorldPointFor($"port:{todo.AssignedPort}"));
             await Physics(4);
             await Save("-hands-switchboard");
-            GD.Print($"HANDSHOT switchboard: holding={_switch.HandFull} says=\"{_switch.HoverText}\"");
+            GD.Print($"HANDSHOT switchboard: holding={_switch.HandFull} says=\"{_switch.HoverText}\" pip=\"{_phoneView.Saying}\"");
             StandAtSwitchboard(2.3f);
             await Physics(8);
             LookAtPoint(_switch.GlobalPosition - _switch.GlobalBasis.Y * 0.1f);

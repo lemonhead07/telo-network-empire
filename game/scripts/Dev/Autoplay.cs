@@ -558,7 +558,7 @@ public partial class GameRoot
     }
 
     /// <summary>
-    /// The work area here: where the next step of the job is done (the eaves for the drop wire, the skirting for the cable,
+    /// The work area here: where the next step of the job is done (the eaves for the lead-in, the skirting for the cable,
     /// the bench for an odd job, the door for a repair, the pole). Kit put down here counts as on site when that step is done.
     /// Null when there's no job here: put it down where you stand.
     /// </summary>
@@ -580,7 +580,7 @@ public partial class GameRoot
 
     /// <summary>
     /// What kit is in reach of the next step, judged from where that step is done rather than where we happen to stand:
-    /// the drop wire's clips run along the wire, so the drum and ladder have to follow them.
+    /// the lead-in's clips run along the wire, so the drum and ladder have to follow them.
     /// </summary>
     private Tools KitInWorkArea() =>
         _kitEverywhere ? Tools.All

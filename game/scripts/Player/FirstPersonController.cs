@@ -22,6 +22,8 @@ public partial class FirstPersonController : SphereBody
 
     /// <summary>Feet held, head free: the title letter, where you look round the room before the game begins.</summary>
     public Func<bool> FeetHeld { get; set; } = () => false;
+    /// <summary>Something was just done (E, a finished hold, or R), in the words its prompt said: PIP spots the trade's words in it (WD1).</summary>
+    public Action<string>? Did { get; set; }
     public bool Flying { get; private set; }
     public bool Active { get; private set; } = true;
     /// <summary>Walking speed multiplier (carrying something heavy slows you down).</summary>
@@ -85,12 +87,14 @@ public partial class FirstPersonController : SphereBody
             Input.MouseMode = Input.MouseModeEnum.Captured;
         else if (e.IsActionPressed("interact") && Focus?.OnUse is { } use)
         {
-            if (Focus.HoldSeconds() <= 0) use();   // things that take time are done by holding (see _PhysicsProcess)
+            if (Focus.HoldSeconds() <= 0) { string said = Focus.CanUse() ? Focus.Prompt() : ""; use(); Did?.Invoke(said); }   // things that take time are done by holding (see _PhysicsProcess)
             GetViewport().SetInputAsHandled();
         }
         else if (e.IsActionPressed("alt_use") && Focus is { OnAlt: { } alt } && Focus.AltPrompt() is not null)
         {
+            string said = Focus.Prompt();
             alt();
+            Did?.Invoke(said);
             GetViewport().SetInputAsHandled();
         }
         else if (e.IsActionPressed("fly")) { Flying = !Flying; VerticalSpeed = 0; }
@@ -130,7 +134,7 @@ public partial class FirstPersonController : SphereBody
             _held += (float)delta;
             HoldProgress = Mathf.Clamp(_held / need, 0, 1);
             f.OnHold?.Invoke(HoldProgress);   // the work shows on the thing (WorkPoints: the piece turns, sinks, slides home)
-            if (_held >= need) { _held = 0; HoldProgress = 0; WorkSound(f.DoneSound, "work.done", f); _workIn = 0.35f; f.OnUse?.Invoke(); }
+            if (_held >= need) { _held = 0; HoldProgress = 0; WorkSound(f.DoneSound, "work.done", f); _workIn = 0.35f; string said = f.Prompt(); f.OnUse?.Invoke(); Did?.Invoke(said); }
         }
         else { if (_holding is not null && IsInstanceValid(_holding)) _holding.OnHold?.Invoke(0); _holding = null; _held = 0; HoldProgress = 0; }
     }

@@ -26,8 +26,8 @@ public sealed record InstallOutcome(
 }
 
 /// <summary>
-/// THE INSTALL (customer's house, Act 0–1). Bring the line from the eave to a wall socket, by hand, in order:
-/// clip the drop wire down the wall, fit the junction box, mount the socket, staple the cable along the skirting,
+/// THE INSTALL (customer's house, Act 0–1). Bring the line from the eave to the main socket, by hand, in order:
+/// clip the lead-in down the wall, fit the junction box, mount the socket, staple the cable along the skirting,
 /// plug in the modem, then listen for dial tone.
 ///  • chaos: bodge a stage — done in a minute, works today, latent defect weeks later
 ///  • some houses hide a fault (a clip that didn't bite, a damp terminal). Only the dial-tone test finds it;
@@ -40,12 +40,12 @@ public sealed class InstallJob
 
     public static readonly IReadOnlyList<InstallStepDef> Steps = new[]
     {
-        new InstallStepDef(InstallStep.DropWire, "Drop wire", "Clip the drop wire", 3, 8, true, true, Tools.CableDrum,
-            "a drop wire held up by one clip and optimism", "a wall clip that never bit into the brick"),
+        new InstallStepDef(InstallStep.DropWire, "Lead-in", "Clip the lead-in", 3, 8, true, true, Tools.CableDrum,
+            "a lead-in held up by one clip and optimism", "a wall clip that never bit into the brick"),
         new InstallStepDef(InstallStep.JunctionBox, "Junction box", "Fit the junction box", 2, 6, true, true, Tools.Toolbox,
             "a junction box with no lid, in the rain", "a damp terminal in the junction box"),
-        new InstallStepDef(InstallStep.Socket, "Wall socket", "Screw on the wall socket", 2, 5, false, true, Tools.Toolbox,
-            "a wall socket hanging by one screw", ""),
+        new InstallStepDef(InstallStep.Socket, "Main socket", "Screw on the main socket", 2, 5, false, true, Tools.Toolbox,
+            "a main socket hanging by one screw", ""),
         new InstallStepDef(InstallStep.Cable, "Skirting cable", "Staple the cable to the skirting", 3, 5, false, true, Tools.CableDrum | Tools.Toolbox,
             "a cable left loose across the carpet, found by the vacuum cleaner", "a staple driven straight through the cable"),
         new InstallStepDef(InstallStep.Modem, "Modem", "Plug in the modem", 1, 3, false, false, Tools.ModemBox, "", ""),
@@ -57,7 +57,7 @@ public sealed class InstallJob
     public const int TwistPermille = 333;
     public static readonly IReadOnlyList<InstallTwist> Twists = new[]
     {
-        new InstallTwist("ivy", InstallStep.DropWire, "Ivy up the wall", "Cut back the ivy", 8, Tools.Toolbox, "ivy growing back through the drop wire clips"),
+        new InstallTwist("ivy", InstallStep.DropWire, "Ivy up the wall", "Cut back the ivy", 8, Tools.Toolbox, "ivy growing back through the lead-in's clips"),
         new InstallTwist("dog", InstallStep.DropWire, "A dog in the garden", "Make friends with the dog", 5, Tools.None, "a dog that now goes for your van on sight"),
         new InstallTwist("old-box", InstallStep.JunctionBox, "An old NezTel box", "Take the old NezTel box off the wall", 6, Tools.Toolbox, "the old NezTel box left live behind yours"),
         new InstallTwist("wasps", InstallStep.JunctionBox, "A wasps' nest", "Move the wasps' nest from behind the junction box", 10, Tools.Toolbox, "a junction box the wasps moved back into"),
@@ -142,7 +142,7 @@ public sealed class InstallJob
     public bool CanDo(InstallStep step) => step == InstallStep.Test ? CanFinish : NextStep == step;
 
     // ---- verbs --------------------------------------------------------------------------------
-    /// <summary>What has to be on site for the next action on this stage. The top clip of the drop wire is up a ladder; a bodge skips the ladder.</summary>
+    /// <summary>What has to be on site for the next action on this stage. The top clip of the lead-in is up a ladder; a bodge skips the ladder.</summary>
     public Tools Needs(InstallStep step, bool rush = false) =>
         !rush && TwistNext(step) ? Twist!.Needs
         : Def(step).Needs | (step == InstallStep.DropWire && Progress(step) == TwistOffset(step) && !rush ? Tools.Ladder : Tools.None);

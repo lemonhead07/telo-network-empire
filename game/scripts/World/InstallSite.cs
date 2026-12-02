@@ -48,7 +48,7 @@ public partial class InstallSite : Node3D
     public static Func<int, float> HoldFor { get; set; } = minutes => minutes * 0.33f;
 
     /// <summary>Where the player works on a step (for the walking player and automated checks).</summary>
-    /// A stage with several clicks (three clips along the drop wire, three staples along the skirting) has a point for each:
+    /// A stage with several clicks (three clips along the lead-in, three staples along the skirting) has a point for each:
     /// this is the one for the next click, not always the first.
     public Interactable? SpotFor(InstallStep step) =>
         (_spots.FirstOrDefault(x => x.Step == step && Done(x) >= x.First && Done(x) <= x.Last)
@@ -312,7 +312,7 @@ public partial class InstallSite : Node3D
         hot.OnUse = () => { if (SpotReady(spot)) _act?.Invoke(step, false); };
         hot.HoldSeconds = () => SpotReady(spot) ? HoldFor(_job!.MinutesFor(step)) : 0f;
         hot.OnHold = t => HoldPiece(spot, t);
-        // the top clip of the drop wire is up the ladder: it rattles against the wall as you start
+        // the top clip of the lead-in is up the ladder: it rattles against the wall as you start
         hot.StartSound = () => !twist && step == InstallStep.DropWire && _job is { } j && j.Progress(step) == j.TwistOffset(step) ? "kit.ladder" : null;
         hot.HoldSound = () => ToolFor(spot);
         hot.DoneSound = () => DoneFor(spot);

@@ -14,7 +14,7 @@ public static class TownRules
 {
     public const long ModemPrice = 35;
     public const int RepairMinutes = 45;
-    /// <summary>Fitting a wall socket at the door, for a house that can't be walked into (a one-hold job: its minutes pass when done).</summary>
+    /// <summary>Fitting the main socket at the door, for a house that can't be walked into (a one-hold job: its minutes pass when done).</summary>
     public const int SocketMinutes = 30;
     public const Tools RepairNeeds = Tools.Toolbox;
 
