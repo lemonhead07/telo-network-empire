@@ -21,6 +21,7 @@ Every age is the same game at a bigger size:
 - **Actions anyone can do:** every job is an action the player, staff, Nez or a test can perform.
 - **The hand-off ladder:** do it → show it → hand it off → automate it → maintain it. The player is always fastest.
 - **Every improvement creates a new problem.**
+- **Grow at the edge of what's modern (D72):** old kit scales, but it gets dear to keep and loses customers to modern service; staying ahead with upgrades is the challenge.
 
 ## 2. The planet, age by age
 

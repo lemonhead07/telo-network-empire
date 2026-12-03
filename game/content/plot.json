@@ -56,7 +56,7 @@
     "doneWhen": [ { "kind": "projectsDone", "value": 19 } ] },
 
   { "id": "ch-core", "title": "The Core", "step": "free", "teaches": "project:",
-    "text": "Your network is a modem bank behind a shop, a cabinet that floods, servers in a fish store and two long cables, and you built every bit of it in a hurry. Everything should go through one building. Halden Flats is empty, flat and boring, and every cable you own already passes it.",
+    "text": "Your network is a modem bank behind a shop, a pillar that floods, servers in a fish store and two long cables, and you built every bit of it in a hurry. Everything should go through one building. Halden Flats is empty, flat and boring, and every cable you own already passes it.",
     "doneWhen": [ { "kind": "built", "id": "proj-dc-lit" } ] },
 
   { "id": "ch-mobile", "title": "In everyone's pocket", "step": "free", "teaches": "project:",

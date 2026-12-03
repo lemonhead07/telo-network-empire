@@ -100,6 +100,11 @@ public static class StaffRules
             if (s.Day % 7 == 0 && m.JobsToday == 0) s.Emit(EventKind.Defect, $"{m.Name} cannot connect {cust.Name}: the switchboard is full. It needs another panel.");
             return false;
         }
+        if (!SwitchRules.CableLanded(s, c, cust))   // nobody's landed that cable on the frame yet (SB2; staff land cables in SB5)
+        {
+            if (s.Day % 7 == 0 && m.JobsToday == 0) s.Emit(EventKind.Defect, $"{m.Name} cannot connect {cust.Name}: {SwitchRules.PairOf(s, c, cust)?.Cable.Name} isn't landed on the frame yet.");
+            return false;
+        }
         bool sloppy = !rng.ChancePermille(m.AccuracyPermille);
         SwitchRules.AutoWire(s, c, cust, sloppy);
         s.Assigned.Remove(t.Key);

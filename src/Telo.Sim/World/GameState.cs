@@ -21,7 +21,7 @@ public sealed class Customer
     public string? PremiseId { get; set; }
     /// <summary>The building they live in, if any.</summary>
     public string? LotId { get; set; }
-    /// <summary>The wall socket and modem are in at their house. Needed before the switchboard work means anything.</summary>
+    /// <summary>The main socket and modem are in at their house. Needed before the switchboard work means anything.</summary>
     public bool SocketFitted { get; set; } = true;
     /// <summary>Which exchange their line runs to (v4).</summary>
     public string ExchangeId { get; set; } = "ex-town";
@@ -210,23 +210,28 @@ public sealed class StaffMember
     public int JobsThisWeek { get; set; }
 }
 
-/// <summary>One subscriber's terminal on the switchboard.</summary>
+/// <summary>One customer's place on the frame (SB1): their pair is derived from their lot (cables.json), never stored.</summary>
 public sealed class BoardPosition
 {
     public required string CustomerId { get; set; }
-    /// <summary>The port their number lives on.</summary>
+    /// <summary>Their number on the Board's side (the port).</summary>
     public int AssignedPort { get; set; }
-    /// <summary>False while the name tag is too smudged to read.</summary>
+    /// <summary>False while nobody has written their pair on the card (the tone probe finds it). The old name stays for saves.</summary>
     public bool TagRead { get; set; } = true;
-    /// <summary>The port their jumper currently goes to, or -1 for none.</summary>
+    /// <summary>The number their pair's jumper goes to, or -1 for none.</summary>
     public int Jumper { get; set; } = -1;
     public bool HotWired { get; set; }
     /// <summary>A jumper somebody left loose. Visible, and fixable before it becomes a fault.</summary>
     public bool Loose { get; set; }
     public bool EverLive { get; set; }
+    /// <summary>Where a hurried jumper's street end actually went (SB2): a pair on their cable, or -1 for their own pair.</summary>
+    public int JumperPair { get; set; } = -1;
 }
 
-/// <summary>The switchboard on your wall: who is on which terminal, which ports are bad, how big it is.</summary>
+/// <summary>How far a cable's tail has been landed on the frame (SB2): coiled by the entry, strip mounted, tail dressed in, pairs punched down (landed), pairs tested.</summary>
+public enum LandStage { Coiled, Mounted, Dressed, Punched, Tested }
+
+/// <summary>The frame on your wall: who is jumpered to which number, which numbers are dead, how many modules.</summary>
 public sealed class BoardState
 {
     public int Stage { get; set; }
@@ -235,6 +240,14 @@ public sealed class BoardState
     public List<BoardPosition> Positions { get; set; } = new();
     public List<int> FaultyPorts { get; set; } = new();
     public List<int> TestedPorts { get; set; } = new();
+    /// <summary>Cables brought in by a project and how far they're landed (v25, SB2). Main Street's needs no entry.</summary>
+    public Dictionary<string, LandStage> Landing { get; set; } = new();
+    /// <summary>Pairs known to be wet, with red tags on the strip: "CL:7" (v25).</summary>
+    public List<string> WetKnown { get; set; } = new();
+    /// <summary>Customers moved off a wet pair onto a spare pair on the same cable: customer id → pair (v25).</summary>
+    public Dictionary<string, int> PairMoves { get; set; } = new();
+    /// <summary>Modules of eight numbers bought at Sol's and not yet fitted on the frame (v25).</summary>
+    public int ModuleBoxes { get; set; }
 }
 
 public sealed class PromiseRecord
@@ -249,7 +262,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 24;
+    public const int CurrentVersion = 25;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }

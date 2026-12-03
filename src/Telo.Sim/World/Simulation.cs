@@ -61,6 +61,7 @@ public sealed class Simulation
         var s = new GameState { Seed = seed, RngState = seed, Day = StartDate.Day, Cash = StartingCash, MessagesWaiting = 1 };
         foreach (var w in content.Work.Keys) s.WorkStage[w] = 0;
         s.Emit(EventKind.Info, "PIP: \"…signal. Low battery. Year reads 1983. That can't be right.\"");
+        Net.SwitchRules.FitModule(s, 0);   // the frame's first module (SB1)
         var sim = new Simulation(content, s);
         Phone.PhoneRules.Morning(s, content);   // the first text: the first chapter
         return sim; // no odd jobs yet: a new player meets one thing at a time (see Town/Onboarding)
@@ -352,7 +353,7 @@ public sealed class Simulation
         {
             if (!cust.SocketFitted) { s.Modems++; TownRules.FitSocket(s, cust.Id, c); }
             if (SwitchRules.Pos(s, cust.Id) is null && SwitchRules.Full(s) && !SwitchRules.OffBoard(c, cust)) { s.Cash = Math.Max(s.Cash, SwitchRules.PanelPrice); SwitchRules.AddPanel(s); }
-            SwitchRules.AutoWire(s, c, cust, sloppy: false);
+            SwitchRules.AutoWire(s, c, cust, sloppy: false, decree: true);
             cust.HasAccount = true;
         }
         string done;
@@ -422,7 +423,7 @@ public sealed class Simulation
             case Work.TicketKind.Install when s.Customers.FirstOrDefault(x => x.Id == id) is { } cust:
                 if (!cust.SocketFitted) { s.Modems++; TownRules.FitSocket(s, cust.Id, c); s.Installs.Remove(cust.Id); if (cust.VipDay is not null) ServiceRules.VipWon(s, c, cust); }
                 if (SwitchRules.Pos(s, cust.Id) is null && SwitchRules.Full(s) && !SwitchRules.OffBoard(c, cust)) { s.Cash = Math.Max(s.Cash, SwitchRules.PanelPrice); SwitchRules.AddPanel(s); }
-                SwitchRules.AutoWire(s, c, cust, sloppy: false);
+                SwitchRules.AutoWire(s, c, cust, sloppy: false, decree: true);
                 cust.HasAccount = true;
                 break;
             case Work.TicketKind.Repair: TownRules.Repair(s, id, Tools.All); break;

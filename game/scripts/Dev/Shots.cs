@@ -16,7 +16,7 @@ using Telo.Sim.World;
 
 namespace Telo.Game;
 
-/// <summary>The screenshot run (CU4, moved from GameRoot.cs): godot --path game -- --shot=/abs/path/x.png [--shots=people|millbrook|farland|halden|roads|settings|look|title|press|day|quests] saves x-*.png and quits.</summary>
+/// <summary>The screenshot run (CU4, moved from GameRoot.cs): godot --path game -- --shot=/abs/path/x.png [--shots=people|millbrook|farland|halden|roads|settings|look|title|press|day|quests|wall] saves x-*.png and quits.</summary>
 public partial class GameRoot
 {
     /// <summary>
@@ -174,6 +174,8 @@ public partial class GameRoot
         if (OS.GetCmdlineUserArgs().Contains("--shots=quests")) { await QuestShots(path); GetTree().Quit(); return; }
         // --shots=verbs (HO2): each verb mid-way, the thing in your hands (VerbShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=verbs")) { await VerbShots(path, cam); GetTree().Quit(); return; }
+        // --shots=wall (TREE1): the memory wall in your room, a card under the crosshair and a page in your hands (WallShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=wall")) { await WallShots(path); GetTree().Quit(); return; }
         // --shots=day (TIME2): the wall clock and the sky racing at home, and PIP's warning as you walk off a job (DayShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=day")) { await DayShots(path, cam); GetTree().Quit(); return; }
         // --shots=walkmap (AP1): where a body can walk, seen from above (WalkMapShots.cs)

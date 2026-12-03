@@ -469,6 +469,149 @@ def room_ad_board():
         pin(f"pin{i}", (x, y, 0.016), col)
 
 
+# ======================================================================================== the frame (SB3, docs/THE_FRAME.md §9)
+# SwitchboardStation.cs since SB1. Face 0.04 is where the code's labels sit; the ply's front is 2 mm behind it (0.038), the
+# wall at -0.02. Bays are 0.75 m models the code stretches in x to each bay (the Board's side is 0.92 wide). A strip's ten
+# pairs (frame.pair) sit at PairY(i) = 0.36 - (i - 1) * 0.078, 0.012 right of the strip's middle, the strip's middle at
+# y 0.009; their numbers are written on the strip's left half. A module's jacks (switch.port) are 0.092 apart with the lamp
+# 0.031 above and the punch terminal (frame.punch) 0.033 below. The jumpers run up the rings 0.006 right of RingX at
+# z Face + 0.032 and along the trough 0.045 above its floor. The shelf's top is at y -0.62.
+PLY = 0.038 - 0.04   # the ply's front, relative to Face
+
+
+def frame_bay():
+    """One bay: 18 mm ply on two battens screwed to the wall, a capping batten along the top. Pivot: the bay's centre on
+    the wall line plus 0.02 (z 0); the ply's front at z 0.038, just behind the code's labels. "tea…" is shown on one bay only."""
+    ply = {"plain": "switch-ply", "old": "switch-ply-old", "bodge": "switch-ply"}[TAKE]
+    gbox("ply", (0, 0, 0.029), (0.75, 1.30, 0.018), ply, bevel=0.003)
+    for sy in (-1, 1):
+        gbox(f"batten{sy}", (0, sy * 0.55, 0.0), (0.75, 0.07, 0.04), "switch-batten")
+        for sx in (-1, 1):
+            screw(f"fix{sy}{sx}", (sx * 0.3, sy * 0.55, 0.0385), r=0.006, colour="switch-brass", slot_angle=0.4 * sx + sy)
+    gbox("cap", (0, 0.66, 0.022), (0.75, 0.03, 0.045), "switch-batten", bevel=0.003)
+    ring("tea", (0.32, 0.48, 0.0382), 0.03, 0.0025, "coffee", segs=16)
+
+
+def frame_strip_10():
+    """A 10-pair strip: a grey bakelite bar on two stand-offs, a ridge between each pair, a screw at each end. Its pairs,
+    paper label and colour band are separate (the code places them). Pivot: back-centre."""
+    gbox("bar", (0, 0, 0.0105), (0.066, 0.80, 0.015), "switch-slate", bevel=0.002)
+    for sy in (-1, 1):
+        gbox(f"standoff{sy}", (0, sy * 0.37, 0.0005), (0.03, 0.03, 0.005), "switch-black")
+        screw(f"end{sy}", (0, sy * 0.385, 0.0195), r=0.005, slot_angle=0.3 * sy)
+    for i in range(1, 10):   # between pair i and pair i + 1
+        gbox(f"ridge{i}", (0.004, 0.39 - i * 0.078, 0.0195), (0.058, 0.004, 0.003), "switch-black")
+
+
+def frame_pair():
+    """One pair's punch-down terminal: two brass clips side by side on a bakelite saddle. Pivot: its centre (on the bar)."""
+    gbox("saddle", (0, 0, 0.001), (0.026, 0.02, 0.006), "switch-bakelite", bevel=0.001)
+    for sx in (-1, 1):
+        gbox(f"clip{sx}", (sx * 0.0055, 0, 0.006), (0.006, 0.016, 0.008), "switch-brass")
+        gbox(f"slot{sx}", (sx * 0.0055, 0, 0.0102), (0.0012, 0.017, 0.001), "ink")
+
+
+def frame_module_8():
+    """A module of eight numbers: a dark steel plate with folded ends, a screw at each corner. Its jacks, lamps and punch
+    terminals are separate props. Pivot: back-centre."""
+    gbox("plate", (0, -0.002, 0.004), (0.75, 0.098, 0.008), "switch-panel", bevel=0.002)
+    for sx in (-1, 1):
+        gbox(f"end{sx}", (sx * 0.372, -0.002, 0.005), (0.006, 0.098, 0.014), "switch-panel")
+        for sy in (-1, 1):
+            screw(f"fix{sx}{sy}", (sx * 0.358, -0.002 + sy * 0.04, 0.0095), r=0.0035, slot_angle=0.7 * sx * sy)
+
+
+def frame_punch():
+    """A number's punch terminal, where the jumper's far end goes: a brass clip in a small black block. Pivot: back-centre."""
+    gbox("block", (0, 0, 0.005), (0.02, 0.018, 0.01), "switch-black", bevel=0.001)
+    gbox("clip", (0, 0, 0.012), (0.008, 0.014, 0.006), "switch-brass")
+    gbox("slot", (0, 0, 0.0152), (0.0012, 0.015, 0.001), "ink")
+
+
+def frame_ring():
+    """A jumper ring bent from a coat hanger and screwed to the ply: the jumpers run up through a column of them. Pivot:
+    back-centre, 0.006 right of RingX."""
+    gbox("foot", (0, 0, PLY + 0.003), (0.018, 0.018, 0.006), "clip-steel")
+    screw("screw", (0, 0, PLY + 0.0075), r=0.004)
+    gbeam("stem", (0, 0, PLY + 0.006), (0, 0, 0.0105), 0.004, "clip-steel", round_=True)
+    ring("loop", (0, 0, 0.034), 0.024, 0.0022, "clip-steel", axis="y", segs=14)
+
+
+def frame_trough():
+    """The jumper trough along a bay's foot: a galvanised U the jumpers lie in on their way to the rings. Pivot: its floor's
+    centre; the back lip against the ply. Stretched in x by the code."""
+    gbox("floor", (0, 0, 0), (0.75, 0.004, 0.064), "clip-steel")
+    gbox("lip-front", (0, 0.024, 0.031), (0.75, 0.05, 0.003), "clip-steel")
+    gbox("lip-back", (0, 0.03, -0.031), (0.75, 0.06, 0.003), "clip-steel")
+    for sx in (-1, 1):
+        gbox(f"bracket{sx}", (sx * 0.3, -0.012, -0.012), (0.02, 0.024, 0.04), "switch-black")
+
+
+def frame_reel():
+    """A reel of red-and-white jumper wire on a bent-nail axle, its free end ("end") hanging off the front. Pivot: the reel's
+    centre; it stands on the shelf."""
+    for sx in (-1, 1):
+        gcyl(f"flange{sx}", (sx * 0.026, 0, 0), 0.05, 0.006, "switch-black", axis="x", sides=14)
+        gbox(f"stand{sx}", (sx * 0.042, -0.03, 0), (0.006, 0.06, 0.03), "switch-batten")
+    gcyl("wound-red", (-0.011, 0, 0), 0.036, 0.022, "wire-red", axis="x", sides=14)
+    gcyl("wound-white", (0.011, 0, 0), 0.036, 0.022, "wire-white", axis="x", sides=14)
+    gcyl("hub", (0, 0, 0), 0.012, 0.064, "pencil", axis="x", sides=8)
+    gbeam("axle", (-0.048, 0, 0), (0.048, 0, 0), 0.005, "tool-steel", round_=True)
+    gbeam("tail", (0.008, 0.012, 0.034), (0.012, -0.03, 0.055), 0.003, "wire-red", round_=True)
+    node("end", (0.012, -0.03, 0.055))
+
+
+def frame_job_clip():
+    """The job clip: a bulldog clip on a stand-off screwed to the ply; the front card hangs under it. Pivot: the jaw's centre
+    (0.022 in front of the ply)."""
+    gbox("standoff", (0, 0.004, -0.014), (0.016, 0.016, 0.016), "switch-batten")
+    gbox("jaw", (0, 0, 0), (0.08, 0.026, 0.012), "clip-steel", bevel=0.002)
+    gbox("jaw-lip", (0, -0.012, 0.007), (0.078, 0.004, 0.004), "clip-steel")
+    for sx in (-1, 1):
+        gbeam(f"handle{sx}", (sx * 0.026, 0.012, 0.006), (sx * 0.032, 0.03, 0.016), 0.003, "clip-steel", round_=True)
+    gbeam("handle-top", (-0.032, 0.03, 0.016), (0.032, 0.03, 0.016), 0.003, "clip-steel", round_=True)
+    screw("screw", (0, 0.004, 0.0075), r=0.004)
+
+
+def frame_flag():
+    """The red tin flag that stands up while a card waits (the code lays it down, turning it about Z). Pivot: its hinge,
+    the pole going up +Y."""
+    gbox("standoff", (0, 0, -0.012), (0.014, 0.014, 0.02), "switch-batten")
+    gcyl("pivot", (0, 0, 0), 0.006, 0.01, "clip-steel", axis="z", sides=8)
+    gbeam("pole", (0, 0, 0.004), (0, 0.07, 0.004), 0.004, "clip-steel", round_=True)
+    gbox("flag", (0.024, 0.056, 0.004), (0.044, 0.028, 0.002), "pin-red")
+
+
+def frame_shelf():
+    """The tool shelf under the frame: a planed plank on two steel brackets, a coffee ring at the TEST switch end. Pivot:
+    the old shelf box's centre; the plank's top at y +0.02, its back 0.11 behind, the wall 0.12 behind."""
+    gbox("plank", (0, 0.0075, 0), (1.74, 0.025, 0.22), "switch-ply-shelf", bevel=0.003)
+    for sx in (-1, 1):
+        gbox(f"bracket-wall{sx}", (sx * 0.7, -0.07, -0.117), (0.025, 0.12, 0.006), "clip-steel")
+        gbox(f"bracket-arm{sx}", (sx * 0.7, -0.008, -0.01), (0.025, 0.006, 0.2), "clip-steel")
+        gbeam(f"bracket-brace{sx}", (sx * 0.7, -0.125, -0.114), (sx * 0.7, -0.01, 0.06), 0.006, "clip-steel")
+    ring("coffee-ring", (0.58, 0.0205, 0.05), 0.034, 0.003, "coffee", axis="y", segs=16)
+
+
+def frame_cable_entry():
+    """Where a street's cable comes up through the shelf: a rubber grommet in the plank, a conduit elbow below it back into
+    the wall. Pivot: the entry point (EntryAt), 0.02 under the shelf's top, 0.06 in front of the wall."""
+    ring("grommet", (0, 0.02, 0), 0.016, 0.006, "switch-black", axis="y", segs=12)
+    gcyl("collar", (0, -0.012, 0), 0.024, 0.012, "clip-steel", axis="y", sides=10)
+    gcyl("conduit", (0, -0.045, 0), 0.02, 0.06, "switch-slate", axis="y", sides=10)   # an elbow back into the wall
+    gbeam("conduit-back", (0, -0.065, 0.012), (0, -0.065, -0.062), 0.04, "switch-slate", round_=True)
+
+
+def frame_cable_tail():
+    """A new cable's tail, coiled and hung on a peg under its chalk outline with a paper tag (SB2). "sheath…" is painted the
+    cable's colour by the code. Pivot: the coil's centre, 0.052 in front of the ply."""
+    gbeam("peg", (0, 0.044, PLY - 0.05), (0, 0.044, 0.012), 0.005, "tool-steel", round_=True)
+    ring("sheath", (0, 0, 0), 0.04, 0.011, "cable-grey", axis="z", segs=14)
+    ring("sheath-2", (0.004, -0.004, 0.011), 0.038, 0.01, "cable-grey", axis="z", segs=14)
+    gbox("tag", (0.05, -0.035, 0.0215), (0.05, 0.03, 0.002), "switch-label")
+    gbeam("tag-string", (0.03, -0.02, 0.02), (0.032, -0.03, 0.022), 0.0015, "string")
+
+
 # ======================================================================================== registry
 PROPS = {
     "room.switchboard": (room_switchboard, "station origin: centre of the board; battens on the wall at z -0.02, plywood face at z 0.034"),
@@ -482,6 +625,19 @@ PROPS = {
     "tool.test-set": (tool_test_set, "centre"),
     "switch.throw-switch": (switch_throw_switch, "back-centre"),
     "switch.upgrade-panel": (switch_upgrade_panel, "back-centre"),
+    "frame.bay": (frame_bay, "the bay's centre, 0.02 in front of the wall; the ply's front at z 0.038 (stretched in x by the code)"),
+    "frame.strip-10": (frame_strip_10, "back-centre"),
+    "frame.pair": (frame_pair, "centre, on the strip's bar"),
+    "frame.module-8": (frame_module_8, "back-centre"),
+    "frame.punch": (frame_punch, "back-centre"),
+    "frame.ring": (frame_ring, "back-centre"),
+    "frame.trough": (frame_trough, "the floor's centre (stretched in x by the code)"),
+    "frame.reel": (frame_reel, "the reel's centre"),
+    "frame.job-clip": (frame_job_clip, "the jaw's centre"),
+    "frame.flag": (frame_flag, "the hinge; the pole goes up +Y"),
+    "frame.shelf": (frame_shelf, "the plank's centre less 0.0075 (its top at +0.02)"),
+    "frame.cable-entry": (frame_cable_entry, "the entry point, 0.02 under the shelf's top"),
+    "frame.cable-tail": (frame_cable_tail, "the coil's centre"),
     "room.line-rack": (room_line_rack, "centre of the rack (LineRack's origin)"),
     "room.ticket-rail": (room_ticket_rail, "centre of the board (TicketRail's origin)"),
     "room.wall-calendar": (room_wall_calendar, "centre of the card (WallCalendar's origin)"),
@@ -490,6 +646,19 @@ PROPS = {
 }
 
 NEW_BRIEFS = {   # props not in the switchboard batch: name, what
+    "frame.bay": ("Frame bay", "One bay of the home-made frame (SB3): 18 mm ply on two battens screwed to the wall, a capping batten. The street side grows bay by bay towards the corner; a tea ring on the Board's side."),
+    "frame.strip-10": ("10-pair strip", "Ten pairs of a street's cable on a grey bakelite bar on stand-offs, ridged between the pairs; the code adds the pairs, the handwritten label and the cable's colour band."),
+    "frame.pair": ("Pair terminal", "One pair's punch-down terminal on a strip: two brass clips on a bakelite saddle."),
+    "frame.module-8": ("Module of eight numbers", "A steel plate with folded ends that holds eight of the Board's numbers; each number's jack, lamp and punch terminal are separate props."),
+    "frame.punch": ("Number's punch terminal", "Where a jumper's far end is punched down, under each number's jack."),
+    "frame.ring": ("Jumper ring", "A ring bent from a coat hanger, screwed to the ply: the jumpers run up through a column of them."),
+    "frame.trough": ("Jumper trough", "A galvanised U along each bay's foot that the jumpers lie in on their way to the rings."),
+    "frame.reel": ("Jumper reel", "A reel of red-and-white jumper wire on a bent-nail axle on the shelf, its free end hanging off the front."),
+    "frame.job-clip": ("Job clip", "A bulldog clip on a stand-off between the frame's two sides; the front customer's card hangs in it."),
+    "frame.flag": ("Card flag", "A red tin flag on a hinge beside the job clip: up while any card waits, down when none do."),
+    "frame.shelf": ("Tool shelf", "The plank under the frame on two steel brackets, a coffee ring at the TEST switch end."),
+    "frame.cable-entry": ("Cable entry", "Where a street's cable comes up through the shelf: a rubber grommet, a conduit below."),
+    "frame.cable-tail": ("Cable tail", "A new cable's tail coiled on a peg under its chalk outline with a paper tag, until it's landed; the sheath is the cable's colour."),
     "room.ticket-rail": ("Ticket rail", "The job tickets board on the left wall: cork in a pine frame, four steel ticket rails with a ball holding each slip, done tickets on a nail in the header. The slips are drawn by the game."),
     "room.wall-calendar": ("Wall calendar", "A telephone company's tear-off calendar on a string from a nail: a picture of a pole line on the hills, wire rings, the month pad the game writes on."),
     "room.timesheet": ("Timesheet clipboard", "Tomorrow's plan on a masonite clipboard: steel clip, a sheet with a navy header band, a pencil on a string. The game writes the hours."),

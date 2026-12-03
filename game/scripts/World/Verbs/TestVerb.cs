@@ -26,7 +26,7 @@ public partial class TestVerb : Verb
     {
         _point = VerbKit.Hot("TestPoint", new Vector3(0.35f, 0.35f, 0.3f));
         AddChild(_point);
-        _point.Prompt = () => WhyNot is { } why ? $"{Def.Name}: {why}" : $"{StepDef(_step).Verb}: clip the test set on and read it {Of}";
+        _point.Prompt = () => WhyNot is { } why ? $"{Def.Name}: {why}" : $"{StepDef(_step).Verb}{Clip(StepDef(_step).Verb)} {Of}";
         _point.CanUse = () => _live && WhyNot is null;
         _point.HoldSeconds = () => _point.CanUse() ? HoldNow : 0f;
         _point.StartSound = () => "tool.clip";
@@ -41,6 +41,10 @@ public partial class TestVerb : Verb
             Show(bad);
         };
     }
+
+    /// <summary>What the hold does, unless the step's own words already name the tester (QU1's insulation tester, a test set rung from).</summary>
+    private static string Clip(string verb) =>
+        verb.Contains("test set", StringComparison.OrdinalIgnoreCase) || verb.Contains("tester", StringComparison.OrdinalIgnoreCase) ? ": hold E and read it" : ": clip the test set on and read it";
 
     /// <summary>A strange job's scripted reading finds something wrong ("low: …", "bad: …").</summary>
     public static bool ReadsBad(ProjectStepDef? st) => st?.Reads is { } r && (r.StartsWith("low") || r.StartsWith("bad"));

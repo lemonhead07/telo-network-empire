@@ -1048,12 +1048,12 @@ def room_clutter():
     k.beam("kettle-handle", G(cx + 0.06, 1.52, cz - 0.1), G(cx + 0.11, 1.42, cz - 0.1), 0.02, M("ink"))
     gcyl("mug-a", (cx + 0.05, 1.3, cz + 0.15), 0.04, 0.09, "phone-red" if "phone-red" in k.PALETTE else "book-1", sides=8)
     gbox("tea-tin", (cx - 0.12, 1.36, cz + 0.17), (0.1, 0.12, 0.1), "shutter-green")
-    # a coat on a hook by the door, and a hat
-    gbox("hook-board", (-0.1, 1.65, 2.42), (0.6, 0.08, 0.03), "wood")
-    gbox("coat", (-0.2, 1.15, 2.36), (0.42, 0.95, 0.1), "roof-brown", bevel=0.03)
-    gbox("coat-collar", (-0.2, 1.6, 2.35), (0.3, 0.1, 0.12), "roof-brown")
-    gcyl("hat", (0.15, 1.6, 2.36), 0.11, 0.1, "ink", sides=10)
-    gcyl("hat-brim", (0.15, 1.58, 2.36), 0.16, 0.015, "ink", sides=10)
+    # a coat on a hook just past the door (the wall left of the door is the memory wall's, TREE1), the hat hung over it
+    gbox("hook-board", (1.9, 1.65, 2.42), (0.34, 0.08, 0.03), "wood")
+    gbox("coat", (1.9, 1.15, 2.36), (0.34, 0.95, 0.1), "roof-brown", bevel=0.03)
+    gbox("coat-collar", (1.9, 1.6, 2.35), (0.26, 0.1, 0.12), "roof-brown")
+    gcyl("hat", (1.9, 1.69, 2.29), 0.11, 0.1, "ink", sides=10)
+    gcyl("hat-brim", (1.9, 1.675, 2.29), 0.16, 0.015, "ink", sides=10)
     # paraffin heater by the bed's foot, glowing a little
     gcyl("heater", (-1.3, 0, 2.15), 0.18, 0.6, "shutter-green", sides=10)
     gcyl("heater-window", (-1.3, 0.3, 2.15), 0.185, 0.1, "awning-red" if "awning-red" in k.PALETTE else "book-1", sides=10)

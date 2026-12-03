@@ -133,7 +133,7 @@ public partial class WorkPoints : Node3D
             : Has("staple") ? new[] { "staple", "pull", "staple" }
             : Has("card", "slot", "plug", "modem") ? new[] { "place", "plug", "screw" }
             : Has("socket", "box", "fit", "mount", "terminal") ? new[] { "place", "screw", "screw", "check" }
-            : Has("dig", "trench", "duct", "pour", "peg") ? new[] { "dig", "dig", "place", "tamp" }
+            : Has("dig", "trench", "duct", "conduit", "pour", "peg") ? new[] { "dig", "dig", "place", "tamp" }
             : Has("solder", "splice", "joint", "fibre", "patch") ? new[] { "cut", "solder", "tape" }
             : Has("rack", "bolt", "mast", "dish", "frame", "stand", "raise", "steel") ? new[] { "lift", "bolt", "bolt", "check" }
             : Has("repair", "fix", "mend") ? new[] { "check", "screw", "tape", "check" }

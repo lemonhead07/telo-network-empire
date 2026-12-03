@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace Telo.Game.UI;
 
 /// <summary>
@@ -32,7 +34,7 @@ public sealed class PipTips
         ["nodial"] = "No dial tone. One thing you fitted is bad. Its marker is back: redo it and test again.",
         ["dial"] = "Dial tone. Sign the job sheet by the door and collect your kit.",
         ["signed"] = "House done. The line is still dead until you jumper it at the switchboard in your room.",
-        ["switch"] = "The switchboard. Take a jumper from the hook, touch the customer's terminal, then the port their tag names. Then throw the test switch.",
+        ["switch"] = "The switchboard, or the frame as the trade calls it. Left: each street's cable, a pair for every house, on strips. Right: the Board's numbers, eight to a module. The card in the clip says whose pair goes to which number. A jumper off the reel joins them.",
         ["oddjob"] = "One subscriber. That won't cover rent. A neighbour has an odd job: look for the $.",
         ["knock"] = "Cash in hand. Customers won't all ring you: go and knock on a door.",
         ["free"] = "You know the round now. The phone will start ringing by itself, and my Almanac and your notebook are open on the desk.",
@@ -72,13 +74,13 @@ public sealed class PipTips
         ["payday"] = "Friday. Pay day. It's on the calendar by your bed, along with rent day and who is off.",
         ["tolet"] = "1 Main Street is to let, at the east end of the far row. With a depot your staff collect their own tickets each morning and go on a weekly wage.",
         ["depot"] = "Keys to 1 Main Street. From tomorrow nobody waits at your door: tickets go from the rail to the depot on their own.",
-        ["probe"] = "That's what the tone probe is for. Now you know which port they belong on.",
-        ["badport"] = "Red: that port is bad. Put them on a spare, S1 or S2, instead.",
-        ["hotwire"] = "An old jumper off the hook. It'll carry a call today. I've made a note of the date.",
+        ["probe"] = "That pair sang: the tone on their line came through. It's written on their card now.",
+        ["badport"] = "Red: that number is dead, a fault in the module. Put them on a spare, S1 or S2, or hold E on it to mend it (half an hour).",
+        ["hotwire"] = "Straight across the face, no rings. It'll carry a call today, until somebody's sleeve catches it. I've made a note of the date.",
         ["pulled"] = "That wire was somebody's telephone. They've gone dead. Put it back and throw the switch.",
         ["reseat"] = "Pushed home. That was going to be a fault in a few weeks, and now it isn't. Worth a look whenever Jory's been at the board.",
         ["thrown"] = "Lamps on. Those lines are live, and they've paid to be connected.",
-        ["thrownbad"] = "Not all of them lit. Dark means the wrong port or a bad one. Two blinking red means crossed: someone can hear a stranger.",
+        ["thrownbad"] = "Not all of them lit. Dark means a wrong number or a dead one. Two blinking red means crossed: someone can hear a stranger.",
         ["evening"] = "The Board's ringing. Take a cord from the shelf under the rack and plug it into the port whose lamp is flashing. Go to bed and it rings on without you: no harm done.",
         ["through"] = "Through. When their lamp flickers they've hung up: pull the cord, or that line stays busy.",
         ["quietport"] = "Nobody was ringing on that port. The cord sits there keeping its line busy until you pull it.",
@@ -86,8 +88,55 @@ public sealed class PipTips
         ["cutoff"] = "They were still talking. You've just hung up on them. They'll mention it.",
         ["grace"] = "Grace Okafor has the board from six till eleven, with her knitting. She pulls most of the cords. Most.",
         ["closed"] = "Road closed. The council is resurfacing it. Nobody has seen the council.",
+        // the trade's words (WD1, D68, docs/GLOSSARY.md): each said once, the first time you do something named with it (Spot)
+        ["w.leadin"] = "That's the lead-in: the cable from the street to one house. Every customer gets their own.",
+        ["w.socket"] = "The main socket: the first socket inside the house. Your network ends there and theirs begins. They'll ring you about their side anyway.",
+        ["w.pair"] = "A pair: two copper wires twisted together. One pair, one phone line.",
+        ["w.jumper"] = "A jumper: the short wire on the frame from a customer's pair to their number. One jumper, one line. Touch their pair on its street's strip, then the number on their card, then throw the test switch.",
+        ["w.testset"] = "The test set: the linesman's handset. Clip it on a line, or hold it to a port, and it tells you whether there's dial tone.",
+        ["w.insulation"] = "The insulation tester checks that the two legs and earth aren't leaking into each other. Dry cable reads very high. Low means water.",
+        ["w.legs"] = "A pair's two wires are its A and B legs. Swap them, or hang two bells on one, and phones ring wrong.",
+        ["w.terminal"] = "The pole terminal: where each house's lead-in is joined to the street's cable.",
+        ["w.pillar"] = "A pillar: the green box in the street where the main cable's pairs are joined to the pairs going out to the houses. No electronics, just a great many screws.",
+        ["w.maincable"] = "The main cable: the big one from your exchange out to a pillar, with a pair in it for every line beyond.",
+        ["w.conduit"] = "A conduit: the pipe a cable runs in under the road. Rodding is pushing rods through to clear it; the rope you leave behind pulls the cable.",
+        ["w.easement"] = "An easement: the right to run your cable across somebody else's land. Getting one takes a letter, a meeting, and longer than either should.",
+        ["w.strip"] = "A strip: ten pairs of a street's cable, side by side on the frame. The colour band says which street; the card's band matches.",
+        ["w.ring"] = "The rings and the trough: the jumper's road from one side of the frame to the other. A jumper through the rings stays where you put it.",
+        ["w.spare"] = "A spare circuit: a good number kept back for when somebody's own is dead. Two of them, S1 and S2, so think before you use one.",
+        ["mend"] = "Mended. That number's good for whoever gets it next.",
+        ["tail"] = "A new cable's tail, in through the entry and hanging coiled under its chalk outline. Hold E to mount its strip, take the tail and dress it in, then hold E to punch the pairs down. Its customers wait until it's landed.",
+        ["landed"] = "Landed. Now the test set along the strip, if you've a quarter of an hour: water gets into old joints, and a wet pair you don't know about turns up dead at somebody's test.",
+        ["wet"] = "A red tag: a wet pair, water in a joint somewhere along the street. Hold E on it to move the customer to a spare pair at the end of the strip, or jumper it anyway and hope for a dry spring.",
+        ["module"] = "A module of numbers comes from Sol's in a box, like a line card. Carry it in and hold E in the next chalk outline on the Board's side.",
+        ["stray"] = "That hurried jumper went on the pair beside theirs. Pull it and punch it again, properly this time.",
+        ["w.tail"] = "A tail: the end of a cable, left long so it reaches the frame.",
+        ["w.joint"] = "A joint: where cables are spliced together. Whoever makes it is the jointer. Today, that's you.",
         ["ferry"] = "Farland. Forty minutes on the ferry each way, so make a trip count. The van comes too if you leave it on the slipway; leave it at home and you're on foot over here.",
     };
+
+    /// <summary>
+    /// The trade's words (WD1, D68): a word is explained once, like an apprentice's first day, when it is first in your hands: in
+    /// the prompt of something you just did, not on a sign drifting past. In order, so the plainer word comes first when several
+    /// turn up at once. A spot with a capital letter matches only as written ("A leg"); the rest in any case, as whole words.
+    /// </summary>
+    private static readonly (string Key, string[] Spots)[] Words =
+    {
+        ("w.leadin", new[] { "lead-in" }), ("w.socket", new[] { "main socket" }), ("w.pair", new[] { "pair", "pairs" }),
+        ("w.jumper", new[] { "jumper" }), ("w.testset", new[] { "test set" }), ("w.insulation", new[] { "insulation tester" }),
+        ("w.legs", new[] { "A leg", "B leg", "A and B legs" }), ("w.terminal", new[] { "pole terminal" }), ("w.pillar", new[] { "pillar" }),
+        ("w.maincable", new[] { "main cable", "main pairs" }), ("w.conduit", new[] { "conduit" }), ("w.easement", new[] { "easement" }),
+        ("w.joint", new[] { "joint" }), ("w.strip", new[] { "strip" }), ("w.ring", new[] { "rings" }), ("w.spare", new[] { "spare circuit" }), ("w.tail", new[] { "tail" }),
+    };
+
+    /// <summary>The words of the thing you just did (its prompt): PIP explains each trade word in it the first time.</summary>
+    public void Spot(string did)
+    {
+        if (did.Length == 0) return;
+        foreach (var (key, spots) in Words)
+            if (!_said.Contains(key) && spots.Any(w => Regex.IsMatch(did, $@"\b{Regex.Escape(w)}\b", w.Any(char.IsUpper) ? RegexOptions.None : RegexOptions.IgnoreCase)))
+                Once(key);
+    }
 
     /// <summary>Say this line if it hasn't been said yet.</summary>
     public void Once(string key)
@@ -99,6 +148,9 @@ public sealed class PipTips
     public void Say(string text, string sound = "pip.text") => Phone.Say(text, sound);
     /// <summary>PIP's phone in your hand: where everything PIP says goes.</summary>
     public PhoneView Phone { get; }
+
+    /// <summary>This line has been said (or skipped). For the smoke test.</summary>
+    public bool Said(string key) => _said.Contains(key);
 
     /// <summary>Mark lines as already known (a loaded save past the first hour shouldn't be talked through it).</summary>
     public void Skip(params string[] keys) { foreach (var k in keys) _said.Add(k); }

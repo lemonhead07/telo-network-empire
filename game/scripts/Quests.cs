@@ -84,6 +84,7 @@ public partial class GameRoot
         if (!Sim.QuestStep(q.Id, QuestKit(def))) return false;
         Worked(minutes);
         if (step is { Kind: StepKind.Test, Reads: { } reads }) _pip.Say($"The {(reads.StartsWith("high") || reads.StartsWith("low") ? "insulation tester" : "test set")} reads {QuestRules.Words(s, _content, q, reads)}.");
+        if (step is not null) _pip.Spot(step.Verb);
         QuestMoved(q, part);
         return true;
     }

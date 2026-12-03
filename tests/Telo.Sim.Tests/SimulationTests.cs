@@ -65,7 +65,8 @@ public class SimulationTests
         var sim = TestContent.NewGame();
         sim.State.Modems = 4;
         for (int i = 0; i < 4; i++) Town.TownRules.FitSocket(sim.State, sim.TakeEnquiry()!.Id);
-        foreach (var p in Net.SwitchRules.Pending(sim.State)) Assert.True(Net.SwitchRules.HotWire(sim.State, p.CustomerId));
+        foreach (var p in Net.SwitchRules.Pending(sim.State))   // hurried straight across, to a number that works (a spare for a dead one)
+            Assert.True(Net.SwitchRules.HotWire(sim.State, p.CustomerId, Net.SwitchRules.TestPort(sim.State, p.AssignedPort) ? p.AssignedPort : Net.SwitchRules.SpareBase));
         Assert.All(sim.ThrowSwitch(), r => Assert.Equal(Net.ThrowResult.Live, r.Result));   // it works today
         Assert.NotEmpty(sim.State.Defects);
         sim.AdvanceDays(60);

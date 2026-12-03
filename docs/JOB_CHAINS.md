@@ -43,12 +43,12 @@ Jobs 3–7 are the "other styles of network management" the owner asked for. Str
 | Step | Real words | 1983 | 1990s | 2000s | 2035 | Now |
 |---|---|---|---|---|---|---|
 | Take the order | service order | you, at the door or the machine | helpdesk on the phone | a web form | it just happens | ✅ |
-| Find a free path | M pair, pillar, O pair, spare | you, the switchboard's spare ports and the record cards | the records system | the database assigns it | automatic | ◐ port only |
+| Find a free path | M pair, pillar, O pair, spare | you, the switchboard's spare ports and the record cards | the records system | the database assigns it | automatic | ◐ port only; the pair with SB1–SB2 (`THE_FRAME.md`) |
 | Jumper it | jumper, MDF, punch-down tool | you | Jory, from a job sheet | a port turned on from a terminal | switched in software | ✅ |
 | Run the lead-in | lead-in, terminal, aerial lead-in | you, on a ladder | installer at 85% | crew | crew, fibre | ✅ |
 | Fit the main socket | main socket (later the NTD) | you | installer | crew; the modem plugs in | crew | ✅ |
 | Test it | dial tone, A and B legs, tone and probe | you, the test set | a line test from the exchange | automatic line test | the network tests itself | ✅ |
-| Write it up | cable record, service record | you, a record card | records clerk | database | automatic | ☐ MAP1 |
+| Write it up | cable record, service record | you, a record card | records clerk | database | automatic | ☐ the frame's service cards (SB1), MAP1 |
 | Start the bill | | you, the ledger | bookkeeper | billing run | automatic | ✅ |
 
 *Frontier:* as Connect empties in the 2000s, your hands go to fibre (Build) and the data centre's rack (Act 5).

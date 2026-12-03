@@ -149,7 +149,7 @@ public partial class GameRoot : Node3D
         AddChild(_van);
         _van.GlobalTransform = _town.VanSpawn;
         _cargo = new Cargo(_van, _player, this, () => Sim.State.Modems - _installs.Values.Count(j => j.IsDone(InstallStep.Modem)), () => Sim.State.LineCards,
-            () => Telo.Sim.Build.YardRules.OnVan(Sim.State));
+            () => Telo.Sim.Build.YardRules.OnVan(Sim.State), () => Sim.State.Switch.ModuleBoxes);
         _cargo.MakeRoom = () => { if (Reading is { } page) PutDownPaper(page); _switch.EmptyHand(); _verbHand.LetGo(); };   // one thing in your hands: kit puts the rest down
         _van.Door.Prompt = () => _cargo.Held is { } h ? $"Put the {h.Label} back on the van" : "Drive the van";
         _van.Door.OnUse = () => { if (_cargo.Held is not null) _cargo.StowHeld(sound: true); else EnterVan(); };
@@ -184,7 +184,8 @@ public partial class GameRoot : Node3D
         _pip = new PipTips(_phoneView);
         _lastStep = Onboarding.Current(Sim.State, _content);
         if (_lastStep == OnboardingStep.Enquiry && !_frontDoor) _pip.Once("hello");   // after the title, PIP says it once you start
-        if (_lastStep == OnboardingStep.Free) _pip.Skip("customer", "van", "carry", "install", "step", "modem", "dial", "signed", "frame", "oddjob", "knock", "free");
+        if (_lastStep == OnboardingStep.Free) _pip.Skip("customer", "van", "carry", "install", "step", "modem", "dial", "signed", "switch", "oddjob", "knock", "free", "w.leadin", "w.socket", "w.jumper");
+        _player.Did = _pip.Spot;   // the trade's words: explained the first time you do something named with one (WD1)
         if (Sim.State.Staff > 0) _pip.Skip("canhire", "hired");
         _cargo.PickedUp += _ => _pip.Once("carry");
         // a save made in the middle of a house install comes back with the door open and the job where it was
@@ -340,6 +341,14 @@ public partial class GameRoot : Node3D
         // worked standing at it under the crosshair (IW2, Hands.cs): the phone says what the spot under it is and what E does
         _switch.Use.Prompt = () => _switch.HoverText.Length > 0 ? _switch.HoverText : SwitchPrompt();
         _switch.MakeRoom = () => { if (Reading is { } page) PutDownPaper(page); if (_cargo.Held is not null) _cargo.Drop(); _verbHand.LetGo(); };
+        _switch.HoldFor = m => Hold(m);   // mending a dead number is a held job (HO1)
+        _switch.Worked = Worked;
+        _switch.KitHere = KitOnSite;   // a module box carried in from the van (SB2)
+        _switch.UsedModuleBox = () =>
+        {
+            if (_cargo.Items.FirstOrDefault(i => i.Tool == Tools.ModuleBox && i.Where != Carryable.Place.Van) is { } used) _cargo.Stow(used);
+            _cargo.Refresh();
+        };
 
         // The Board's lines in: lamps, empty sockets for cards not yet bought, and the tally of engaged tones.
         _rack = new LineRack { Position = new Vector3(-0.22f, 1.4f, back + 0.04f) };
@@ -466,6 +475,7 @@ public partial class GameRoot : Node3D
             });
         Dress(bed, "room.camp-bed");
         BuildShelf(room);   // the keepsake shelf under the window (QU1, Quests.cs)
+        BuildWall(room);    // the memory wall opposite the desk: the tech tree as cards and string (TREE1, Wall.cs)
     }
 
     private static WorldScreen Screen(Node3D room, ModalView view, float widthM, Vector3 pos, Vector3 rotDeg, bool glows)
@@ -490,7 +500,7 @@ public partial class GameRoot : Node3D
     {
         var s = Sim.State;
         int waiting = SwitchRules.Pending(s).Count;
-        if (SwitchRules.Unseated(s).Count > 0 && SwitchRules.Full(s)) return "Work at the switchboard: it is full. It needs another panel";
+        if (SwitchRules.Unseated(s).Count > 0 && SwitchRules.Full(s)) return "Work at the switchboard: it is full. It needs another module of numbers";
         if (waiting > 0) return $"Work at the switchboard ({waiting} new line{(waiting == 1 ? "" : "s")} to jumper)";
         return s.Switch.Positions.Any(p => p.Loose) ? "Work at the switchboard (one of those jumpers looks loose)" : "Work at the switchboard";
     }
@@ -577,7 +587,7 @@ public partial class GameRoot : Node3D
         }
         if (cust is { SocketFitted: false })
             return s.Modems > 0
-                ? ($"Fit the wall socket for {cust.Name} (uses a modem)", capped ? null : Job(() => { Sfx.Play("tool.screw", DoorAt(lot)); if (TownRules.FitSocket(s, cust.Id)) Worked(TownRules.SocketMinutes); }))
+                ? ($"Fit the main socket for {cust.Name} (uses a modem)", capped ? null : Job(() => { Sfx.Play("tool.screw", DoorAt(lot)); if (TownRules.FitSocket(s, cust.Id)) Worked(TownRules.SocketMinutes); }))
                 : ($"{cust.Name} is waiting for a socket. You have no modems (Sol's Electronics sells them)", null);
         if (cust is not null)
             return (cust.Installed ? $"{lot.Resident}: subscriber, satisfaction {cust.Satisfaction}%" : $"{lot.Resident}: socket fitted. Jumper their line at the switchboard", null);
@@ -939,7 +949,7 @@ public partial class GameRoot : Node3D
             var lorry = s.Parts.FirstOrDefault(o => o.Value.Lorry && o.Value.ArrivesDay > s.Day);
             return lorry.Key is { } due && _content.Project(due) is { } dp
                 ? ($"{lot.Resident}: your order for {dp.Name} goes out on the lorry on {new Telo.Sim.Core.GameDate(lorry.Value.ArrivesDay)}", null)
-                : ($"{lot.Resident}: poles, cable, cabinets, racks. \"Nothing on order for you, love. Come back when you're building something.\"", null);
+                : ($"{lot.Resident}: poles, cable, pillars, racks. \"Nothing on order for you, love. Come back when you're building something.\"", null);
         }
         bool byLorry = p.Parts == PartsBy.Lorry;
         return Telo.Sim.Build.YardRules.CantBuy(s, _content, p) is { } why
@@ -980,10 +990,20 @@ public partial class GameRoot : Node3D
                 : $"A modem is ${TownRules.ModemPrice}. You have ${Sim.State.Cash}";
             counter.CanUse = () => !Shut() && Sim.State.Cash >= TownRules.ModemPrice;
             counter.OnUse = () => { if (!Shut() && TownRules.BuyModem(Sim.State)) Sfx.Play("cash.till", counter.GlobalPosition); };
-            // a second thing on Sol's counter, once the Board has started filling up
-            counter.AltPrompt = () => !Shut() && Onboarding.DeskOpen(Sim.State, _content) && Sim.State.LastEvening is { Engaged: > 0 } && BoardRules.CanAddLine(Sim.State) && Sim.State.Cash >= BoardRules.CardPrice
-                ? $"Buy a line card for the Board: ${BoardRules.CardPrice}" : null;
-            counter.OnAlt = () => { if (!Shut() && BoardRules.BuyCard(Sim.State)) { Sfx.Play("cash.till", counter.GlobalPosition); _cargo.Refresh(); _pip.Once("card"); } };
+            // a second thing on Sol's counter: a module of numbers when the frame is nearly full (SB2), else a line card once the
+            // Board has started filling up
+            bool ModuleWanted() => SwitchRules.CanBuyModule(Sim.State) && Sim.State.Switch.ModuleBoxes == 0 && SwitchRules.Size(Sim.State.Switch) - Sim.State.Switch.Positions.Count <= 2
+                && Sim.State.Cash >= SwitchRules.PanelPrice;
+            bool CardWanted() => Onboarding.DeskOpen(Sim.State, _content) && Sim.State.LastEvening is { Engaged: > 0 } && BoardRules.CanAddLine(Sim.State) && Sim.State.Cash >= BoardRules.CardPrice;
+            counter.AltPrompt = () => Shut() ? null
+                : ModuleWanted() ? $"Buy a module of eight numbers for the switchboard: ${SwitchRules.PanelPrice}"
+                : CardWanted() ? $"Buy a line card for the Board: ${BoardRules.CardPrice}" : null;
+            counter.OnAlt = () =>
+            {
+                if (Shut()) return;
+                if (ModuleWanted()) { if (SwitchRules.BuyModule(Sim.State)) { Sfx.Play("cash.till", counter.GlobalPosition); _cargo.Refresh(); _pip.Once("module"); } }
+                else if (BoardRules.BuyCard(Sim.State)) { Sfx.Play("cash.till", counter.GlobalPosition); _cargo.Refresh(); _pip.Once("card"); }
+            };
         }
     }
 

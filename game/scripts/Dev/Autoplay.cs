@@ -359,7 +359,7 @@ public partial class GameRoot
             case "install" when parts[1] == "test" && lot?.Install is { } site: await Use(site.Phone); break;
             case "install" when parts[1] == "sign" && lot?.Install is { } signSite: await Use(signSite.Sheet); break;
             case "install" or "oddjob" or "knock" or "repair" or "order" or "socket" or "lease" or "yard" when lot is not null: await Use(lot.Door); break;
-            case "buy" when lot?.Counter is { } counter: await Use(counter, alt: parts[1] == "card"); break;
+            case "buy" when lot?.Counter is { } counter: await Use(counter, alt: parts[1] is "card" or "module"); break;
             case "bench" when lot is not null && _oddJobs.TryGetValue(lot.Lot.Id, out var bench): await Use(bench.Bench, alt: parts[1] == "thump"); break;
             case "switch": await SwitchWork(parts); break;
             case "evening" when parts[1] == "mind": await MindTheBoard(); break;
@@ -463,16 +463,28 @@ public partial class GameRoot
     {
         await WalkTo(_switch.GlobalPosition + _switch.GlobalBasis.Z * 1.0f, 0.4f);   // stand at the board: it's worked under the crosshair (IW2)
         var s = Sim.State;
-        int Row(string cust) => s.Switch.Positions.FindIndex(p => p.CustomerId == cust);
         string[] clicks = parts[1] switch
         {
-            "read" => new[] { "probe", $"terminal:{Row(parts[2])}", "probe" },
+            "read" => new[] { "probe", _switch.PairKey(parts[2]), "probe" },   // the probe straight to the pair (a person sweeps the strip)
             "test" => new[] { "testset", $"port:{parts[2]}", "testset" },
             "jumper" => Jumper(parts[2]),
             "throw" => new[] { "switch" },
             _ => Array.Empty<string>(),
         };
-        if (parts[1] == "panel") Actions.Perform(Sim, Me, _planet, "switch:panel", advanceClock: false);
+        // the frame's held jobs (HO1): the crosshair on the spot, E held for the work's minutes (a missed hold is tried again, then assisted, by the loop)
+        string Code(string cableId) => _content.Cable(cableId)?.Code ?? "";
+        switch (parts[1])
+        {
+            case "mend": await HoldOnBoard($"port:{parts[2]}"); break;
+            case "module": await HoldOnBoard("panel"); break;   // the box carried in from the van first (the sim's bot fetches it)
+            case "pairchange": await HoldOnBoard(_switch.PairKey(parts[2])); break;
+            case "pull" when s.Switch.Positions.FirstOrDefault(p => p.CustomerId == parts[2]) is { JumperPair: >= 0 } stray:
+                await PressOnBoard($"pair:{SwitchRules.PairOf(s, _content, SwitchRules.Who(s, stray))?.Cable.Code}:{stray.JumperPair}"); break;
+            case "land" when _content.Cable(parts[2]) is { } k && SwitchRules.Stage(s, k) == LandStage.Mounted:
+                await PressOnBoard($"tail:{k.Code}"); await Seconds(0.3f); await PressOnBoard($"land:{k.Code}"); break;   // the tail off its hook, dressed in
+            case "land": await HoldOnBoard($"land:{Code(parts[2])}"); break;   // mount the strip, or punch the pairs down
+            case "testpairs": await PressOnBoard("testset"); await HoldOnBoard($"land:{Code(parts[2])}"); await PressOnBoard("testset"); break;
+        }
         foreach (var key in clicks)
         {
             await PressOnBoard(key);
@@ -483,11 +495,23 @@ public partial class GameRoot
         SyncActor();
         if (!Bot.Choose(Sim, Me, _planet).ActionId.StartsWith("switch:")) { _switch.EmptyHand(); _player.Camera.Rotation = Vector3.Zero; await Seconds(0.5f); }
 
+        async Task HoldOnBoard(string key)
+        {
+            LookAtPoint(_switch.WorldPointFor(key));
+            await Physics(3);
+            float hold = _switch.Use.HoldSeconds();
+            Input.ActionPress("interact");
+            await Seconds(hold * 0.6f);
+            await Snap("hold");
+            await Seconds(hold * 0.4f + 0.3f);
+            Input.ActionRelease("interact");
+        }
+
         string[] Jumper(string cust)
         {
             var p = s.Switch.Positions.First(x => x.CustomerId == cust);
             int port = SwitchRules.KnownGood(s, p.AssignedPort) == false ? SwitchRules.SparePorts.First(i => SwitchRules.OnPort(s, i) is null) : p.AssignedPort;
-            return new[] { "hook", $"terminal:{Row(cust)}", $"port:{port}" };
+            return new[] { "hook", _switch.PairKey(cust), $"port:{port}" };
         }
     }
 
@@ -558,7 +582,7 @@ public partial class GameRoot
     }
 
     /// <summary>
-    /// The work area here: where the next step of the job is done (the eaves for the drop wire, the skirting for the cable,
+    /// The work area here: where the next step of the job is done (the eaves for the lead-in, the skirting for the cable,
     /// the bench for an odd job, the door for a repair, the pole). Kit put down here counts as on site when that step is done.
     /// Null when there's no job here: put it down where you stand.
     /// </summary>
@@ -580,7 +604,7 @@ public partial class GameRoot
 
     /// <summary>
     /// What kit is in reach of the next step, judged from where that step is done rather than where we happen to stand:
-    /// the drop wire's clips run along the wire, so the drum and ladder have to follow them.
+    /// the lead-in's clips run along the wire, so the drum and ladder have to follow them.
     /// </summary>
     private Tools KitInWorkArea() =>
         _kitEverywhere ? Tools.All

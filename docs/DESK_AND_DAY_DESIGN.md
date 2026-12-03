@@ -88,6 +88,8 @@ The rules underneath do not change. The simulation already has exactly these act
 
 **Upgrades** (bought, carried in, bolted on)
 
+*Stages 0 and 1 are redesigned in `THE_FRAME.md` (D71, 2026-12-02): an extendable wall frame with street pairs and numbers, then a proper frame on cutover night.*
+
 | Stage | What it is | Subscribers it holds | What changes for the player |
 |---|---|---|---|
 | 0 | Plywood and screw terminals (the mock-up) | 8 | Handwritten tags; everything by hand |

@@ -89,7 +89,7 @@ public class ProjectTests
     [Fact]
     public void A_crossed_pair_is_found_by_the_test_and_costs_a_revisit_never_progress()
     {
-        // HO2: the Eastgate cabinet is dug, stood and trunked; "Wire the cabinet" (connect, two ends) is next, then "Test every pair"
+        // HO2: the Eastgate pillar is dug, stood and its main cable run; "Wire the main pairs into the pillar" (connect, two ends) is next, then "Test every pair"
         var sim = Simulation.NewGame(TestContent.Db, 11);
         var s = sim.State; var c = sim.Content;
         s.ActIndex = 1;

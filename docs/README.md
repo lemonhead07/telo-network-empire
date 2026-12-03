@@ -9,6 +9,7 @@
 
 Known cases:
 - `NEZ_AND_THE_SPINE.md` is newer than `EXPANSION_DESIGN.md` and `DESK_AND_DAY_DESIGN.md`.
+- `THE_FRAME.md` (D71) replaces the switchboard's stages 0 and 1 in `DESK_AND_DAY_DESIGN.md`.
 - D51 (`IN_WORLD.md`) replaces every lean-in and overlay.
 - D63 (the timesheet) replaces D23's real-time day and Shop Days' clock.
 - `AGES.md` gives way to the docs it reads with.
@@ -36,10 +37,12 @@ Known cases:
 | `LAUNCH.md` | Launch dates, the owner's Steam jobs, price, Ko-fi, money and tax pointers. |
 | `POLISH.md` | The polish bar for launch (D56–D58): looks finished, every task hands-on. |
 | `IN_WORLD.md` | Everything in the world under the crosshair (D51): the screen review, IW1–IW4. |
+| `DEPTH.md` | What keeps every hour interesting (D73): ten rules from game design and game theory, what's built, and the depth items DP1–DP5. Check new gameplay against it. |
 | `JOB_CHAINS.md` | Every job designed from its end (D67): the seven jobs of a network and each one's chain from 1983 to 2035. Start here before designing any new step. |
 | `GLOSSARY.md` | The trade's words, Australian (D68): each with the plain line the player is told once. |
 | `STRANGE_JOBS.md` | Side quests with weird stories (D69): what a strange job is, its rules and data, the nine for early access, more for after. |
 | `THE_WALL.md` | Seeing the network and the tech tree (D70): the line plan and the memory wall on your room's walls. |
+| `THE_FRAME.md` | The switchboard becomes the frame (D71): street pairs on one side, numbers on the other, jumpers between; clues that say what's next; landing cables, fitting modules, the cutover. Items SB1–SB5. |
 | `WORK_POINTS.md` | How a held step becomes 2–5 work points on the thing (HO1). |
 | `TOWNS_AND_ROADS.md` | Roads that meet the streets (RD1–RD3), and new towns from a recipe. |
 | `ASSET_LIST.md` | What to model, texture and animate, and in what order. |

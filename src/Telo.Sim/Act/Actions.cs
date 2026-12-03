@@ -163,20 +163,53 @@ public static class Actions
             list.Add(new("plan:tomorrow", "Plan tomorrow on the timesheet", 5, Clock.Hour(s) >= 17 || Clock.Hour(s) < 6 ? null : "plan in the evening, when the day's done",
                 () => PlanRules.AutoPlan(s, c, gen, s.Day + 1)));
 
-        // the switchboard: read smudged tags, test ports, jumper, throw the test switch
+        // the frame (SB1, SB2): land a cable that's come in, find a pair nobody wrote down, test the number, a spare or a mend for a
+        // dead one, a spare pair for a wet one, jumper it, throw the test switch
+        foreach (var k in SwitchRules.ToLand(s, c))
+        {
+            var now = SwitchRules.Stage(s, k)!.Value;
+            string step = now switch { LandStage.Coiled => $"Mount the {k.Name} strips on the frame", LandStage.Mounted => $"Dress the {k.Name} cable's tail in", _ => $"Punch the {k.Name} cable's {k.Pairs} pairs down" };
+            string cable = k.Id;
+            list.Add(new($"switch:land:{cable}", step, SwitchRules.LandMinutes(k, now), null, () => SwitchRules.LandStep(s, c, cable), Pace: Pace.Work));
+        }
+        foreach (var k in SwitchRules.Landed(s, c).Where(k => SwitchRules.Stage(s, k) == LandStage.Punched))
+        {
+            string cable = k.Id;
+            list.Add(new($"switch:testpairs:{cable}", $"Test the {k.Name} pairs with the insulation tester", SwitchRules.TestPairsMinutes, null, () => SwitchRules.TestPairs(s, c, cable), Pace: Pace.Work));
+        }
+        if (s.Switch.ModuleBoxes > 0)
+            list.Add(new("switch:module", "Fit the module of numbers on the frame", SwitchRules.ModuleFitMinutes,
+                (onSite & SwitchRules.ModuleNeeds) == SwitchRules.ModuleNeeds ? null : "the module box is still on the van", () =>
+                {
+                    SwitchRules.FitModuleBox(s, onSite);
+                    if (a.Holding == Tools.ModuleBox) a.Holding = Tools.None; else a.Kit.Remove(Tools.ModuleBox);
+                }, Pace: Pace.Work));
         foreach (var p in SwitchRules.Pending(s))
         {
-            var who = s.Customers.First(x => x.Id == p.CustomerId).Name;
-            if (!p.TagRead) list.Add(new($"switch:read:{p.CustomerId}", $"Tone-probe {who}'s smudged tag", 3, null, () => SwitchRules.ReadTag(s, p.CustomerId)));
+            var cust = s.Customers.First(x => x.Id == p.CustomerId);
+            var at = SwitchRules.PairOf(s, c, cust);
+            string pair = at is { } pa ? $"{pa.Cable.Code} {pa.Pair}" : "their pair";
+            string? notLanded = SwitchRules.CableLanded(s, c, cust) ? null : $"the {at?.Cable.Name} cable isn't landed on the frame yet";
+            if (!p.TagRead) list.Add(new($"switch:read:{p.CustomerId}", $"Sweep the {at?.Cable.Name ?? "cable"} strip with the tone probe for {cust.Name}'s pair", 3, notLanded, () => SwitchRules.FindPair(s, p.CustomerId)));
+            if (at is { } wet && SwitchRules.KnownWet(s, wet.Cable, wet.Pair) && SwitchRules.SparePair(s, c, wet.Cable) >= 0)
+                list.Add(new($"switch:pairchange:{p.CustomerId}", $"Move {cust.Name} off wet {pair} to a spare pair", SwitchRules.PairChangeMinutes, null,
+                    () => SwitchRules.PairChange(s, c, p.CustomerId), Pace: Pace.Work));
             if (p.Jumper < 0)
             {
                 if (SwitchRules.KnownGood(s, p.AssignedPort) is null)
-                    list.Add(new($"switch:test:{p.AssignedPort}", $"Test port {p.AssignedPort + 1}", 2, null, () => SwitchRules.TestPort(s, p.AssignedPort)));
+                    list.Add(new($"switch:test:{p.AssignedPort}", $"Test No. {p.AssignedPort + 1}", 2, null, () => SwitchRules.TestPort(s, p.AssignedPort)));
                 int port = SwitchRules.KnownGood(s, p.AssignedPort) == false
                     ? SwitchRules.SparePorts.Where(i => SwitchRules.OnPort(s, i) is null).DefaultIfEmpty(-1).First() : p.AssignedPort;
-                string? why = !p.TagRead ? "the tag is smudged: tone-probe it first" : port < 0 ? "no spare port left" : null;
-                list.Add(new($"switch:jumper:{p.CustomerId}", $"Jumper {who} to port {port + 1}", 3, why, () => SwitchRules.Jumper(s, p.CustomerId, port)));
+                if (port < 0)
+                {
+                    int dead = p.AssignedPort;
+                    list.Add(new($"switch:mend:{dead}", $"Mend No. {dead + 1} (dead, and no spare left)", SwitchRules.MendMinutes, null, () => SwitchRules.Mend(s, dead)));
+                }
+                string? why = notLanded ?? (!p.TagRead ? "nobody wrote their pair down: sweep the strip with the probe first" : port < 0 ? "their number is dead and no spare is free" : null);
+                list.Add(new($"switch:jumper:{p.CustomerId}", $"Jumper {cust.Name}: {pair} to No. {(port < 0 ? "?" : SwitchRules.NumberName(port))}", 3, why, () => SwitchRules.Jumper(s, p.CustomerId, port)));
             }
+            else if (p.JumperPair >= 0 && at is { } off && p.JumperPair != off.Pair)
+                list.Add(new($"switch:pull:{p.CustomerId}", $"Pull {cust.Name}'s hurried jumper off {off.Cable.Code} {p.JumperPair}", 1, null, () => SwitchRules.Pull(s, p.CustomerId)));
         }
         if (SwitchRules.Pending(s).Any(p => p.Jumper >= 0))
             list.Add(new("switch:throw", "Throw the test switch", 1, null, () => sim.ThrowSwitch()));
@@ -225,8 +258,6 @@ public static class Actions
         foreach (var e in c.Almanac.Values.Where(e => s.Entries.GetValueOrDefault(e.Id) == EntryStatus.Readable))
             list.Add(new($"recall:{e.Id}", $"Recall \"{e.Title}\" ({e.ArchiveCost} Archive)", 5, s.Archive >= e.ArchiveCost ? null : "not enough Archive",
                 () => Almanac.AlmanacRules.Recall(s, c, e.Id)));
-        if (SwitchRules.Unseated(s).Count > 0 && SwitchRules.Full(s))
-            list.Add(new("switch:panel", $"Bolt on another panel (${SwitchRules.PanelPrice})", 20, SwitchRules.CanAddPanel(s) ? null : "not enough cash", () => SwitchRules.AddPanel(s)));
 
         // the ad board: one lever
         if (s.AdLevel < BookingRules.MaxAdLevel(s, c))
@@ -258,6 +289,9 @@ public static class Actions
             if (BoardRules.CanAddLine(s))
                 list.Add(new("buy:card", $"Buy a line card for the Board (${BoardRules.CardPrice})", 5, shut ?? (s.Cash < BoardRules.CardPrice ? "not enough cash" : null),
                     () => BoardRules.BuyCard(s)));
+            if (SwitchRules.CanBuyModule(s))
+                list.Add(new("buy:module", $"Buy a module of eight numbers for the frame (${SwitchRules.PanelPrice})", 5, shut ?? (s.Cash < SwitchRules.PanelPrice ? "not enough cash" : null),
+                    () => SwitchRules.BuyModule(s)));
         }
         if (lot.Kind == LotKind.Yard)
         {
@@ -301,7 +335,7 @@ public static class Actions
             string? why = away ?? capped ?? (s.Modems <= 0 ? "you have no modems (Sol's Electronics sells them)" : null);
             if (house) list.Add(new($"install:{cust.Id}", $"Start {cust.Name}'s install", 1, why,
                 () => { if (sim.NewInstallJob(cust.Id) is { } j) { sim.StartJob(lot.Id, j); BookingRules.CountJob(s); } }, Pace: Pace.Job));
-            else list.Add(new($"socket:{cust.Id}", $"Fit the wall socket for {cust.Name}", TownRules.SocketMinutes, why, () => { if (TownRules.FitSocket(s, cust.Id, c)) BookingRules.CountJob(s); }, Pace: Pace.Work));
+            else list.Add(new($"socket:{cust.Id}", $"Fit the main socket for {cust.Name}", TownRules.SocketMinutes, why, () => { if (TownRules.FitSocket(s, cust.Id, c)) BookingRules.CountJob(s); }, Pace: Pace.Work));
         }
         if (cust is null && lot.Premise is null && lot.Kind != LotKind.Shop)
         {
@@ -398,6 +432,7 @@ public static class Actions
     {
         Tools.ModemBox => sim.State.Modems - sim.Installs.Values.Count(j => j.IsDone(InstallStep.Modem)) > 0,
         Tools.LineCard => sim.State.LineCards > 0,
+        Tools.ModuleBox => sim.State.Switch.ModuleBoxes > 0,
         Tools.Parts => YardRules.OnVan(sim.State) > 0,
         _ => true,
     };
@@ -409,7 +444,7 @@ public static class Actions
     public static string Cargo(Tools t) => t switch
     {
         Tools.CableDrum => "cable drum", Tools.Ladder => "ladder", Tools.Toolbox => "toolbox", Tools.ModemBox => "boxed modem", Tools.Pole => "pole", Tools.LineCard => "line card",
-        Tools.Parts => "parts crate", _ => "kit",
+        Tools.Parts => "parts crate", Tools.ModuleBox => "module box", _ => "kit",
     };
 
     public static string Names(Tools set) => string.Join(" and ", ActorState.AllKit.Where(t => (set & t) != 0).Select(Cargo));

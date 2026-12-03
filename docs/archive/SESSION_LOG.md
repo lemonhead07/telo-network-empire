@@ -2,6 +2,43 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-03: TREE1, the memory wall (gameplay lane)
+
+- **Built:** `Tree/TreeView.cs` lays out every Almanac page and project as cards in act columns with string from each need to what it opens (and to the act it opens); `World/MemoryWall.cs` draws them as index cards, pins and string on a cork board on the south wall of your room (`Wall.cs`). Done cards are written up and ticked, open ones carry a red pin and their cost, ahead ones are blank with one remembered word (`word` in `projects.json` and `almanac.json`) and a year; the 2035 column is written from the start. PIP's phone says what a card needs and costs; E takes a page's card off the wall to read and recall (`UI/WallPageView.cs`). The coat and hat in `room.clutter` moved right of the door.
+- **Checked:** `tools/check.sh` (111 sim tests with the new `TreeTests`, smoke, docs); `tools/inworld-check.sh`; `--shots=wall` at a new game, Act 2 and Act 5.
+- **Left:** strange jobs as postcards on the wall (IDEAS); the 1983 catalogue's products aren't on it; Act 7's column is a header only. Models for the board, cards and pins wait for the geometry lane.
+
+## 2026-12-03: SB3, the frame's models (geometry lane)
+
+- **Built:** thirteen `frame.*` models in `tools/models/room.py` (bay, 10-pair strip, pair, module of eight, punch terminal, ring, trough, reel, job clip, flag, shelf, cable entry, coiled tail) and `kit.module-box` in `batch.py`, built to `SwitchboardStation.cs`'s layout rather than read back from anchors. The station stretches each bay and its trough, shows the tea ring on the Board's side, paints the tail the cable's colour, brings each cable up through the shelf, and lays the jumpers in the trough. `docs/props/switchboard.json` rewritten; Eastgate's cable renamed "Eastgate main" (prompts said "cable cable's").
+- **Checked:** `tools/check.sh` (build, sim tests, smoke, docs); `--shots=hands` from Act 1 with the frame pictures; the switchboard press shot re-rendered.
+- **Left:** the spike, the punch-down tool and the strip box are on paper only (IDEAS); the cards, chalk and red tags stay code-drawn.
+
+## 2026-12-03: SB2, growing the frame (gameplay lane)
+
+- **Built:** cables a project brings are landed by hand (`LandStage`: the tail coiled under its chalk outline, strips mounted, tail dressed in, pairs punched down, tested); wet pairs seeded per cable (red tags from the test set, or found dead at a customer's TEST); the pair change onto a spare pair (frame-only); modules bought at Sol's (R), carried from the van as a box and fitted in the next outline; the hurried jumper that lands on the pair beside its own. Staff skip unlanded cables; decrees land them. Saves v25 with a migration.
+- **Checked:** 110 sim tests (four new in `FrameTests`), the script player (35.0 h to Act 6, was 34.7), `tools/check.sh`, `--shots=hands` from Act 1 with the new landing pictures.
+- **Left:** the pair change's house end, the punch-down tool and the label maker (IDEAS); the frame's models are SB3.
+
+## 2026-12-03: SB1, the frame (gameplay lane)
+
+- **Asked:** "auto continue through development steps" after the frame's idea session: SB1, then SB2 and SB3.
+- **Built:** `game/content/cables.json` (seven cables, each lot's pair in street order, checked by `ContentDb.Validate`); `SwitchRules` reads the frame: `FindPair` (the probe's hot-and-cold sweep), dead numbers seeded per module (`FitModule`), `Mend` (30 minutes held), `HotWire` as R's hurried jumper straight across. No save change (v24): the pair is derived from the lot. `SwitchboardStation.cs` rebuilt in boxes as the frame: street strips with colour bands, modules of eight numbers, rings and trough, the job clip's card, chalk outlines for what's still to land. How to Play, PIP's lines and the bot's keys follow.
+- **Checked:** 106 sim tests, `tools/check.sh`, `--shots=hands` from Act 1.
+- **Left:** the jumper whose street end can be on a neighbour's pair (the hurried cross) and landing cables by hand are SB2; models are SB3.
+
+## 2026-12-02: the frame, an idea session (docs only)
+
+- **Asked:** the owner: the switchboard "connects too linearly, 1-1, 2-2, 3-3, then 2 faults go to the spare, that's not a game, that's an abacus"; plan something interesting to work, with visual clues to what's next ("pick up a cable, then patch it to a board"), extendable or replaceable in the game, and upgradeable; "I doubt it's just geometry".
+- **Decided (proposed):** D71, `docs/THE_FRAME.md`, mock-up `docs/img/frame-plan.jpg`. The switchboard becomes a real wall frame: each street's cable on 10-pair strips (the pair is where you live), numbers on modules of eight (the number is when you joined), jumpers between, so they cross. Twists belong to things (wet pairs per cable, dead numbers per module, "pair ?" on houses with NezTel's old lead-in), found early by testing. Clues on the things: the card clip's flag, colour bands shared by card and strip, tagged cable tails and chalk outlines, the exact pair glowing only the first three times. It grows by landing cables and fitting modules from Sol's; a proper frame and cutover night come after launch.
+- **Items:** SB1 and SB2 on the gameplay lane before TREE1 (weeks of 7 and 14 Dec), SB3 models on the geometry lane (14 Dec); SB4–SB5 in `AFTER_LAUNCH.md`. Calendar in `LAUNCH.md` §4. Open: Q18–Q20.
+
+## 2026-12-02: WD1, the trade's words, Acts 0–1 (gameplay lane)
+
+- **Built:** Acts 0–1's names and step text in the trade's words (D68, `GLOSSARY.md`): the Eastgate pillar (footing, main cable, main pairs), a second main cable in NezTel's old conduit and their easements office, Wrenfold's easement, pole terminals in every village, the install's lead-in and main socket (also the second line, the crackling line's lead-in joint, the door's socket fitting); later acts' mentions of the same box say pillar. Ids, enums and model ids unchanged. PIP's word lines (`PipTips.Words`, `Spot`): thirteen words, each said once the first time you do something named with it (`FirstPersonController.Did`, plus the step's own words in `ProjectDone`/`QuestDone`); the switchboard's first tip names the frame. The test step stops saying "test set" when it names the insulation tester; How to Play's stale lines (leaning in, the bar, words in the middle of the view) fixed.
+- **Checked:** `tools/check.sh` (103 tests, the Act 5 script player, `--smoke`, docs); a grep of Act 0–1 text for the "Say this, not that" list is empty; `--smoke` checks PIP explains the jumper when you take one; `tools/inworld-check.sh`.
+- **Left:** Acts 2–5's words (HO3); whether the first install's run of PIP lines is too many (the playtest).
+
 ## 2026-12-01: QU1, strange jobs, Act 0's two (gameplay lane)
 
 - **Built:** `game/content/quests.json` (the Ghost of Church Lane, Two Longs and a Short) on a new system: `QuestDef` and `ContentDb.ValidateQuests`, `Town/QuestRules.cs` (offered one at a time on a seeded morning, from the seed not the dice; a scripted fault kept on the quest, never a repair ticket; parts, a person to hear out, a question with E/R answers, the rug; written up in the notebook; endings by answer; sign-ups a week on), saves v24. In the game (`Quests.cs`): HO2's verbs read progress through the `VerbWorld`, so each part is a quest-mode `ProjectSiteView` with its `VerbSite`; the machine plays the message first, the giver waits at the door, the notebook's Strange jobs page, the keepsake shelf under the window, six PIP tips.

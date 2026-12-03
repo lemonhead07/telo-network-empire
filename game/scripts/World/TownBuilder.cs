@@ -122,7 +122,7 @@ public static class TownBuilder
                 _ => HouseMesh(palette[i % palette.Length], roofs[i % roofs.Length], wallH, solids),
             };
             i++;
-            // how far the street's pole line is from this front door (the drop wire comes from there)
+            // how far the street's pole line is from this front door (the lead-in comes from there)
             var street = StreetOf(lot);
             float poleDist = Mathf.Abs((float)lot.South - (street is null ? PoleLineSouth : street.PoleLine));
             var look = model is not null && Props.HasModel(model) ? Props.Make(model) : null;
@@ -508,7 +508,7 @@ public static class TownBuilder
     /// <summary>
     /// The Yard (EA2b, prop yard.counter): a tall corrugated trade shed, its counter hatch under a canopy in the middle of the
     /// front (where you buy), sliding doors either side, and stock out in the open on the west side: poles on a rack, cable
-    /// drums, green street cabinets on pallets. Local +Z faces the street; with the lot's yaw of 180, local +X is west.
+    /// drums, green pillars on pallets. Local +Z faces the street; with the lot's yaw of 180, local +X is west.
     /// </summary>
     private static Mesh YardMesh(List<(Vector3 Pos, Vector3 Size)> solids)
     {
@@ -538,7 +538,7 @@ public static class TownBuilder
         foreach (var (x, z, h) in new[] { (10.4f, 2.6f, 0f), (12.4f, 2.4f, 0f), (11.4f, 2.5f, 0.72f) })   // drums lying on their faces
             lp.Cylinder(new Vector3(x, h, z), 0.85f, 0.85f, 0.1f, 10, wood).Cylinder(new Vector3(x, h + 0.1f, z), 0.45f, 0.45f, 0.52f, 10, dark)
               .Cylinder(new Vector3(x, h + 0.62f, z), 0.85f, 0.85f, 0.1f, 10, wood);
-        foreach (var x in new[] { 9.9f, 11.4f, 12.9f })   // street cabinets, still in their wrapping
+        foreach (var x in new[] { 9.9f, 11.4f, 12.9f })   // pillars, still in their wrapping
             lp.Box(new Vector3(x, 0.08f, 5.4f), new Vector3(1.2f, 0.16f, 0.95f), wood).Box(new Vector3(x, 0.83f, 5.4f), new Vector3(0.95f, 1.35f, 0.5f), cab);
         solids.Add((new Vector3(0, 0.55f, 5.95f), new Vector3(2.8f, 1.1f, 0.5f)));      // the counter: you stand in front of it, Gorse behind
         solids.Add((new Vector3(11.5f, 0.9f, -3.5f), new Vector3(3.6f, 1.8f, 7.4f)));   // you walk round the stock, not through it

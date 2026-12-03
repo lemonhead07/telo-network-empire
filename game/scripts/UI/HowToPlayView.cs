@@ -19,13 +19,13 @@ public partial class HowToPlayView : ModalView
             "These pages are the whole manual. The rest you learn by doing, and I'll pipe up the first time you do each thing."),
 
         new("Looking and walking", new[] { ("Mouse", "look about"), ("W A S D", "walk"), ("Shift", "hurry"), ("Space", "hop") },
-            "Look straight at a thing to see what it's for: the words in the middle of your view say what E will do with it. " +
+            "Look straight at a thing to see what it's for: my phone, at the edge of your view, says what E will do with it. " +
             "If nothing comes up, it's scenery. Lovely scenery, mind.\n\n" +
             "Mouse too quick, or too slow? There's a dial for it on the settings page."),
 
-        new("Your hands", new[] { ("E", "use what you're looking at"), ("Hold E", "work that takes time: done when the bar is full"),
-                ("R", "the other choice, when there is one: often the quick way"), ("G", "put down what you're carrying"), ("Esc", "step back from anything you've leaned into") },
-            "The words in the middle of your view say what E and R will do. Keep holding E and you carry straight on to the next step.\n\n" +
+        new("Your hands", new[] { ("E", "use what you're looking at"), ("Hold E", "work that takes time: you see it done on the thing"),
+                ("R", "the other choice, when there is one: often the quick way"), ("G", "put down what you're carrying"), ("Esc", "pause: my handset comes up") },
+            "My phone says what E and R will do. Keep holding E and you carry straight on to the next step.\n\n" +
             "The quick way (a bodge, a thump, an old wire) is quick today and trouble in a few weeks. It never fails on the spot; " +
             "it fails later, at somebody's house. I keep a note of the date."),
 
@@ -36,15 +36,17 @@ public partial class HowToPlayView : ModalView
 
         new("Customers and installs", Array.Empty<(string, string)>(),
             "People sign up on the answering machine on your desk, or when you knock on their door. Their house gets the ▼.\n\n" +
-            "At the house, yellow markers show the work: drop wire, junction box, socket, the cable along the skirting, the modem. " +
+            "At the house, yellow markers show the work: the lead-in down the wall, the junction box, the main socket, the cable along the skirting, the modem. " +
             "Outside first, top to bottom, then indoors. Lift their telephone and listen for a dial tone, then sign the job sheet by the door. " +
             "Modems come from Sol's Electronics at the east end of the street."),
 
         new("The switchboard", Array.Empty<(string, string)>(),
-            "A house isn't on the network until it's wired in at the switchboard in your room. Lean in: the mouse is your hand.\n\n" +
-            "Take a jumper off the hook, touch the customer's terminal, then the port their tag names. A smudged tag? The tone probe reads it. " +
-            "Then throw the test switch. A lamp that lights is a live line, and a live line pays every month. Dark means the wrong port " +
-            "or a bad one. Two blinking red means crossed: somebody can hear a stranger."),
+            "A house isn't on the network until it's wired in at the switchboard in your room. Stand at it: the crosshair is your hand.\n\n" +
+            "The card in the clip says who's next: their street's cable, their pair on it, and their number. Take a jumper off the reel, " +
+            "touch their pair on the street side (the strip with their cable's colour), then their number on the Board's side. " +
+            "A card that says ? means nobody wrote the pair down: run the tone probe along that strip until it sings. " +
+            "Then throw the test switch. A lamp that lights is a live line, and a live line pays every month. Dark means the wrong number " +
+            "or a dead one (the test set finds those: use a spare circuit, or hold E to mend it). Two blinking red means crossed: somebody can hear a stranger."),
 
         new("What next, and when", Array.Empty<(string, string)>(),
             "The ▶ line on my screen always says what wants doing next, and a ▼ hangs over the place to do it. " +
