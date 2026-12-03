@@ -42,9 +42,11 @@ public partial class HowToPlayView : ModalView
 
         new("The switchboard", Array.Empty<(string, string)>(),
             "A house isn't on the network until it's wired in at the switchboard in your room. Stand at it: the crosshair is your hand.\n\n" +
-            "Take a jumper off the hook, touch the customer's terminal, then the port their tag names. A smudged tag? The tone probe reads it. " +
-            "Then throw the test switch. A lamp that lights is a live line, and a live line pays every month. Dark means the wrong port " +
-            "or a bad one. Two blinking red means crossed: somebody can hear a stranger."),
+            "The card in the clip says who's next: their street's cable, their pair on it, and their number. Take a jumper off the reel, " +
+            "touch their pair on the street side (the strip with their cable's colour), then their number on the Board's side. " +
+            "A card that says ? means nobody wrote the pair down: run the tone probe along that strip until it sings. " +
+            "Then throw the test switch. A lamp that lights is a live line, and a live line pays every month. Dark means the wrong number " +
+            "or a dead one (the test set finds those: use a spare circuit, or hold E to mend it). Two blinking red means crossed: somebody can hear a stranger."),
 
         new("What next, and when", Array.Empty<(string, string)>(),
             "The ▶ line on my screen always says what wants doing next, and a ▼ hangs over the place to do it. " +

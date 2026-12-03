@@ -163,19 +163,26 @@ public static class Actions
             list.Add(new("plan:tomorrow", "Plan tomorrow on the timesheet", 5, Clock.Hour(s) >= 17 || Clock.Hour(s) < 6 ? null : "plan in the evening, when the day's done",
                 () => PlanRules.AutoPlan(s, c, gen, s.Day + 1)));
 
-        // the switchboard: read smudged tags, test ports, jumper, throw the test switch
+        // the frame (SB1): find a pair nobody wrote down, test the number, a spare or a mend for a dead one, jumper it, throw the test switch
         foreach (var p in SwitchRules.Pending(s))
         {
-            var who = s.Customers.First(x => x.Id == p.CustomerId).Name;
-            if (!p.TagRead) list.Add(new($"switch:read:{p.CustomerId}", $"Tone-probe {who}'s smudged tag", 3, null, () => SwitchRules.ReadTag(s, p.CustomerId)));
+            var cust = s.Customers.First(x => x.Id == p.CustomerId);
+            var at = SwitchRules.PairOf(c, cust);
+            string pair = at is { } pa ? $"{pa.Cable.Code} {pa.Pair}" : "their pair";
+            if (!p.TagRead) list.Add(new($"switch:read:{p.CustomerId}", $"Sweep the {at?.Cable.Name ?? "cable"} strip with the tone probe for {cust.Name}'s pair", 3, null, () => SwitchRules.FindPair(s, p.CustomerId)));
             if (p.Jumper < 0)
             {
                 if (SwitchRules.KnownGood(s, p.AssignedPort) is null)
-                    list.Add(new($"switch:test:{p.AssignedPort}", $"Test port {p.AssignedPort + 1}", 2, null, () => SwitchRules.TestPort(s, p.AssignedPort)));
+                    list.Add(new($"switch:test:{p.AssignedPort}", $"Test No. {p.AssignedPort + 1}", 2, null, () => SwitchRules.TestPort(s, p.AssignedPort)));
                 int port = SwitchRules.KnownGood(s, p.AssignedPort) == false
                     ? SwitchRules.SparePorts.Where(i => SwitchRules.OnPort(s, i) is null).DefaultIfEmpty(-1).First() : p.AssignedPort;
-                string? why = !p.TagRead ? "the tag is smudged: tone-probe it first" : port < 0 ? "no spare port left" : null;
-                list.Add(new($"switch:jumper:{p.CustomerId}", $"Jumper {who} to port {port + 1}", 3, why, () => SwitchRules.Jumper(s, p.CustomerId, port)));
+                if (port < 0)
+                {
+                    int dead = p.AssignedPort;
+                    list.Add(new($"switch:mend:{dead}", $"Mend No. {dead + 1} (dead, and no spare left)", SwitchRules.MendMinutes, null, () => SwitchRules.Mend(s, dead)));
+                }
+                string? why = !p.TagRead ? "nobody wrote their pair down: sweep the strip with the probe first" : port < 0 ? "their number is dead and no spare is free" : null;
+                list.Add(new($"switch:jumper:{p.CustomerId}", $"Jumper {cust.Name}: {pair} to No. {(port < 0 ? "?" : SwitchRules.NumberName(port))}", 3, why, () => SwitchRules.Jumper(s, p.CustomerId, port)));
             }
         }
         if (SwitchRules.Pending(s).Any(p => p.Jumper >= 0))
@@ -226,7 +233,7 @@ public static class Actions
             list.Add(new($"recall:{e.Id}", $"Recall \"{e.Title}\" ({e.ArchiveCost} Archive)", 5, s.Archive >= e.ArchiveCost ? null : "not enough Archive",
                 () => Almanac.AlmanacRules.Recall(s, c, e.Id)));
         if (SwitchRules.Unseated(s).Count > 0 && SwitchRules.Full(s))
-            list.Add(new("switch:panel", $"Bolt on another panel (${SwitchRules.PanelPrice})", 20, SwitchRules.CanAddPanel(s) ? null : "not enough cash", () => SwitchRules.AddPanel(s)));
+            list.Add(new("switch:panel", $"Fit another module on the frame (${SwitchRules.PanelPrice})", 20, SwitchRules.CanAddPanel(s) ? null : "not enough cash", () => SwitchRules.AddPanel(s)));
 
         // the ad board: one lever
         if (s.AdLevel < BookingRules.MaxAdLevel(s, c))

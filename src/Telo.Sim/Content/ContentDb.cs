@@ -23,6 +23,12 @@ public sealed class ContentDb
     public TravelDef Travel { get; }
     /// <summary>Strange jobs (quests.json, QU1): side quests with weird stories, optional, in no particular order.</summary>
     public IReadOnlyList<QuestDef> Quests { get; }
+    /// <summary>The street cables that land on your frame, in their order on it (cables.json, SB1).</summary>
+    public IReadOnlyList<CableDef> Cables { get; }
+    private readonly Dictionary<string, (CableDef Cable, int Pair)> _pairs = new();
+    /// <summary>A lot's cable and pair (1-based) on the frame, or null (across the water, or not a home).</summary>
+    public (CableDef Cable, int Pair)? PairOf(string? lotId) => lotId is not null && _pairs.TryGetValue(lotId, out var p) ? p : null;
+    public CableDef? Cable(string id) => Cables.FirstOrDefault(c => c.Id == id);
 
     public static readonly JsonSerializerOptions Json = new()
     {
@@ -37,8 +43,10 @@ public sealed class ContentDb
     public ContentDb(IEnumerable<ActDef> acts, IEnumerable<AnnouncementDef> announcements,
         IEnumerable<AlmanacEntryDef> almanac, IEnumerable<WorkKindDef> work, IEnumerable<PremiseDef> premises,
         IEnumerable<LotDef>? lots = null, IEnumerable<ProductDef>? products = null, IEnumerable<ChapterDef>? plot = null, IEnumerable<AssemblyDef>? assemblies = null,
-        IEnumerable<ProjectDef>? projects = null, TravelDef? travel = null, IEnumerable<QuestDef>? quests = null)
+        IEnumerable<ProjectDef>? projects = null, TravelDef? travel = null, IEnumerable<QuestDef>? quests = null, IEnumerable<CableDef>? cables = null)
     {
+        Cables = (cables ?? Array.Empty<CableDef>()).ToList();
+        foreach (var cab in Cables) for (int i = 0; i < cab.Lots.Count; i++) _pairs.TryAdd(cab.Lots[i], (cab, i + 1));
         Quests = (quests ?? Array.Empty<QuestDef>()).ToList();
         Travel = travel ?? new TravelDef();
         Projects = (projects ?? Array.Empty<ProjectDef>()).ToList();
@@ -66,10 +74,11 @@ public sealed class ContentDb
         // travel.json is one object, not a list; missing (or an empty list, as in the content tests) means no measured factors yet
         var travel = files.TryGetValue("travel.json", out var tj) && tj.TrimStart().StartsWith('{') ? JsonSerializer.Deserialize<TravelDef>(tj, Json) : null;
         return new ContentDb(Load<ActDef>("acts"), Load<AnnouncementDef>("announcements"),
-            Load<AlmanacEntryDef>("almanac"), Load<WorkKindDef>("work"), Load<PremiseDef>("premises"), Load<LotDef>("lots"), Load<ProductDef>("products"), Load<ChapterDef>("plot"), Load<AssemblyDef>("assemblies"), Load<ProjectDef>("projects"), travel, Load<QuestDef>("quests"));
+            Load<AlmanacEntryDef>("almanac"), Load<WorkKindDef>("work"), Load<PremiseDef>("premises"), Load<LotDef>("lots"), Load<ProductDef>("products"), Load<ChapterDef>("plot"), Load<AssemblyDef>("assemblies"), Load<ProjectDef>("projects"), travel, Load<QuestDef>("quests"),
+            files.TryGetValue("cables.json", out var cj) ? JsonSerializer.Deserialize<List<CableDef>>(cj, Json) : null);
     }
 
-    public static readonly string[] FileNames = { "acts.json", "announcements.json", "almanac.json", "work.json", "premises.json", "lots.json", "products.json", "plot.json", "assemblies.json", "projects.json", "travel.json", "quests.json" };
+    public static readonly string[] FileNames = { "acts.json", "announcements.json", "almanac.json", "work.json", "premises.json", "lots.json", "products.json", "plot.json", "assemblies.json", "projects.json", "travel.json", "quests.json", "cables.json" };
 
     public ProjectDef? Project(string id) => Projects.FirstOrDefault(p => p.Id == id);
     public QuestDef? Quest(string id) => Quests.FirstOrDefault(q => q.Id == id);
@@ -129,6 +138,23 @@ public sealed class ContentDb
             if (l.Premise is { } pr && !Premises.ContainsKey(pr)) e.Add($"lot {l.Id}: unknown premise '{pr}'");
             if (l.NeedsProject is { } np && Project(np) is null) e.Add($"lot {l.Id}: unknown project '{np}'");
         }
+        // the frame's cables (SB1): every home on this side of the water sits on exactly one pair, with spares left over
+        var onCable = new HashSet<string>();
+        foreach (var cab in Cables)
+        {
+            if (Cables.Count(o => o.Id == cab.Id || o.Code == cab.Code) > 1) e.Add($"cable {cab.Id}: id or code '{cab.Code}' used twice");
+            if (cab.Project is { } cp && Project(cp) is null) e.Add($"cable {cab.Id}: unknown project '{cp}'");
+            if (cab.Pairs < cab.Lots.Count + 2) e.Add($"cable {cab.Id}: {cab.Lots.Count} lots need {cab.Lots.Count + 2} pairs (two spare), it has {cab.Pairs}");
+            foreach (var l in cab.Lots)
+            {
+                if (!Lots.ContainsKey(l)) e.Add($"cable {cab.Id}: unknown lot '{l}'");
+                if (!onCable.Add(l)) e.Add($"cable {cab.Id}: lot '{l}' is on two pairs");
+            }
+        }
+        if (Cables.Count > 0)
+            foreach (var l in Lots.Values)
+                if (l.Kind is LotKind.House or LotKind.Shop or LotKind.Farm && !Net.SwitchRules.OverTheWater.Contains(l.Site) && !onCable.Contains(l.Id))
+                    e.Add($"lot {l.Id}: on no cable (cables.json)");
         // the biggest switchboard (four panels in town, one more per village project) must stop short of the spare ports' fixed numbers
         int biggest = 8 * (Net.SwitchRules.BaseStage + 1 + Projects.Sum(p => p.Reward.Panels));
         if (biggest > Net.SwitchRules.SpareBase) e.Add($"projects: their panels make a board of {biggest}, past the spare ports at {Net.SwitchRules.SpareBase}");

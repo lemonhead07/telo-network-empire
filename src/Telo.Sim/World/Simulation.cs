@@ -61,6 +61,7 @@ public sealed class Simulation
         var s = new GameState { Seed = seed, RngState = seed, Day = StartDate.Day, Cash = StartingCash, MessagesWaiting = 1 };
         foreach (var w in content.Work.Keys) s.WorkStage[w] = 0;
         s.Emit(EventKind.Info, "PIP: \"…signal. Low battery. Year reads 1983. That can't be right.\"");
+        Net.SwitchRules.FitModule(s, 0);   // the frame's first module (SB1)
         var sim = new Simulation(content, s);
         Phone.PhoneRules.Morning(s, content);   // the first text: the first chapter
         return sim; // no odd jobs yet: a new player meets one thing at a time (see Town/Onboarding)

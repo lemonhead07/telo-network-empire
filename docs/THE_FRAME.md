@@ -158,6 +158,13 @@ A project, "A proper frame", in Act 1 (DESK_AND_DAY's stage 1, at 1 Main Street)
 - **Shared shape:** an address is a block id and a position on it; a jumper joins two addresses. Name the types so DC3's patch leads can reuse them, but build nothing for DC3.
 - **The bot:** `Act/Actions.cs` and `Bot.cs` gain `land:<cable>` and `module:buy/fit`. The dev tools' press keys (`terminal:<row>`, `port:<n>` in `Dev/Autoplay.cs`, `Smoke.cs`, `HandShots.cs`) become `pair:CL:7` and `num:9`.
 
+**What SB1 built (2026-12-03), and where it differs from the above:**
+- **No save change (still v24).** The pair is derived from the lot through `cables.json`, never stored, so `BoardPosition` keeps its old fields with new meanings: `AssignedPort` is the number, `TagRead` means the pair is on the card, `Jumper` is the number the customer's pair is jumpered to (a jumper always starts on its owner's pair in SB1, so its street end needn't be saved). Landed cables are derived from `ProjectsDone` (`SwitchRules.Landed`). SB2 adds what does need saving (bad pairs, tested pairs, cables landed by hand) and the v25 step with it.
+- **Pair unknown** is 30% of lots, seeded per lot (`OldLeadIn`), from the third customer on; Jory's cards come with Jory.
+- **Bad number:** at most one per module, 60% of modules, seeded per module, never No. 1 or 2 (`DeadNumber`, applied by `FitModule` at a new game and in `AddPanel`). Mend is a 30-minute hold.
+- **The hurried jumper never crosses yet:** R sends it straight across to the pair's own number untested, judged normally at the throw, and a latent defect if it comes up live (today's hot-wire, one way to rush). The 1-in-5 cross waits for SB2, when a jumper's street end can be on a neighbour's pair.
+- **Keys:** `pair:CL:7` (via `SwitchboardStation.PairKey`) and `port:n`, plus `hook`, `probe`, `testset`, `switch`, `panel`, `card`, `cord:n`.
+
 ## 9. The models (SB3)
 
 Each is shipped first as a labelled box (SB1), then modelled in `tools/models/room.py` (or a new `frame.py`) with named empties for the code to line up with. Briefs go in `docs/props/switchboard.json` (rewritten), three takes each.

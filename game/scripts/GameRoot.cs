@@ -341,6 +341,8 @@ public partial class GameRoot : Node3D
         // worked standing at it under the crosshair (IW2, Hands.cs): the phone says what the spot under it is and what E does
         _switch.Use.Prompt = () => _switch.HoverText.Length > 0 ? _switch.HoverText : SwitchPrompt();
         _switch.MakeRoom = () => { if (Reading is { } page) PutDownPaper(page); if (_cargo.Held is not null) _cargo.Drop(); _verbHand.LetGo(); };
+        _switch.HoldFor = m => Hold(m);   // mending a dead number is a held job (HO1)
+        _switch.Worked = Worked;
 
         // The Board's lines in: lamps, empty sockets for cards not yet bought, and the tally of engaged tones.
         _rack = new LineRack { Position = new Vector3(-0.22f, 1.4f, back + 0.04f) };
@@ -491,7 +493,7 @@ public partial class GameRoot : Node3D
     {
         var s = Sim.State;
         int waiting = SwitchRules.Pending(s).Count;
-        if (SwitchRules.Unseated(s).Count > 0 && SwitchRules.Full(s)) return "Work at the switchboard: it is full. It needs another panel";
+        if (SwitchRules.Unseated(s).Count > 0 && SwitchRules.Full(s)) return "Work at the switchboard: it is full. It needs another module of numbers";
         if (waiting > 0) return $"Work at the switchboard ({waiting} new line{(waiting == 1 ? "" : "s")} to jumper)";
         return s.Switch.Positions.Any(p => p.Loose) ? "Work at the switchboard (one of those jumpers looks loose)" : "Work at the switchboard";
     }

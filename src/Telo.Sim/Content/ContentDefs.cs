@@ -197,6 +197,27 @@ public sealed record ProductDef
 
 public enum LotKind { House, Shop, Farm, Depot, Yard }
 
+/// <summary>
+/// A street's cable as it lands on your frame (SB1, D71, docs/THE_FRAME.md): ten pairs a strip, its lots in pair order (pair 1
+/// first), its colour band shared with the service cards and the line plan. It is on the frame once <see cref="Project"/> is
+/// built (none: from the start).
+/// </summary>
+public sealed record CableDef
+{
+    public required string Id { get; init; }
+    public string Name { get; init; } = "";
+    /// <summary>Two letters on the strip's label and the card ("CL 7").</summary>
+    public string Code { get; init; } = "";
+    /// <summary>The colour band, "#rrggbb".</summary>
+    public string Colour { get; init; } = "#808080";
+    public int Pairs { get; init; } = 10;
+    public string? Project { get; init; }
+    public List<string> Lots { get; init; } = new();
+    public string Note { get; init; } = "";
+    /// <summary>Its 10-pair strips on the frame.</summary>
+    public int Strips => (Pairs + 9) / 10;
+}
+
 /// <summary>How a project's parts reach its site (EA2b, D43): a crate on your van, the Yard's lorry, or no parts at all (a form, a handshake).</summary>
 public enum PartsBy { Van, Lorry, None }
 

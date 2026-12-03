@@ -118,12 +118,13 @@ public partial class GameRoot
         StandAtSwitchboard(1.0f);
         await Physics(10);
         // take a jumper, touch the first waiting terminal, touch its port
+        // (SB1) the first customers' pairs are on their cards; the frame's first module may have a dead number, mended first
         var firstPos = SwitchRules.Pending(Sim.State)[0];
-        int firstRow = Sim.State.Switch.Positions.IndexOf(firstPos);
-        foreach (string key in new[] { "hook", $"terminal:{firstRow}", $"port:{firstPos.AssignedPort}" }) await PressOnBoard(key);
+        string pairKey = _switch.PairKey(firstPos.CustomerId);
+        foreach (string key in new[] { "hook", pairKey, $"port:{firstPos.AssignedPort}" }) await PressOnBoard(key);
         bool told = _pip.Said("w.jumper");   // WD1: taking the jumper (E, through FirstPersonController.Did) has PIP say what one is
-        bool clicked = firstPos.Jumper == firstPos.AssignedPort && !_switch.HandFull && told;
-        GD.Print($"SWITCHBOARD {(clicked ? "OK" : "FAIL")}: three presses ran a jumper from terminal {firstRow} to port {firstPos.Jumper}; PIP explained the jumper: {told}");
+        bool clicked = firstPos.Jumper == firstPos.AssignedPort && !_switch.HandFull && told && pairKey.Length > 0;
+        GD.Print($"SWITCHBOARD {(clicked ? "OK" : "FAIL")}: three presses ran a jumper from {pairKey} to No. {firstPos.Jumper + 1}; PIP explained the jumper: {told}");
         // a tool stays in your hand as you step back, and goes back on the shelf when you walk off
         await PressOnBoard("probe");
         bool heldProbe = _switch.HandFull;
@@ -137,7 +138,7 @@ public partial class GameRoot
         // the rest the proper way (read, test, spare if bad), then the test switch
         foreach (var pos in SwitchRules.Pending(Sim.State))
         {
-            SwitchRules.ReadTag(Sim.State, pos.CustomerId);
+            SwitchRules.FindPair(Sim.State, pos.CustomerId);
             int port = SwitchRules.TestPort(Sim.State, pos.AssignedPort) ? pos.AssignedPort : SwitchRules.SparePorts.First(i => SwitchRules.OnPort(Sim.State, i) is null);
             SwitchRules.Jumper(Sim.State, pos.CustomerId, port);
         }

@@ -210,15 +210,15 @@ public sealed class StaffMember
     public int JobsThisWeek { get; set; }
 }
 
-/// <summary>One subscriber's terminal on the switchboard.</summary>
+/// <summary>One customer's place on the frame (SB1): their pair is derived from their lot (cables.json), never stored.</summary>
 public sealed class BoardPosition
 {
     public required string CustomerId { get; set; }
-    /// <summary>The port their number lives on.</summary>
+    /// <summary>Their number on the Board's side (the port).</summary>
     public int AssignedPort { get; set; }
-    /// <summary>False while the name tag is too smudged to read.</summary>
+    /// <summary>False while nobody has written their pair on the card (the tone probe finds it). The old name stays for saves.</summary>
     public bool TagRead { get; set; } = true;
-    /// <summary>The port their jumper currently goes to, or -1 for none.</summary>
+    /// <summary>The number their pair's jumper goes to, or -1 for none.</summary>
     public int Jumper { get; set; } = -1;
     public bool HotWired { get; set; }
     /// <summary>A jumper somebody left loose. Visible, and fixable before it becomes a fault.</summary>
@@ -226,7 +226,7 @@ public sealed class BoardPosition
     public bool EverLive { get; set; }
 }
 
-/// <summary>The switchboard on your wall: who is on which terminal, which ports are bad, how big it is.</summary>
+/// <summary>The frame on your wall: who is jumpered to which number, which numbers are dead, how many modules.</summary>
 public sealed class BoardState
 {
     public int Stage { get; set; }

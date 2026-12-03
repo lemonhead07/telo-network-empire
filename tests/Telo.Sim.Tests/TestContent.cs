@@ -22,7 +22,7 @@ public static class TestContent
         var s = sim.State; var b = s.Switch;
         foreach (var p in Net.SwitchRules.Pending(s))
         {
-            Net.SwitchRules.ReadTag(s, p.CustomerId);
+            Net.SwitchRules.FindPair(s, p.CustomerId);
             int port = Net.SwitchRules.TestPort(s, p.AssignedPort) ? p.AssignedPort
                 : Net.SwitchRules.SparePorts.First(i => Net.SwitchRules.OnPort(s, i) is null);
             Net.SwitchRules.Jumper(s, p.CustomerId, port);

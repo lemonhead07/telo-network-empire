@@ -463,16 +463,27 @@ public partial class GameRoot
     {
         await WalkTo(_switch.GlobalPosition + _switch.GlobalBasis.Z * 1.0f, 0.4f);   // stand at the board: it's worked under the crosshair (IW2)
         var s = Sim.State;
-        int Row(string cust) => s.Switch.Positions.FindIndex(p => p.CustomerId == cust);
         string[] clicks = parts[1] switch
         {
-            "read" => new[] { "probe", $"terminal:{Row(parts[2])}", "probe" },
+            "read" => new[] { "probe", _switch.PairKey(parts[2]), "probe" },   // the probe straight to the pair (a person sweeps the strip)
             "test" => new[] { "testset", $"port:{parts[2]}", "testset" },
             "jumper" => Jumper(parts[2]),
             "throw" => new[] { "switch" },
             _ => Array.Empty<string>(),
         };
-        if (parts[1] == "panel") Actions.Perform(Sim, Me, _planet, "switch:panel", advanceClock: false);
+        if (parts[1] == "panel") await PressOnBoard("panel");
+        if (parts[1] == "mend")
+        {
+            // a dead number with no spare left: the crosshair on it, E held for the half hour's work (HO1)
+            LookAtPoint(_switch.WorldPointFor($"port:{parts[2]}"));
+            await Physics(3);
+            float hold = _switch.HoldFor(SwitchRules.MendMinutes);
+            Input.ActionPress("interact");
+            await Seconds(hold * 0.6f);
+            await Snap("hold");
+            await Seconds(hold * 0.4f + 0.3f);
+            Input.ActionRelease("interact");   // (a missed hold is tried again, then assisted, by the loop)
+        }
         foreach (var key in clicks)
         {
             await PressOnBoard(key);
@@ -487,7 +498,7 @@ public partial class GameRoot
         {
             var p = s.Switch.Positions.First(x => x.CustomerId == cust);
             int port = SwitchRules.KnownGood(s, p.AssignedPort) == false ? SwitchRules.SparePorts.First(i => SwitchRules.OnPort(s, i) is null) : p.AssignedPort;
-            return new[] { "hook", $"terminal:{Row(cust)}", $"port:{port}" };
+            return new[] { "hook", _switch.PairKey(cust), $"port:{port}" };
         }
     }
 

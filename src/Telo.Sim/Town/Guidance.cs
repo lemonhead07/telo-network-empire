@@ -54,7 +54,7 @@ public static class Guidance
 
         // nobody new can be connected until there is room on the board
         if (SwitchRules.Unseated(s).Count > 0 && SwitchRules.Full(s) && s.Switch.Stage < SwitchRules.MaxStage(s.Switch))
-            return (SwitchRules.CanAddPanel(s) ? $"The switchboard is full. Bolt on another panel (${SwitchRules.PanelPrice})." : $"The switchboard is full. Another panel is ${SwitchRules.PanelPrice}.", null);
+            return (SwitchRules.CanAddPanel(s) ? $"The switchboard is full. Fit another module of numbers (${SwitchRules.PanelPrice})." : $"The switchboard is full. Another module of numbers is ${SwitchRules.PanelPrice}.", null);
 
         // someone is waiting for something they ordered
         if (s.Orders.FirstOrDefault() is { } order && s.Customers.FirstOrDefault(x => x.Id == order.CustomerId) is { } buyer && c.Products.TryGetValue(order.ProductId, out var wanted))

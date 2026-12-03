@@ -63,8 +63,8 @@ public partial class GameRoot
         await StandAtTerminal(2);
         await Save("-hands-terminal-2");
 
-        // the switchboard by eye and hand (IW2): a jumper taken off the hook and started at a waiting subscriber's terminal,
-        // the crosshair on the port their tag names; then a step back with the wire held, the whole board in view
+        // the frame by eye and hand (IW2, SB1): a jumper taken off the reel and punched on a waiting customer's pair,
+        // the crosshair on the number their card names; then a step back with the wire held, the whole board in view
         if (SwitchRules.Pending(Sim.State).Count == 0 && Sim.State.Switch.Positions.FirstOrDefault(p => p.Jumper >= 0) is { } wired)
             SwitchRules.Pull(Sim.State, wired.CustomerId);   // everyone's wired by Act 1: unplug one so a line is waiting (pictures only)
         _switch.Sync();
@@ -72,10 +72,9 @@ public partial class GameRoot
         await Physics(8);
         if (SwitchRules.Pending(Sim.State).FirstOrDefault() is { } todo)
         {
-            int row = Sim.State.Switch.Positions.IndexOf(todo);
-            SwitchRules.ReadTag(Sim.State, todo.CustomerId); _switch.Sync();
+            SwitchRules.FindPair(Sim.State, todo.CustomerId); _switch.Sync();
             await PressOnBoard("hook");
-            await PressOnBoard($"terminal:{row}");
+            await PressOnBoard(_switch.PairKey(todo.CustomerId));
             LookAtPoint(_switch.WorldPointFor($"port:{todo.AssignedPort}"));
             await Physics(4);
             await Save("-hands-switchboard");
@@ -138,7 +137,7 @@ public partial class GameRoot
         _player.Camera.Transform = new Transform3D(Basis.Identity, new Vector3(0, 1.62f, 0));
     }
 
-    /// <summary>Turn the crosshair onto a spot on the switchboard ("hook", "terminal:2", "port:5", "switch") and press E, as a player does.</summary>
+    /// <summary>Turn the crosshair onto a spot on the switchboard ("hook", "pair:MS:2", "port:5", "switch") and press E, as a player does.</summary>
     private async Task PressOnBoard(string key)
     {
         LookAtPoint(_switch.WorldPointFor(key));

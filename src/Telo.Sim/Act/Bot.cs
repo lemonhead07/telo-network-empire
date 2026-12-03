@@ -208,7 +208,7 @@ public static class Bot
             : text.Contains("answering machine") ? new[] { "messages" }
             : text.Contains("line card") ? new[] { "card:fit" }
             : text.Contains("switchboard is full") ? new[] { "switch:panel" }
-            : text.Contains("switchboard") || text.Contains("Wire") ? new[] { "switch:read:", "switch:test:", "switch:jumper:", "switch:throw" }
+            : text.Contains("switchboard") || text.Contains("Wire") ? new[] { "switch:read:", "switch:test:", "switch:mend:", "switch:jumper:", "switch:throw" }
             : text.Contains("ticket") ? new[] { "ticket:" }
             : text.Contains("co-sysop") ? new[] { "invest:board" }
             : text.Contains("Hire") ? new[] { "invest:install" }

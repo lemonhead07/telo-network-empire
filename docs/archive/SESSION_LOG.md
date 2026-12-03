@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-03: SB1, the frame (gameplay lane)
+
+- **Asked:** "auto continue through development steps" after the frame's idea session: SB1, then SB2 and SB3.
+- **Built:** `game/content/cables.json` (seven cables, each lot's pair in street order, checked by `ContentDb.Validate`); `SwitchRules` reads the frame: `FindPair` (the probe's hot-and-cold sweep), dead numbers seeded per module (`FitModule`), `Mend` (30 minutes held), `HotWire` as R's hurried jumper straight across. No save change (v24): the pair is derived from the lot. `SwitchboardStation.cs` rebuilt in boxes as the frame: street strips with colour bands, modules of eight numbers, rings and trough, the job clip's card, chalk outlines for what's still to land. How to Play, PIP's lines and the bot's keys follow.
+- **Checked:** 106 sim tests, `tools/check.sh`, `--shots=hands` from Act 1.
+- **Left:** the jumper whose street end can be on a neighbour's pair (the hurried cross) and landing cables by hand are SB2; models are SB3.
+
 ## 2026-12-02: the frame, an idea session (docs only)
 
 - **Asked:** the owner: the switchboard "connects too linearly, 1-1, 2-2, 3-3, then 2 faults go to the spare, that's not a game, that's an abacus"; plan something interesting to work, with visual clues to what's next ("pick up a cable, then patch it to a board"), extendable or replaceable in the game, and upgradeable; "I doubt it's just geometry".
