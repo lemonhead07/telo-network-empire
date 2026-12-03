@@ -24,6 +24,7 @@
 | Q18 | **The switchboard's rebuild before the memory wall?** Rebuilding it as the frame (SB1, SB2) takes the gameplay lane's next two weeks, so TREE1 moves to the week of 21 Dec (the spare week before the playtest) and MAP1 comes after SB1 (before the playtest if it fits, else after HO4). | `THE_FRAME.md`, D71 | The frame first: it's in the demo's first ten minutes, and MAP1 draws its cables and pairs. | SB1 starts (the next gameplay session) |
 | Q19 | **Replace the plywood frame before early access, or after?** The proper frame and cutover night (SB4) is one more gameplay session, and there's no free week before the demo. | `THE_FRAME.md` §6.4 | After launch, as the headline of the first free update. | The 4 Jan fix pass |
 | Q20 | **Main Street's cable: landed when you start, or the game's very first job?** Landing it first is a strong opening ("you start alone, wiring a frame"), but it puts a few minutes of work before the first customer. | `THE_FRAME.md` §6.1 | Landed at the start. Church Lane, in Act 0, is the first cable you land, so the demo still shows a landing. | SB2 starts |
+| Q21 | **The frame in the street boxes: which, and when?** A: the look only. B: connect steps in street boxes become cross-connects (two strips, pairs cross for reasons the box shows). C: a living box with its own faults and visits. | `THE_FRAME.md` §6.5 | B with HO3 (January–February), the Eastgate pillar first; C after launch with FX1. | The 4 Jan fix pass |
 
 ## Answered
 

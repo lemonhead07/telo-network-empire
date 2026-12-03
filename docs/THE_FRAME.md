@@ -129,6 +129,18 @@ Like line cards today: **buy it at Sol's counter** ($120, today's panel price), 
 
 A project, "A proper frame", in Act 1 (DESK_AND_DAY's stage 1, at 1 Main Street): a steel frame with printed strips and test jacks built in. You pre-jumper every customer on the new frame while the old one still carries them. Then, in a **change window** (`GLOSSARY.md`) one night, you swing each cable's tail from the old frame to the new, bay by bay, and watch the lamps come up on the new side. Anything dark, you fix before 06:00. The old plywood strip goes on the keepsake shelf. It's a small, early migration night, the shape of Act 5's finale.
 
+### 6.5 The frame in the street (owner, 2026-12-03)
+
+The owner, seeing SB3: "These switch boards could also be inside the street boxes, maybe something similar, I like this one way more." That is how the real network works: a street pillar is a small frame. Its **exchange side** holds the main cable's pairs from your frame, its **street side** the pairs out to each street or village, and a jumper inside joins one to the other. So a customer past a pillar has three addresses: their number on the Board, the main cable's pair, and their own pair beyond the pillar.
+
+Three ways to have it:
+
+- **A. The look only.** Open a street box and there's a frame inside (SB3's strips, rings and clip, smaller); the connect step stays pair 1 to terminal 1. Cheap, but it keeps the abacus.
+- **B. Connect steps in street boxes become cross-connects (recommended for early access).** Every connect step in a box (the Eastgate pillar in Act 1, the village boxes, Act 4's street cabinet, "fifty pairs in the rain") opens on two strips, the main cable's and the street's. The job card in the box's clip says what goes where, and the box shows why the pairs cross: the main cable's pairs already jumpered for other streets, and its wet ones (red-tagged by SB2's test), are skipped, so the street's pair 1 goes to the next free dry pair. The hurried jumper and the test step that finds it are HO2's (`CrossedPair`). The pairing is kept with the project, not per customer. About one session, reusing the frame's models and code.
+- **C. A living box (after launch, with FX1, faults in the street).** Every customer past a pillar has a pillar pair too; some installs need a visit to the box; water, a lost key and NezTel's old jumpers live in it; the line plan (MAP1) draws its jumpers. It changes the address model (today each cable lands on your frame on its own pairs), so it goes with SB4 and FX1.
+
+**Default (Q21):** B, built with HO3 (connect steps come in every act), the Eastgate pillar first; C after launch. Not before the playtest: the playtest proves the frame first, and the box copies a proven design.
+
 ## 7. How the frame ages (the job changes)
 
 | Age | Who works the frame | What it looks like |
