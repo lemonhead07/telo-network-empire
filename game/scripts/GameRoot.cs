@@ -149,7 +149,7 @@ public partial class GameRoot : Node3D
         AddChild(_van);
         _van.GlobalTransform = _town.VanSpawn;
         _cargo = new Cargo(_van, _player, this, () => Sim.State.Modems - _installs.Values.Count(j => j.IsDone(InstallStep.Modem)), () => Sim.State.LineCards,
-            () => Telo.Sim.Build.YardRules.OnVan(Sim.State));
+            () => Telo.Sim.Build.YardRules.OnVan(Sim.State), () => Sim.State.Switch.ModuleBoxes);
         _cargo.MakeRoom = () => { if (Reading is { } page) PutDownPaper(page); _switch.EmptyHand(); _verbHand.LetGo(); };   // one thing in your hands: kit puts the rest down
         _van.Door.Prompt = () => _cargo.Held is { } h ? $"Put the {h.Label} back on the van" : "Drive the van";
         _van.Door.OnUse = () => { if (_cargo.Held is not null) _cargo.StowHeld(sound: true); else EnterVan(); };
@@ -343,6 +343,12 @@ public partial class GameRoot : Node3D
         _switch.MakeRoom = () => { if (Reading is { } page) PutDownPaper(page); if (_cargo.Held is not null) _cargo.Drop(); _verbHand.LetGo(); };
         _switch.HoldFor = m => Hold(m);   // mending a dead number is a held job (HO1)
         _switch.Worked = Worked;
+        _switch.KitHere = KitOnSite;   // a module box carried in from the van (SB2)
+        _switch.UsedModuleBox = () =>
+        {
+            if (_cargo.Items.FirstOrDefault(i => i.Tool == Tools.ModuleBox && i.Where != Carryable.Place.Van) is { } used) _cargo.Stow(used);
+            _cargo.Refresh();
+        };
 
         // The Board's lines in: lamps, empty sockets for cards not yet bought, and the tally of engaged tones.
         _rack = new LineRack { Position = new Vector3(-0.22f, 1.4f, back + 0.04f) };
@@ -983,10 +989,20 @@ public partial class GameRoot : Node3D
                 : $"A modem is ${TownRules.ModemPrice}. You have ${Sim.State.Cash}";
             counter.CanUse = () => !Shut() && Sim.State.Cash >= TownRules.ModemPrice;
             counter.OnUse = () => { if (!Shut() && TownRules.BuyModem(Sim.State)) Sfx.Play("cash.till", counter.GlobalPosition); };
-            // a second thing on Sol's counter, once the Board has started filling up
-            counter.AltPrompt = () => !Shut() && Onboarding.DeskOpen(Sim.State, _content) && Sim.State.LastEvening is { Engaged: > 0 } && BoardRules.CanAddLine(Sim.State) && Sim.State.Cash >= BoardRules.CardPrice
-                ? $"Buy a line card for the Board: ${BoardRules.CardPrice}" : null;
-            counter.OnAlt = () => { if (!Shut() && BoardRules.BuyCard(Sim.State)) { Sfx.Play("cash.till", counter.GlobalPosition); _cargo.Refresh(); _pip.Once("card"); } };
+            // a second thing on Sol's counter: a module of numbers when the frame is nearly full (SB2), else a line card once the
+            // Board has started filling up
+            bool ModuleWanted() => SwitchRules.CanBuyModule(Sim.State) && Sim.State.Switch.ModuleBoxes == 0 && SwitchRules.Size(Sim.State.Switch) - Sim.State.Switch.Positions.Count <= 2
+                && Sim.State.Cash >= SwitchRules.PanelPrice;
+            bool CardWanted() => Onboarding.DeskOpen(Sim.State, _content) && Sim.State.LastEvening is { Engaged: > 0 } && BoardRules.CanAddLine(Sim.State) && Sim.State.Cash >= BoardRules.CardPrice;
+            counter.AltPrompt = () => Shut() ? null
+                : ModuleWanted() ? $"Buy a module of eight numbers for the switchboard: ${SwitchRules.PanelPrice}"
+                : CardWanted() ? $"Buy a line card for the Board: ${BoardRules.CardPrice}" : null;
+            counter.OnAlt = () =>
+            {
+                if (Shut()) return;
+                if (ModuleWanted()) { if (SwitchRules.BuyModule(Sim.State)) { Sfx.Play("cash.till", counter.GlobalPosition); _cargo.Refresh(); _pip.Once("module"); } }
+                else if (BoardRules.BuyCard(Sim.State)) { Sfx.Play("cash.till", counter.GlobalPosition); _cargo.Refresh(); _pip.Once("card"); }
+            };
         }
     }
 

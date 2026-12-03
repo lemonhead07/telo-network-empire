@@ -359,7 +359,7 @@ public partial class GameRoot
             case "install" when parts[1] == "test" && lot?.Install is { } site: await Use(site.Phone); break;
             case "install" when parts[1] == "sign" && lot?.Install is { } signSite: await Use(signSite.Sheet); break;
             case "install" or "oddjob" or "knock" or "repair" or "order" or "socket" or "lease" or "yard" when lot is not null: await Use(lot.Door); break;
-            case "buy" when lot?.Counter is { } counter: await Use(counter, alt: parts[1] == "card"); break;
+            case "buy" when lot?.Counter is { } counter: await Use(counter, alt: parts[1] is "card" or "module"); break;
             case "bench" when lot is not null && _oddJobs.TryGetValue(lot.Lot.Id, out var bench): await Use(bench.Bench, alt: parts[1] == "thump"); break;
             case "switch": await SwitchWork(parts); break;
             case "evening" when parts[1] == "mind": await MindTheBoard(); break;
@@ -471,18 +471,19 @@ public partial class GameRoot
             "throw" => new[] { "switch" },
             _ => Array.Empty<string>(),
         };
-        if (parts[1] == "panel") await PressOnBoard("panel");
-        if (parts[1] == "mend")
+        // the frame's held jobs (HO1): the crosshair on the spot, E held for the work's minutes (a missed hold is tried again, then assisted, by the loop)
+        string Code(string cableId) => _content.Cable(cableId)?.Code ?? "";
+        switch (parts[1])
         {
-            // a dead number with no spare left: the crosshair on it, E held for the half hour's work (HO1)
-            LookAtPoint(_switch.WorldPointFor($"port:{parts[2]}"));
-            await Physics(3);
-            float hold = _switch.HoldFor(SwitchRules.MendMinutes);
-            Input.ActionPress("interact");
-            await Seconds(hold * 0.6f);
-            await Snap("hold");
-            await Seconds(hold * 0.4f + 0.3f);
-            Input.ActionRelease("interact");   // (a missed hold is tried again, then assisted, by the loop)
+            case "mend": await HoldOnBoard($"port:{parts[2]}"); break;
+            case "module": await HoldOnBoard("panel"); break;   // the box carried in from the van first (the sim's bot fetches it)
+            case "pairchange": await HoldOnBoard(_switch.PairKey(parts[2])); break;
+            case "pull" when s.Switch.Positions.FirstOrDefault(p => p.CustomerId == parts[2]) is { JumperPair: >= 0 } stray:
+                await PressOnBoard($"pair:{SwitchRules.PairOf(s, _content, SwitchRules.Who(s, stray))?.Cable.Code}:{stray.JumperPair}"); break;
+            case "land" when _content.Cable(parts[2]) is { } k && SwitchRules.Stage(s, k) == LandStage.Mounted:
+                await PressOnBoard($"tail:{k.Code}"); await Seconds(0.3f); await PressOnBoard($"land:{k.Code}"); break;   // the tail off its hook, dressed in
+            case "land": await HoldOnBoard($"land:{Code(parts[2])}"); break;   // mount the strip, or punch the pairs down
+            case "testpairs": await PressOnBoard("testset"); await HoldOnBoard($"land:{Code(parts[2])}"); await PressOnBoard("testset"); break;
         }
         foreach (var key in clicks)
         {
@@ -493,6 +494,18 @@ public partial class GameRoot
         // step back once nothing else needs doing here
         SyncActor();
         if (!Bot.Choose(Sim, Me, _planet).ActionId.StartsWith("switch:")) { _switch.EmptyHand(); _player.Camera.Rotation = Vector3.Zero; await Seconds(0.5f); }
+
+        async Task HoldOnBoard(string key)
+        {
+            LookAtPoint(_switch.WorldPointFor(key));
+            await Physics(3);
+            float hold = _switch.Use.HoldSeconds();
+            Input.ActionPress("interact");
+            await Seconds(hold * 0.6f);
+            await Snap("hold");
+            await Seconds(hold * 0.4f + 0.3f);
+            Input.ActionRelease("interact");
+        }
 
         string[] Jumper(string cust)
         {

@@ -192,6 +192,7 @@ public static class Bot
         if (lotId is not null)
             return (lotId, text.Contains("modem") && text.Contains("Buy") ? new[] { "buy:modem" }
                 : text.Contains("line card") ? new[] { "buy:card" }
+                : text.Contains("module of numbers at Sol's") ? new[] { "buy:module" }
                 : new[] { "repair:", "install:", "socket:", "order:", "oddjob:", "knock:", "lease", "project:", "yard:" });
         if (text.Contains("Pole line"))
         {
@@ -207,8 +208,10 @@ public static class Bot
             : text.Contains("mind the Board") ? new[] { $"invest:{Net.EveningBoard.WorkId}" }
             : text.Contains("answering machine") ? new[] { "messages" }
             : text.Contains("line card") ? new[] { "card:fit" }
-            : text.Contains("switchboard is full") ? new[] { "switch:panel" }
-            : text.Contains("switchboard") || text.Contains("Wire") ? new[] { "switch:read:", "switch:test:", "switch:mend:", "switch:jumper:", "switch:throw" }
+            : text.Contains("cable's tail") ? new[] { "switch:land:" }
+            : text.Contains("insulation tester") ? new[] { "switch:testpairs:" }
+            : text.Contains("fit it on the switchboard's frame") ? new[] { "switch:module" }
+            : text.Contains("switchboard") || text.Contains("Wire") ? new[] { "switch:pull:", "switch:pairchange:", "switch:read:", "switch:test:", "switch:mend:", "switch:jumper:", "switch:throw" }
             : text.Contains("ticket") ? new[] { "ticket:" }
             : text.Contains("co-sysop") ? new[] { "invest:board" }
             : text.Contains("Hire") ? new[] { "invest:install" }

@@ -69,6 +69,7 @@ public static class SaveCodec
         if (s.Version < 22) s.Evening = new();   // v22 (EV1): the evening at the board; an older save has no cords in and starts with tonight
         // v23 (HO2): a project's crossed pair and revisit; an older save has neither, so nothing is crossed (the fields' defaults)
         if (s.Version < 24) s.Quests ??= new();   // v24 (QU1): strange jobs; an older save has none offered yet
+        if (s.Version < 25 && s.Switch is { } frame && content is not null) Net.SwitchRules.LandAlreadyBuilt(s, content);   // v25 (SB2): cables already built are landed and tested
         s.Version = GameState.CurrentVersion;
         return s;
     }

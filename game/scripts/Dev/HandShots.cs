@@ -88,6 +88,39 @@ public partial class GameRoot
             _switch.EmptyHand();
         }
         await EveningShots(Save);
+        await FrameShots(Save);
+    }
+
+    /// <summary>
+    /// Landing a cable (SB2): the Eastgate main cable comes in (by decree, pictures only), its tail coiled under its chalk
+    /// outline; the strip mounted and the tail in your hand; then landed and tested, its wet pairs red-tagged.
+    /// </summary>
+    private async Task FrameShots(Func<string, Task> save)
+    {
+        var s = Sim.State;
+        if (_content.Cable("cable-eg") is not { } eg || SwitchRules.Stage(s, eg) is not null) { GD.Print("HANDSHOT frame: no cable left to land in this save"); return; }
+        _switch.EmptyHand();
+        s.ProjectsDone.Add(eg.Project!);
+        _switch.Sync();
+        StandAtSwitchboard(1.1f, -0.45f);
+        await Physics(8);
+        LookAtPoint(_switch.WorldPointFor("land:EG"));
+        await Physics(4);
+        await save("-frame-coiled");
+        GD.Print($"HANDSHOT frame coiled: says=\"{_switch.HoverText}\"");
+        SwitchRules.LandStep(s, _content, eg.Id); _switch.Sync();
+        await PressOnBoard("tail:EG");
+        LookAtPoint(_switch.WorldPointFor("land:EG"));
+        await Physics(4);
+        await save("-frame-tail");
+        GD.Print($"HANDSHOT frame tail: holding={_switch.HandFull} says=\"{_switch.HoverText}\"");
+        await PressOnBoard("land:EG");
+        SwitchRules.LandStep(s, _content, eg.Id); SwitchRules.TestPairs(s, _content, eg.Id); _switch.Sync();
+        await Physics(2);
+        LookAtPoint(_switch.WorldPointFor("pair:EG:5"));
+        await Physics(4);
+        await save("-frame-landed");
+        GD.Print($"HANDSHOT frame landed: stage={SwitchRules.Stage(s, eg)} wet={string.Join(",", SwitchRules.WetPairs(s.Seed, eg))}");
     }
 
     /// <summary>
@@ -131,9 +164,9 @@ public partial class GameRoot
     }
 
     /// <summary>Stand <paramref name="back"/> metres in front of the switchboard, facing it, on the floor (the bot, checks and pictures).</summary>
-    private void StandAtSwitchboard(float back = 1.0f)
+    private void StandAtSwitchboard(float back = 1.0f, float across = 0f)
     {
-        _player.PlaceAt(_switch.ToGlobal(new Vector3(0, -_switch.Position.Y + 0.01f, back)), -_switch.GlobalBasis.Z);
+        _player.PlaceAt(_switch.ToGlobal(new Vector3(across, -_switch.Position.Y + 0.01f, back)), -_switch.GlobalBasis.Z);
         _player.Camera.Transform = new Transform3D(Basis.Identity, new Vector3(0, 1.62f, 0));
     }
 

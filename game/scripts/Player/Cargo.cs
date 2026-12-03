@@ -32,7 +32,7 @@ public sealed class Cargo
     private readonly Van _van;
     private readonly FirstPersonController _player;
     private readonly Node3D _world;
-    private readonly Func<int> _modemsSpare, _cardsSpare, _cratesSpare;
+    private readonly Func<int> _modemsSpare, _cardsSpare, _cratesSpare, _modulesSpare;
     public List<Carryable> Items { get; } = new();
     public Carryable? Held { get; private set; }
     public event Action<Carryable>? PickedUp;
@@ -42,19 +42,19 @@ public sealed class Cargo
     public static string Name(Tools t) => t switch
     {
         Tools.CableDrum => "cable drum", Tools.Ladder => "ladder", Tools.Toolbox => "toolbox", Tools.ModemBox => "boxed modem", Tools.Pole => "pole", Tools.LineCard => "line card",
-        Tools.Parts => "parts crate", _ => "kit",
+        Tools.Parts => "parts crate", Tools.ModuleBox => "module box", _ => "kit",
     };
 
     /// <summary>"the cable drum and the ladder" for a set of missing kit.</summary>
     public static string Names(Tools set)
     {
-        var names = new[] { Tools.Pole, Tools.CableDrum, Tools.Ladder, Tools.Toolbox, Tools.ModemBox, Tools.LineCard, Tools.Parts }.Where(t => (set & t) != 0).Select(t => "the " + Name(t)).ToList();
+        var names = new[] { Tools.Pole, Tools.CableDrum, Tools.Ladder, Tools.Toolbox, Tools.ModemBox, Tools.LineCard, Tools.Parts, Tools.ModuleBox }.Where(t => (set & t) != 0).Select(t => "the " + Name(t)).ToList();
         return names.Count <= 1 ? string.Concat(names) : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
     }
 
-    public Cargo(Van van, FirstPersonController player, Node3D world, Func<int> modemsSpare, Func<int> cardsSpare, Func<int> cratesSpare)
+    public Cargo(Van van, FirstPersonController player, Node3D world, Func<int> modemsSpare, Func<int> cardsSpare, Func<int> cratesSpare, Func<int> modulesSpare)
     {
-        _van = van; _player = player; _world = world; _modemsSpare = modemsSpare; _cardsSpare = cardsSpare; _cratesSpare = cratesSpare;
+        _van = van; _player = player; _world = world; _modemsSpare = modemsSpare; _cardsSpare = cardsSpare; _cratesSpare = cratesSpare; _modulesSpare = modulesSpare;
         var wood = new Color(0.72f, 0.58f, 0.36f); var dark = new Color(0.1f, 0.1f, 0.11f);
 
         // ladder: modelled standing up, foot at the origin
@@ -92,6 +92,13 @@ public sealed class Cargo
         Add(Tools.LineCard, false, card, new Vector3(0.38f, 0.2f, 0.28f), new Vector3(0, 0.06f, 0),
             van: new Transform3D(Basis.Identity, new Vector3(0.28f, 0.55f, 2.66f)), held: new Transform3D(Basis.Identity, new Vector3(0.34f, 0.95f, -0.5f)));
 
+        // a module of eight numbers for the frame (SB2), from Sol's in a grey carton like a line card's
+        var module = new LowPoly().Box(new Vector3(0, 0.06f, 0), new Vector3(0.44f, 0.12f, 0.16f), new Color(0.55f, 0.55f, 0.52f))
+            .Box(new Vector3(0, 0.121f, 0), new Vector3(0.3f, 0.004f, 0.08f), new Color(0.93f, 0.9f, 0.8f))
+            .Box(new Vector3(0.12f, 0.122f, 0), new Vector3(0.06f, 0.004f, 0.06f), new Color(0.8f, 0.66f, 0.3f));
+        Add(Tools.ModuleBox, false, module, new Vector3(0.48f, 0.18f, 0.2f), new Vector3(0, 0.06f, 0),
+            van: new Transform3D(Basis.Identity, new Vector3(-0.2f, 0.55f, 2.05f)), held: new Transform3D(Basis.Identity, new Vector3(0.34f, 0.9f, -0.5f)));
+
         // a crate of a project's parts from the Yard (EA2b): roped on the roof rack until you carry it to the site; heavy, two hands
         var crate = new LowPoly().Box(new Vector3(0, 0.3f, 0), new Vector3(0.8f, 0.6f, 0.6f), wood)
             .Box(new Vector3(0, 0.3f, 0.302f), new Vector3(0.82f, 0.08f, 0.01f), wood * 0.8f).Box(new Vector3(0, 0.3f, -0.302f), new Vector3(0.82f, 0.08f, 0.01f), wood * 0.8f)
@@ -105,7 +112,7 @@ public sealed class Cargo
     private static string PropId(Tools tool) => tool switch
     {
         Tools.Ladder => "kit.ladder", Tools.Pole => "kit.pole", Tools.CableDrum => "kit.cable-drum", Tools.Toolbox => "kit.toolbox",
-        Tools.ModemBox => "kit.modem-box", Tools.LineCard => "kit.line-card", Tools.Parts => "kit.parts-crate", _ => "site.parts-crate",
+        Tools.ModemBox => "kit.modem-box", Tools.LineCard => "kit.line-card", Tools.Parts => "kit.parts-crate", Tools.ModuleBox => "kit.module-box", _ => "site.parts-crate",
     };
 
     private void Add(Tools tool, bool twoHanded, LowPoly mesh, Vector3 grab, Vector3 grabAt, Transform3D van, Transform3D held, Transform3D? ground = null, string? fallback = null)
@@ -199,9 +206,9 @@ public sealed class Cargo
     /// </summary>
     public void Refresh()
     {
-        foreach (var i in Items.Where(i => i.Tool is Tools.ModemBox or Tools.LineCard or Tools.Parts && i.Where == Carryable.Place.Van))
+        foreach (var i in Items.Where(i => i.Tool is Tools.ModemBox or Tools.LineCard or Tools.Parts or Tools.ModuleBox && i.Where == Carryable.Place.Van))
         {
-            bool have = (i.Tool switch { Tools.ModemBox => _modemsSpare(), Tools.LineCard => _cardsSpare(), _ => _cratesSpare() }) > 0;
+            bool have = (i.Tool switch { Tools.ModemBox => _modemsSpare(), Tools.LineCard => _cardsSpare(), Tools.ModuleBox => _modulesSpare(), _ => _cratesSpare() }) > 0;
             i.Visible = have;
             i.CollisionLayer = have ? 2u : 0u;
         }

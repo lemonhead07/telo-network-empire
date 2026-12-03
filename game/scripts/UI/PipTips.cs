@@ -105,6 +105,12 @@ public sealed class PipTips
         ["w.ring"] = "The rings and the trough: the jumper's road from one side of the frame to the other. A jumper through the rings stays where you put it.",
         ["w.spare"] = "A spare circuit: a good number kept back for when somebody's own is dead. Two of them, S1 and S2, so think before you use one.",
         ["mend"] = "Mended. That number's good for whoever gets it next.",
+        ["tail"] = "A new cable's tail, in through the entry and hanging coiled under its chalk outline. Hold E to mount its strip, take the tail and dress it in, then hold E to punch the pairs down. Its customers wait until it's landed.",
+        ["landed"] = "Landed. Now the test set along the strip, if you've a quarter of an hour: water gets into old joints, and a wet pair you don't know about turns up dead at somebody's test.",
+        ["wet"] = "A red tag: a wet pair, water in a joint somewhere along the street. Hold E on it to move the customer to a spare pair at the end of the strip, or jumper it anyway and hope for a dry spring.",
+        ["module"] = "A module of numbers comes from Sol's in a box, like a line card. Carry it in and hold E in the next chalk outline on the Board's side.",
+        ["stray"] = "That hurried jumper went on the pair beside theirs. Pull it and punch it again, properly this time.",
+        ["w.tail"] = "A tail: the end of a cable, left long so it reaches the frame.",
         ["w.joint"] = "A joint: where cables are spliced together. Whoever makes it is the jointer. Today, that's you.",
         ["ferry"] = "Farland. Forty minutes on the ferry each way, so make a trip count. The van comes too if you leave it on the slipway; leave it at home and you're on foot over here.",
     };
@@ -120,7 +126,7 @@ public sealed class PipTips
         ("w.jumper", new[] { "jumper" }), ("w.testset", new[] { "test set" }), ("w.insulation", new[] { "insulation tester" }),
         ("w.legs", new[] { "A leg", "B leg", "A and B legs" }), ("w.terminal", new[] { "pole terminal" }), ("w.pillar", new[] { "pillar" }),
         ("w.maincable", new[] { "main cable", "main pairs" }), ("w.conduit", new[] { "conduit" }), ("w.easement", new[] { "easement" }),
-        ("w.joint", new[] { "joint" }), ("w.strip", new[] { "strip" }), ("w.ring", new[] { "rings" }), ("w.spare", new[] { "spare circuit" }),
+        ("w.joint", new[] { "joint" }), ("w.strip", new[] { "strip" }), ("w.ring", new[] { "rings" }), ("w.spare", new[] { "spare circuit" }), ("w.tail", new[] { "tail" }),
     };
 
     /// <summary>The words of the thing you just did (its prompt): PIP explains each trade word in it the first time.</summary>

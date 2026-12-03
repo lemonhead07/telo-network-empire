@@ -353,7 +353,7 @@ public sealed class Simulation
         {
             if (!cust.SocketFitted) { s.Modems++; TownRules.FitSocket(s, cust.Id, c); }
             if (SwitchRules.Pos(s, cust.Id) is null && SwitchRules.Full(s) && !SwitchRules.OffBoard(c, cust)) { s.Cash = Math.Max(s.Cash, SwitchRules.PanelPrice); SwitchRules.AddPanel(s); }
-            SwitchRules.AutoWire(s, c, cust, sloppy: false);
+            SwitchRules.AutoWire(s, c, cust, sloppy: false, decree: true);
             cust.HasAccount = true;
         }
         string done;
@@ -423,7 +423,7 @@ public sealed class Simulation
             case Work.TicketKind.Install when s.Customers.FirstOrDefault(x => x.Id == id) is { } cust:
                 if (!cust.SocketFitted) { s.Modems++; TownRules.FitSocket(s, cust.Id, c); s.Installs.Remove(cust.Id); if (cust.VipDay is not null) ServiceRules.VipWon(s, c, cust); }
                 if (SwitchRules.Pos(s, cust.Id) is null && SwitchRules.Full(s) && !SwitchRules.OffBoard(c, cust)) { s.Cash = Math.Max(s.Cash, SwitchRules.PanelPrice); SwitchRules.AddPanel(s); }
-                SwitchRules.AutoWire(s, c, cust, sloppy: false);
+                SwitchRules.AutoWire(s, c, cust, sloppy: false, decree: true);
                 cust.HasAccount = true;
                 break;
             case Work.TicketKind.Repair: TownRules.Repair(s, id, Tools.All); break;

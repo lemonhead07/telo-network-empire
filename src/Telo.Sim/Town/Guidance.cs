@@ -52,9 +52,18 @@ public static class Guidance
         if (s.Faults.FirstOrDefault() is { } fault && s.Customers.FirstOrDefault(x => x.Id == fault.CustomerId) is { } faulty)
             return ($"Fault on {faulty.Name}'s line. Drive out and fix it (take the toolbox).", faulty.LotId);
 
-        // nobody new can be connected until there is room on the board
-        if (SwitchRules.Unseated(s).Count > 0 && SwitchRules.Full(s) && s.Switch.Stage < SwitchRules.MaxStage(s.Switch))
-            return (SwitchRules.CanAddPanel(s) ? $"The switchboard is full. Fit another module of numbers (${SwitchRules.PanelPrice})." : $"The switchboard is full. Another module of numbers is ${SwitchRules.PanelPrice}.", null);
+        // a cable a project brought in (SB2): its tail lies coiled by the frame until it's landed, then its pairs want testing
+        if (SwitchRules.ToLand(s, c).FirstOrDefault() is { } tail)
+            return ($"The {tail.Name} cable's tail is coiled by the switchboard. Land it: mount its strip, dress the tail in, punch the pairs down.", null);
+        if (SwitchRules.Landed(s, c).FirstOrDefault(k => SwitchRules.Stage(s, k) == LandStage.Punched) is { } untested)
+            return ($"Test the {untested.Name} pairs with the insulation tester before anyone's jumpered to them.", null);
+
+        // nobody new can be connected until there is room on the frame: a module from Sol's, carried in and fitted
+        if (s.Switch.ModuleBoxes > 0) return ("A module of numbers is on the van: fit it on the switchboard's frame.", null);
+        if (SwitchRules.Unseated(s).Count > 0 && SwitchRules.Full(s) && SwitchRules.CanBuyModule(s))
+            return s.Cash >= SwitchRules.PanelPrice
+                ? ($"The switchboard is full. Buy a module of numbers at Sol's (${SwitchRules.PanelPrice}).", c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop)?.Id)
+                : ($"The switchboard is full. A module of numbers is ${SwitchRules.PanelPrice}; you have ${s.Cash}.", BestJob(s, c)?.LotId);
 
         // someone is waiting for something they ordered
         if (s.Orders.FirstOrDefault() is { } order && s.Customers.FirstOrDefault(x => x.Id == order.CustomerId) is { } buyer && c.Products.TryGetValue(order.ProductId, out var wanted))

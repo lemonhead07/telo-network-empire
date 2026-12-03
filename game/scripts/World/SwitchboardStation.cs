@@ -2,6 +2,7 @@ using Godot;
 using Telo.Game.Audio;
 using Telo.Sim.Content;
 using Telo.Sim.Net;
+using Telo.Sim.Town;
 using Telo.Sim.World;
 
 namespace Telo.Game.World;
@@ -20,8 +21,8 @@ public partial class SwitchboardStation : Node3D
 {
     /// <summary>The frame's extent in its own space (its origin is where the old board's centre was): it grows to the left, towards the room's corner.</summary>
     public const float Left = -1.56f, Right = 0.86f, Top = 0.7f, Bottom = -0.68f, Face = 0.04f;
-    private enum Hand { Empty, Probe, TestSet, Wire, Cord }
-    private enum Spot { Pair, Port, Probe, TestSet, Hook, Switch, Panel, Cord, Card }
+    private enum Hand { Empty, Probe, TestSet, Wire, Cord, Tail }
+    private enum Spot { Pair, Port, Probe, TestSet, Hook, Switch, Panel, Cord, Card, Land, Tail }
     private sealed record Hot(Rect2 Area, Spot Kind, int Index, string Key, string Cable = "");
 
     private static readonly Color[] WireColours =
@@ -42,6 +43,10 @@ public partial class SwitchboardStation : Node3D
     public Func<int, float> HoldFor { get; set; } = _ => 0f;
     /// <summary>Work at the frame took so many game minutes (they pass when it's done, TIME2).</summary>
     public Action<int>? Worked { get; set; }
+    /// <summary>The kit within reach (a module box carried in from the van, SB2).</summary>
+    public Func<Tools> KitHere { get; set; } = () => Tools.None;
+    /// <summary>A module box from the van was fitted: the carried box is used up.</summary>
+    public Action? UsedModuleBox { get; set; }
     /// <summary>What the crosshair is on and what E would do, or what is in your hand: the phone's top line says it.</summary>
     public string HoverText { get; private set; } = "";
     public Interactable Use { get; }
@@ -70,6 +75,8 @@ public partial class SwitchboardStation : Node3D
     private Hand _hand;
     /// <summary>The customer whose pair the jumper in your hand is punched on.</summary>
     private string? _wireFrom;
+    /// <summary>The cable whose tail is in your hand (SB2).</summary>
+    private string? _tailCable;
     private string _sig = "", _builtKey = "";
     private Vector2 _at;
     private bool _aimed;
@@ -101,8 +108,8 @@ public partial class SwitchboardStation : Node3D
         Use.CanUse = () => _hover is not null;
         Use.AltPrompt = HurryPrompt;
         Use.OnAlt = Hurry;
-        // mending a dead number is a held job; nothing else at the frame is
-        Use.HoldSeconds = () => MendTarget() >= 0 ? HoldFor(SwitchRules.MendMinutes) : 0f;
+        // the frame's held jobs (HO1): mending a dead number, landing a cable, testing its pairs, a pair change, fitting a module
+        Use.HoldSeconds = () => HoldJob() is { } job ? HoldFor(job.Minutes) : 0f;
         Use.OnHold = _ => { _mendPort = MendTarget(); _mendSeen = Time.GetTicksMsec() / 1000.0; };
         AddChild(Use);
         // the spot under the crosshair glows faintly (ui.highlight); the teaching cue glows warmer (the pair, then the number)
@@ -142,7 +149,12 @@ public partial class SwitchboardStation : Node3D
     private static float PairY(int i) => 0.36f - (i - 1) * 0.078f;
     private int Slot(CableDef cab, int pair) => _firstSlot.GetValueOrDefault(cab.Id) + (pair - 1) / 10;
     private Vector3 PairAt(CableDef cab, int pair) => new(StripX(Slot(cab, pair)) + 0.012f, PairY((pair - 1) % 10 + 1), Face + 0.015f);
-    private Vector3? PairOf(BoardPosition p) => SwitchRules.PairOf(C, SwitchRules.Who(Sim.State, p)) is { } at ? PairAt(at.Cable, at.Pair) : null;
+    private Vector3? PairOf(BoardPosition p) => SwitchRules.PairOf(Sim.State, C, SwitchRules.Who(Sim.State, p)) is { } at ? PairAt(at.Cable, at.Pair) : null;
+    /// <summary>Where a jumper's street end is: its customer's pair, or the pair beside it a hurried one went on.</summary>
+    private Vector3? StreetEndOf(BoardPosition p) => SwitchRules.PairOf(Sim.State, C, SwitchRules.Who(Sim.State, p)) is { } at ? PairAt(at.Cable, SwitchRules.StreetEnd(Sim.State, C, p)) : null;
+    /// <summary>Where a cable comes in at the bottom of the frame, and where its coiled tail hangs (under its first strip's outline).</summary>
+    private Vector3 EntryAt(CableDef k) => new(StripX(_firstSlot.GetValueOrDefault(k.Id)), Bottom + 0.04f, Face + 0.03f);
+    private Vector3 CoilAt(CableDef k) => new(StripX(_firstSlot.GetValueOrDefault(k.Id)), PairY(10) - 0.1f, Face + 0.05f);
     private static string PortName(int port) => SwitchRules.NumberName(port);
     private static readonly Vector3 CardAt = new(-0.03f, 0.585f, Face + 0.02f);
     // the cords (EV1): a shelf under the line rack, one hole per slot, each fitted line's cord standing in its hole
@@ -201,7 +213,7 @@ public partial class SwitchboardStation : Node3D
         _static.AddChild(lp.Instance());
     }
 
-    private string Key() => $"{B.Stage}|{SwitchRules.MaxStage(B)}|{string.Join(",", SwitchRules.Landed(Sim.State, C).Select(k => k.Id))}";
+    private string Key() => $"{B.Stage}|{SwitchRules.MaxStage(B)}|{B.ModuleBoxes}|{B.WetKnown.Count}|{string.Join(",", C.Cables.Select(k => SwitchRules.Stage(Sim.State, k)?.ToString() ?? "-"))}";
 
     private void BuildStatic()
     {
@@ -210,9 +222,8 @@ public partial class SwitchboardStation : Node3D
         _builtKey = Key();
         int slot = 0;
         foreach (var cab in C.Cables) { _firstSlot[cab.Id] = slot; slot += cab.Strips; }
-        var landed = SwitchRules.Landed(Sim.State, C).Select(k => k.Id).ToHashSet();
-        bool thirdBay = C.Cables.Any(k => landed.Contains(k.Id) && _firstSlot[k.Id] + k.Strips > BaySlots);
-
+        var stage = C.Cables.ToDictionary(k => k.Id, k => SwitchRules.Stage(Sim.State, k));   // null: not at the frame yet
+        bool thirdBay = C.Cables.Any(k => stage[k.Id] is not null && _firstSlot[k.Id] + k.Strips > BaySlots);
         // the bays: plywood on battens, the Board's side and the first street bay from the start; the third when a cable needs it
         void Bay(float x0, float x1) => Part("frame.bay", new Vector3((x0 + x1) / 2, (Top + Bottom) / 2 + 0.03f, 0), () => new LowPoly()
             .Box(Vector3.Zero, new Vector3(x1 - x0, Top - Bottom - 0.08f, Face), Ply)
@@ -224,19 +235,24 @@ public partial class SwitchboardStation : Node3D
         Text(_static, "STREET SIDE", new Vector3(-0.45f, 0.6f, Face), 0.04f, Dark);
         Text(_static, "THE BOARD'S SIDE", new Vector3(0.48f, 0.6f, Face), 0.036f, Dark);
 
-        // the street side: a strip per ten pairs of each landed cable, its colour band shared with the cards; chalk where the rest will land
+        // the street side (SB2): a cable not here yet is a chalk outline with its name and a "?"; one whose tail has come in hangs
+        // coiled under its outline until its strips are mounted, the tail dressed in and its pairs punched down; landed, each
+        // strip carries its colour band and pairs, a red tag on every pair known to be wet
         foreach (var cab in C.Cables)
         {
             var band = Color.FromHtml(cab.Colour);
+            var st = stage[cab.Id];
             for (int t = 0; t < cab.Strips; t++)
             {
                 int k = _firstSlot[cab.Id] + t;
                 float x = StripX(k);
-                if (!landed.Contains(cab.Id))
+                if (k >= BaySlots && !thirdBay) continue;   // the third bay's outline says it all
+                var outline = new Rect2(x - 0.045f, PairY(10) - 0.05f, 0.09f, PairY(1) + 0.15f - PairY(10));
+                if (st is null or LandStage.Coiled)
                 {
-                    if (k >= BaySlots && !thirdBay) continue;   // the third bay's outline says it all
                     ChalkBox(x - 0.04f, PairY(10) - 0.05f, x + 0.04f, PairY(1) + 0.1f, Face + 0.003f);   // chalked on the ply
-                    if (t == 0) Text(_static, cab.Name.ToUpperInvariant() + "?", new Vector3(x, 0.0f, Face + 0.005f), 0.034f, Chalk, Mathf.Pi / 2);
+                    if (t == 0) Text(_static, cab.Name.ToUpperInvariant() + (st is null ? "?" : ""), new Vector3(x, 0.0f, Face + 0.005f), 0.034f, Chalk, Mathf.Pi / 2);
+                    if (st is not null) _hots.Add(new Hot(outline, Spot.Land, t, $"land:{cab.Code}", cab.Id));
                     continue;
                 }
                 int first = t * 10 + 1, last = Math.Min(cab.Pairs, first + 9);
@@ -244,14 +260,44 @@ public partial class SwitchboardStation : Node3D
                 _static.AddChild(new LowPoly().Box(new Vector3(x, PairY(1) + 0.105f, Face + 0.012f), new Vector3(0.08f, 0.05f, 0.004f), Paper)
                     .Box(new Vector3(x, PairY(1) + 0.068f, Face + 0.022f), new Vector3(0.07f, 0.018f, 0.004f), band).Instance());
                 Text(_static, $"{cab.Code} {first}-{last}", new Vector3(x, PairY(1) + 0.105f, Face + 0.016f), 0.022f, Ink);
+                if (st < LandStage.Punched)
+                {
+                    _hots.Add(new Hot(outline, Spot.Land, t, $"land:{cab.Code}", cab.Id));   // mounted: the tail next, then the pairs
+                    continue;
+                }
+                if (st == LandStage.Punched)
+                {
+                    Text(_static, "untested", new Vector3(x, PairY(1) + 0.135f, Face + 0.016f), 0.016f, new Color(0.7f, 0.1f, 0.08f));
+                    _hots.Add(new Hot(new Rect2(x - 0.045f, PairY(1) + 0.04f, 0.09f, 0.11f), Spot.Land, t, $"land:{cab.Code}", cab.Id));
+                }
                 for (int n = first; n <= last; n++)
                 {
                     var at = PairAt(cab, n);
                     Part("frame.pair", at with { Z = Face + 0.02f }, () => new LowPoly().Box(Vector3.Zero, new Vector3(0.026f, 0.022f, 0.012f), Brass).Instance());
                     Text(_static, $"{n}", at + new Vector3(-0.032f, 0, 0.005f), 0.02f, Chalk);
+                    if (SwitchRules.KnownWet(Sim.State, cab, n))   // a red tag on a wet pair
+                        _static.AddChild(new LowPoly().Box(at + new Vector3(0.024f, 0.012f, 0.008f), new Vector3(0.016f, 0.022f, 0.003f), new Color(0.85f, 0.1f, 0.08f)).Instance());
                     _hots.Add(new Hot(new Rect2(x - 0.045f, at.Y - 0.039f, 0.09f, 0.078f), Spot.Pair, n, $"pair:{cab.Code}:{n}", cab.Id));
                 }
             }
+            // the tail: coiled on a hook under its outline until it's dressed in, then running up from the entry to its strip
+            if (st is LandStage.Coiled or LandStage.Mounted)
+            {
+                var c0 = CoilAt(cab);
+                var coil = new LowPoly();
+                for (int a = 0; a < 8; a++)
+                {
+                    float ang = a * Mathf.Pi / 4, r = 0.042f;
+                    coil.Box(c0 + new Vector3(Mathf.Cos(ang) * r, Mathf.Sin(ang) * r, 0), new Vector3(0.03f, 0.03f, 0.03f), band * 0.75f);
+                }
+                coil.Box(c0 + new Vector3(0.05f, -0.035f, 0.02f), new Vector3(0.05f, 0.03f, 0.003f), Paper);   // the tag
+                _static.AddChild(coil.Instance());
+                AddWire(_static, EntryAt(cab), c0 + new Vector3(0, -0.04f, 0), band * 0.75f, 0.02f);
+                Text(_static, $"{cab.Code} {cab.Pairs} pr", c0 + new Vector3(0.05f, -0.035f, 0.024f), 0.012f, Ink);
+                _hots.Add(new Hot(new Rect2(c0.X - 0.06f, c0.Y - 0.06f, 0.12f, 0.1f), Spot.Tail, 0, $"tail:{cab.Code}", cab.Id));
+            }
+            else if (st >= LandStage.Dressed)
+                AddWire(_static, EntryAt(cab), new Vector3(StripX(_firstSlot[cab.Id]), PairY(10) - 0.04f, Face + 0.03f), band * 0.75f, 0.01f);
         }
         // the jumper's road: rings down the middle, a trough along the bottom
         var road = new LowPoly();
@@ -271,7 +317,7 @@ public partial class SwitchboardStation : Node3D
         {
             float y = ModY(B.Stage + 1);
             ChalkBox(NumX(0) - 0.05f, y - 0.05f, NumX(7) + 0.05f, y + 0.05f, Face + 0.003f);
-            Text(_static, $"next module  ${SwitchRules.PanelPrice}", new Vector3((NumX(0) + NumX(7)) / 2, y, Face + 0.005f), 0.034f, Chalk);
+            Text(_static, B.ModuleBoxes > 0 ? "next module" : $"next module  (Sol's, ${SwitchRules.PanelPrice})", new Vector3((NumX(0) + NumX(7)) / 2, y, Face + 0.005f), 0.034f, Chalk);
             _hots.Add(new Hot(new Rect2(NumX(0) - 0.05f, y - 0.05f, NumX(7) - NumX(0) + 0.1f, 0.1f), Spot.Panel, 0, "panel"));
         }
         foreach (int port in SwitchRules.SparePorts) Number(port, true);
@@ -336,7 +382,7 @@ public partial class SwitchboardStation : Node3D
     {
         var s = Sim.State;
         if (_builtKey != Key()) BuildStatic();
-        string sig = string.Join("|", B.Positions.Select(p => $"{p.CustomerId},{p.AssignedPort},{p.TagRead},{p.Jumper},{p.HotWired},{p.Loose},{SwitchRules.IsLive(s, p)}"))
+        string sig = string.Join("|", B.Positions.Select(p => $"{p.CustomerId},{p.AssignedPort},{p.TagRead},{p.Jumper},{p.JumperPair},{p.HotWired},{p.Loose},{SwitchRules.IsLive(s, p)},{B.PairMoves.GetValueOrDefault(p.CustomerId)}"))
                      + $"#{EveningBoard.Lines(s)}:{_cordLine}:" + string.Join(",", s.Evening.Cords.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}={kv.Value}"));
         if (sig != _sig)
         {
@@ -345,7 +391,7 @@ public partial class SwitchboardStation : Node3D
             for (int row = 0; row < B.Positions.Count; row++)
             {
                 var p = B.Positions[row];
-                if (p.Jumper < 0 || PairOf(p) is not { } from) continue;
+                if (p.Jumper < 0 || StreetEndOf(p) is not { } from) continue;
                 var col = WireColours[row % WireColours.Length];
                 var to = PunchAt(p.Jumper) + (p.Loose ? new Vector3(-0.03f, -0.05f, 0.04f) : Vector3.Zero);   // a loose jumper hangs off its terminal
                 if (p.HotWired) AddWire(_dynamic, from, to, col, 0.1f);   // hurried: straight across the face, no rings
@@ -382,10 +428,13 @@ public partial class SwitchboardStation : Node3D
         if (_flag is not null) _flag.Rotation = new Vector3(0, 0, waiting > 0 ? 0 : -1.4f);   // the flag lies down when nothing waits
         if (Front is not { } f) return;
         var cust = SwitchRules.Who(s, f);
-        var at = SwitchRules.PairOf(C, cust);
+        var at = SwitchRules.PairOf(s, C, cust);
         var band = at is { } a0 ? Color.FromHtml(a0.Cable.Colour) : Colors.Gray;
         _dynamic.AddChild(new LowPoly().Box(CardAt, new Vector3(0.3f, 0.15f, 0.004f), Paper).Box(CardAt + new Vector3(-0.14f, 0, 0.003f), new Vector3(0.02f, 0.15f, 0.004f), band).Instance());
         string pair = at is { } a ? $"{a.Cable.Code} {(f.TagRead ? a.Pair.ToString() : "?")}" : "?";
+        if (at is { } a1 && !SwitchRules.IsLanded(s, a1.Cable)) pair += " (not landed)";
+        else if (at is { } a2 && f.TagRead && SwitchRules.KnownWet(s, a2.Cable, a2.Pair)) pair += " WET";
+        else if (B.PairMoves.ContainsKey(f.CustomerId)) pair += " (spare)";
         string name = cust?.Name ?? "?";
         if (name.Length > 20) name = name[..20];
         Text(_dynamic, name.ToUpperInvariant(), CardAt + new Vector3(0.01f, 0.045f, 0.004f), 0.026f, Ink);
@@ -564,7 +613,7 @@ public partial class SwitchboardStation : Node3D
         if (_hand == Hand.Empty) return;
         Sfx.Play("kit.putdown", ToGlobal(new Vector3(HookAt.X, HookAt.Y, Face)), db: -8);
         bool cord = _hand == Hand.Cord;
-        _hand = Hand.Empty; _wireFrom = null; _cordLine = -1; HoverText = "";
+        _hand = Hand.Empty; _wireFrom = null; _cordLine = -1; _tailCable = null; HoverText = "";
         _cueMark.Visible = false;
         DrawHand();
         if (cord) Sync();
@@ -580,11 +629,36 @@ public partial class SwitchboardStation : Node3D
 
     /// <summary>The spot key of a customer's pair on the street side ("pair:CL:7"), or "" if they have none.</summary>
     public string PairKey(string customerId) =>
-        SwitchRules.PairOf(C, Sim.State.Customers.FirstOrDefault(c => c.Id == customerId)) is { } at ? $"pair:{at.Cable.Code}:{at.Pair}" : "";
+        SwitchRules.PairOf(Sim.State, C, Sim.State.Customers.FirstOrDefault(c => c.Id == customerId)) is { } at ? $"pair:{at.Cable.Code}:{at.Pair}" : "";
 
     /// <summary>A dead number with nobody on it, under the crosshair with nothing in your hand: hold E to mend it.</summary>
     private int MendTarget() =>
         _hand == Hand.Empty && _hover is { Kind: Spot.Port, Index: var p } && !SwitchRules.IsSpare(B, p) && SwitchRules.KnownGood(Sim.State, p) == false && SwitchRules.OnPort(Sim.State, p) is null ? p : -1;
+
+    /// <summary>
+    /// The held job under the crosshair, if any (HO1: the clock waits while you hold, its minutes pass when done): mend a dead
+    /// number; mount a cable's strip or punch its pairs down; the test set along a landed cable; move a customer off a red-tagged
+    /// pair; fit a module box carried in from the van.
+    /// </summary>
+    private (int Minutes, Func<bool> Do, string Sound)? HoldJob()
+    {
+        var s = Sim.State;
+        if (MendTarget() is var m and >= 0) return (SwitchRules.MendMinutes, () => SwitchRules.Mend(s, m), "sw.test.ok");
+        switch (_hover)
+        {
+            case { Kind: Spot.Land, Cable: var id } when C.Cable(id) is { } k && SwitchRules.Stage(s, k) is { } st:
+                if (_hand == Hand.Empty && st is LandStage.Coiled or LandStage.Dressed) return (SwitchRules.LandMinutes(k, st), () => SwitchRules.LandStep(s, C, id), "tool.screw");
+                if (_hand == Hand.TestSet && st == LandStage.Punched) return (SwitchRules.TestPairsMinutes, () => SwitchRules.TestPairs(s, C, id), "sw.test.ok");
+                break;
+            case { Kind: Spot.Pair, Cable: var id, Index: var pair } when _hand == Hand.Empty && C.Cable(id) is { } k
+                && SwitchRules.OnPair(s, C, id, pair) is { } o && !SwitchRules.IsLive(s, o) && SwitchRules.KnownWet(s, k, pair) && SwitchRules.SparePair(s, C, k) >= 0:
+                string who = o.CustomerId;
+                return (SwitchRules.PairChangeMinutes, () => SwitchRules.PairChange(s, C, who), "sw.jumper.in");
+            case { Kind: Spot.Panel } when B.ModuleBoxes > 0 && (KitHere() & SwitchRules.ModuleNeeds) != 0:
+                return (SwitchRules.ModuleFitMinutes, () => { bool ok = SwitchRules.FitModuleBox(s, KitHere()); if (ok) UsedModuleBox?.Invoke(); return ok; }, "tool.screw");
+        }
+        return null;
+    }
 
     /// <summary>R with a jumper in hand on a waiting pair: hurry it straight across to that pair's number.</summary>
     private string? HurryPrompt() =>
@@ -594,7 +668,7 @@ public partial class SwitchboardStation : Node3D
     private void Hurry()
     {
         if (HurryPrompt() is null || _hover is not { } h || SwitchRules.OnPair(Sim.State, C, h.Cable, h.Index) is not { } o) return;
-        if (SwitchRules.HotWire(Sim.State, o.CustomerId))
+        if (SwitchRules.HotWire(Sim.State, o.CustomerId, -1, C))
         {
             Sfx.Play("sw.jumper.in", SpotAt(h), pitch: 0.85f);
             _hand = Hand.Empty; _wireFrom = null;
@@ -624,15 +698,37 @@ public partial class SwitchboardStation : Node3D
             Sfx.Play("sw.jumper.out", at);
             Tip(talking ? "cutoff" : "cordpull");
         }
+        // a held job done (the hold ran its course): do it, and its minutes pass
+        if (HoldJob() is { } job)
+        {
+            bool landing = hot.Kind == Spot.Land && C.Cable(hot.Cable) is { } lk && SwitchRules.Stage(s, lk) == LandStage.Dressed;
+            if (job.Do()) { Worked?.Invoke(job.Minutes); Sfx.Play(job.Sound, at); _mendPort = -1; }
+            Tip(hot.Kind switch { Spot.Port => "mend", Spot.Pair => "w.spare", Spot.Panel => "module", _ => landing ? "landed" : "tail" });
+            return;
+        }
         switch (hot.Kind)
         {
+            case Spot.Tail:
+            case Spot.Land when C.Cable(hot.Cable) is { } tk && SwitchRules.Stage(s, tk) == LandStage.Mounted:
+                // the tail: take it off its hook, then touch its strip to dress it in
+                if (_hand == Hand.Tail && _tailCable == hot.Cable && hot.Kind == Spot.Land)
+                {
+                    if (SwitchRules.LandStep(s, C, hot.Cable)) { Worked?.Invoke(SwitchRules.LandMinutes(C.Cable(hot.Cable)!, LandStage.Mounted)); Sfx.Play("tool.screw", at); }
+                    _hand = Hand.Empty; _tailCable = null;
+                }
+                else if (_hand == Hand.Tail && _tailCable == hot.Cable) { _hand = Hand.Empty; _tailCable = null; Sfx.Play("kit.putdown", at, db: -8); }
+                else if (C.Cable(hot.Cable) is { } ck && SwitchRules.Stage(s, ck) == LandStage.Mounted) { MakeRoom?.Invoke(); _hand = Hand.Tail; _tailCable = hot.Cable; _wireFrom = null; Sfx.Play("kit.pickup", at, db: -6); }
+                else Tip("tail");
+                break;
+            case Spot.Land: Tip(SwitchRules.Stage(s, C.Cable(hot.Cable)!) == LandStage.Punched ? "landed" : "tail"); break;
             case Spot.Probe: Take(Hand.Probe); break;
             case Spot.TestSet: Take(Hand.TestSet); break;
             case Spot.Hook: Take(Hand.Wire); break;
             case Spot.Card: break;
             case Spot.Pair:
                 var owner = SwitchRules.OnPair(s, C, hot.Cable, hot.Index);
-                if (_hand == Hand.Probe) Probe(hot, at);
+                if (_hand == Hand.Empty && SwitchRules.StrayOn(s, C, hot.Cable, hot.Index) is { } stray) { Sfx.Play("sw.jumper.out", at); SwitchRules.Pull(s, stray.CustomerId); Tip("stray"); }
+                else if (_hand == Hand.Probe) Probe(hot, at);
                 else if (_hand == Hand.Wire && _wireFrom is null)
                 {
                     if (owner is null) Sfx.Play("ui.error", at, db: -12);   // nobody's line is on this pair: nothing to punch it to
@@ -670,7 +766,6 @@ public partial class SwitchboardStation : Node3D
                     _hand = Hand.Empty; _wireFrom = null;
                 }
                 else if (_hand == Hand.Empty && SwitchRules.OnPort(s, hot.Index) is { } on) EmptyHandOn(on);
-                else if (_hand == Hand.Empty && SwitchRules.Mend(s, hot.Index)) { Worked?.Invoke(SwitchRules.MendMinutes); Sfx.Play("sw.test.ok", at); _mendPort = -1; Tip("mend"); }
                 break;
             case Spot.Switch:
                 var tried = Sim.ThrowSwitch();
@@ -679,7 +774,7 @@ public partial class SwitchboardStation : Node3D
                 ThrowSounds(at, tried);
                 if (_lastThrow.Count > 0) Tip(_lastThrow.Values.All(r => r == ThrowResult.Live) ? "thrown" : "thrownbad");
                 break;
-            case Spot.Panel: if (SwitchRules.AddPanel(s)) { Sfx.Play("tool.screw", at); Sfx.PlayAfter(0.5, "tool.screw", at); } break;
+            case Spot.Panel: Tip("module"); break;   // fitted by holding E with the box from Sol's (HoldJob)
         }
     }
 
@@ -734,6 +829,7 @@ public partial class SwitchboardStation : Node3D
         Hand.TestSet => "Test set in hand: touch a number to see if it's good",
         Hand.Wire => _wireFrom is null ? "Jumper in hand: touch the pair on the card" : "Now touch the number on the card",
         Hand.Cord => $"Line {_cordLine + 1}'s cord in hand: plug it into the number whose lamp is flashing",
+        Hand.Tail => $"The {C.Cable(_tailCable ?? "")?.Name} cable's tail in hand: touch its strip to dress it in",
         _ => "",
     };
 
@@ -753,10 +849,27 @@ public partial class SwitchboardStation : Node3D
             case Spot.Hook: return _hand == Hand.Wire ? "Put the jumper wire back on the reel" : "Take a jumper off the reel";
             case Spot.Switch: return SwitchRules.Pending(s).Any(p => p.Jumper >= 0) ? "Throw the test switch: try every new line" : "The test switch (nothing new is jumpered)";
             case Spot.Cord: return DescribeCord(hot.Index);
-            case Spot.Panel: return SwitchRules.CanAddPanel(s) ? $"Fit another module: ${SwitchRules.PanelPrice}, numbers up to {SwitchRules.Size(s.Switch) + 8}" : $"Another module is ${SwitchRules.PanelPrice}. You have ${s.Cash}";
+            case Spot.Panel:
+                return B.ModuleBoxes > 0
+                    ? (KitHere() & SwitchRules.ModuleNeeds) != 0 ? $"Fit the module here: hold E ({SwitchRules.ModuleFitMinutes} minutes), numbers up to {SwitchRules.Size(B) + 8}" : "The module box is on the van: carry it in here"
+                    : $"The next module of numbers goes here. Sol's sells them (${SwitchRules.PanelPrice})";
+            case Spot.Tail:
+            case Spot.Land:
+                var lk = C.Cable(hot.Cable)!;
+                var st = SwitchRules.Stage(s, lk);
+                return st switch
+                {
+                    LandStage.Coiled => $"The {lk.Name} cable's strip goes here: hold E to mount it ({SwitchRules.LandMinutes(lk, LandStage.Coiled)} minutes)",
+                    LandStage.Mounted => _hand == Hand.Tail && _tailCable == lk.Id ? (hot.Kind == Spot.Land ? $"Dress the {lk.Name} tail in to its strip" : "Hang the tail back on its hook")
+                        : $"Take the {lk.Name} cable's tail off its hook",
+                    LandStage.Dressed => $"Punch the {lk.Name} cable's {lk.Pairs} pairs down: hold E ({SwitchRules.LandMinutes(lk, LandStage.Dressed)} minutes)",
+                    LandStage.Punched => _hand == Hand.TestSet ? $"Test the {lk.Name} pairs: hold E ({SwitchRules.TestPairsMinutes} minutes). Wet ones get red tags"
+                        : $"{lk.Name}: landed, not tested. The test set finds its wet pairs",
+                    _ => lk.Name,
+                };
             case Spot.Card:
                 if (Front is not { } f) return "The job clip: no cards waiting";
-                var fa = SwitchRules.PairOf(C, SwitchRules.Who(s, f));
+                var fa = SwitchRules.PairOf(Sim.State, C, SwitchRules.Who(s, f));
                 return f.TagRead && fa is { } fp
                     ? $"{SwitchRules.Who(s, f)?.Name}'s card: {fp.Cable.Name} pair {fp.Pair} to No. {PortName(f.AssignedPort)}"
                     : $"{SwitchRules.Who(s, f)?.Name}'s card: somewhere on the {fa?.Cable.Name ?? "street's"} strip (nobody wrote the pair down) to No. {PortName(f.AssignedPort)}";
@@ -765,9 +878,16 @@ public partial class SwitchboardStation : Node3D
                 string name = $"{cab?.Code} {hot.Index}";
                 var owner = SwitchRules.OnPair(s, C, hot.Cable, hot.Index);
                 if (_hand == Hand.Probe) return $"{name}: {Warmth(SwitchRules.ProbeDistance(s, C, hot.Cable, hot.Index))}";
+                if (_hand == Hand.Empty && SwitchRules.StrayOn(s, C, hot.Cable, hot.Index) is { } stray)
+                    return $"{name}: {Person(stray)}'s hurried jumper went on this pair, not theirs. Click to pull it";
+                bool wet = cab is not null && SwitchRules.KnownWet(s, cab, hot.Index);
+                if (_hand == Hand.Empty && wet && owner is not null && !SwitchRules.IsLive(s, owner))
+                    return cab is not null && SwitchRules.SparePair(s, C, cab) is var spare and > 0
+                        ? $"{name} is wet (red tag): hold E to move {Person(owner)} to spare pair {spare} ({SwitchRules.PairChangeMinutes} minutes)"
+                        : $"{name} is wet and the strip has no spare pair left: jumper it anyway (it'll crackle in the rain)";
                 if (_hand == Hand.Wire && _wireFrom is null) return owner is not null && SwitchRules.IsLive(s, owner) ? $"{name}: {Person(owner)} is already live" : $"Punch the jumper on {name}";
                 if (_hand == Hand.Wire) return "Now the number: the jumper's started";
-                return owner is null || !owner.TagRead && owner.Jumper < 0 ? $"{name} ({cab?.Name})" : $"{name}: {OnWire(owner)}";
+                return (owner is null || !owner.TagRead && owner.Jumper < 0 ? $"{name} ({cab?.Name})" : $"{name}: {OnWire(owner)}") + (wet ? ", a wet pair (red tag)" : "");
             default:
                 string port = $"No. {PortName(hot.Index)}";
                 string state = SwitchRules.KnownGood(s, hot.Index) is { } good ? (good ? " (tested good)" : " (tested DEAD)") : "";
@@ -835,6 +955,11 @@ public partial class SwitchboardStation : Node3D
                 var hole = HoleAt(Math.Max(0, _cordLine));
                 var tail = at + new Vector3(0, 0, 0.016f);
                 AddWire(_handNode, hole, tail, cordCol, Mathf.Clamp(0.06f * (tail - hole).Length() / 0.7f, 0.04f, 0.3f));
+                break;
+            case Hand.Tail when C.Cable(_tailCable ?? "") is { } tk:
+                var tcol = Color.FromHtml(tk.Colour) * 0.75f;
+                lp.Box(at, new Vector3(0.025f, 0.025f, 0.04f), tcol);   // the cable's cut end
+                AddWire(_handNode, EntryAt(tk), at + new Vector3(0, 0, 0.02f), tcol, 0.08f);
                 break;
             case Hand.Probe:
                 Held("tool.tone-probe", new Vector3(0.13f, 0, 0), () => new LowPoly().Box(Vector3.Zero, new Vector3(0.2f, 0.045f, 0.045f), new Color(0.95f, 0.8f, 0.15f)).Box(new Vector3(0.12f, 0, 0), new Vector3(0.05f, 0.018f, 0.018f), new Color(0.7f, 0.7f, 0.72f)).Instance());

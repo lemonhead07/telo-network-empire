@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-03: SB2, growing the frame (gameplay lane)
+
+- **Built:** cables a project brings are landed by hand (`LandStage`: the tail coiled under its chalk outline, strips mounted, tail dressed in, pairs punched down, tested); wet pairs seeded per cable (red tags from the test set, or found dead at a customer's TEST); the pair change onto a spare pair (frame-only); modules bought at Sol's (R), carried from the van as a box and fitted in the next outline; the hurried jumper that lands on the pair beside its own. Staff skip unlanded cables; decrees land them. Saves v25 with a migration.
+- **Checked:** 110 sim tests (four new in `FrameTests`), the script player (35.0 h to Act 6, was 34.7), `tools/check.sh`, `--shots=hands` from Act 1 with the new landing pictures.
+- **Left:** the pair change's house end, the punch-down tool and the label maker (IDEAS); the frame's models are SB3.
+
 ## 2026-12-03: SB1, the frame (gameplay lane)
 
 - **Asked:** "auto continue through development steps" after the frame's idea session: SB1, then SB2 and SB3.

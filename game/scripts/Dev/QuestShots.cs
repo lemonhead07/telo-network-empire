@@ -28,7 +28,7 @@ public partial class GameRoot
         ProjectRules.GodBuild(s, c, c.Project("proj-church-poles")!);
         if (TownRules.CustomerAt(s, "lot-cl-s2") is not { } feeney) feeney = TownRules.SignUp(s, c.Lots["lot-cl-s2"]);
         if (!feeney.SocketFitted) { s.Modems++; TownRules.FitSocket(s, feeney.Id, c); }
-        SwitchRules.AutoWire(s, c, feeney, sloppy: false);
+        SwitchRules.AutoWire(s, c, feeney, sloppy: false, decree: true);
         God("Church Lane and Mrs. Feeney's line");
         SyncProjects(); SyncHouses(_player.GlobalPosition); SyncQuests();
         await Physics(4);

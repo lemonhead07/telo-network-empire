@@ -165,6 +165,8 @@ A project, "A proper frame", in Act 1 (DESK_AND_DAY's stage 1, at 1 Main Street)
 - **The hurried jumper never crosses yet:** R sends it straight across to the pair's own number untested, judged normally at the throw, and a latent defect if it comes up live (today's hot-wire, one way to rush). The 1-in-5 cross waits for SB2, when a jumper's street end can be on a neighbour's pair.
 - **Keys:** `pair:CL:7` (via `SwitchboardStation.PairKey`) and `port:n`, plus `hook`, `probe`, `testset`, `switch`, `panel`, `card`, `cord:n`.
 
+**What SB2 built (2026-12-03):** as §6.1–6.2, with these differences. The strip box isn't a separate thing to carry: holding E on the outline mounts the strips. The insulation tester is the frame's test set, held on a landed strip's "untested" label. The pair change is done from the frame alone (30 minutes; the lead-in moving at the house is parked in `IDEAS.md`). Staff never land a cable (SB5) and skip customers on one that isn't landed; decrees land it. The "+ PANEL" click is gone: the next module's outline takes a box from Sol's. Saves v25: `Landing`, `WetKnown`, `PairMoves`, `ModuleBoxes`, `BoardPosition.JumperPair`; an old save has every built cable landed and tested. The script player's run to Act 6 went from 34.7 to 35.0 real hours.
+
 ## 9. The models (SB3)
 
 Each is shipped first as a labelled box (SB1), then modelled in `tools/models/room.py` (or a new `frame.py`) with named empties for the code to line up with. Briefs go in `docs/props/switchboard.json` (rewritten), three takes each.
