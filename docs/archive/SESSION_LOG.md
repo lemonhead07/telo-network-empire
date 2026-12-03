@@ -6,7 +6,15 @@
 
 - **Built:** `Net/NetPlan.cs` works out your network as a plan from the game (never saved): each cable a row of its homes in pair order, a terminal every four pairs, a lead-in to each home that is yours (pencil while waiting, ink once wired), the farm's pole line, places from each project's new `plan` hint (`projects.json`; cables carry `plan` and `via` in `cables.json`, `ContentDb.Validate` checks them), struck through when given up for another, faults ringed in red. `World/LinePlan.cs` hangs it as an A0 sheet over the desk beside the line rack, drawn by `UI/LinePlanView.cs` in a `SubViewport`, larger while the network is small; the crosshair's point on it names the nearest mark on PIP's phone (`NetPlan.Line`: whose line, number, pair, terminal, since when, any fault), a real red pin on a fault. `--shots=plan`.
 - **Checked:** `tools/check.sh` (112 sim tests with the new `NetPlanTests`, smoke, docs); `--shots=plan` after the first hour, in Acts 1, 3 and 5.
+- **Bar:** serves R5 (the network is worth more than its lines: you see who is yours, street by street, and DP1's ties can be drawn on it) and R10 (choices show later as people: a fault is a named home with a red pin); risks R8 only if nobody looks at it (a playtest question). POLISH §1: it looks finished (cartridge paper, ink and pencil, a tea ring), but the sheet and pin are placeholders (IDEAS). Nothing floats: read from standing, PIP's phone carries the words. New words: none (pair, terminal and lead-in are WD1's). Pictures looked at: `--shots=plan` after the first hour, Acts 1, 3 and 5.
 - **Left:** the sheet and pin models (IDEAS); Act 6's masts will crowd the right half.
+
+## 2026-12-03: the working environment reviewed (tools, gameplay lane)
+
+- **Asked:** the owner: is the environment right for developing the game, and would `/goal` help.
+- **Measured:** `tools/check.sh` 49 s (build 2 s, 111 tests 20 s, smoke 28 s). A `--shots=` run: 14 s to start, 20 s to settle, about 9 s a picture at 1600×900 (5 s at 960×540); the first run in a container is 30 s slower. The setup script, Godot 4.7.1, .NET 8/10, Blender 4.0 and ImageMagick are all there; no graphics card, sound or Windows (the owner's PC does those).
+- **Built:** `tools/done.sh <item> <lane> [part]`, the end of a dev session checked: full check, in-world check, the item ticked and archived, NEXT_SESSION and the log naming it, the log's new **Bar:** line (DEPTH, POLISH, words, pictures), committed and pushed; prints `DONE OK`. `/dev` names the bar before building and ends with it; `/idea` names the rule each option serves. `SESSIONS.md`: the Bar line and unattended runs with `/goal`.
+- **Left:** nothing; the next items are unchanged (ROOM1, MAP1).
 
 ## 2026-12-03: TREE1, the memory wall (gameplay lane)
 
