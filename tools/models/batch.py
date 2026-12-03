@@ -114,6 +114,16 @@ def kit_line_card():
     box("pull", (-0.163, -0.05, 0.035), (0.012, 0.04, 0.03), M("rubber"))
 
 
+def kit_module_box():
+    """A module of eight numbers in its carton from Sol's (SB2): the size of the old placeholder, Sol's price sticker on the end."""
+    box("carton", (0, 0, 0.06), (0.44, 0.16, 0.12), M("cardboard"))
+    box("tape", (0, 0, 0.1215), (0.06, 0.165, 0.003), M("tape"))
+    box("label", (-0.08, -0.0815, 0.06), (0.2, 0.003, 0.07), M("label"))
+    T("label-text", "MODULE 8 NOS.", (-0.08, -0.084, 0.07), 0.022, "ink", face="-Y")
+    box("sticker", (0.15, -0.0815, 0.08), (0.06, 0.003, 0.035), M("sticker"))
+    T("price", "$120", (0.15, -0.084, 0.08), 0.016, "ink", face="-Y")
+
+
 # ======================================================================== install parts (centre pivot)
 
 def install_wall_clip():
@@ -701,6 +711,7 @@ PROPS = {
     "kit.toolbox": (kit_toolbox, "Toolbox", "Red metal toolbox with a cantilever lid.", "bottom, centre", False),
     "kit.modem-box": (kit_modem_box, "Boxed modem", "A carton with a printed label and a picture of the modem inside.", "bottom, centre", False),
     "kit.line-card": (kit_line_card, "Line card", "A circuit board that slots into the line rack: one more line into the Board.", "bottom, centre", False),
+    "kit.module-box": (kit_module_box, "Module box", "A carton from Sol's holding a module of eight numbers for the switchboard's frame, a price sticker on the end.", "bottom, centre", False),
     "install.wall-clip": (install_wall_clip, "Wall clip", "Drop-wire fixing screwed to the outside wall.", "centre", False),
     "install.junction-box": (install_junction_box, "Junction box", "Where the drop wire meets the house wiring, by the front door.", "centre", False),
     "install.junction-cover": (install_junction_cover, "Junction box cover", "The cream lid that goes on last.", "centre", False),

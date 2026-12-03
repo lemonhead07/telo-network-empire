@@ -153,7 +153,7 @@ public partial class SwitchboardStation : Node3D
     /// <summary>Where a jumper's street end is: its customer's pair, or the pair beside it a hurried one went on.</summary>
     private Vector3? StreetEndOf(BoardPosition p) => SwitchRules.PairOf(Sim.State, C, SwitchRules.Who(Sim.State, p)) is { } at ? PairAt(at.Cable, SwitchRules.StreetEnd(Sim.State, C, p)) : null;
     /// <summary>Where a cable comes in at the bottom of the frame, and where its coiled tail hangs (under its first strip's outline).</summary>
-    private Vector3 EntryAt(CableDef k) => new(StripX(_firstSlot.GetValueOrDefault(k.Id)), Bottom + 0.04f, Face + 0.03f);
+    private Vector3 EntryAt(CableDef k) => new(StripX(_firstSlot.GetValueOrDefault(k.Id)), Bottom + 0.04f, Face);
     private Vector3 CoilAt(CableDef k) => new(StripX(_firstSlot.GetValueOrDefault(k.Id)), PairY(10) - 0.1f, Face + 0.05f);
     private static string PortName(int port) => SwitchRules.NumberName(port);
     private static readonly Vector3 CardAt = new(-0.03f, 0.585f, Face + 0.02f);
@@ -225,11 +225,24 @@ public partial class SwitchboardStation : Node3D
         var stage = C.Cables.ToDictionary(k => k.Id, k => SwitchRules.Stage(Sim.State, k));   // null: not at the frame yet
         bool thirdBay = C.Cables.Any(k => stage[k.Id] is not null && _firstSlot[k.Id] + k.Strips > BaySlots);
         // the bays: plywood on battens, the Board's side and the first street bay from the start; the third when a cable needs it
-        void Bay(float x0, float x1) => Part("frame.bay", new Vector3((x0 + x1) / 2, (Top + Bottom) / 2 + 0.03f, 0), () => new LowPoly()
-            .Box(Vector3.Zero, new Vector3(x1 - x0, Top - Bottom - 0.08f, Face), Ply)
-            .Box(new Vector3(0, (Top - Bottom) / 2 - 0.07f, 0.02f), new Vector3(x1 - x0 + 0.02f, 0.04f, 0.03f), Ply * 0.75f)
-            .Box(new Vector3(0, -(Top - Bottom) / 2 + 0.03f, 0.02f), new Vector3(x1 - x0 + 0.02f, 0.04f, 0.03f), Ply * 0.75f).Instance());
-        Bay(-0.06f, Right); Bay(BayJoin, -0.06f);
+        // (the models are 0.75 m wide and stretched to the bay; the jumper trough runs along each bay's foot, SB3)
+        void Bay(float x0, float x1, bool tea = false)
+        {
+            float w = x1 - x0, cx = (x0 + x1) / 2;
+            var bay = Part("frame.bay", new Vector3(cx, (Top + Bottom) / 2 + 0.03f, 0), () => new LowPoly()
+                .Box(Vector3.Zero, new Vector3(w, Top - Bottom - 0.08f, Face), Ply)
+                .Box(new Vector3(0, (Top - Bottom) / 2 - 0.07f, 0.02f), new Vector3(w + 0.02f, 0.04f, 0.03f), Ply * 0.75f)
+                .Box(new Vector3(0, -(Top - Bottom) / 2 + 0.03f, 0.02f), new Vector3(w + 0.02f, 0.04f, 0.03f), Ply * 0.75f).Instance());
+            var trough = Part("frame.trough", new Vector3(cx, TroughY - 0.035f, Face + 0.03f),
+                () => new LowPoly().Box(Vector3.Zero, new Vector3(w - 0.02f, 0.012f, 0.06f), new Color(0.4f, 0.4f, 0.42f)).Instance());
+            if (Props.HasModel("frame.bay"))
+            {
+                bay.Scale = new Vector3(w / 0.75f, 1, 1);
+                foreach (var ring in Props.Parts(bay, "tea")) ring.Visible = tea;   // the tea ring, on the Board's side only
+            }
+            if (Props.HasModel("frame.trough")) trough.Scale = new Vector3((w - 0.02f) / 0.75f, 1, 1);
+        }
+        Bay(-0.06f, Right, tea: true); Bay(BayJoin, -0.06f);
         if (thirdBay) Bay(Left, BayJoin);
         else { ChalkBox(Left + 0.02f, Bottom + 0.06f, BayJoin - 0.02f, Top - 0.02f); Text(_static, "next bay", new Vector3((Left + BayJoin) / 2, 0.05f, 0.005f), 0.05f, Chalk); }
         Text(_static, "STREET SIDE", new Vector3(-0.45f, 0.6f, Face), 0.04f, Dark);
@@ -284,27 +297,31 @@ public partial class SwitchboardStation : Node3D
             if (st is LandStage.Coiled or LandStage.Mounted)
             {
                 var c0 = CoilAt(cab);
-                var coil = new LowPoly();
-                for (int a = 0; a < 8; a++)
+                var sheath = new Color(band.R * 0.75f, band.G * 0.75f, band.B * 0.75f);
+                var tail = Part("frame.cable-tail", c0, () =>
                 {
-                    float ang = a * Mathf.Pi / 4, r = 0.042f;
-                    coil.Box(c0 + new Vector3(Mathf.Cos(ang) * r, Mathf.Sin(ang) * r, 0), new Vector3(0.03f, 0.03f, 0.03f), band * 0.75f);
-                }
-                coil.Box(c0 + new Vector3(0.05f, -0.035f, 0.02f), new Vector3(0.05f, 0.03f, 0.003f), Paper);   // the tag
-                _static.AddChild(coil.Instance());
+                    var coil = new LowPoly();
+                    for (int a = 0; a < 8; a++)
+                    {
+                        float ang = a * Mathf.Pi / 4, r = 0.042f;
+                        coil.Box(new Vector3(Mathf.Cos(ang) * r, Mathf.Sin(ang) * r, 0), new Vector3(0.03f, 0.03f, 0.03f), sheath);
+                    }
+                    return coil.Box(new Vector3(0.05f, -0.035f, 0.02f), new Vector3(0.05f, 0.03f, 0.003f), Paper).Instance();   // the tag
+                });
+                if (Props.HasModel("frame.cable-tail")) Paint(tail, "sheath", new StandardMaterial3D { AlbedoColor = sheath, Roughness = 0.6f });
                 AddWire(_static, EntryAt(cab), c0 + new Vector3(0, -0.04f, 0), band * 0.75f, 0.02f);
                 Text(_static, $"{cab.Code} {cab.Pairs} pr", c0 + new Vector3(0.05f, -0.035f, 0.024f), 0.012f, Ink);
                 _hots.Add(new Hot(new Rect2(c0.X - 0.06f, c0.Y - 0.06f, 0.12f, 0.1f), Spot.Tail, 0, $"tail:{cab.Code}", cab.Id));
             }
             else if (st >= LandStage.Dressed)
                 AddWire(_static, EntryAt(cab), new Vector3(StripX(_firstSlot[cab.Id]), PairY(10) - 0.04f, Face + 0.03f), band * 0.75f, 0.01f);
+            if (st is not null)   // where it comes up through the shelf
+                Part("frame.cable-entry", EntryAt(cab), () => new LowPoly().Box(new Vector3(0, 0.02f, 0), new Vector3(0.04f, 0.006f, 0.04f), Dark).Instance());
         }
         // the jumper's road: rings down the middle, a trough along the bottom
-        var road = new LowPoly();
-        for (float y = 0.42f; y > TroughY; y -= 0.17f) road.Box(new Vector3(RingX, y, Face + 0.04f), new Vector3(0.05f, 0.012f, 0.05f), Nickel * 0.8f).Box(new Vector3(RingX, y, Face + 0.015f), new Vector3(0.012f, 0.012f, 0.03f), Nickel * 0.8f);
-        float troughFrom = thirdBay ? Left : BayJoin;   // along the bays that are up
-        road.Box(new Vector3((troughFrom + Right) / 2, TroughY - 0.035f, Face + 0.03f), new Vector3(Right - troughFrom - 0.04f, 0.012f, 0.06f), new Color(0.4f, 0.4f, 0.42f));
-        _static.AddChild(road.Instance());
+        for (float y = 0.42f; y > TroughY; y -= 0.17f)   // round the jumpers' lanes (Route), the trough is each bay's
+            Part("frame.ring", new Vector3(RingX + 0.006f, y, Face), () => new LowPoly().Box(new Vector3(-0.006f, 0, 0.04f), new Vector3(0.05f, 0.012f, 0.05f), Nickel * 0.8f)
+                .Box(new Vector3(-0.006f, 0, 0.015f), new Vector3(0.012f, 0.012f, 0.03f), Nickel * 0.8f).Instance());
 
         // the Board's side: modules of eight numbers (lamp, jack, punch), then the spare circuits
         static Node3D Block(Color c, float w = 0.03f) => new LowPoly().Box(new Vector3(0, 0, 0.01f), new Vector3(w, w, 0.02f), c).Instance();
@@ -340,8 +357,8 @@ public partial class SwitchboardStation : Node3D
 
         // the job clip at the top, between the sides: the front card hangs in it (drawn in Sync), a red flag stands up while any waits
         Part("frame.job-clip", CardAt + new Vector3(0, 0.085f, 0), () => new LowPoly().Box(Vector3.Zero, new Vector3(0.08f, 0.025f, 0.02f), Nickel * 0.7f).Instance());
-        _flag = Part("frame.flag", CardAt + new Vector3(0.12f, 0.1f, 0), () => new LowPoly().Box(new Vector3(0, -0.03f, 0), new Vector3(0.006f, 0.08f, 0.006f), Nickel)
-            .Box(new Vector3(0.025f, 0, 0), new Vector3(0.05f, 0.032f, 0.004f), new Color(0.8f, 0.12f, 0.1f)).Instance());
+        _flag = Part("frame.flag", CardAt + new Vector3(0.12f, 0.03f, 0), () => new LowPoly().Box(new Vector3(0, 0.035f, 0), new Vector3(0.006f, 0.07f, 0.006f), Nickel)   // hinged at its foot
+            .Box(new Vector3(0.025f, 0.056f, 0), new Vector3(0.05f, 0.032f, 0.004f), new Color(0.8f, 0.12f, 0.1f)).Instance());
         _hots.Add(new Hot(new Rect2(CardAt.X - 0.16f, CardAt.Y - 0.08f, 0.32f, 0.16f), Spot.Card, 0, "card"));
 
         // the shelf: tone probe, test set, the reel of jumper wire, the test switch
@@ -411,7 +428,7 @@ public partial class SwitchboardStation : Node3D
     private static List<Vector3> Route(Vector3 from, Vector3 to, int lane)
     {
         float off = lane % 10 * 0.004f, z = Face + 0.032f;
-        float gx = from.X + 0.035f + off * 0.3f, ty = TroughY + 0.01f + off, rx = RingX - 0.012f + off, ly = to.Y - 0.014f - off * 0.25f;
+        float gx = from.X + 0.035f + off * 0.3f, ty = TroughY - 0.022f + off * 0.5f, rx = RingX - 0.012f + off, ly = to.Y - 0.014f - off * 0.25f;
         return new() { from, new(gx, from.Y, z), new(gx, ty, z), new(rx, ty, z), new(rx, ly, z), new(to.X, ly, z), to };
     }
 

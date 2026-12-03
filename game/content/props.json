@@ -2925,6 +2925,227 @@
     "quest-ghost-church-lane"
    ],
    "status": "box"
+  },
+  {
+   "id": "frame.bay",
+   "name": "Frame bay",
+   "what": "One bay of the home-made frame (SB3): 18 mm ply on two battens screwed to the wall, a capping batten. The street side grows bay by bay towards the corner; a tea ring on the Board's side.",
+   "size": [
+    0.75,
+    1.325,
+    0.065
+   ],
+   "pivot": "the bay's centre, 0.02 in front of the wall; the ply's front at z 0.038 (stretched in x by the code)",
+   "tris": 400,
+   "usedBy": [
+    "desk"
+   ],
+   "status": "modelled"
+  },
+  {
+   "id": "frame.strip-10",
+   "name": "10-pair strip",
+   "what": "Ten pairs of a street's cable on a grey bakelite bar on stand-offs, ridged between the pairs; the code adds the pairs, the handwritten label and the cable's colour band.",
+   "size": [
+    0.066,
+    0.8,
+    0.024
+   ],
+   "pivot": "back-centre",
+   "tris": 256,
+   "usedBy": [
+    "desk"
+   ],
+   "status": "modelled"
+  },
+  {
+   "id": "frame.pair",
+   "name": "Pair terminal",
+   "what": "One pair's punch-down terminal on a strip: two brass clips on a bakelite saddle.",
+   "size": [
+    0.026,
+    0.02,
+    0.013
+   ],
+   "pivot": "centre, on the strip's bar",
+   "tris": 92,
+   "usedBy": [
+    "desk"
+   ],
+   "status": "modelled"
+  },
+  {
+   "id": "frame.module-8",
+   "name": "Module of eight numbers",
+   "what": "A steel plate with folded ends that holds eight of the Board's numbers; each number's jack, lamp and punch terminal are separate props.",
+   "size": [
+    0.75,
+    0.098,
+    0.014
+   ],
+   "pivot": "back-centre",
+   "tris": 228,
+   "usedBy": [
+    "desk"
+   ],
+   "status": "modelled"
+  },
+  {
+   "id": "frame.punch",
+   "name": "Number's punch terminal",
+   "what": "Where a jumper's far end is punched down, under each number's jack.",
+   "size": [
+    0.02,
+    0.018,
+    0.016
+   ],
+   "pivot": "back-centre",
+   "tris": 68,
+   "usedBy": [
+    "desk"
+   ],
+   "status": "modelled"
+  },
+  {
+   "id": "frame.ring",
+   "name": "Jumper ring",
+   "what": "A ring bent from a coat hanger, screwed to the ply: the jumpers run up through a column of them.",
+   "size": [
+    0.052,
+    0.018,
+    0.062
+   ],
+   "pivot": "back-centre",
+   "tris": 184,
+   "usedBy": [
+    "desk"
+   ],
+   "status": "modelled"
+  },
+  {
+   "id": "frame.trough",
+   "name": "Jumper trough",
+   "what": "A galvanised U along each bay's foot that the jumpers lie in on their way to the rings.",
+   "size": [
+    0.75,
+    0.084,
+    0.065
+   ],
+   "pivot": "the floor's centre (stretched in x by the code)",
+   "tris": 60,
+   "usedBy": [
+    "desk"
+   ],
+   "status": "modelled"
+  },
+  {
+   "id": "frame.reel",
+   "name": "Jumper reel",
+   "what": "A reel of red-and-white jumper wire on a bent-nail axle on the shelf, its free end hanging off the front.",
+   "size": [
+    0.096,
+    0.109,
+    0.107
+   ],
+   "pivot": "the reel's centre",
+   "tris": 300,
+   "usedBy": [
+    "desk"
+   ],
+   "status": "modelled"
+  },
+  {
+   "id": "frame.job-clip",
+   "name": "Job clip",
+   "what": "A bulldog clip on a stand-off between the frame's two sides; the front customer's card hangs in it.",
+   "size": [
+    0.08,
+    0.046,
+    0.04
+   ],
+   "pivot": "the jaw's centre",
+   "tris": 168,
+   "usedBy": [
+    "desk"
+   ],
+   "status": "modelled"
+  },
+  {
+   "id": "frame.flag",
+   "name": "Card flag",
+   "what": "A red tin flag on a hinge beside the job clip: up while any card waits, down when none do.",
+   "size": [
+    0.053,
+    0.077,
+    0.028
+   ],
+   "pivot": "the hinge; the pole goes up +Y",
+   "tris": 72,
+   "usedBy": [
+    "desk"
+   ],
+   "status": "modelled"
+  },
+  {
+   "id": "frame.shelf",
+   "name": "Tool shelf",
+   "what": "The plank under the frame on two steel brackets, a coffee ring at the TEST switch end.",
+   "size": [
+    1.74,
+    0.153,
+    0.23
+   ],
+   "pivot": "the plank's centre less 0.0075 (its top at +0.02)",
+   "tris": 244,
+   "usedBy": [
+    "desk"
+   ],
+   "status": "modelled"
+  },
+  {
+   "id": "frame.cable-entry",
+   "name": "Cable entry",
+   "what": "Where a street's cable comes up through the shelf: a rubber grommet, a conduit below.",
+   "size": [
+    0.046,
+    0.296,
+    0.048
+   ],
+   "pivot": "the entry point, 0.02 under the shelf's top",
+   "tris": 168,
+   "usedBy": [
+    "desk"
+   ],
+   "status": "modelled"
+  },
+  {
+   "id": "frame.cable-tail",
+   "name": "Cable tail",
+   "what": "A new cable's tail coiled on a peg under its chalk outline with a paper tag, until it's landed; the sheath is the cable's colour.",
+   "size": [
+    0.126,
+    0.101,
+    0.075
+   ],
+   "pivot": "the coil's centre",
+   "tris": 268,
+   "usedBy": [
+    "desk"
+   ],
+   "status": "modelled"
+  },
+  {
+   "id": "kit.module-box",
+   "name": "Module box",
+   "what": "A carton from Sol's holding a module of eight numbers for the switchboard's frame, a price sticker on the end.",
+   "size": [
+    0.44,
+    0.123,
+    0.169
+   ],
+   "pivot": "bottom, centre",
+   "tris": 996,
+   "status": "modelled"
   }
  ]
 }
