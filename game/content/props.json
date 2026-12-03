@@ -3108,11 +3108,11 @@
    "what": "Where a street's cable comes up through the shelf: a rubber grommet, a conduit below.",
    "size": [
     0.046,
-    0.296,
-    0.048
+    0.111,
+    0.086
    ],
    "pivot": "the entry point, 0.02 under the shelf's top",
-   "tris": 168,
+   "tris": 188,
    "usedBy": [
     "desk"
    ],

@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-03: SB3, the frame's models (geometry lane)
+
+- **Built:** thirteen `frame.*` models in `tools/models/room.py` (bay, 10-pair strip, pair, module of eight, punch terminal, ring, trough, reel, job clip, flag, shelf, cable entry, coiled tail) and `kit.module-box` in `batch.py`, built to `SwitchboardStation.cs`'s layout rather than read back from anchors. The station stretches each bay and its trough, shows the tea ring on the Board's side, paints the tail the cable's colour, brings each cable up through the shelf, and lays the jumpers in the trough. `docs/props/switchboard.json` rewritten; Eastgate's cable renamed "Eastgate main" (prompts said "cable cable's").
+- **Checked:** `tools/check.sh` (build, sim tests, smoke, docs); `--shots=hands` from Act 1 with the frame pictures; the switchboard press shot re-rendered.
+- **Left:** the spike, the punch-down tool and the strip box are on paper only (IDEAS); the cards, chalk and red tags stay code-drawn.
+
 ## 2026-12-03: SB2, growing the frame (gameplay lane)
 
 - **Built:** cables a project brings are landed by hand (`LandStage`: the tail coiled under its chalk outline, strips mounted, tail dressed in, pairs punched down, tested); wet pairs seeded per cable (red tags from the test set, or found dead at a customer's TEST); the pair change onto a spare pair (frame-only); modules bought at Sol's (R), carried from the van as a box and fitted in the next outline; the hurried jumper that lands on the pair beside its own. Staff skip unlanded cables; decrees land them. Saves v25 with a migration.

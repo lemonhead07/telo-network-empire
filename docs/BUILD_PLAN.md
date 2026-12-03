@@ -16,7 +16,7 @@
 - G1. ✅ **LOOK1** light and land, done 2026-11-26 (`archive/BUILD_PLAN_DONE.md`).
 - G2. ✅ **MK1** store pictures, built 2026-11-29 (`archive/BUILD_PLAN_DONE.md`): `tools/press/make.sh` renders 11 shots and Steam's capsules into `docs/marketing/press/`. The owner's pick of five shots and a main capsule is the last box (`OWNER_QUESTIONS.md` Q12); the page goes in by **Fri 11 Dec 2026**.
 - G3. ✅ **LOOK2** surfaces, done 2026-12-01 (`archive/BUILD_PLAN_DONE.md`): one table says what each model material is made of (`content/surfaces.json`), 21 small textures, asphalt, kerbs and pavements on the streets; no model rebuilt.
-- G3b. **SB3** the frame's models (below; D71, `THE_FRAME.md`): after SB1 lays the frame out (week of 14 Dec). The switchboard press shot is re-shot for the 4 Jan picture swap.
+- G3b. ✅ **SB3** the frame's models, done 2026-12-03 (`archive/BUILD_PLAN_DONE.md`): ply bays, strips, modules, rings, trough, reel, job clip and flag, shelf, cable entries and the coiled tail are Blender models; the switchboard press shot is re-shot for the 4 Jan swap.
 - G4. **ROOM1** rooms that are lived in (below).
 - G5. **ROOM2** the last boxes (below).
 - G5b. **RD1** roads that meet the streets (below; plan in `docs/TOWNS_AND_ROADS.md`): before the trailer shows the roads. Moves roads, so it runs the gameplay checks.
@@ -61,7 +61,6 @@ HO4. **[Dev, gameplay lane] No jobs done at the door.** *Goal:* the two jobs sti
 
 ### The frame (idea session 2026-12-02, D71; `THE_FRAME.md`)
 
-SB3. **[Dev, geometry lane] The frame's models.** *Goal:* the frame looks like a real home-made 1983 wall frame: ply bays on battens, 10-pair strips with handwritten labels and colour bands, modules with lamps and jacks, jumper rings, the trough, the reel, the job clip, the spike, the cable entry and a coiled tail, chalk outlines, the punch-down tool and the boxes. It replaces SB1's boxes. *Where:* `tools/models/room.py` (or a new `frame.py`), `batch.py`; `docs/props/switchboard.json` rewritten (`THE_FRAME.md` §9); `SwitchboardStation.cs` takes positions from the models' empties (`pair-NN`, `num-N`, `ring-NN`); collision stays code-built; the switchboard shot in `tools/press/shots.json`. *Done when:* `--shots=hands` and the press shot show no labelled box on the frame; `--smoke` passes. *Not in scope:* the proper frame's model (SB4). *Size:* one session.
 
 ### Strange jobs, the trade's words and the wall (idea session 2026-12-01, D67–D70; `JOB_CHAINS.md`, `GLOSSARY.md`, `STRANGE_JOBS.md`, `THE_WALL.md`)
 

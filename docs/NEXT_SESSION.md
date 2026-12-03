@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-03, after SB2 (the frame grows: cables landed by hand, wet pairs, modules from Sol's) and SB1 (the switchboard is a frame: street pairs on one side, numbers on the other). Before them, the frame's idea session (D71, `THE_FRAME.md`), WD1, QU1, HO2 and LOOK2. 110 sim tests and `--smoke` pass. Saves are v25. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+*Left off: 2026-12-03, after SB3 (the frame's models), SB2 (the frame grows: cables landed by hand, wet pairs, modules from Sol's) and SB1 (the switchboard is a frame: street pairs on one side, numbers on the other). Before them, the frame's idea session (D71, `THE_FRAME.md`), WD1, QU1, HO2 and LOOK2. 110 sim tests and `--smoke` pass. Saves are v25. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
 
 ## Start here
 
@@ -14,10 +14,9 @@
 ## Where things stand
 
 **Geometry lane:**
-1. **SB3** the frame's models (SB1 has laid the frame out in boxes, `SwitchboardStation.cs`): `docs/THE_FRAME.md` §9, then re-shoot the switchboard press picture for the 4 Jan swap. The frame runs from x −1.56 to +0.86 in its own space (world −2.96 to −0.54 in the room): the corner to the line rack's shelf.
-2. **ROOM1** rooms that are lived in (week of 21 Dec), then ROOM2. Keep the switchboard's wall clear: the frame grows to about 2.25 m, from the corner to the line rack. Surfaces are there to use: give new code-built things a surface (`Surfaces.ForColour`, `lp.Instance().MadeOf("…")`), and every new palette colour a line in `game/content/surfaces.json` (the Blender kit warns). QU1's keepsake shelf is under the window (`Quests.cs` `BuildShelf`); its four props are boxes (IDEAS).
-3. **RD1**, roads that meet the streets (`docs/TOWNS_AND_ROADS.md`). It moves roads, so it runs the gameplay checks. The streets' new pavements (`TownBuilder.PavementWidth`) stop at junctions by `Street.Covers`; RD1's paved patch where road meets street goes with them.
-4. MK2, clips and the trailer. Started: `--clip` (`Dev/Clips.cs`) and `tools/press/make_clip.sh` made the owner's reel. `Dev/PressShots.cs`'s stagings are the clips' opening frames.
+1. **Next: ROOM1** rooms that are lived in (week of 21 Dec), then ROOM2. Keep the switchboard's wall clear: the frame (now modelled, SB3) grows to about 2.25 m, from the corner to the line rack (x −1.56 to +0.86 in its own space, world −2.96 to −0.54 in the room). Surfaces are there to use: give new code-built things a surface (`Surfaces.ForColour`, `lp.Instance().MadeOf("…")`), and every new palette colour a line in `game/content/surfaces.json` (the Blender kit warns). QU1's keepsake shelf is under the window (`Quests.cs` `BuildShelf`); its four props are boxes (IDEAS).
+2. **RD1**, roads that meet the streets (`docs/TOWNS_AND_ROADS.md`). It moves roads, so it runs the gameplay checks. The streets' new pavements (`TownBuilder.PavementWidth`) stop at junctions by `Street.Covers`; RD1's paved patch where road meets street goes with them.
+3. MK2, clips and the trailer. Started: `--clip` (`Dev/Clips.cs`) and `tools/press/make_clip.sh` made the owner's reel. `Dev/PressShots.cs`'s stagings are the clips' opening frames.
 
 **Gameplay lane:**
 1. **Next: TREE1** the memory wall, then **MAP1** the line plan (`docs/THE_WALL.md`, D70); MAP1 draws the frame's cables and pairs (`cables.json`, `SwitchRules.PairOf`). TREE1's cork wall goes opposite the desk; QU1's keepsake shelf is under the window (`Quests.cs` `BuildShelf`). Name anything new in the trade's words (`GLOSSARY.md`) and give PIP a line for a new word (`PipTips.Words`).
@@ -27,9 +26,9 @@
 5. **QU2**, the other seven strange jobs, beside HO3 in February: data on QU1's system (`SYSTEMS.md` → Strange jobs). HO3 names Acts 2–5's steps in the trade's words (WD1 did Acts 0–1).
 
 **Recent work, newest first** (details in `docs/archive/SESSION_LOG.md` and `docs/archive/BUILD_PLAN_DONE.md`):
+- **2026-12-03, SB3, the frame's models:** the frame's boxes are Blender models (`frame.*` in `tools/models/room.py`, built to the station's own layout): ply bays on battens, ridged strips with brass pairs, steel modules, coat-hanger rings and a trough the jumpers lie in, the reel, the bulldog clip and its flag, the shelf, a grommet where each cable comes up, the coiled tail in its cable's colour, Sol's module carton. The switchboard press shot is re-rendered.
 - **2026-12-03, SB2, growing the frame:** a built cable's tail hangs coiled under its chalk outline: hold E to mount its strips, take the tail and dress it in, hold E to punch the pairs down, then the test set red-tags its wet pairs. An untested wet pair comes up dead at TEST; hold E on a red tag to move the customer to a spare pair, or jumper it anyway (it crackles later). Modules come from Sol's (R at the counter) in a box on the van. A hurried jumper can land on the pair beside its own. Saves v25.
-- **2026-12-03, SB1, the frame:** the switchboard is a wall frame in boxes: each landed street cable's pairs on 10-pair strips with its colour band (`game/content/cables.json`), numbers on modules of eight, rings and a trough, so jumpers cross. The card in the job clip says the pair (or "?": the tone probe's buzz rises as you near it) and the number; the first three connections glow the pair, then the number. A module may have a dead number (the test set finds it; a spare, or hold E to mend it); R hurries a jumper straight across. No save change.
-- Older (the frame's idea session, WD1, QU1, jobs from their end, HO2, LOOK2, EV1, IW2, the caller board, IW1, TIME2, the owner's reel and MK1, TIME1, AP1, clean-up B, clean-up A, HO1, LOOK1, EA7, the launch answers, DC2, EA6, EA3): `docs/archive/SESSION_LOG.md`.
+- Older (SB1 the frame, the frame's idea session, WD1, QU1, jobs from their end, HO2, LOOK2, EV1, IW2, the caller board, IW1, TIME2, the owner's reel and MK1, TIME1, AP1, clean-up B, clean-up A, HO1, LOOK1, EA7, the launch answers, DC2, EA6, EA3): `docs/archive/SESSION_LOG.md`.
 
 **Useful to know:**
 - **Headless autoplay** (`godot --headless --path game -- --autoplay …`, with no photo folder) runs about ten times faster than under `xvfb-run`, so use it for long checks. It ends with `HOLD BARS n` (should be 0) and `AUTOPLAY OK`. `--autoplay-all-projects --autoplay-fast` plays every project in the world and the rest at rules speed; `--autoplay-build=a,b` builds those first. Long sped-up runs sometimes crash Godot (engineering backlog, 2026-12-01): rerun, and note it if it repeats.

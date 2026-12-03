@@ -594,11 +594,12 @@ def frame_shelf():
 
 
 def frame_cable_entry():
-    """Where a street's cable comes up through the shelf: a rubber grommet in the plank, a conduit below. Pivot: the entry
-    point (EntryAt), 0.02 under the shelf's top."""
+    """Where a street's cable comes up through the shelf: a rubber grommet in the plank, a conduit elbow below it back into
+    the wall. Pivot: the entry point (EntryAt), 0.02 under the shelf's top, 0.06 in front of the wall."""
     ring("grommet", (0, 0.02, 0), 0.016, 0.006, "switch-black", axis="y", segs=12)
-    gcyl("conduit", (0, -0.14, 0), 0.02, 0.26, "switch-slate", axis="y", sides=10)
     gcyl("collar", (0, -0.012, 0), 0.024, 0.012, "clip-steel", axis="y", sides=10)
+    gcyl("conduit", (0, -0.045, 0), 0.02, 0.06, "switch-slate", axis="y", sides=10)   # an elbow back into the wall
+    gbeam("conduit-back", (0, -0.065, 0.012), (0, -0.065, -0.062), 0.04, "switch-slate", round_=True)
 
 
 def frame_cable_tail():

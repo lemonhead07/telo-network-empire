@@ -167,6 +167,7 @@ public partial class SwitchboardStation : Node3D
     private static readonly Vector2 ProbeAt = new(-0.64f, -0.58f), TestAt = new(-0.38f, -0.58f), HookAt = new(-0.12f, -0.56f), SwitchAt = new(0.66f, -0.56f);
 
     // where the tools lie on the shelf (its top is at y -0.62): their centres, so the models rest on the plank
+    private const float ShelfEdgeY = -0.633f, ShelfEdgeZ = 0.2115f;   // the shelf plank's front edge (frame.shelf)
     private static readonly Vector3 ProbeRest = new(-0.64f, -0.598f, 0.1f), TestRest = new(-0.38f, -0.591f, 0.1f);
     private static readonly Color Nickel = new(0.7f, 0.72f, 0.75f);
     private Node3D? _blade;
@@ -225,25 +226,26 @@ public partial class SwitchboardStation : Node3D
         var stage = C.Cables.ToDictionary(k => k.Id, k => SwitchRules.Stage(Sim.State, k));   // null: not at the frame yet
         bool thirdBay = C.Cables.Any(k => stage[k.Id] is not null && _firstSlot[k.Id] + k.Strips > BaySlots);
         // the bays: plywood on battens, the Board's side and the first street bay from the start; the third when a cable needs it
-        // (the models are 0.75 m wide and stretched to the bay; the jumper trough runs along each bay's foot, SB3)
-        void Bay(float x0, float x1, bool tea = false)
+        // (the models are 0.75 m wide and stretched to the bay, SB3); the jumper trough runs along the street bays' foot from t0
+        // to t1, as far as the rings: jumpers never go further right in it, and the TEST switch is under the Board's side
+        void Bay(float x0, float x1, float t0, float t1, bool tea = false)
         {
-            float w = x1 - x0, cx = (x0 + x1) / 2;
+            float w = x1 - x0, cx = (x0 + x1) / 2, tw = t1 - t0;
             var bay = Part("frame.bay", new Vector3(cx, (Top + Bottom) / 2 + 0.03f, 0), () => new LowPoly()
                 .Box(Vector3.Zero, new Vector3(w, Top - Bottom - 0.08f, Face), Ply)
                 .Box(new Vector3(0, (Top - Bottom) / 2 - 0.07f, 0.02f), new Vector3(w + 0.02f, 0.04f, 0.03f), Ply * 0.75f)
                 .Box(new Vector3(0, -(Top - Bottom) / 2 + 0.03f, 0.02f), new Vector3(w + 0.02f, 0.04f, 0.03f), Ply * 0.75f).Instance());
-            var trough = Part("frame.trough", new Vector3(cx, TroughY - 0.035f, Face + 0.03f),
-                () => new LowPoly().Box(Vector3.Zero, new Vector3(w - 0.02f, 0.012f, 0.06f), new Color(0.4f, 0.4f, 0.42f)).Instance());
+            var trough = tw <= 0 ? null : Part("frame.trough", new Vector3((t0 + t1) / 2, TroughY - 0.035f, Face + 0.03f),
+                () => new LowPoly().Box(Vector3.Zero, new Vector3(tw, 0.012f, 0.06f), new Color(0.4f, 0.4f, 0.42f)).Instance());
             if (Props.HasModel("frame.bay"))
             {
                 bay.Scale = new Vector3(w / 0.75f, 1, 1);
                 foreach (var ring in Props.Parts(bay, "tea")) ring.Visible = tea;   // the tea ring, on the Board's side only
             }
-            if (Props.HasModel("frame.trough")) trough.Scale = new Vector3((w - 0.02f) / 0.75f, 1, 1);
+            if (trough is not null && Props.HasModel("frame.trough")) trough.Scale = new Vector3(tw / 0.75f, 1, 1);
         }
-        Bay(-0.06f, Right, tea: true); Bay(BayJoin, -0.06f);
-        if (thirdBay) Bay(Left, BayJoin);
+        Bay(-0.06f, Right, 0, 0, tea: true); Bay(BayJoin, -0.06f, BayJoin + 0.01f, RingX + 0.03f);
+        if (thirdBay) Bay(Left, BayJoin, Left + 0.01f, BayJoin);
         else { ChalkBox(Left + 0.02f, Bottom + 0.06f, BayJoin - 0.02f, Top - 0.02f); Text(_static, "next bay", new Vector3((Left + BayJoin) / 2, 0.05f, 0.005f), 0.05f, Chalk); }
         Text(_static, "STREET SIDE", new Vector3(-0.45f, 0.6f, Face), 0.04f, Dark);
         Text(_static, "THE BOARD'S SIDE", new Vector3(0.48f, 0.6f, Face), 0.036f, Dark);
@@ -369,8 +371,9 @@ public partial class SwitchboardStation : Node3D
             .Box(new Vector3(0, 0, 0), new Vector3(0.05f, 0.075f, 0.075f), new Color(0.8f, 0.15f, 0.12f)).Box(new Vector3(0.008f, 0, 0), new Vector3(0.052f, 0.06f, 0.06f), new Color(0.9f, 0.9f, 0.88f)).Instance());
         var sw = Part("switch.throw-switch", new Vector3(SwitchAt.X, SwitchAt.Y, Face), () => new LowPoly().Box(new Vector3(0, 0, 0.02f), new Vector3(0.15f, 0.19f, 0.03f), new Color(0.15f, 0.15f, 0.16f)).Box(new Vector3(0, 0.05f, 0.07f), new Vector3(0.03f, 0.15f, 0.09f), Brass).Instance());
         _blade = Props.Parts(sw, "blade").FirstOrDefault();
-        Text(_static, "probe", new Vector3(ProbeAt.X, ProbeAt.Y + 0.05f, 0.1f), 0.026f, Dark); Text(_static, "test set", new Vector3(TestAt.X, TestAt.Y + 0.06f, 0.1f), 0.026f, Dark);
-        Text(_static, "jumper wire", new Vector3(HookAt.X, HookAt.Y + 0.08f, 0.1f), 0.024f, Dark);
+        // what lives where, pencilled on the shelf's front edge (above it, the trough would hide them)
+        Text(_static, "probe", new Vector3(ProbeAt.X, ShelfEdgeY, ShelfEdgeZ), 0.02f, Dark); Text(_static, "test set", new Vector3(TestAt.X, ShelfEdgeY, ShelfEdgeZ), 0.02f, Dark);
+        Text(_static, "jumper wire", new Vector3(HookAt.X, ShelfEdgeY, ShelfEdgeZ), 0.02f, Dark);
         Text(_static, "TEST", new Vector3(SwitchAt.X, SwitchAt.Y - 0.07f, Face + 0.04f), 0.03f, Paper);
         _hots.Add(new Hot(new Rect2(ProbeAt.X - 0.12f, ProbeAt.Y - 0.05f, 0.26f, 0.12f), Spot.Probe, 0, "probe"));
         _hots.Add(new Hot(new Rect2(TestAt.X - 0.11f, TestAt.Y - 0.05f, 0.22f, 0.13f), Spot.TestSet, 0, "testset"));
@@ -877,7 +880,7 @@ public partial class SwitchboardStation : Node3D
                 return st switch
                 {
                     LandStage.Coiled => $"The {lk.Name} cable's strip goes here: hold E to mount it ({SwitchRules.LandMinutes(lk, LandStage.Coiled)} minutes)",
-                    LandStage.Mounted => _hand == Hand.Tail && _tailCable == lk.Id ? (hot.Kind == Spot.Land ? $"Dress the {lk.Name} tail in to its strip" : "Hang the tail back on its hook")
+                    LandStage.Mounted => _hand == Hand.Tail && _tailCable == lk.Id ? (hot.Kind == Spot.Land ? $"Dress the {lk.Name} cable's tail in to its strip" : "Hang the tail back on its hook")
                         : $"Take the {lk.Name} cable's tail off its hook",
                     LandStage.Dressed => $"Punch the {lk.Name} cable's {lk.Pairs} pairs down: hold E ({SwitchRules.LandMinutes(lk, LandStage.Dressed)} minutes)",
                     LandStage.Punched => _hand == Hand.TestSet ? $"Test the {lk.Name} pairs: hold E ({SwitchRules.TestPairsMinutes} minutes). Wet ones get red tags"
