@@ -216,6 +216,13 @@ public sealed record CableDef
     public string? Project { get; init; }
     public List<string> Lots { get; init; } = new();
     public string Note { get; init; } = "";
+    /// <summary>
+    /// Looks only (MAP1): its row on the line plan, [from x, y, to x] as fractions of the sheet from the top left. Its homes
+    /// are drawn along it in pair order, north lots above and south below.
+    /// </summary>
+    public List<double> Plan { get; init; } = new();
+    /// <summary>Looks only (MAP1): the place on the line plan it runs out from: none for the frame, or a project (the pillar).</summary>
+    public string? Via { get; init; }
     /// <summary>Its 10-pair strips on the frame.</summary>
     public int Strips => (Pairs + 9) / 10;
 }
@@ -358,6 +365,28 @@ public sealed record ProjectDef
     public string DoneText { get; init; } = "";
     /// <summary>The one word you remember of it before it opens (the memory wall's blank card, TREE1). Looks only.</summary>
     public string? Word { get; init; }
+    /// <summary>Where it is drawn on the line plan once built (MAP1). Looks only. A project that brings a cable needs none.</summary>
+    public PlanHintDef? Plan { get; init; }
+}
+
+/// <summary>
+/// Where a project sits on the line plan (MAP1, looks only): its own mark <see cref="At"/> a spot on the sheet, or written
+/// beside another mark (<see cref="On"/>); joined to what it hangs off (<see cref="From"/>) by a line of its
+/// <see cref="Medium"/>. Marks are named by id: "frame", a cable, a lot or a project.
+/// </summary>
+public sealed record PlanHintDef
+{
+    /// <summary>[x, y] as fractions of the sheet from the top left.</summary>
+    public List<double> At { get; init; } = new();
+    /// <summary>No mark of its own: written beside this one (a building at a place already drawn).</summary>
+    public string? On { get; init; }
+    /// <summary>What its line runs from, or none.</summary>
+    public string? From { get; init; }
+    public Act.LinkMedium Medium { get; init; } = Act.LinkMedium.Copper;
+    /// <summary>What's written by it (default: its remembered word).</summary>
+    public string? Label { get; init; }
+    /// <summary>Whose it is, if not yours ("NezTel": a leased line).</summary>
+    public string? Owner { get; init; }
 }
 
 /// <summary>

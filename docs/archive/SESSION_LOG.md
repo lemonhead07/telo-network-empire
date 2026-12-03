@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-03: MAP1, the line plan (gameplay lane)
+
+- **Built:** `Net/NetPlan.cs` works out your network as a plan from the game (never saved): each cable a row of its homes in pair order, a terminal every four pairs, a lead-in to each home that is yours (pencil while waiting, ink once wired), the farm's pole line, places from each project's new `plan` hint (`projects.json`; cables carry `plan` and `via` in `cables.json`, `ContentDb.Validate` checks them), struck through when given up for another, faults ringed in red. `World/LinePlan.cs` hangs it as an A0 sheet over the desk beside the line rack, drawn by `UI/LinePlanView.cs` in a `SubViewport`, larger while the network is small; the crosshair's point on it names the nearest mark on PIP's phone (`NetPlan.Line`: whose line, number, pair, terminal, since when, any fault), a real red pin on a fault. `--shots=plan`.
+- **Checked:** `tools/check.sh` (112 sim tests with the new `NetPlanTests`, smoke, docs); `--shots=plan` after the first hour, in Acts 1, 3 and 5.
+- **Left:** the sheet and pin models (IDEAS); Act 6's masts will crowd the right half.
+
 ## 2026-12-03: TREE1, the memory wall (gameplay lane)
 
 - **Built:** `Tree/TreeView.cs` lays out every Almanac page and project as cards in act columns with string from each need to what it opens (and to the act it opens); `World/MemoryWall.cs` draws them as index cards, pins and string on a cork board on the south wall of your room (`Wall.cs`). Done cards are written up and ticked, open ones carry a red pin and their cost, ahead ones are blank with one remembered word (`word` in `projects.json` and `almanac.json`) and a year; the 2035 column is written from the start. PIP's phone says what a card needs and costs; E takes a page's card off the wall to read and recall (`UI/WallPageView.cs`). The coat and hat in `room.clutter` moved right of the door.

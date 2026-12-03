@@ -8,6 +8,8 @@ You can't see the tree or the network as a whole. PIP's phone gives the next ste
 
 ## 2. The line plan (MAP1): the network, drawn by your hand
 
+*Built 2026-12-03 (MAP1): over the desk beside the line rack; what was built and how it differs from below is in `archive/BUILD_PLAN_DONE.md`, how it works in `SYSTEMS.md`.*
+
 A big sheet of paper pinned beside the switchboard: **the cable records of everything you've built**, drawn as you build it.
 
 - **What's on it:** your exchange (the frame); main cables out to the pillar; distribution cables along the streets to the terminals on poles and pits; a lead-in to every house with a line, with the customer's name and port. The pole lines to the farm and the villages, the trunk to Eastgate, the microwave hop as a dotted chalk line, the ocean cable in blue. Its key uses the pin board's colours (brown copper, white dotted radio, yellow fibre, blue sea), so Act 5's board is clearly its grown-up version.

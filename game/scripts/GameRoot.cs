@@ -476,6 +476,7 @@ public partial class GameRoot : Node3D
         Dress(bed, "room.camp-bed");
         BuildShelf(room);   // the keepsake shelf under the window (QU1, Quests.cs)
         BuildWall(room);    // the memory wall opposite the desk: the tech tree as cards and string (TREE1, Wall.cs)
+        BuildLinePlan(room);   // the line plan above the desk: your network as built (MAP1, Plan.cs)
     }
 
     private static WorldScreen Screen(Node3D room, ModalView view, float widthM, Vector3 pos, Vector3 rotDeg, bool glows)
