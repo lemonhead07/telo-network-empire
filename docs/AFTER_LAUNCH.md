@@ -75,6 +75,11 @@ SD4–SD10 (today's list and walk-ins; the counter at a biscuit tin; 1 Main Stre
 - [ ] **WALL2 The wall grows up.** The memory wall and the line plan as green-text pages on the Board's terminal (Act 2), a copy of the memory wall in Halden's Planning Room (Act 5), and the pin board (DC4) reading `NetPlan`.
 - [ ] **TT1 gets chains:** each tree task carries a `chain` and `step` id, an era's version of a job is computed from its chain, and `ContentDb.Validate()` checks that every automated step had a manual stage before it (D67).
 
+### The frame, after launch (idea session 2026-12-02, D71; `THE_FRAME.md`)
+
+- [ ] **SB4 The proper frame and cutover night.** A project, "A proper frame", in Act 1 at 1 Main Street (`DESK_AND_DAY_DESIGN.md` stage 1): a steel frame with printed strips and test jacks built in. Pre-jumper every customer on it while the plywood frame still carries them, then swing each cable's tail across in one night's change window, bay by bay, watching the lamps come up; fix what stays dark before 06:00. The old plywood strip goes on the keepsake shelf. A small migration night, rehearsing Act 5's. A good headline for the first free update (Q19).
+- [ ] **SB5 The frame's long life.** Dead jumpers left by customers who leave, and a tidy to recover them; capacity by cable (a bigger cable when a street's spare pairs run out); staff landing cables and making pair changes; frame faults from `MODELS_AND_VARIETY.md`'s twists (a mouse nest in the trough, a blown lamp); the cards moving onto the Board's terminal (Act 2) and the Board's side going behind the digital switch's panel (Acts 3–4), leaving the copper street side. Pairs with RC1 (records that drift).
+
 ### Tech tree track (after Up next; one branch per session or two)
 
 - [ ] TT3 Tree in the world: tech nodes in PIP's Almanac (on the phone, per the spine), people/money nodes in the notebook; backlog props (job-sheet pile, blinking machine).

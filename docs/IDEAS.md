@@ -83,7 +83,7 @@ The parking lot. Dev sessions **add** one-liners to the Inbox and never build fr
 - 2026-11-21 · [gameplay] **`--from=actN` leaves one household unsigned** (57 subscribers at Act 5: one prospect never signs, so the god step stops there). Harmless for testing. From DC1.
 - 2026-11-21 · [geometry] **Halden Flats sits on the coastal flats, 4 m above the sea.** The design's joke was "no flooding": a sea wall, a tide gauge, or the council's leaflet saying "flooding: rare" would land it. From DC1.
 - 2026-11-21 · [gameplay] **Act 2 now runs 6.4 h** (target 4–5): Highmoor plus the archive wait for the modem bank. If it drags in play, shorten Highmoor's gale wait or let the modem bank page be read sooner. From EA2f.
-- 2026-11-21 · [gameplay] **A 56-row switchboard is cramped** (rows ~1.7 cm at full size). Grow the board taller per panel, or give each village its own small board on the wall beside it. From EA2f.
+- 2026-11-21 · [gameplay] **A 56-row switchboard is cramped** (rows ~1.7 cm at full size). Grow the board taller per panel, or give each village its own small board on the wall beside it. From EA2f. → Shaped 2026-12-02 into `THE_FRAME.md` (D71): the frame grows sideways a bay at a time.
 - 2026-11-21 · [gameplay] **Odd jobs are offered in villages you haven't wired yet** (Wrenfold on 4 Jan). Fine as a way to meet them first, or gate on `needsProject`. From EA2f.
 - 2026-11-21 · [gameplay] **The bot waits 0.9 h in Act 2 for $120 to bolt on a panel.** Cash is tight there (good), but the phone could suggest an odd job instead of waiting. From EA2f.
 - ~~2026-11-21 · [geometry] **The three new villages are copies of one street.**~~ Done 2026-11-21 (`tools/models/village.py`, `World/VillageLandmarks.cs`): Wrenfold's school and green, Kettle Cross's Drover's Arms and boatyard, Highmoor's chapel and weather station, behind the row of houses away from the road in. *Left:* a footpath from the street to each; Kettle Cross's sits in the village photo's foreground.
@@ -97,6 +97,7 @@ The parking lot. Dev sessions **add** one-liners to the Inbox and never build fr
 
 ## Shaped
 *(talked through, not ready to build; link to TECH_TREE / HANDOFF sections where relevant)*
+- 2026-12-02 · **The switchboard is an abacus** (owner: "1-1, 2-2, 3-3, then 2 faults go to the spare … I doubt it's just geometry") shaped into `docs/THE_FRAME.md` (D71): the real frame, street pairs against numbers, twists that belong to things, clues on the things, landing cables and fitting modules, the cutover later. Ready: SB1, SB2, SB3. After launch: SB4, SB5. Open: Q18–Q20.
 - 2026-12-01 · **Jobs from their end, the trade's words, strange jobs and the wall** shaped into `docs/JOB_CHAINS.md`, `GLOSSARY.md`, `STRANGE_JOBS.md` and `THE_WALL.md` (D67–D70). Ready: QU1, WD1, TREE1, MAP1, QU2. After launch: FX1, BH1, RC1, QU3, WALL2. Open: Q15–Q17.
 
 - 2026-11-30 · **The caller board** (owner: "the switchboard lean in feels out of place, maybe we could set up a caller board where you literally have to connect calls on the board?"; D66, Q13). Today the evening's calls into the Board (D18: 18:00–23:00, `BoardRules.Evening`) are worked out by themselves: a free line in answers, a full Board gives the engaged tone (redial once, then give up, −2 satisfaction). The port lamps on the switchboard already burn while someone is on. Three shapes:

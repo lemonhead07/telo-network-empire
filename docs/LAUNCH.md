@@ -67,11 +67,11 @@ About one session a week in each lane. Pictures and the demo have hard dates; ev
 | Week of | Geometry lane | Gameplay lane | Owner |
 |---|---|---|---|
 | 30 Nov | **LOOK1** light and land | ✅ EA7 sound; **AP1** the bot walks; **TIME1** the day on the timesheet (rules) | Steamworks account and fee; Ko-fi page and first post |
-| 7 Dec | **MK1** store pictures | ✅ TIME2, IW1, IW2, EV1 and HO2 (all done early, by 1 Dec); **QU1** strange jobs with **WD1** the trade's words (D68–D69) | Fill in the store page; **submit it for review by Fri 11 Dec** (Valve takes a few working days and slows over the holidays) |
-| 14 Dec | **LOOK2** surfaces | **TREE1** the memory wall, **MAP1** the line plan (D70) | The page goes live as "Coming soon". Post it everywhere (§6). Show the $20 Ko-fi shop item |
-| 21 Dec | **ROOM1** rooms | Spare: fixes to QU1, TREE1 and MAP1 before the playtest | |
+| 7 Dec | ✅ MK1 store pictures (done 29 Nov) | ✅ TIME2, IW1, IW2, EV1 and HO2 (all done early, by 1 Dec); ✅ QU1 strange jobs and WD1 the trade's words (done by 2 Dec); **SB1** the frame (D71) | Fill in the store page; **submit it for review by Fri 11 Dec** (Valve takes a few working days and slows over the holidays) |
+| 14 Dec | ✅ LOOK2 surfaces (done 1 Dec); **SB3** the frame's models | **SB2** growing the frame: landing cables, modules, wet pairs | The page goes live as "Coming soon". Post it everywhere (§6). Show the $20 Ko-fi shop item |
+| 21 Dec | **ROOM1** rooms | **TREE1** the memory wall; **MAP1** the line plan if it fits, else after HO4 (D70) | |
 | 28 Dec | | | **Playtest:** one evening, Acts 0–2, with a notebook (what confused you, when you got bored, what felt fake) |
-| 4 Jan | **ROOM2** the last boxes | Fix pass from the playtest, then **HO4** | **Register for Next Fest by Sun 10 Jan, 11:59pm Pacific**; swap in new pictures on the page |
+| 4 Jan | **ROOM2** the last boxes | Fix pass from the playtest, then **HO4** | **Register for Next Fest by Sun 10 Jan, 11:59pm Pacific**; swap in new pictures on the page (the frame's shot, after SB3) |
 | 11 Jan | spare | **LK1** + **DEMO1** | Make the demo's app in Steamworks. **First build to Ko-fi buyers** (after LK1) |
 | 18 Jan | **MK2** clips | Demo fixes | |
 | 25 Jan | **MK2** trailer | **HO3** verbs, Acts 2–5 | Upload the demo; **submit it for review by Mon 1 Feb** (Valve asks for three weeks) |
