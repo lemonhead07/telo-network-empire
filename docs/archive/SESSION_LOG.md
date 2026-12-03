@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-03: the working environment reviewed (tools, gameplay lane)
+
+- **Asked:** the owner: is the environment right for developing the game, and would `/goal` help.
+- **Measured:** `tools/check.sh` 49 s (build 2 s, 111 tests 20 s, smoke 28 s). A `--shots=` run: 14 s to start, 20 s to settle, about 9 s a picture at 1600×900 (5 s at 960×540); the first run in a container is 30 s slower. The setup script, Godot 4.7.1, .NET 8/10, Blender 4.0 and ImageMagick are all there; no graphics card, sound or Windows (the owner's PC does those).
+- **Built:** `tools/done.sh <item> <lane> [part]`, the end of a dev session checked: full check, in-world check, the item ticked and archived, NEXT_SESSION and the log naming it, the log's new **Bar:** line (DEPTH, POLISH, words, pictures), committed and pushed; prints `DONE OK`. `/dev` names the bar before building and ends with it; `/idea` names the rule each option serves. `SESSIONS.md`: the Bar line and unattended runs with `/goal`.
+- **Left:** nothing; the next items are unchanged (ROOM1, MAP1).
+
 ## 2026-12-03: TREE1, the memory wall (gameplay lane)
 
 - **Built:** `Tree/TreeView.cs` lays out every Almanac page and project as cards in act columns with string from each need to what it opens (and to the act it opens); `World/MemoryWall.cs` draws them as index cards, pins and string on a cork board on the south wall of your room (`Wall.cs`). Done cards are written up and ticked, open ones carry a red pin and their cost, ahead ones are blank with one remembered word (`word` in `projects.json` and `almanac.json`) and a year; the 2035 column is written from the start. PIP's phone says what a card needs and costs; E takes a page's card off the wall to read and recall (`UI/WallPageView.cs`). The coat and hat in `room.clutter` moved right of the door.

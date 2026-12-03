@@ -5,11 +5,12 @@
 ## Start here
 
 1. Run `tools/branches.sh start <lane>`. Read the **Launch path** at the top of `docs/BUILD_PLAN.md`, then only your own item. Before changing a system, read its section in `docs/SYSTEMS.md`.
-2. Run `tools/check.sh quick` after each change (the game build, about 15 s). Run `tools/check.sh` (build, sim tests, smoke and docs, about 80 s) before committing a rules change.
+2. Run `tools/check.sh quick` after each change (the game build, about 15 s). Run `tools/check.sh` (build, sim tests, smoke and docs, about 50 s) before committing a rules change.
 3. To finish:
    - tick the item, and move its write-up to `docs/archive/BUILD_PLAN_DONE.md`;
    - **replace** "Where things stand" below, without adding a "Newest" section, and put one short entry (about 1 KB) at the top of `docs/archive/SESSION_LOG.md`;
-   - commit, then run `tools/branches.sh finish <lane>`, which prints the "Git: what to do" note for the owner.
+   - commit, then run `tools/branches.sh finish <lane>`, which prints the "Git: what to do" note for the owner;
+   - then `tools/done.sh <item> <lane>` until it prints `DONE OK` (the log entry needs its **Bar:** line: `SESSIONS.md` step 6). Unattended runs with `/goal`: `SESSIONS.md`.
 
 ## Where things stand
 
@@ -37,7 +38,7 @@
 - **Cloud setup:** the environment's setup script installs .NET 8 and 10, Godot 4.7.1, Blender and xvfb, and pre-builds the project.
   - If `dotnet` or `godot` is missing: `apt-get install -y dotnet-sdk-8.0 libegl1 xvfb`, and Godot from its GitHub release zip.
   - Blender rebuilds a model fine here (the EGL warnings are harmless). Run `godot --headless --path game --import` afterwards, or Godot keeps the old one.
-  - In a new container run `godot --headless --path game --import` once before the first `--shot`: the setup script doesn't import LOOK2's textures, and shots without them log ERR_CANT_OPEN and look wrong.
+  - When `tools/branches.sh start` brings in new models or textures, run `godot --headless --path game --import` before the first `--shot` (the setup script imports only what the container started with); without it shots log ERR_CANT_OPEN and look wrong.
 - **Rough edges:** the "Not done" lists from recent work are in the `docs/IDEAS.md` Inbox.
 - **Owner questions:** `docs/OWNER_QUESTIONS.md`, each with the default being built on. Sessions don't wait for answers.
 - **Master and pull requests:** the owner merges each lane into `master` through its standing PR (`docs/BRANCHES.md`). `tools/branches.sh finish` says whether one is needed and gives its link.
