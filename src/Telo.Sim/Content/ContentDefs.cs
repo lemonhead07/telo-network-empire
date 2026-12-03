@@ -99,6 +99,8 @@ public sealed record AlmanacEntryDef
     /// <summary>Echo gained per (started) year of earliness.</summary>
     public int EchoPerYearEarly { get; init; } = 5;
     public List<string> Requires { get; init; } = new();
+    /// <summary>The one word you remember of it before it's recalled (the memory wall's blank card, TREE1). Looks only.</summary>
+    public string? Word { get; init; }
 }
 
 /// <summary>The person a work stage brings in, if it is a hire.</summary>
@@ -354,6 +356,8 @@ public sealed record ProjectDef
     /// <summary>The one-line why, on the phone when it becomes available.</summary>
     public string Story { get; init; } = "";
     public string DoneText { get; init; } = "";
+    /// <summary>The one word you remember of it before it opens (the memory wall's blank card, TREE1). Looks only.</summary>
+    public string? Word { get; init; }
 }
 
 /// <summary>

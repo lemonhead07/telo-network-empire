@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-03: TREE1, the memory wall (gameplay lane)
+
+- **Built:** `Tree/TreeView.cs` lays out every Almanac page and project as cards in act columns with string from each need to what it opens (and to the act it opens); `World/MemoryWall.cs` draws them as index cards, pins and string on a cork board on the south wall of your room (`Wall.cs`). Done cards are written up and ticked, open ones carry a red pin and their cost, ahead ones are blank with one remembered word (`word` in `projects.json` and `almanac.json`) and a year; the 2035 column is written from the start. PIP's phone says what a card needs and costs; E takes a page's card off the wall to read and recall (`UI/WallPageView.cs`). The coat and hat in `room.clutter` moved right of the door.
+- **Checked:** `tools/check.sh` (111 sim tests with the new `TreeTests`, smoke, docs); `tools/inworld-check.sh`; `--shots=wall` at a new game, Act 2 and Act 5.
+- **Left:** strange jobs as postcards on the wall (IDEAS); the 1983 catalogue's products aren't on it; Act 7's column is a header only. Models for the board, cards and pins wait for the geometry lane.
+
 ## 2026-12-03: SB3, the frame's models (geometry lane)
 
 - **Built:** thirteen `frame.*` models in `tools/models/room.py` (bay, 10-pair strip, pair, module of eight, punch terminal, ring, trough, reel, job clip, flag, shelf, cable entry, coiled tail) and `kit.module-box` in `batch.py`, built to `SwitchboardStation.cs`'s layout rather than read back from anchors. The station stretches each bay and its trough, shows the tea ring on the Board's side, paints the tail the cable's colour, brings each cable up through the shelf, and lays the jumpers in the trough. `docs/props/switchboard.json` rewritten; Eastgate's cable renamed "Eastgate main" (prompts said "cable cable's").
