@@ -34,7 +34,7 @@ Under all ten: **autonomy, competence, relatedness** (self-determination theory)
 | R7 | A modem step is dear the day it arrives and cheaper every few weeks (DP3) | Your own prices are fixed |
 | R8 | The round recipe; the evening at the Board (EV1); strange jobs; the interest meter measures each act (DP2); storm days, a rush then quiet (DP5) | Acts 4–5 are still mostly idle days between storms (§5) |
 | R9 | NezTel at 99%; its customers switch when you're better; three moves you can read and answer (DP4): the pole fee the council votes on, the price cut, the loyalty offer | Nothing after Act 5 (the auction) |
-| R10 | Terminations judged by the hand (IN2): loose breaks later, nicked fails the test; latent defects with a kind (IN1): a skipped point is a named person's bad line when the weather or the children find it, a storm finds the weather's (DP5); faults at the door, hurried jumpers; the job sheet (IN3): a skipped clip or screw is their complaint in their words, a callback in time takes it back | Callbacks done at the spot, not the door (HO4) |
+| R10 | Terminations judged by the hand (IN2): loose breaks later, nicked fails the test; latent defects with a kind (IN1): a skipped point is a named person's bad line when the weather or the children find it, a storm finds the weather's (DP5); faults at the door, hurried jumpers; the job sheet (IN3): a skipped clip or screw is their complaint in their words, a callback in time takes it back; a fault is found where it was skimped (HO4) | A business's fault is still a hold at its door |
 
 Measured on 2026-12-04, the gaps are worst in Acts 3–5, where only the build is left: §5.
 
@@ -107,6 +107,8 @@ B became OJ1, DP3 (re-keyed), DP5 (forward), DP6 and PT1. A and C wait in `IDEAS
 **After IN2 (2026-12-04, the same seeds):** 22.0 / 23.8 / 20.6 h. The bot aims at the seat with a person's hand (±60‰): rested it always seats, tired it misses now and then, as the old dice did. A year into Act 6 the test seed has $298.5k: the cap is close.
 
 **After IN3 (2026-12-04, the same seeds):** 22.4 / 23.7 / 21.9 h. Callbacks add a few door holds; seeds 7 and 42 reach Act 4 sooner, below the $1,500 band ($846, $537). A year into Act 6 the test seed has $298.8k.
+
+**After HO4 (2026-12-04, the same seeds):** 21.8 / 23.5 / 21.9 h. A repair is 22–48 minutes by the part at fault (it was a flat 45). A year into Act 6 the test seed has $298.9k.
 
 ## Sources
 

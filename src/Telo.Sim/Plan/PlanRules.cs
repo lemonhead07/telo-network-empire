@@ -46,7 +46,7 @@ public static class PlanRules
     public static int Duration(GameState s, ContentDb c, Ticket t) => t.Kind switch
     {
         TicketKind.Install => InstallJob.Steps.Sum(d => d.Clicks * d.MinutesPerClick) + InstallJob.TestMinutes,
-        TicketKind.Repair => TownRules.RepairMinutes,
+        TicketKind.Repair => s.Faults.FirstOrDefault(f => $"repair:{f.Id}" == t.Key) is { } f ? RepairJob.PlannedMinutes(RepairJob.StageOf(f)) : TownRules.RepairMinutes,
         TicketKind.Order => s.Orders.FirstOrDefault(o => $"order:{o.Id}" == t.Key) is { } o && c.Products.TryGetValue(o.ProductId, out var p)
             ? p.Steps.Sum(x => x.Clicks * x.Minutes) : 30,
         TicketKind.OddJob => s.Jobs.FirstOrDefault(j => $"job:{j.Id}" == t.Key) is { } j ? j.Hours * 60 : 60,

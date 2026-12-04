@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-04: HO4, no jobs done at the door (gameplay lane)
+
+- **Built:** repairs at the spot (`RepairJob`): lift their handset (dead), check the line out from the socket (socket, skirting cable, junction box, lead-in: green when fine, red where it is), redo that part, listen again; the fault closes only then. Faults know their part (`Fault.Stage`, from what the install skimped; saves v33). A job sheet's callback is its one pale mark. Odd jobs at Sol's counter and the farmyard are a bench like a house's rug. The bot repairs by the same book; its minutes vary by part (22–48).
+- **Checked:** `tools/check.sh` (144 sim tests: `RepairTests` ×2); `--smoke` (`REPAIR OK`); seeds 1983, 7, 42: 21.8 / 23.5 / 21.9 h, $298.9k a year into Act 6; `--shots=repair`; autoplay to Act 2.
+- **Bar:** serves `POLISH.md` §1 (doing something is doing something: no door holds left at houses) and R10 (the fault is where it was skimped); risks R8 (a repair is more walking: measured, the run is unchanged). Nothing floats: marks on the parts, the handset, PIP's phone. No new trade words.
+- **Left:** a business's fault worked inside, a half-done repair saved, the bench's floating title (IDEAS); LK1 next.
+
 ## 2026-12-04: IN3, the job sheet: stars and callbacks (gameplay lane)
 
 - **Built:** from the end of the first hour the customer signs your sheet (`Town/JobSheets.cs`): 1–5 stars and a line, judged only on what they can see (`Seen` from `InstallJob.Evaluate`: skipped clips, second screw, staples; untested; over 30 minutes late), never a loose termination or a damp box. A complaint is a callback: back at their door with the toolbox before it breaks, the defect goes and a star comes back. Stars move their mood and, gently, their ties' (Q25); staff sheets from their own dice. The clipboard by the door shows the signed sheet; the spike on the desk stacks them (`JobSpike`). Saves v32.

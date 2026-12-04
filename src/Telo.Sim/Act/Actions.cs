@@ -323,9 +323,10 @@ public static class Actions
 
         if (TownRules.FaultAt(s, lot.Id) is { } fault)
         {
-            list.Add(new($"repair:{fault.Id}", $"Fix the line: {fault.Text}", TownRules.RepairMinutes,
-                away ?? capped ?? ((onSite & TownRules.RepairNeeds) == TownRules.RepairNeeds ? null : "bring the toolbox from the van"),
-                () => { if (sim.Repair(fault.Id, onSite)) BookingRules.CountJob(s); }, Pace: Pace.Work));
+            // HO4: listen, follow the line to the part that's wrong, redo it, listen
+            list.Add(new($"repair:{fault.Id}", $"Fix the line: {fault.Text}", RepairJob.PlannedMinutes(RepairJob.StageOf(fault)),
+                away ?? capped ?? ((onSite & RepairJob.Needs) == RepairJob.Needs ? null : "bring the toolbox from the van"),
+                () => { if (sim.RepairByTheBook(lot.Id, fault.Id, onSite)) BookingRules.CountJob(s); }, Pace: Pace.Work));
             return;
         }
         if (JobSheets.CallbackAt(s, lot.Id) is { } sheet)   // IN3: back to put right what the sheet complained of
@@ -336,8 +337,8 @@ public static class Actions
             list.Add(new($"order:{order.Id}", $"Fit the {product.Name.ToLowerInvariant()} they ordered", 1, away ?? capped,
                 () => { sim.StartJob(lot.Id, new Bench(OrderRules.NewTask(c, order, s), "order", order.Id)); BookingRules.CountJob(s); }, Pace: Pace.Job));
         if (TownRules.JobAt(s, lot.Id) is { } odd)
-            list.Add(house
-                ? new($"oddjob:{odd.Id}", $"{odd.Title} (+${odd.Pay}): they let you in", 1, away ?? capped,
+            list.Add(house || lot.Kind is LotKind.Shop or LotKind.Farm   // HO4: on Sol's counter or in the farmyard, like a house's rug
+                ? new($"oddjob:{odd.Id}", $"{odd.Title} (+${odd.Pay}): {(house ? "they let you in" : "set out for you")}", 1, away ?? capped,
                     () => { if (sim.NewOddJobTask(odd.Id) is { } t) { sim.StartJob(lot.Id, new Bench(t, "job", odd.Id)); BookingRules.CountJob(s); } }, Pace: Pace.Job)
                 : new($"oddjob:{odd.Id}", $"{odd.Title} (+${odd.Pay})", odd.Hours * 60, away ?? capped, () => { sim.CompleteJob(odd.Id); BookingRules.CountJob(s); }, Pace: Pace.Work));
 

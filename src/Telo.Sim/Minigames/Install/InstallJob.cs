@@ -46,7 +46,7 @@ public sealed record InstallTwist(string Id, InstallStep Stage, string Title, st
 
 public sealed record InstallOutcome(
     string CustomerId, bool Complete, bool Tested, int ElapsedMinutes, int OvertimeMinutes, bool Delegated, IReadOnlyList<string> Defects,
-    IReadOnlyList<DefectKind>? Kinds = null, bool OnePairOnly = false, Seen? Seen = null)
+    IReadOnlyList<DefectKind>? Kinds = null, bool OnePairOnly = false, Seen? Seen = null, IReadOnlyList<InstallStep>? Stages = null)
 {
     public bool Perfect => Complete && Defects.Count == 0;
     /// <summary>What kind each defect is (a storm brings out only the weather's).</summary>
@@ -332,20 +332,21 @@ public sealed class InstallJob
     public InstallOutcome Evaluate()
     {
         // a slip and a fault left in the wall are hidden (a storm doesn't find them); a needed point skipped is the weather's or wear's
-        var defects = new List<(string Text, DefectKind Kind)>();
-        defects.AddRange(Steps.Where(d => _rushed[(int)d.Step]).Select(d => (d.SlipDefect, DefectKind.Hidden)));
-        if (_fault is { } f) defects.Add((Def(f).FaultDefect, DefectKind.Hidden));
-        defects.AddRange(Steps.Where(d => _seats[(int)d.Step] != Seat.Seated).Select(d => (SeatDefect(d.Step, _seats[(int)d.Step]), DefectKind.Hidden)));
+        var defects = new List<(string Text, DefectKind Kind, InstallStep Stage)>();   // HO4: and where on the line each is
+        defects.AddRange(Steps.Where(d => _rushed[(int)d.Step]).Select(d => (d.SlipDefect, DefectKind.Hidden, d.Step)));
+        if (_fault is { } f) defects.Add((Def(f).FaultDefect, DefectKind.Hidden, f));
+        defects.AddRange(Steps.Where(d => _seats[(int)d.Step] != Seat.Seated).Select(d => (SeatDefect(d.Step, _seats[(int)d.Step]), DefectKind.Hidden, d.Step)));
         var skipped = new List<(string, int)>();   // IN3: what the customer can see was skipped, and its defect
         for (int i = 0; i < Standard.Count; i++)
             if (!_standard[i] && Needs(Standard[i]))
             {
                 if (JobSheets.Visible.Contains(Standard[i].Id)) skipped.Add((Standard[i].Id, defects.Count));
-                defects.Add((Standard[i].Defect, Standard[i].Kind));
+                defects.Add((Standard[i].Defect, Standard[i].Kind, Standard[i].Stage));
             }
         int over = Math.Max(0, ElapsedMinutes - SoftClockMinutes);
         return new InstallOutcome(CustomerId, CanFinish, Tested, ElapsedMinutes, over, false,
-            defects.Select(d => d.Text).ToList(), defects.Select(d => d.Kind).ToList(), OnePairOnly, new Seen(skipped, Tested, over));
+            defects.Select(d => d.Text).ToList(), defects.Select(d => d.Kind).ToList(), OnePairOnly, new Seen(skipped, Tested, over),
+            defects.Select(d => d.Stage).ToList());
     }
 
     /// <summary>A technician does it instead (80–90% right). Mistakes look fine today and surface later.</summary>

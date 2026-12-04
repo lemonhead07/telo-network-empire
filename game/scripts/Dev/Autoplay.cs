@@ -18,7 +18,7 @@ namespace Telo.Game;
 /// walking, driving, carrying kit off the van, and holding E on the actual things. It decides nothing itself.
 ///   godot --path game -- --autoplay                    watch it play the first hour
 ///   godot --path game -- --autoplay=/abs/dir           ...and save photos and a log there
-///   extra: --autoplay-until=farm   --autoplay-speed=3   --autoplay-minutes=30
+///   extra: --autoplay-until=fixed (with --autoplay-fault)   --autoplay-until=farm   --autoplay-speed=3   --autoplay-minutes=30
 /// </summary>
 public partial class GameRoot
 {
@@ -30,6 +30,29 @@ public partial class GameRoot
     private readonly List<string> _autoLog = new();
 
     private ActorState Me => Sim.Actor("player");
+
+    /// <summary>A repair as a careful repairer does it (HO4): the handset, the line out from the socket to the part at fault, redo, listen.</summary>
+    private async Task AutoRepair(LotView lot, InstallSite site)
+    {
+        if (!site.Repairing) await Use(lot.Door);
+        if (!Sim.Repairs.TryGetValue(lot.Lot.Id, out var job)) return;
+        if (!job.Heard) await Use(site.Phone);
+        foreach (var step in RepairJob.Line)
+        {
+            if (job.Found) break;
+            if (site.CheckSpotFor(step) is { } c) await Use(c);
+        }
+        if (job.Found && !job.Redone && site.CheckSpotFor(job.At) is { } fix) await Use(fix);
+        if (job.Redone) await Use(site.Phone);
+    }
+
+    /// <summary>A callback at the spot (HO4): in at the door, then the sheet's one pale mark.</summary>
+    private async Task AutoCallback(LotView lot, InstallSite site)
+    {
+        if (JobSheets.CallbackAt(Sim.State, lot.Lot.Id) is not { } sheet) return;
+        if (!site.CallingBack) await Use(lot.Door);
+        if (site.StandardSpot(sheet.Callback!) is { } spot) await Use(spot);
+    }
 
     private async Task RunAutoplay(string? dir, string[] args)
     {
@@ -54,6 +77,13 @@ public partial class GameRoot
         _allProjects = args.Contains("--autoplay-all-projects");
         _sample = args.FirstOrDefault(a => a.StartsWith("--autoplay-sample=")) is { } smp && int.TryParse(smp.Split('=')[1], out int x) ? Math.Max(1, x) : 1;
         await Frames(40);
+        // --autoplay-fault (development, HO4): a fault in the junction box of the first customer's line, to see a repair played
+        if (args.Contains("--autoplay-fault") && Sim.State.Customers.FirstOrDefault(c => c.Live && c.Installed && c.LotId is not null
+                && _town.Lots.Any(l => l.Lot.Id == c.LotId && l.Install is not null)) is { } broken)
+        {
+            Sim.State.Faults.Add(new Fault { Id = _planted = Sim.State.NewId("fault"), CustomerId = broken.Id, Text = "a damp terminal in the junction box", Source = "install", OpenedDay = Sim.State.Day, Stage = InstallStep.JunctionBox });
+            Note($"   PLANTED a fault at {broken.Name}'s ({broken.LotId})");
+        }
         // --autoplay-build=<project>[,<project>...] (development, the long video): those projects built by decree before the run,
         // to film the act past one the bot can't get through (the cold store, beside Eastgate's second trunk: IDEAS)
         if (args.FirstOrDefault(a => a.StartsWith("--autoplay-build=")) is { } pre)
@@ -297,11 +327,14 @@ public partial class GameRoot
         "farm" => Sim.Content.Premises.Values.Where(p => p.PoleLine is not null).All(p => LedgerRules.StatusOf(Sim.State, p.Id) == PromiseStatus.Served),
         // TIME2: the first hour, then a day planned the evening before, played through to the next morning
         "planned" => _plannedDay >= 0 && Sim.State.Day > _plannedDay,
+        // --autoplay-until=fixed (HO4): the fault --autoplay-fault planted is mended
+        "fixed" => _planted is not null && Sim.State.Faults.All(f => f.Id != _planted),
         _ => Onboarding.Current(Sim.State, _content) == OnboardingStep.Free && Sim.State.LiveSubscribers >= 2 && Sim.Installs.Count == 0 && Sim.Benches.Count == 0,
     };
 
     // ---- TIME2: the clock against the timesheet ------------------------------------------------------
     private int _plannedDay = -1;
+    private string? _planted;
     private string? _clockKey;
     private int _clockFrom, _clockPlanned, _clockJobs, _clockShort, _workJobs, _workShort;
     private int AbsMinute => Sim.State.Day * Clock.MinutesPerDay + Sim.State.Minute;
@@ -374,6 +407,8 @@ public partial class GameRoot
             case "install" when parts[1] == "std" && lot?.Install?.StandardSpot(parts[2]) is { } sspot: await Use(sspot); break;
             case "install" when parts[1] == "test" && lot?.Install is { } site: await Use(site.Phone); break;
             case "install" when parts[1] == "sign" && lot?.Install is { } signSite: await Use(signSite.Sheet); break;
+            case "repair" when lot?.Install is { } rsite: await AutoRepair(lot, rsite); break;       // HO4: inside, at the part that's wrong
+            case "callback" when lot?.Install is { } csite: await AutoCallback(lot, csite); break;
             case "install" or "oddjob" or "knock" or "repair" or "callback" or "order" or "socket" or "lease" or "yard" when lot is not null: await Use(lot.Door); break;
             case "buy" when lot?.Counter is { } counter: await Use(counter, alt: parts[1] is "card" or "module"); break;
             case "bench" when lot is not null && _oddJobs.TryGetValue(lot.Lot.Id, out var bench): await Use(bench.Bench, alt: parts[1] == "thump"); break;

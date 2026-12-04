@@ -156,6 +156,12 @@ public partial class InstallSite : Node3D
         Std("staples", new Vector3(wx + 0.04f, sk, 2.05f),
             Staple(new Vector3(wx, sk, 2.9f)), Staple(new Vector3(wx, sk, 2.05f)), Staple(new Vector3(wx, sk, 1.2f)), Staple(new Vector3(wx, sk, 0.5f)));
         BuildTells(wallH);
+        // HO4: where a repairer opens up each part of the line
+        BuildChecks(new Dictionary<InstallStep, Vector3>
+        {
+            [InstallStep.Socket] = socket + new Vector3(0.06f, 0.16f, 0), [InstallStep.Cable] = s2 + new Vector3(0.06f, 0.08f, 0),
+            [InstallStep.JunctionBox] = jb + new Vector3(0, 0.2f, 0.06f), [InstallStep.DropWire] = p2 + new Vector3(0, 0, 0.08f),
+        });
 
         // the customer's own telephone: always there; during a job it is how you test
         var phoneProp = Props.Make("install.telephone", () => new LowPoly().Box(Vector3.Zero, new Vector3(0.2f, 0.1f, 0.22f), new Color(0.5f, 0.12f, 0.1f))
@@ -164,10 +170,14 @@ public partial class InstallSite : Node3D
         AddChild(phoneProp);
         _phoneProp = phoneProp; _phoneHome = phone;
         _phone = Hotspot(phone, new Vector3(0.34f, 0.3f, 0.34f));
-        _phone.Prompt = PhonePrompt;
-        _phone.CanUse = () => _job is { CanFinish: true };
-        _phone.OnUse = () => { if (_job is { CanFinish: true }) _act?.Invoke(InstallStep.Test); };
-        _phone.HoldSeconds = () => _job is { CanFinish: true } ? HoldFor(InstallJob.TestMinutes) : 0f;
+        _phone.Prompt = () => RepairPhonePrompt() ?? PhonePrompt();
+        _phone.CanUse = () => _job is { CanFinish: true } || RepairPhoneReady();
+        _phone.OnUse = () =>
+        {
+            if (_job is { CanFinish: true }) _act?.Invoke(InstallStep.Test);
+            else if (RepairPhoneReady()) _listen?.Invoke();
+        };
+        _phone.HoldSeconds = () => _job is { CanFinish: true } || RepairPhoneReady() ? HoldFor(InstallJob.TestMinutes) : 0f;
         _phone.StartSound = () => "line.hook";   // lift the handset, listen (quiet), and what you hear is the test's result (NoteTest)
         _phone.HoldSound = () => null;
         _phone.DoneSound = () => null;
@@ -298,23 +308,26 @@ public partial class InstallSite : Node3D
         }
         foreach (var p in _std)
         {
-            bool open = _job is { } j && j.StandardOpen(p.Index);
-            p.Piece.Visible = _job is { } jd ? jd.StandardDone(p.Index) || (p == _stdHold && _stdHoldT > 0) : Fitted && _stdKept.Contains(p.Index);
+            bool open = (_job is { } j && j.StandardOpen(p.Index)) || _callbackIndex == p.Index;   // a callback: its one point (IN3, HO4)
+            p.Piece.Visible = _job is { } jd ? jd.StandardDone(p.Index) || (p == _stdHold && _stdHoldT > 0) : (Fitted && _stdKept.Contains(p.Index)) || (p == _stdHold && _stdHoldT > 0);
             p.Ghost.Visible = open && p != _stdHold;
             p.Hotspot.CollisionLayer = open ? 2u : 0u;
         }
         // the twist goes once it's been dealt with
         if (_twistProp is not null && _job?.Twist is { } t) _twistProp.Visible = _job.Progress(t.Stage) == 0;
-        _phone.CollisionLayer = _job is not null ? 2u : 0u;
+        _phone.CollisionLayer = _job is not null || _repair is not null ? 2u : 0u;
         _sheet.CollisionLayer = _job is not null || _signed is not null ? 2u : 0u;
         _sheetMesh.Visible = _job is not null || _signed is not null;
+        SyncRepair();
     }
 
     /// <summary>The marker for the step that is next pulses; the ones after it wait, small. While E is held it shrinks away.</summary>
     public override void _Process(double delta)
     {
-        if (_job is null) return;
+        if (_job is null && _repair is null && _callbackIndex is null) return;
         _t += delta;
+        ProcessRepair();
+        if (_job is null) { foreach (var p in _std) p.Ghost.Scale = Vector3.One * (0.9f + 0.12f * (float)Math.Sin(_t * 2.2 + p.Index)); return; }
         foreach (var s in _spots)
             s.Ghost.Visible = !DevNoMarks && _job is not null && Done(s) <= s.Last && !(s == _holdSpot && Terminating(s));   // on a screw, the screw is the gauge
         foreach (var s in _spots)
@@ -431,6 +444,12 @@ public partial class InstallSite : Node3D
 
     private string StdPrompt(StdSpot p)
     {
+        if (_callbackIndex == p.Index)
+        {
+            var cb = InstallJob.Standard[p.Index];
+            return (RepairJob.Needs & ~_onSite()) is var lack && lack != Tools.None ? $"Callback: {cb.Verb.ToLowerInvariant()}: you need {_kitNames(lack)} here (from the van)"
+                : $"Callback: {cb.Verb.ToLowerInvariant()}, as the job sheet asked ({_callbackMinutes} min)";
+        }
         if (_job is not { } j) return "";
         var def = InstallJob.Standard[p.Index];
         if (j.StandardDone(p.Index)) return $"{def.Verb}: done";
@@ -438,7 +457,8 @@ public partial class InstallSite : Node3D
         return $"The standard: {def.Verb.ToLowerInvariant()}, {StdWhy(def)} ({def.Minutes} min)";
     }
 
-    private bool StdReady(StdSpot p) => _job is { } j && j.StandardOpen(p.Index) && (InstallJob.Standard[p.Index].Needs & ~_onSite()) == Tools.None;
+    private bool StdReady(StdSpot p) => _callbackIndex == p.Index ? (RepairJob.Needs & ~_onSite()) == Tools.None
+        : _job is { } j && j.StandardOpen(p.Index) && (InstallJob.Standard[p.Index].Needs & ~_onSite()) == Tools.None;
 
     /// <summary>A point of the standard: its pieces (hidden until it's done) and its pale mark, which takes E like the job's own.</summary>
     private void Std(string id, Vector3 at, params Node3D[] parts)
@@ -458,8 +478,8 @@ public partial class InstallSite : Node3D
         var spot = new StdSpot(index, hot, ghost, piece);
         hot.Prompt = () => StdPrompt(spot);
         hot.CanUse = () => StdReady(spot);
-        hot.OnUse = () => { if (StdReady(spot)) _doStandard?.Invoke(index); };
-        hot.HoldSeconds = () => StdReady(spot) ? HoldFor(InstallJob.Standard[index].Minutes) : 0f;
+        hot.OnUse = () => { if (!StdReady(spot)) return; if (_callbackIndex == index) _callback?.Invoke(); else _doStandard?.Invoke(index); };
+        hot.HoldSeconds = () => !StdReady(spot) ? 0f : HoldFor(_callbackIndex == index ? _callbackMinutes : InstallJob.Standard[index].Minutes);
         // while E is held the pieces are on the wall (no bar: HO1); the tool is heard
         hot.OnHold = t =>
         {

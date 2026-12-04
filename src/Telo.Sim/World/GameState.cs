@@ -68,6 +68,8 @@ public sealed class LatentDefect
     public required string Source { get; set; }
     public string? CustomerId { get; set; }
     public string Text { get; set; } = "";
+    /// <summary>v33 (HO4): the part of the line it's in, where an install skimped it; null where nobody knows.</summary>
+    public Minigames.Install.InstallStep? Stage { get; set; }
 }
 
 /// <summary>A defect that has surfaced: the customer has a bad line until someone goes and fixes it.</summary>
@@ -111,6 +113,8 @@ public sealed class Fault
     public string Text { get; set; } = "";
     public string Source { get; set; } = "";
     public int OpenedDay { get; set; }
+    /// <summary>v33 (HO4): the part of the line the fault is in (from its defect); null: `RepairJob.StageOf` decides.</summary>
+    public Minigames.Install.InstallStep? Stage { get; set; }
     /// <summary>
     /// The strange job that planted it (QU1). A quest's fault is kept on its <see cref="QuestState"/>, never in
     /// <see cref="GameState.Faults"/>: nobody can be sent to fix it, and it goes when the job is done.
@@ -300,7 +304,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 32;
+    public const int CurrentVersion = 33;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }

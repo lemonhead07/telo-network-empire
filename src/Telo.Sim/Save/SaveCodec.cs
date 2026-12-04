@@ -87,6 +87,7 @@ public static class SaveCodec
         if (s.Version < 31)   // IN2: a half-done install's terminations went in seated (the old dice were slips, kept as they were)
             foreach (var p in s.Installs.Values) p.Seats ??= Array.Empty<int>();
         if (s.Version < 32) s.Sheets ??= new();   // IN3: no sheets before the job sheet
+        // v33 (HO4): defects and faults say which part of the line they're in; older ones don't (null: RepairJob.StageOf decides)
         s.Version = GameState.CurrentVersion;
         return s;
     }

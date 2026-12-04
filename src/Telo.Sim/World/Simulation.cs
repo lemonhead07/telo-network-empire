@@ -139,7 +139,7 @@ public sealed class Simulation
             {
                 // A fault at a real address stays broken until someone drives out and fixes it.
                 cust.Satisfaction = Math.Max(0, cust.Satisfaction - 10);
-                s.Faults.Add(new Fault { Id = s.NewId("fault"), CustomerId = cust.Id, Text = d.Text, Source = d.Source, OpenedDay = s.Day });
+                s.Faults.Add(new Fault { Id = s.NewId("fault"), CustomerId = cust.Id, Text = d.Text, Source = d.Source, OpenedDay = s.Day, Stage = d.Stage });
                 s.Emit(EventKind.Defect, $"Fault on {cust.Name}'s line — {d.Text}. It stays broken until you go and fix it.", d.Id);
                 continue;
             }
@@ -245,7 +245,49 @@ public sealed class Simulation
         Plan.AppointmentRules.Finished(State, Content, ticketKey, clean);
     }
 
-    /// <summary>Fix a surfaced fault at the door (<see cref="TownRules.Repair"/>), and finish the visit.</summary>
+    /// <summary>Repairs under way at houses (HO4), by lot. Not saved: a half-done repair starts again at the handset.</summary>
+    public Dictionary<string, RepairJob> Repairs { get; } = new();
+
+    /// <summary>Let in to mend a fault (HO4): the repair at this house, on the clock.</summary>
+    public RepairJob? StartRepair(string lotId, string faultId, bool clock = true)
+    {
+        if (State.Faults.FirstOrDefault(f => f.Id == faultId) is not { } fault || State.Customers.FirstOrDefault(c => c.Id == fault.CustomerId) is not { } cust) return null;
+        if (!Repairs.TryGetValue(lotId, out var job) || job.FaultId != faultId)
+            Repairs[lotId] = job = new RepairJob(fault.Id, cust.Id, cust.Name, RepairJob.StageOf(fault));
+        if (clock) OnTheClock($"repair:{faultId}", lotId, $"mending {cust.Name}'s line", RepairJob.PlannedMinutes(job.At), 0, 1);
+        return job;
+    }
+
+    /// <summary>The clock catches up with the repair at this lot: every check and redo takes its minutes, wrong ones too.</summary>
+    public void RepairWorked(string lotId)
+    {
+        if (!Repairs.TryGetValue(lotId, out var job) || job.ElapsedMinutes <= job.Clocked) return;
+        Worked(job.ElapsedMinutes - job.Clocked);
+        job.Clocked = job.ElapsedMinutes;
+    }
+
+    /// <summary>The repair listened to and fixed: the fault closes (<see cref="Repair"/>). False until the part that was wrong is redone and tested.</summary>
+    public bool FinishRepair(string lotId, Tools onSite)
+    {
+        if (!Repairs.TryGetValue(lotId, out var job) || !job.Fixed) return false;
+        Repairs.Remove(lotId);
+        return Repair(job.FaultId, onSite);
+    }
+
+    /// <summary>A repair done the way the trade does it, all at once (the bot, `Actions`): listen, check outward from the socket
+    /// to the part that's wrong, redo it, listen, close the fault. The minutes are the action's (<see cref="RepairJob.PlannedMinutes"/>).</summary>
+    public bool RepairByTheBook(string lotId, string faultId, Tools onSite)
+    {
+        if ((onSite & RepairJob.Needs) != RepairJob.Needs || StartRepair(lotId, faultId, clock: false) is not { } job) return false;
+        job.Listen();
+        foreach (var step in RepairJob.Line) if (job.Check(step, onSite) == true) break;
+        if (!job.Redo(job.At, onSite)) { Repairs.Remove(lotId); return false; }
+        job.Listen();
+        return FinishRepair(lotId, onSite);
+    }
+
+    /// <summary>Fix a surfaced fault (<see cref="TownRules.Repair"/>), and finish the visit. The player's own way is a
+    /// <see cref="RepairJob"/> at the house (<see cref="FinishRepair"/>); this is the closing of it, and the bot's whole repair.</summary>
     public bool Repair(string faultId, Tools onSite)
     {
         if (!TownRules.Repair(State, faultId, onSite)) return false;
@@ -573,7 +615,6 @@ public sealed class Simulation
         if (Installs.FirstOrDefault(x => x.Value == job).Key is { } lot) JobStep(lot);
     }
 
-    /// <summary>Sign off a house install: the modem leaves stock, the socket is in, and any bodges go into the wall as latent defects.</summary>
     /// <summary>The sheet the last install you signed off was given (IN3), for the house to show; null in the first hour.</summary>
     public JobSheet? LastSheet { get; private set; }
 
@@ -585,6 +626,7 @@ public sealed class Simulation
         return true;
     }
 
+    /// <summary>Sign off a house install: the modem leaves stock, the socket is in, and any bodges go into the wall as latent defects.</summary>
     public bool ApplyInstallOutcome(InstallOutcome o)
     {
         var s = State;
@@ -595,7 +637,8 @@ public sealed class Simulation
         for (int i = 0; i < o.Defects.Count; i++)
         {
             ids.Add(s.NewId("defect"));
-            s.Defects.Add(new LatentDefect { Id = ids[^1], SurfaceDay = s.Day + Math.Max(3, _rng.Range(10, 45) / o.Defects.Count), Source = "install", CustomerId = o.CustomerId, Text = o.Defects[i], Kind = o.KindOf(i) });
+            s.Defects.Add(new LatentDefect { Id = ids[^1], SurfaceDay = s.Day + Math.Max(3, _rng.Range(10, 45) / o.Defects.Count), Source = "install", CustomerId = o.CustomerId, Text = o.Defects[i], Kind = o.KindOf(i),
+                Stage = o.Stages is { } st && i < st.Count ? st[i] : null });
         }
         if (s.Customers.FirstOrDefault(c => c.Id == o.CustomerId) is { } wired) wired.OnePairOnly = o.OnePairOnly;   // IN1: the spare pair, or not
         if (o.OvertimeMinutes > 0 && s.Customers.FirstOrDefault(c => c.Id == o.CustomerId) is { } cust)
