@@ -11,7 +11,8 @@ namespace Telo.Game.UI;
 /// The company notebook: how each kind of work gets done (earned automation) and the Promise Ledger. Read in your hands
 /// (IW1): the first page says where the company stands and lists what's inside; the wheel turns the pages, and a page's
 /// number keys do what is written on it (invest, promise, connect). Strange jobs (QU1) have a page each once offered: what it is,
-/// where to go, what you were handed, and once written up how it ended and the field note.
+/// where to go, what you were handed, and once written up how it ended and the field note. Each street the network reaches has a
+/// page of its households (DP1): whose line they're on, how they feel, and who they ring most (<c>Town/Ties.cs</c>).
 /// </summary>
 public partial class NotebookView : ModalView
 {
@@ -28,8 +29,12 @@ public partial class NotebookView : ModalView
         int ledgerPages = Math.Max(1, (people.Count + LedgerPerPage - 1) / LedgerPerPage);
         int firstLedger = 1 + work.Count;
         var quests = Quests();
-        int firstQuest = firstLedger + ledgerPages;
+        var streets = Streets();
+        int firstStreet = firstLedger + ledgerPages;
+        int firstQuest = firstStreet + streets.Count;
         PageTotal = firstQuest + quests.Count;
+        if (_showStreets && streets.Count > 0) PageNo = firstStreet;
+        _showStreets = false;
         if (_showQuest is { } wanted && quests.FindIndex(q => q.Id == wanted) is >= 0 and var qi) PageNo = firstQuest + qi;
         _showQuest = null;
         PageNo = Math.Clamp(PageNo, 0, PageTotal - 1);
@@ -47,9 +52,11 @@ public partial class NotebookView : ModalView
             if (exit.Length > 0) Text(Body, $"To move on: {exit}", Small);
             Choice(Body, "How the work gets done", () => PageNo = 1, size: Big);
             Choice(Body, "The Promise Ledger", () => PageNo = firstLedger, size: Big);
+            if (streets.Count > 0) Choice(Body, "Who rings whom, street by street", () => PageNo = firstStreet, size: Big);
             if (quests.Count > 0) Choice(Body, $"Strange jobs ({quests.Count(q => !QuestRules.Done(s, q.Id))} open)", () => PageNo = firstQuest, size: Big);
         }
         else if (PageNo >= firstQuest) QuestPage(quests[PageNo - firstQuest]);
+        else if (PageNo >= firstStreet) StreetPage(streets[PageNo - firstStreet]);
         else if (PageNo < firstLedger)
         {
             var w = work[PageNo - 1];
@@ -98,7 +105,39 @@ public partial class NotebookView : ModalView
 
     public override bool OnKey(InputEventKey key) => ChoiceKey(key);
 
+    /// <summary>A street's page holds this many households; a longer street runs over onto the next page.</summary>
+    private const int PerStreetPage = 6;
+
+    /// <summary>The streets the network reaches (each cable that has come in), split into pages: (name, households on that page).</summary>
+    private List<(string Name, List<LotDef> Homes)> Streets()
+    {
+        var s = Sim.State; var c = Sim.Content;
+        var pages = new List<(string, List<LotDef>)>();
+        foreach (var k in c.Cables.Where(k => Telo.Sim.Net.SwitchRules.Arrived(s, k)))
+        {
+            var homes = k.Lots.Where(c.Lots.ContainsKey).Select(id => c.Lots[id]).Where(Ties.Rings).ToList();
+            for (int i = 0; i < homes.Count; i += PerStreetPage)
+                pages.Add((homes.Count > PerStreetPage ? $"{k.Name} ({i / PerStreetPage + 1})" : k.Name, homes.Skip(i).Take(PerStreetPage).ToList()));
+        }
+        return pages;
+    }
+
+    private void StreetPage((string Name, List<LotDef> Homes) street)
+    {
+        var s = Sim.State; var c = Sim.Content;
+        Title.Text = street.Name.ToUpperInvariant();
+        foreach (var lot in street.Homes)
+        {
+            var who = PeopleRules.ProviderOf(s, c, lot) == Provider.Yours ? $"yours, {PeopleRules.MoodWord(PeopleRules.MoodOf(s, c, lot))}" : "on NezTel's line";
+            Text(Body, $"{lot.Resident} ({who}): {Ties.Line(s, c, lot.Id)}.", Small);
+        }
+    }
+
     private string? _showQuest;
+    private bool _showStreets;
+
+    /// <summary>Open at the first street's page (who rings whom).</summary>
+    public void ShowStreets() { _showStreets = true; Rebuild(); }
 
     /// <summary>Open at this strange job's page (written up, or its keepsake looked at).</summary>
     public void ShowQuest(string id) { _showQuest = id; Rebuild(); }

@@ -77,7 +77,8 @@ public static class TownRules
         return KnockResult.SignedUp;
     }
 
-    public static Customer SignUp(GameState s, LotDef lot)
+    /// <summary>Sign a household up. <paramref name="via"/>: who told them about you (DP1, word of mouth along <see cref="Ties"/>).</summary>
+    public static Customer SignUp(GameState s, LotDef lot, string? via = null)
     {
         HouseholdOf(s, lot.Id).Status = HouseholdStatus.Signed;
         var cust = new Customer
@@ -86,7 +87,7 @@ public static class TownRules
             Installed = false, SocketFitted = false, LotId = lot.Id,
         };
         s.Customers.Add(cust);
-        s.Emit(EventKind.Info, $"{lot.Resident} signs up for a line at ${lot.Fee}/month. Next: do the install at their house.", lot.Id);
+        s.Emit(EventKind.Info, $"{lot.Resident} signs up for a line at ${lot.Fee}/month{(via is null ? "" : $" ({via} told them about you)")}. Next: do the install at their house.", lot.Id);
         return cust;
     }
 

@@ -44,7 +44,19 @@ public static class StaffRules
 
     /// <summary>Can this person be handed this ticket? Only the kinds of work they do, and only a day's worth at a time.</summary>
     public static bool CanTake(GameState s, ContentDb c, StaffMember m, Ticket t) =>
-        t.AssignedTo is null && m.Does.Contains(t.Kind) && Queue(s, c, m) < Math.Min(m.JobsPerDay, BookingRules.MaxCap);
+        t.AssignedTo is null && m.Does.Contains(t.Kind) && Queue(s, c, m) < Math.Min(m.JobsPerDay, BookingRules.MaxCap) && Waits(s, c, t) is null;
+
+    /// <summary>
+    /// Why nobody can do this ticket yet, whoever holds it: a connection with no room on the full frame, or on a cable nobody has
+    /// landed. It stays on the rail until that changes (DP1 found staff holding two such tickets for ever, with work they could do waiting).
+    /// </summary>
+    public static string? Waits(GameState s, ContentDb c, Ticket t)
+    {
+        if (t.Kind != TicketKind.Install || s.Customers.FirstOrDefault(x => $"install:{x.Id}" == t.Key) is not { SocketFitted: true } cust) return null;
+        if (SwitchRules.Pos(s, cust.Id) is null && SwitchRules.Full(s) && !SwitchRules.OffBoard(c, cust)) return "the switchboard is full";
+        if (!SwitchRules.CableLanded(s, c, cust)) return $"the {SwitchRules.PairOf(s, c, cust)?.Cable.Name} cable isn't landed on the frame yet";
+        return null;
+    }
 
     public static bool Assign(GameState s, ContentDb c, string ticketKey, string staffId)
     {
@@ -79,11 +91,16 @@ public static class StaffRules
         if (Clock.Weekday(s.Day) == DayOfWeek.Friday) PayDay(s, c);
     }
 
-    /// <summary>Do the first ticket in this person's hand. Returns false if there is nothing they can do right now.</summary>
+    /// <summary>Do the first ticket in this person's hand that can be done. Returns false if there is nothing they can do right now.</summary>
     private static bool Work(GameState s, ContentDb c, DetRng rng, StaffMember m)
     {
-        var t = Tickets(s, c).FirstOrDefault(x => x.AssignedTo == m.Id);
-        if (t is null) return false;
+        foreach (var t in Tickets(s, c).Where(x => x.AssignedTo == m.Id).ToList())
+            if (Work(s, c, rng, m, t)) return true;
+        return false;
+    }
+
+    private static bool Work(GameState s, ContentDb c, DetRng rng, StaffMember m, Ticket t)
+    {
         if (t.Kind != TicketKind.Install || s.Customers.FirstOrDefault(x => $"install:{x.Id}" == t.Key) is not { } cust) { s.Assigned.Remove(t.Key); return false; }
         if (!cust.SocketFitted)
         {
@@ -95,14 +112,12 @@ public static class StaffRules
             s.Modems--; cust.SocketFitted = true;
             s.Installs.Remove(cust.Id);
         }
-        if (SwitchRules.Pos(s, cust.Id) is null && SwitchRules.Full(s) && !SwitchRules.OffBoard(c, cust))   // across the water: wired at the cable end (EA3b)
+        // no room on the frame (across the water is wired at the cable end, EA3b), or a cable nobody's landed (SB2; staff land
+        // cables in SB5): it goes back on the rail, and they get on with the next one in their hand
+        if (Waits(s, c, t) is { } why)
         {
-            if (s.Day % 7 == 0 && m.JobsToday == 0) s.Emit(EventKind.Defect, $"{m.Name} cannot connect {cust.Name}: the switchboard is full. It needs another panel.");
-            return false;
-        }
-        if (!SwitchRules.CableLanded(s, c, cust))   // nobody's landed that cable on the frame yet (SB2; staff land cables in SB5)
-        {
-            if (s.Day % 7 == 0 && m.JobsToday == 0) s.Emit(EventKind.Defect, $"{m.Name} cannot connect {cust.Name}: {SwitchRules.PairOf(s, c, cust)?.Cable.Name} isn't landed on the frame yet.");
+            if (s.Day % 7 == 0 && m.JobsToday == 0) s.Emit(EventKind.Defect, $"{m.Name} cannot connect {cust.Name}: {why}.");
+            s.Assigned.Remove(t.Key);
             return false;
         }
         bool sloppy = !rng.ChancePermille(m.AccuracyPermille);

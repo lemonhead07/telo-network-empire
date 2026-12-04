@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-04: DP1, who calls whom (gameplay lane)
+
+- **Built:** `Town/Ties.cs`: each home, shop and business rings one to three others on its site, nearer likelier, the shop and businesses four times likelier, both ways; derived from the seed and `lots.json` (`rings`, Mrs. Feeney's set), never saved. The machine's enquirer is weighted by happy customers they ring and the sign-up names who told them; satisfaction ±1 a week by whether most of the people they ring are yours; walkers visit them; the notebook's street pages; PIP's `ties` line. Fixed: staff held tickets nobody could do yet and froze the run (`StaffRules.Waits`).
+- **Checked:** `tools/check.sh` (115 sim tests: `TiesTests` ×2 and the staff ticket test); five seeds before and after; `--shots=hands` (the street page).
+- **Bar:** serves R5 (who you connect first matters: a connected street climbs to 100, a lone line sits near 70) and R1 (a choice of whom to wire next); risks R8 (pace: Act 1 −25%, Act 3 +19% on five seeds, total −1.2%). Nothing floats: the notebook in your hands, PIP's phone, walkers. No new trade words. Pictures looked at: `-hands-notebook-ties`.
+- **Left:** ties on the line plan (IDEAS); Act 3's length (engineering backlog, the pace).
+
 ## 2026-12-04: ROOM1, rooms that are lived in (geometry lane)
 
 - **Built:** four furnished front rooms for the houses (`house.interior-a`…`-d` in `tools/models/town.py`: hall table and phone, sofa, rug, television, bookcases, pictures, a fireplace, a piano, a cat) and eight wallpapers (a new bold pattern), both picked by the lot in `World/HouseRooms.cs`; collision from the models' `solid-` boxes. Your room's shell is the `room.shell` model (two-tone paint, joists, damp, pendant, the window's frame and blind, a shelf of radio parts) over `RoomBuilder`'s collision. Halden's rooms are `dc.interior` (`tools/models/dc.py`): walls and lintels with name boards, open fire doors, cable trays and drops, the chilled-water pipes to the cooling units, the 415 V switchboard, the Planning Room's clutter, the Meet-Me splice bench. `--shots=rooms`.
