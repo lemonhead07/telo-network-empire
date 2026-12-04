@@ -176,7 +176,7 @@ public static class ProjectRules
         {
             int signed = s.RegionSigned.GetValueOrDefault(p.Id);
             if (signed >= p.Reward.Region || Town.StormRules.IsDown(s, p.Id)) continue;   // cut off by a storm: nobody signs up (DP5)
-            if (Town.OldTowns.Restless(s, c, p)) continue;   // two steps behind: nobody comes back while NezTel has broadband there (DP6)
+            if (Town.OldTowns.Restless(s, c, p) || Nez.NezMoves.Taking(s, p.Id)) continue;   // NezTel's cheaper there and you held your price (DP4)   // two steps behind: nobody comes back while NezTel has broadband there (DP6)
             // the first signing takes about three weeks; lines lost after that come back slowly, by word of mouth (two months)
             bool back = s.RegionFull.Contains(p.Id);
             s.RegionSigned[p.Id] = Math.Min(p.Reward.Region, signed + Math.Max(1, back ? p.Reward.Region / 60 : (p.Reward.Region + 20) / 21));
@@ -189,7 +189,7 @@ public static class ProjectRules
     public static long MonthlyRevenue(GameState s, ContentDb c) =>
         c.Projects.Where(p => Done(s, p.Id)).Sum(p =>
             p.Reward.PerSubscriber * s.LiveSubscribers + p.Reward.MonthlyRevenue
-            + s.RegionSigned.GetValueOrDefault(p.Id) * (p.Reward.RegionFee + Town.OldTowns.FeeRise(s, c, p)) * (30 - Math.Min(30, s.DownDays.GetValueOrDefault(p.Id))) / 30);   // a day cut off is a day unpaid (DP5)
+            + s.RegionSigned.GetValueOrDefault(p.Id) * (p.Reward.RegionFee + Town.OldTowns.FeeRise(s, c, p) - Nez.NezMoves.FeeCut(s, p.Id)) * (30 - Math.Min(30, s.DownDays.GetValueOrDefault(p.Id))) / 30);   // a day cut off is a day unpaid (DP5)
 
     /// <summary>What built projects cost each month, except bills another built project has ended (your own link replaces the lease).</summary>
     public static long MonthlyCost(GameState s, ContentDb c)

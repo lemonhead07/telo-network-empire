@@ -148,7 +148,7 @@ public static class Actions
 
     /// <summary>Things at the desk, the Board's terminal and the switchboard: being at them isn't idling at home.</summary>
     private static bool DeskThing(string id) =>
-        id.StartsWith("switch:") || id.StartsWith("plan:") || id.StartsWith("board:") || id.StartsWith("invest:") || id.StartsWith("recall:") || id.StartsWith("ticket:")
+        id.StartsWith("switch:") || id.StartsWith("plan:") || id.StartsWith("board:") || id.StartsWith("invest:") || id.StartsWith("nez:") || id.StartsWith("recall:") || id.StartsWith("ticket:")
         || id.StartsWith("ads:") || id.StartsWith("card:") || id.StartsWith("evening:") || id == "messages";
 
     /// <summary>Why can't this be done? Null if it can (or if there is no such action here).</summary>
@@ -231,6 +231,10 @@ public static class Actions
                 var can = WorkRules.CanUpgrade(s, c, w);
                 list.Add(new($"invest:{w}", $"{c.Work[w].Name}: {next.Description} (${next.Cost})", 5, can == UpgradeResult.Ok ? null : can.ToString(), () => WorkRules.Upgrade(s, c, w)));
             }
+
+        // the notebook: match NezTel's price cut (DP4), a choice nobody makes for you
+        if (Nez.NezMoves.CanMatch(s))
+            list.Add(new("nez:match", $"Match NezTel's price in {c.Project(s.Campaign.CutTown!)?.Reward.RegionName}", 2, null, () => Nez.NezMoves.Match(s, c)));
 
         // tickets go from the rail into a person's hand
         foreach (var m in s.StaffMembers.Where(m => m.Does.Count > 0))

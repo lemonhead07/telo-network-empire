@@ -33,7 +33,7 @@ Under all ten: **autonomy, competence, relatedness** (self-determination theory)
 | R6 | The catalogue unlocks by Almanac page; each modem step comes as a wave, the keen first, then word of mouth (DP3) | The rest of the catalogue's demand is flat |
 | R7 | A modem step is dear the day it arrives and cheaper every few weeks (DP3) | Your own prices are fixed |
 | R8 | The round recipe; the evening at the Board (EV1); strange jobs; the interest meter measures each act (DP2); storm days, a rush then quiet (DP5) | Acts 4–5 are still mostly idle days between storms (§5) |
-| R9 | NezTel at 99%; its customers switch when you're better | NezTel never acts |
+| R9 | NezTel at 99%; its customers switch when you're better; three moves you can read and answer (DP4): the pole fee the council votes on, the price cut, the loyalty offer | Nothing after Act 5 (the auction) |
 | R10 | Latent defects, faults at the door, hurried jumpers; a storm surfaces them all at once (DP5) | — |
 
 Measured on 2026-12-04, the gaps are worst in Acts 3–5, where only the build is left: §5.
@@ -99,6 +99,8 @@ B became OJ1, DP3 (re-keyed), DP5 (forward), DP6 and PT1. A and C wait in `IDEAS
 **After DP5 (2026-12-04, the same seeds):** 23.7 / 24.0 / 20.7 h. Repairs are 3% of Act 1, 3–6% of Act 2, 8–13% of Act 3, 12–13% of Act 4 and 22–30% of Act 5; Act 5 is 1.1–1.2 h (was 0.8–1.0). Two to five storms an act; from Act 3 they cut off Millbrook, the Farland coast, Easthaven and Farland city in turn, and the bot mends each the morning it goes down. Act 4 starts with $5,410 / $1,949 / $5,385. Most days of Acts 4–5 are still idle between storms: DP6 next.
 
 **After DP6 (2026-12-04, the same seeds):** 23.8 / 24.1 / 20.8 h. The bot upgrades the Farland coast and Millbrook in Act 4 (7% of its 2.6–3.1 h); Act 4 is otherwise unchanged, 96–103 idle days of 145–148. The upgrades are a choice, not a filler: the idle days are for DP4 and the next levers.
+
+**After DP4 (2026-12-04, the same seeds):** 23.9 / 24.1 / 20.9 h. The moves are choices, not hours: the vote is won by service already given, the cut is a yes or no in the notebook, the loyalty man finds nobody on a perfect player's street. Act 4–5 idle days are unchanged; contracts (A) and the founder's desk (C) are the next levers if the playtest finds them dull.
 
 ## Sources
 

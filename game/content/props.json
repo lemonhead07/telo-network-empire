@@ -3405,6 +3405,39 @@
     "dp6"
    ],
    "status": "box"
+  },
+  {
+   "id": "piece.council-notice",
+   "name": "The council's notice by your door",
+   "what": "An A4 public notice pinned to the outside wall beside your door (DP4) while the council votes on NezTel's pole fee, and while the fee stands: the council's green heading band with PUBLIC NOTICE, typed lines below, a red drawing pin at the top. The words are drawn by the game over the blank sheet.",
+   "size": [
+    0.21,
+    0.297,
+    0.004
+   ],
+   "pivot": "centre of the sheet, on the wall's face",
+   "tris": 30,
+   "colours": [
+    "paper",
+    "council-green",
+    "pin-red"
+   ],
+   "charm": "The bottom corner has curled up in the damp; someone has written 'shame' on it in biro.",
+   "states": [
+    "the vote coming",
+    "APPROVED (the fee stands)",
+    "gone once thrown out"
+   ],
+   "takes": {
+    "plain": "Flat, clean, one pin.",
+    "old": "Rain-spotted, the heading faded, two pins.",
+    "bodge": "Sellotaped at the corners, one corner flapping."
+   },
+   "replaces": "NezMovesView's notice (code-drawn)",
+   "usedBy": [
+    "dp4"
+   ],
+   "status": "box"
   }
  ]
 }

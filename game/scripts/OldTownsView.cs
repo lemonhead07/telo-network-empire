@@ -13,6 +13,7 @@ namespace Telo.Game;
 public partial class GameRoot
 {
     private Node3D? _leaflet;
+    private Label3D? _leafletPrint;
 
     /// <summary>The leaflet, just inside the room's door: shown while a town is restless and its upgrade isn't under way.</summary>
     private void BuildLeaflet(Node3D room)
@@ -24,7 +25,7 @@ public partial class GameRoot
             .Instance("Leaflet"));
         _leaflet.Name = "NezTelLeaflet";
         _leaflet.Position = new Vector3(RoomBuilder.DoorX + 0.1f, 0.005f, RoomBuilder.D / 2 - 0.42f);
-        _leaflet.Rotation = new Vector3(0, 0.35f, 0);
+        _leaflet.Rotation = new Vector3(0, 0.35f + Mathf.Pi, 0);   // reads the right way up as you head out of the door
         _leaflet.Visible = false;
         var print = new Label3D
         {
@@ -32,14 +33,21 @@ public partial class GameRoot
             Position = new Vector3(0, 0.0045f, -0.065f), RotationDegrees = new Vector3(-90, 0, 0), Shaded = true,
         };
         _leaflet.AddChild(print);
+        _leafletPrint = print;
         var hot = new Interactable { Name = "LeafletHot", CollisionLayer = 2, CollisionMask = 0, Position = new Vector3(0, 0.01f, 0) };
         hot.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.16f, 0.02f, 0.22f) } });
-        hot.Prompt = () => OldTowns.RestlessTowns(Sim.State, _content).FirstOrDefault() is { } t
+        hot.Prompt = () => CutLeaflet() is { } cut
+            ? $"NezTel leaflet: \"${Telo.Sim.Nez.NezMoves.CutPerLine} off your line rental in {cut.Reward.RegionName}! Twelve weeks only.\""
+            : OldTowns.RestlessTowns(Sim.State, _content).FirstOrDefault() is { } t
             ? $"NezTel leaflet: \"Broadband is here! Why wait for {t.Reward.RegionName}'s old exchange?\"" : "";
         hot.CanUse = () => false;
         _leaflet.AddChild(hot);
         room.AddChild(_leaflet);
     }
+
+    /// <summary>The town NezTel has cut its price in, while you hold yours (DP4).</summary>
+    private Telo.Sim.Content.ProjectDef? CutLeaflet() =>
+        Sim.State.Campaign is { CutTown: { } t, Matched: 0 } ? _content.Project(t) : null;
 
     /// <summary>Twice a second: the leaflet lies there while a town is losing lines with nothing started for it; PIP once.</summary>
     private void WatchOldTowns()
@@ -47,7 +55,9 @@ public partial class GameRoot
         var s = Sim.State;
         bool losing = OldTowns.RestlessTowns(s, _content).Any(t => OldTowns.UpgradeOf(_content, t) is not { } up
             || !Telo.Sim.Build.ProjectRules.Started(s, up.Id) && !Telo.Sim.Build.ProjectRules.Done(s, up.Id));
-        if (_leaflet is not null) _leaflet.Visible = losing;
+        var cut = CutLeaflet();   // DP4: the same leaflet, NezTel's price cut, while you hold your price
+        if (_leaflet is not null) _leaflet.Visible = losing || cut is not null;
+        if (_leafletPrint is not null) _leafletPrint.Text = cut is not null ? $"${Telo.Sim.Nez.NezMoves.CutPerLine} OFF\nLINE RENTAL" : "BROADBAND\nIS HERE!";
         if (losing) _pip.Once("oldtown");
     }
 }

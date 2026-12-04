@@ -154,7 +154,7 @@ public sealed class Interest
     /// <summary>The first action of a job: where the player chose this over whatever else was open.</summary>
     private static bool Starts(string id, string why) =>
         id.StartsWith("oddjob:") || id.StartsWith("order:") || id.StartsWith("repair:") || id.StartsWith("socket:") || id.StartsWith("knock:")
-        || id.StartsWith("yard:buy:") || id.StartsWith("invest:") || id.StartsWith("recall:") || id == "lease" || id == "pole:plant"
+        || id.StartsWith("yard:buy:") || id.StartsWith("invest:") || id.StartsWith("nez:") || id.StartsWith("recall:") || id == "lease" || id == "pole:plant"
         || id.StartsWith("install:") && id.Split(':').Length == 2 || id == "project:do" && why.Contains("to start)");
 
     /// <summary>Something the player hasn't met before: a place, a verb, a page, a project, a product, a household's first fault, an act.</summary>

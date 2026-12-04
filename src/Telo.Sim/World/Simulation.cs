@@ -93,6 +93,7 @@ public sealed class Simulation
         Upgrades.Day(s, Content);             // the modem ladder: a step arrives, its wave of calls (DP3; its own dice)
         if (s.Day % 7 == 0 && Onboarding.Reached(s, Content, OnboardingStep.Free)) Upgrades.Week(s, Content);   // two steps behind: restless
         OldTowns.Day(s, Content);             // a town two steps behind: leafleted, and losing lines each week (DP6)
+        Nez.NezMoves.Day(s, Content);         // NezTel answers back: the pole fee, the price cut, the loyalty offer (DP4)
         Build.ProjectRules.Day(s, Content);   // towns your projects opened sign up
         if (s.Date.IsFirstOfMonth) MonthEnd();
         while (ActRules.TryAdvance(s, Content)) AlmanacRules.RefreshStatuses(s, Content);
@@ -109,7 +110,7 @@ public sealed class Simulation
 
     /// <summary>The month's bills, but for the Board's mail bill (it adds up a few pence at a time as the month goes).</summary>
     public static long MonthBills(GameState s, ContentDb c) =>
-        Build.ProjectRules.MonthlyCost(s, c) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0) + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s);
+        Build.ProjectRules.MonthlyCost(s, c) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0) + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s) + Nez.NezMoves.Bills(s);
 
     private void MonthEnd()
     {
@@ -123,6 +124,7 @@ public sealed class Simulation
         s.Emit(EventKind.Money, $"Month closed: billed ${revenue}, paid ${costs}. Cash ${s.Cash}.");
         if (s.EngagedThisMonth > 0) s.Emit(EventKind.Defect, $"The tally sheet for the month: {s.EngagedThisMonth} engaged tones on {BoardRules.Home(s).LinesIn} lines.");
         s.EngagedThisMonth = 0;
+        Nez.NezMoves.Month(s, Content);   // DP4: the pole fee comes off once you beat NezTel by a nine
         if (s.Cash < 0) s.Emit(EventKind.Money, "The bank has written. In red ink, which feels personal.");
     }
 

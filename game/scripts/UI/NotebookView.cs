@@ -50,6 +50,9 @@ public partial class NotebookView : ModalView
                 ? $"{c.Project(m.Id ?? "")?.Name ?? m.Id} ({(ActRules.Met(s, m) ? "built" : "not yet")})"
                 : $"{m.Kind} {ActRules.Measure(s, m.Kind)}/{m.Value}"));
             if (exit.Length > 0) Text(Body, $"To move on: {exit}", Small);
+            if (Telo.Sim.Nez.NezMoves.Notebook(s, c) is { } nez) Text(Body, nez, Small);   // DP4: NezTel's price cut, and the choice
+            if (Telo.Sim.Nez.NezMoves.CanMatch(s))
+                Choice(Body, $"Match NezTel's price (${Telo.Sim.Nez.NezMoves.CutPerLine} a line less; they'll give up within four weeks)", () => Telo.Sim.Nez.NezMoves.Match(s, c), size: Big);
             Choice(Body, "How the work gets done", () => PageNo = 1, size: Big);
             Choice(Body, "The Promise Ledger", () => PageNo = firstLedger, size: Big);
             if (streets.Count > 0) Choice(Body, "Who rings whom, street by street", () => PageNo = firstStreet, size: Big);

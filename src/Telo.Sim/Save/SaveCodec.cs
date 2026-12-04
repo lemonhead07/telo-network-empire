@@ -81,6 +81,7 @@ public static class SaveCodec
             if (content is not null)
                 foreach (var p in content.Projects.Where(p => p.Reward.Region > 0 && s.RegionSigned.GetValueOrDefault(p.Id) >= p.Reward.Region)) s.RegionFull.Add(p.Id);
         }
+        if (s.Version < 29) s.Campaign ??= new();   // DP4: NezTel's moves begin with the next act's first morning
         s.Version = GameState.CurrentVersion;
         return s;
     }

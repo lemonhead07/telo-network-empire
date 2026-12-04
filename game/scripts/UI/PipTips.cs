@@ -95,6 +95,9 @@ public sealed class PipTips
         ["stormafter"] = "The morning after. The list is in order of who loses most while they're off: businesses, then shops, farms, houses. You don't have to follow it, but they'll know if you didn't.",
         ["towncut"] = "A whole town cut off. Every day it's down its lines don't pay, and a few give up and go to NezTel. Toolbox, then the site: test, find it, test.",
         ["oldtown"] = "That's NezTel's leaflet. They've put broadband into a town you left on dial-up, and every week a few more of its lines go to them. Build its upgrade at the exchange and most of them drift back. Or don't, yet. Your call which town first.",
+        ["polefee"] = "A council notice. NezTel can't beat you on the street, so it's trying the town hall. The councillors are the pubs and shops and the surgery: anyone on your line with nothing to complain about votes no. Fix their faults before the vote.",
+        ["pricecut"] = "NezTel's cut its price in one of your towns. Match it in the company notebook and every line there pays less, but they'll give up sooner. Hold yours and some of the town walks. Neither's free. That's the point of a price war.",
+        ["loyalty"] = "NezTel's van is working one of your streets with a loyalty deal. Anyone with a fault or an old modem will listen. The street's page in the notebook says who's grumbling.",
         ["lineman"] = "Merv takes the house faults. Hand him the ticket from the rail, the same as Jory. He's right most of the time. When he isn't, you'll hear about it in a few weeks.",
         ["closed"] = "Road closed. The council is resurfacing it. Nobody has seen the council.",
         // the trade's words (WD1, D68, docs/GLOSSARY.md): each said once, the first time you do something named with it (Spot)

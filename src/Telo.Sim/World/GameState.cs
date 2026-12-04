@@ -272,7 +272,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 28;
+    public const int CurrentVersion = 29;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -381,6 +381,8 @@ public sealed class GameState
     public HashSet<string> RegionFull { get; set; } = new();
     /// <summary>Towns NezTel has leafleted for being behind (v28, DP6): the leaflet comes once a town turns restless.</summary>
     public HashSet<string> Leafleted { get; set; } = new();
+    /// <summary>NezTel's three moves (v29, DP4): the pole fee, the price cut, the loyalty offer.</summary>
+    public Telo.Sim.Nez.NezCampaign Campaign { get; set; } = new();
     public int OrdersDone { get; set; }
 
     // v5: running the Board

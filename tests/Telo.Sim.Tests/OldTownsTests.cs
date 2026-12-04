@@ -37,7 +37,7 @@ public class OldTownsTests
         Assert.True(OldTowns.Restless(s, c, town));
         Assert.Contains("proj-millbrook", s.Leafleted);                     // NezTel's leaflets, once
         Assert.Equal("proj-up-millbrook", OldTowns.Offer(s, c)?.Id);         // the "what next" line offers its upgrade
-        Assert.Contains("dial-up: losing lines", Telo.Sim.Net.NetPlan.Lay(s, c).Nodes.First(n => n.Id == "proj-millbrook").Notes);   // pencilled on the line plan
+        Assert.Contains("dial-up: losing lines", Telo.Sim.Net.NetPlan.Lay(s, c).Nodes.First(n => n.Id == "proj-millbrook").Notes!);   // pencilled on the line plan
         Days(sim, 28);
         int left = s.RegionSigned["proj-millbrook"];
         Assert.InRange(left, 150 - 5 * 6, 150 - 4 * 6);                     // four or five weeks of 6 lines (4% of 150)
