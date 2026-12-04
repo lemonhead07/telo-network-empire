@@ -232,7 +232,7 @@ public static class Actions
         foreach (var m in s.StaffMembers.Where(m => m.Does.Count > 0))
             foreach (var t in StaffRules.Tickets(s, c).Where(t => t.AssignedTo is null && m.Does.Contains(t.Kind)))
                 list.Add(new($"ticket:{t.Key}:{m.Id}", $"Hand {m.Name.Split(' ')[0]} the ticket: {t.Title}", 2,
-                    s.HasDepot ? "staff collect their own tickets at the depot" : StaffRules.CanTake(s, c, m, t) ? null : $"{m.Name.Split(' ')[0]} has a full day already",
+                    s.HasDepot ? "staff collect their own tickets at the depot" : StaffRules.Waits(s, c, t) ?? (StaffRules.CanTake(s, c, m, t) ? null : $"{m.Name.Split(' ')[0]} has a full day already"),
                     () => StaffRules.Assign(s, c, t.Key, m.Id)));
 
         if (s.LineCards > 0)

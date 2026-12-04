@@ -476,6 +476,7 @@ public partial class GameRoot : Node3D
         Dress(bed, "room.camp-bed");
         BuildShelf(room);   // the keepsake shelf under the window (QU1, Quests.cs)
         BuildWall(room);    // the memory wall opposite the desk: the tech tree as cards and string (TREE1, Wall.cs)
+        BuildLinePlan(room);   // the line plan above the desk: your network as built (MAP1, Plan.cs)
     }
 
     private static WorldScreen Screen(Node3D room, ModalView view, float widthM, Vector3 pos, Vector3 rotDeg, bool glows)
@@ -520,7 +521,9 @@ public partial class GameRoot : Node3D
         if (PlayQuestMessage()) return;   // a strange job's message plays before any enquiry (QU1, Quests.cs)
         if (Sim.State.MessagesWaiting == 0) return;
         Sfx.Play("am.beep", _answering?.GlobalPosition);
-        if (Sim.TakeEnquiry() is not null) _pip.Once("customer");
+        if (Sim.TakeEnquiry() is not { } cust) return;
+        _pip.Once("customer");
+        if (cust.LotId is { } lot && Ties.HeardFrom(Sim.State, _content, lot) is not null) _pip.Once("ties");   // DP1: they heard from someone of yours
     }
 
     /// <summary>What can be done at this building right now? Decided from sim state every time it is asked.</summary>

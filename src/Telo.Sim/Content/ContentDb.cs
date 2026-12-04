@@ -137,6 +137,8 @@ public sealed class ContentDb
         {
             if (l.Premise is { } pr && !Premises.ContainsKey(pr)) e.Add($"lot {l.Id}: unknown premise '{pr}'");
             if (l.NeedsProject is { } np && Project(np) is null) e.Add($"lot {l.Id}: unknown project '{np}'");
+            foreach (var r in l.Rings ?? Array.Empty<string>())
+                if (!Lots.TryGetValue(r, out var rl) || rl.Site != l.Site || !Town.Ties.Rings(rl)) e.Add($"lot {l.Id}: rings '{r}', which isn't a home, shop or business on its site");
         }
         // the frame's cables (SB1): every home on this side of the water sits on exactly one pair, with spares left over
         var onCable = new HashSet<string>();
@@ -187,6 +189,7 @@ public sealed class ContentDb
                     e.Add($"project {p.Id}: connect step '{st.Verb}' has no test after it to find a crossed pair");
             }
         }
+        ValidatePlan(e);
         ValidateQuests(e);
         return e;
 
@@ -202,6 +205,26 @@ public sealed class ContentDb
     /// a condition or a reward names is in the cast; places are real; steps are real kinds with real kit; a test's reading only on
     /// a test; a choice has two or three answers; an ending for every answer (or one for any); a keepsake and a field note.
     /// </summary>
+    /// <summary>The line plan's hints (MAP1): rows and spots on the sheet, and every mark they name drawn somewhere.</summary>
+    private void ValidatePlan(List<string> e)
+    {
+        bool OnSheet(double v) => v >= 0 && v <= 1;
+        bool Mark(string id) => id == "frame" || Cable(id) is not null || Lots.ContainsKey(id) || Projects.Any(p => p.Id == id && p.Plan is { At.Count: 2 });
+        foreach (var k in Cables)
+        {
+            if (k.Plan.Count != 3 || !k.Plan.All(OnSheet)) e.Add($"cable {k.Id}: plan is [from x, y, to x] on the sheet (0 to 1)");
+            if (k.Via is { } v && !Mark(v)) e.Add($"cable {k.Id}: via '{v}' is no mark on the line plan");
+        }
+        foreach (var p in Projects)
+        {
+            if (p.Plan is not { } h) continue;
+            if ((h.At.Count == 2) == (h.On is not null)) e.Add($"project {p.Id}: plan needs exactly one of at [x, y] or on");
+            if (h.At.Count is not (0 or 2) || !h.At.All(OnSheet)) e.Add($"project {p.Id}: plan at is [x, y] on the sheet (0 to 1)");
+            if (h.On is { } on && !Mark(on)) e.Add($"project {p.Id}: plan on '{on}' is no mark on the line plan");
+            if (h.From is { } from && !Mark(from)) e.Add($"project {p.Id}: plan from '{from}' is no mark on the line plan");
+        }
+    }
+
     private void ValidateQuests(List<string> e)
     {
         for (int i = 0; i < Quests.Count; i++)
