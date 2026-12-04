@@ -193,6 +193,8 @@ public static class Bot
         if (text.StartsWith(Guidance.QuietPrefix)) return (Places.Room, new[] { "sleep" });
         if (lotId is not null)
             return (lotId, text.Contains("modem") && text.Contains("Buy") ? new[] { "buy:modem" }
+                // the Yard sells every open project's parts: buy the one the line names (DP6: two upgrades can be on sale at once)
+                : text.Contains("buy the parts") && c.Projects.FirstOrDefault(p => text.StartsWith($"Project: {p.Name}:")) is { } bp ? new[] { $"yard:buy:{bp.Id}" }
                 : text.Contains("line card") ? new[] { "buy:card" }
                 : text.Contains("module of numbers at Sol's") ? new[] { "buy:module" }
                 : new[] { "repair:", "storm:", "install:", "socket:", "order:", "oddjob:", "knock:", "lease", "project:", "yard:" });

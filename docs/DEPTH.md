@@ -28,7 +28,7 @@ Under all ten: **autonomy, competence, relatedness** (self-determination theory)
 | R1 | Bookings and the day's cap (two or three jobs); R to hurry (a latent defect); odd jobs or installs; hand a ticket to Jory or do it | From Act 2 the day is often "sleep until needed"; mid-game choices are thin |
 | R2 | `Guidance` "what next"; projects open each other; the frame's chalk outlines | Progress is one long road (`IDEAS.md`): never a choice of which build next |
 | R3 | Word of mouth (`BookingRules`), service in nines against NezTel's 99% (`ServiceRules`), long waits go to NezTel; brakes: the Board's lines, faults | No brake grows with the network except faults; money piles up in Acts 3–4 |
-| R4 | The frame: extend the plywood, then replace it (SB4); `TECH_TREE.md` rule 10, automation rots; the modem ladder (DP3): a house two steps behind grows restless; storms break old kit and hurried work first (DP5) | Towns don't age (DP6) |
+| R4 | The frame: extend the plywood, then replace it (SB4); `TECH_TREE.md` rule 10, automation rots; the modem ladder (DP3): a house two steps behind grows restless; storms break old kit and hurried work first (DP5); towns left on dial-up lose lines to NezTel until upgraded (DP6) | |
 | R5 | Walkers visit neighbours (`PeopleRules`) | Word of mouth is a town total, not person to person |
 | R6 | The catalogue unlocks by Almanac page; each modem step comes as a wave, the keen first, then word of mouth (DP3) | The rest of the catalogue's demand is flat |
 | R7 | A modem step is dear the day it arrives and cheaper every few weeks (DP3) | Your own prices are fixed |
@@ -97,6 +97,8 @@ B became OJ1, DP3 (re-keyed), DP5 (forward), DP6 and PT1. A and C wait in `IDEAS
 **After DP3 (2026-12-04, the same seeds):** 21.3 / 19.4 / 19.3 h. Act 4 2.0–2.5 h, 57–59% of it upgrade visits (was 0.3–0.4 h); Act 3 2.1–4.4 h; Act 5 0.8–1.0 h, unchanged. Idle days are still most of the late acts (Act 4 86–90 of 123–128, Act 5 66–93 of 86–112), and Act 5 has nothing to upgrade yet: DP5's storms and DP6's old towns are for those.
 
 **After DP5 (2026-12-04, the same seeds):** 23.7 / 24.0 / 20.7 h. Repairs are 3% of Act 1, 3–6% of Act 2, 8–13% of Act 3, 12–13% of Act 4 and 22–30% of Act 5; Act 5 is 1.1–1.2 h (was 0.8–1.0). Two to five storms an act; from Act 3 they cut off Millbrook, the Farland coast, Easthaven and Farland city in turn, and the bot mends each the morning it goes down. Act 4 starts with $5,410 / $1,949 / $5,385. Most days of Acts 4–5 are still idle between storms: DP6 next.
+
+**After DP6 (2026-12-04, the same seeds):** 23.8 / 24.1 / 20.8 h. The bot upgrades the Farland coast and Millbrook in Act 4 (7% of its 2.6–3.1 h); Act 4 is otherwise unchanged, 96–103 idle days of 145–148. The upgrades are a choice, not a filler: the idle days are for DP4 and the next levers.
 
 ## Sources
 

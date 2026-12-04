@@ -60,6 +60,10 @@ public static class NetPlan
         foreach (var p in c.Projects)
             if (p.Plan is { On: { } on } && Ink(s, c, p) is { } ink && ink != PlanInk.Struck)
                 (onNotes.TryGetValue(on, out var l) ? l : onNotes[on] = new()).Add(LabelOf(p) + (ink == PlanInk.Pencil ? " (under way)" : ""));
+        // a town left on dial-up when broadband came (DP6): pencilled beside it until its upgrade is under way
+        foreach (var t in Town.OldTowns.RestlessTowns(s, c))
+            if (Town.OldTowns.UpgradeOf(c, t) is not { } up || Ink(s, c, up) is null)
+                (onNotes.TryGetValue(t.Id, out var l) ? l : onNotes[t.Id] = new()).Add("dial-up: losing lines");
         IReadOnlyList<string> NotesOf(string id) => onNotes.TryGetValue(id, out var l) ? l : Array.Empty<string>();
 
         nodes.Add(new PlanNode("frame", PlanKind.Frame, 0.05, 0.105, "your frame", PlanInk.Ink, Notes: NotesOf("frame"), Port: -1));

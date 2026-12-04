@@ -92,6 +92,7 @@ public sealed class Simulation
         ServiceRules.Day(s, Content, _rng);   // service in nines, people leaving NezTel, VIP bookings
         Upgrades.Day(s, Content);             // the modem ladder: a step arrives, its wave of calls (DP3; its own dice)
         if (s.Day % 7 == 0 && Onboarding.Reached(s, Content, OnboardingStep.Free)) Upgrades.Week(s, Content);   // two steps behind: restless
+        OldTowns.Day(s, Content);             // a town two steps behind: leafleted, and losing lines each week (DP6)
         Build.ProjectRules.Day(s, Content);   // towns your projects opened sign up
         if (s.Date.IsFirstOfMonth) MonthEnd();
         while (ActRules.TryAdvance(s, Content)) AlmanacRules.RefreshStatuses(s, Content);

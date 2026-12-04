@@ -18,7 +18,7 @@ public static class ActRules
         ConditionKind.Customers => s.Customers.Count,
         ConditionKind.SocketsFitted => s.Customers.Count(c => c.Live && c.SocketFitted),
         ConditionKind.JobsDone => s.JobsDone,
-        ConditionKind.ProjectsDone => s.ProjectsDone.Count,
+        ConditionKind.ProjectsDone => s.ProjectsDone.Count(id => !id.StartsWith(Build.ProjectRules.UpgradePrefix, StringComparison.Ordinal)),   // a town's upgrade opens nothing (DP6)
         ConditionKind.Built => 0,   // needs the project's id: see Met
         ConditionKind.ServiceNines => Town.ServiceRules.Nines(Town.ServiceRules.Ppm(s)),
         ConditionKind.Knocked =>s.Customers.Count >= 2 || s.Households.Values.Any(h => h.RetryDay > 0) ? 1 : 0,

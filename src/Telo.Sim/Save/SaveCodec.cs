@@ -74,6 +74,13 @@ public static class SaveCodec
         if (s.Version < 26) { s.Calls ??= new(); s.Arrived ??= new(); }
         // v27 (DP5): storm days; an older save has no site down and has seen no storm
         if (s.Version < 27) { s.Down ??= new(); s.DownDays ??= new(); }
+        if (s.Version < 28)
+        {
+            // DP6: a town already signed up in full counts as full (its losses come back slowly); nobody has been leafleted yet
+            s.RegionFull ??= new(); s.Leafleted ??= new();
+            if (content is not null)
+                foreach (var p in content.Projects.Where(p => p.Reward.Region > 0 && s.RegionSigned.GetValueOrDefault(p.Id) >= p.Reward.Region)) s.RegionFull.Add(p.Id);
+        }
         s.Version = GameState.CurrentVersion;
         return s;
     }

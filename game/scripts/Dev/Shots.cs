@@ -198,6 +198,7 @@ public partial class GameRoot
             GetTree().Quit(); return;
         }
         // --shots=storm (DP5): the town under a storm sky, the radio lit, and Millbrook's cable pit cut off, then mended (use --from=act3)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=oldtowns")) { await OldTownShots(Shot); GetTree().Quit(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--shots=storm")) { await StormShots(Shot); GetTree().Quit(); return; }
         var hq = _town.Centre; var up = hq.Normalized();
         await Shot("-town", TownBuilder.Place(_planet, 22, 40, 0, 7).Origin, hq + up * 2);

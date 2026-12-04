@@ -179,6 +179,12 @@ public sealed class ContentDb
                 if (!Projects.Take(i).Any(x => x.Id == r)) e.Add($"project {p.Id}: requires '{r}', which must be an earlier project");
             if (p.RequiresEntry is { } re && !Almanac.ContainsKey(re)) e.Add($"project {p.Id}: unknown entry '{re}'");
             if (p.Reward.Cancels is { } cx && Project(cx) is null) e.Add($"project {p.Id}: cancels unknown '{cx}'");
+            // DP6: a town's upgrade names an earlier town, has the prefix (so it never counts for an act), and gates nothing
+            if ((p.Upgrades is not null) != p.Id.StartsWith(Build.ProjectRules.UpgradePrefix, StringComparison.Ordinal))
+                e.Add($"project {p.Id}: an upgrade has an id beginning '{Build.ProjectRules.UpgradePrefix}' and only an upgrade does");
+            if (p.Upgrades is { } ut && !Projects.Take(i).Any(x => x.Id == ut && x.Reward.Region > 0)) e.Add($"project {p.Id}: upgrades '{ut}', which must be an earlier town project");
+            if (p.Upgrades is not null && (Projects.Any(x => x.RequiresProjects.Contains(p.Id) || x.Requires.Any(r => r.Id == p.Id)) || Acts.Any(a => a.ExitMilestone.Any(m => m.Id == p.Id))))
+                e.Add($"project {p.Id}: an upgrade gates nothing (no project or act may require it)");
             if (p.Act >= Acts.Count && Acts.Count > 0) e.Add($"project {p.Id}: act {p.Act} doesn't exist");
             foreach (var cond in p.Requires) CheckBuilt(cond, $"project {p.Id}");
             for (int k = 0; k < p.Steps.Count; k++)

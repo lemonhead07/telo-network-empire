@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-04: DP6, old towns (gameplay lane)
+
+- **Built:** towns on the modem ladder (`Town/OldTowns.cs`): Millbrook and the Farland coast are on dial-up; a month after broadband comes they're restless, NezTel leaflets them and takes 4% of their lines a week. Each has a small optional upgrade at its exchange (`proj-up-millbrook`, `proj-up-farland-coast`: rack, re-jumper, test) that gates nothing, raises its fee $3 a line and brings lost lines back by word of mouth (`RegionFull`, `Leafleted`: saves v28). The what-next line offers it; the bot buys the parts the line names. In the world: the leaflet on your floor, PIP's line, the line plan's pencil note.
+- **Checked:** `tools/check.sh` (127 sim tests: `OldTownsTests` ×3); seeds 1983, 7, 42: 23.8 / 24.1 / 20.8 h, both towns upgraded in Act 4; a year into Act 6 $296k on the test seed (the $300k cap: $5 a line broke it, so $3); `--shots=oldtowns`.
+- **Bar:** serves R4 (towns age, not only houses) and R1 (which town first, now or after the next build); risks R8 (Act 4's idle days unchanged: the upgrades are short). Nothing floats: the leaflet, PIP's phone, the plan's pencil. No new trade words (dial-up and broadband are plain words; the test step reads "sync", already in `GLOSSARY.md`).
+- **Left:** a leaflet you pick up and read (IW3); Act 4's idle days (DP4 next).
+
 ## 2026-12-04: mistakes and installs, an idea session (docs only)
 
 - **Asked:** how mistakes are made and whether they can be refined; then the owner: replace R with real fast-or-careful work, plan the install, and customer reviews after the tutorial, with fix-it-later-or-it-breaks.

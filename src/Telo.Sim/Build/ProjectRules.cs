@@ -17,6 +17,8 @@ namespace Telo.Sim.Build;
 public static class ProjectRules
 {
     public static bool Done(GameState s, string id) => s.ProjectsDone.Contains(id);
+    /// <summary>DP6: an optional town upgrade's id begins with this; it never counts as a project done for an act (ActRules).</summary>
+    public const string UpgradePrefix = "proj-up-";
     public static bool Started(GameState s, string id) => s.Projects.ContainsKey(id);
     public static ProjectProgress ProgressOf(GameState s, string id) => s.Projects.TryGetValue(id, out var p) ? p : new ProjectProgress();
 
@@ -50,11 +52,11 @@ public static class ProjectRules
 
     /// <summary>The next thing to build: the first project, in order, that is under way or open.</summary>
     public static ProjectDef? Next(GameState s, ContentDb c) =>
-        c.Projects.FirstOrDefault(p => !Done(s, p.Id) && (Started(s, p.Id) || Available(s, c, p)));
+        c.Projects.FirstOrDefault(p => p.Upgrades is null && !Done(s, p.Id) && (Started(s, p.Id) || Available(s, c, p)));   // a town's upgrade is never the next build (DP6)
 
     /// <summary>The next project in its act that waits only on something you can do yourself (recall a page, lease the depot).</summary>
     public static ProjectDef? Waiting(GameState s, ContentDb c) =>
-        c.Projects.FirstOrDefault(p => !Done(s, p.Id) && !Started(s, p.Id) && s.ActIndex >= p.Act
+        c.Projects.FirstOrDefault(p => p.Upgrades is null && !Done(s, p.Id) && !Started(s, p.Id) && s.ActIndex >= p.Act
             && p.RequiresProjects.All(r => Done(s, r)) && p.Requires.All(x => ActRules.Met(s, x))
             && ((p.RequiresEntry is { } e && s.Entries.GetValueOrDefault(e) is not (EntryStatus.Recalled or EntryStatus.Drifting)) || (p.RequiresDepot && !s.HasDepot)));
 
@@ -174,8 +176,11 @@ public static class ProjectRules
         {
             int signed = s.RegionSigned.GetValueOrDefault(p.Id);
             if (signed >= p.Reward.Region || Town.StormRules.IsDown(s, p.Id)) continue;   // cut off by a storm: nobody signs up (DP5)
-            s.RegionSigned[p.Id] = Math.Min(p.Reward.Region, signed + Math.Max(1, (p.Reward.Region + 20) / 21));
-            if (s.RegionSigned[p.Id] >= p.Reward.Region && p.Reward.RegionName.Length > 0)
+            if (Town.OldTowns.Restless(s, c, p)) continue;   // two steps behind: nobody comes back while NezTel has broadband there (DP6)
+            // the first signing takes about three weeks; lines lost after that come back slowly, by word of mouth (two months)
+            bool back = s.RegionFull.Contains(p.Id);
+            s.RegionSigned[p.Id] = Math.Min(p.Reward.Region, signed + Math.Max(1, back ? p.Reward.Region / 60 : (p.Reward.Region + 20) / 21));
+            if (s.RegionSigned[p.Id] >= p.Reward.Region && s.RegionFull.Add(p.Id) && p.Reward.RegionName.Length > 0)
                 s.Emit(EventKind.Milestone, $"{p.Reward.RegionName}: all {p.Reward.Region} signed up.", p.Id);
         }
     }
@@ -184,7 +189,7 @@ public static class ProjectRules
     public static long MonthlyRevenue(GameState s, ContentDb c) =>
         c.Projects.Where(p => Done(s, p.Id)).Sum(p =>
             p.Reward.PerSubscriber * s.LiveSubscribers + p.Reward.MonthlyRevenue
-            + s.RegionSigned.GetValueOrDefault(p.Id) * p.Reward.RegionFee * (30 - Math.Min(30, s.DownDays.GetValueOrDefault(p.Id))) / 30);   // a day cut off is a day unpaid (DP5)
+            + s.RegionSigned.GetValueOrDefault(p.Id) * (p.Reward.RegionFee + Town.OldTowns.FeeRise(s, c, p)) * (30 - Math.Min(30, s.DownDays.GetValueOrDefault(p.Id))) / 30);   // a day cut off is a day unpaid (DP5)
 
     /// <summary>What built projects cost each month, except bills another built project has ended (your own link replaces the lease).</summary>
     public static long MonthlyCost(GameState s, ContentDb c)

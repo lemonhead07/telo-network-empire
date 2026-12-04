@@ -272,7 +272,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 27;
+    public const int CurrentVersion = 28;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -377,6 +377,10 @@ public sealed class GameState
     public int StormsSeen { get; set; }
     /// <summary>Days each town has been cut off this month (v27, DP5): a day cut off is a day its lines don't pay. Cleared when the month is billed.</summary>
     public Dictionary<string, int> DownDays { get; set; } = new();
+    /// <summary>Towns that have once signed up in full (v28, DP6): lines lost after that come back slowly, by word of mouth.</summary>
+    public HashSet<string> RegionFull { get; set; } = new();
+    /// <summary>Towns NezTel has leafleted for being behind (v28, DP6): the leaflet comes once a town turns restless.</summary>
+    public HashSet<string> Leafleted { get; set; } = new();
     public int OrdersDone { get; set; }
 
     // v5: running the Board

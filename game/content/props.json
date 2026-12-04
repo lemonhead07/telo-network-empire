@@ -3373,6 +3373,38 @@
     "dp5"
    ],
    "status": "box"
+  },
+  {
+   "id": "piece.neztel-leaflet",
+   "name": "NezTel's leaflet on your doormat",
+   "what": "An A5 glossy leaflet lying face up just inside your door (DP6) while a town of yours is left on dial-up and NezTel is taking its lines: a red band across the top reading BROADBAND IS HERE!, a yellow starburst with a price, a photo of a smiling family at a computer, small print at the bottom. Gone once that town's upgrade is under way.",
+   "size": [
+    0.15,
+    0.004,
+    0.21
+   ],
+   "pivot": "bottom centre, on the floor",
+   "tris": 40,
+   "colours": [
+    "paper",
+    "neztel-red",
+    "neztel-yellow"
+   ],
+   "charm": "A boot print across one corner: you've already stepped on it once.",
+   "states": [
+    "lying inside the door",
+    "gone once the upgrade is under way"
+   ],
+   "takes": {
+    "plain": "Flat and clean, face up.",
+    "old": "Curled at the corners, a coffee ring on it.",
+    "bodge": "Folded in half, half under the doormat."
+   },
+   "replaces": "OldTownsView's leaflet (code-drawn)",
+   "usedBy": [
+    "dp6"
+   ],
+   "status": "box"
   }
  ]
 }

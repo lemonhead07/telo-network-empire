@@ -156,6 +156,8 @@ public static class Guidance
         }
         // the next thing to build: each project opens the next part of the game (a lane, a village, the dial-up years)
         if (ProjectLine(s, c) is { } build) return build;
+        // a town two steps behind (DP6): its upgrade, when the next build isn't ready to work on (the biggest town first)
+        if (OldTowns.Offer(s, c) is { } up && ProjectLine(s, c, up) is { } upgrade) return upgrade;
         // the next project is waiting on something you can do: remember a page, lease the depot
         if (Build.ProjectRules.Waiting(s, c) is { } wait)
         {
@@ -211,7 +213,7 @@ public static class Guidance
             }
             else if (Build.YardRules.ShutAllDay(s, c)) return $"{QuietPrefix} The Yard is shut today: the parts for {p.Name} tomorrow.";
         }
-        else if (c.Projects.FirstOrDefault(x => x.Act <= s.ActIndex && !Build.ProjectRules.Done(s, x.Id)) is { } next && Build.ProjectRules.Locked(s, c, next) is { } why)
+        else if (c.Projects.FirstOrDefault(x => x.Upgrades is null && x.Act <= s.ActIndex && !Build.ProjectRules.Done(s, x.Id)) is { } next && Build.ProjectRules.Locked(s, c, next) is { } why)
             return $"{QuietPrefix} {next.Name} {why}.";
         if (c.Projects.FirstOrDefault(x => x.Reward.Region > 0 && Build.ProjectRules.Done(s, x.Id) && s.RegionSigned.GetValueOrDefault(x.Id) < x.Reward.Region) is { } town && town.Reward.RegionName.Length > 0)
             return $"{QuietPrefix} {town.Reward.RegionName} is signing up: {s.RegionSigned.GetValueOrDefault(town.Id)} of {town.Reward.Region} so far.";
@@ -224,9 +226,12 @@ public static class Guidance
     /// The next project, step by step: buy its parts at the Yard, bring the crate (or wait for the lorry), start it, build it (EA2b).
     /// Null while it waits (the concrete, the council, the lorry), so other work comes first.
     /// </summary>
-    private static (string Text, string? LotId)? ProjectLine(GameState s, ContentDb c)
+    private static (string Text, string? LotId)? ProjectLine(GameState s, ContentDb c) =>
+        Build.ProjectRules.Next(s, c) is { } proj ? ProjectLine(s, c, proj) : null;
+
+    private static (string Text, string? LotId)? ProjectLine(GameState s, ContentDb c, ProjectDef proj)
     {
-        if (Build.ProjectRules.Next(s, c) is not { } proj || Build.ProjectRules.Step(s, proj) is not { } pst) return null;
+        if (Build.ProjectRules.Step(s, proj) is not { } pst) return null;
         var site = Act.Places.Project(proj.Id);
         if (Build.ProjectRules.Started(s, proj.Id))
             return Build.ProjectRules.ProgressOf(s, proj.Id).WaitUntil <= s.Day ? ($"Project: {proj.Name}: {pst.Verb.ToLowerInvariant()}.", site) : null;
