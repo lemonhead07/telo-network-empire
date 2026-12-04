@@ -131,7 +131,11 @@ public sealed class ContentDb
         {
             if (p.Steps.Count == 0) e.Add($"product {p.Id}: no steps");
             if (p.RequiresEntry is { } r && !Almanac.ContainsKey(r)) e.Add($"product {p.Id}: unknown entry '{r}'");
-            if (p.Cost > p.Price) e.Add($"product {p.Id}: costs more than it sells for");
+            if (p.Cost > p.Price && p.PriceFalls is null) e.Add($"product {p.Id}: costs more than it sells for");
+            if (p.PriceFalls is { } f && (f.Floor > p.Price || f.Floor > p.Cost || f.EveryDays <= 0 || f.Permille is <= 0 or >= 1000)) e.Add($"product {p.Id}: its price falls to more than it sells for, or never falls");
+            if (p.RequiresProject is { } rp && Project(rp) is null) e.Add($"product {p.Id}: unknown project '{rp}'");
+            if (p.Generation > 0 && p.Wave is null) e.Add($"product {p.Id}: a step on the modem ladder needs a wave");
+            if (p.Generation > 0 && Products.Values.Count(x => x.Generation == p.Generation) > 1) e.Add($"product {p.Id}: two products on step {p.Generation} of the modem ladder");
         }
         foreach (var l in Lots.Values)
         {

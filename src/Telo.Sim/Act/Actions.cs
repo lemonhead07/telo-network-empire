@@ -322,7 +322,7 @@ public static class Actions
         }
         if (house && OrderRules.OrderAt(s, lot.Id) is { } order && c.Products.TryGetValue(order.ProductId, out var product))
             list.Add(new($"order:{order.Id}", $"Fit the {product.Name.ToLowerInvariant()} they ordered", 1, away ?? capped,
-                () => { sim.StartJob(lot.Id, new Bench(OrderRules.NewTask(c, order), "order", order.Id)); BookingRules.CountJob(s); }, Pace: Pace.Job));
+                () => { sim.StartJob(lot.Id, new Bench(OrderRules.NewTask(c, order, s), "order", order.Id)); BookingRules.CountJob(s); }, Pace: Pace.Job));
         if (TownRules.JobAt(s, lot.Id) is { } odd)
             list.Add(house
                 ? new($"oddjob:{odd.Id}", $"{odd.Title} (+${odd.Pay}): they let you in", 1, away ?? capped,

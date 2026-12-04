@@ -189,6 +189,8 @@ public static class Bot
     public static (string Place, string[] Want) Target(Simulation sim, PlanetGen gen, string text, string? lotId)
     {
         var s = sim.State; var c = sim.Content;
+        // a quiet day names what it waits for (OJ1): whatever words it uses, the answer is bed
+        if (text.StartsWith(Guidance.QuietPrefix)) return (Places.Room, new[] { "sleep" });
         if (lotId is not null)
             return (lotId, text.Contains("modem") && text.Contains("Buy") ? new[] { "buy:modem" }
                 : text.Contains("line card") ? new[] { "buy:card" }
@@ -228,6 +230,10 @@ public static class Bot
     {
         if (a.Focus is null) return null;
         var t = Work.StaffRules.Tickets(sim.State, sim.Content).FirstOrDefault(x => x.Key == a.Focus);
+        // a connection with no modem to fit can't be seen through: the line sends you to Sol's first (seed 42 once stood three
+        // weeks on a Millbrook doorstep, waiting for a modem nobody was going to buy)
+        if (t is { Kind: Work.TicketKind.Install } && sim.State.Modems == 0
+            && sim.State.Customers.FirstOrDefault(x => $"install:{x.Id}" == t.Key) is { SocketFitted: false }) t = null;
         if (t is { AssignedTo: null, LotId: { } lot } && Plan.AppointmentRules.HouseWorkLeft(sim.State, t.Key)
             && (a.IgnoreHours || !sim.Content.Lots.TryGetValue(lot, out var def) || HomeRules.WhyNot(sim.State, sim.Content, def) is null || BackSoon(sim.State, sim.Content, def)))
             return t;

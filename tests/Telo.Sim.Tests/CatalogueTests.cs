@@ -54,7 +54,8 @@ public class CatalogueTests
         Assert.Contains(s.Defects, d => d.Source == "order");
 
         s.Entries["alm-2400"] = EntryStatus.Recalled;
-        Assert.Contains(s.Customers, x => OrderRules.Sellable(s, c, x).Any(p => p.Id == "prod-fastmodem"));
+        Assert.Equal("prod-fastmodem", Upgrades.Newest(s, c)?.Id);   // a step on the modem ladder: it comes in a wave (DP3), never out of the blue
+        Assert.DoesNotContain(s.Customers, x => OrderRules.Sellable(s, c, x).Any(p => p.Id == "prod-fastmodem"));
         var ex = BoardRules.Home(s); ex.LinesIn = 2;
         int Engaged() => Enumerable.Range(0, 30).Sum(d => BoardRules.Evening(s, 900 + d, ex, c).Engaged);
         int before = Engaged();

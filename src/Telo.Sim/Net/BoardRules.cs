@@ -82,8 +82,11 @@ public static class BoardRules
             int start = Math.Clamp(slot + rng.Range(-2, 3), 0, Slots - 1);
             int len = rng.Range(min, max + 1);
             if (c is not null)
+            {
+                var kit = Town.Upgrades.Kit(c, cust);   // of the modem ladder (DP3), only the step they're on counts
                 foreach (var pid in cust.Products)
-                    if (c.Products.TryGetValue(pid, out var prod)) len = Math.Max(1, (len * prod.CallLengthPermille + 500) / 1000);
+                    if (c.Products.TryGetValue(pid, out var prod) && (!Town.Upgrades.OnLadder(prod) || prod == kit)) len = Math.Max(1, (len * prod.CallLengthPermille + 500) / 1000);
+            }
             list.Add((cust.Id, start, len));
         }
         return list;

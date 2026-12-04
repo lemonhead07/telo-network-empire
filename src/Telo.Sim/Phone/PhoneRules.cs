@@ -39,6 +39,7 @@ public static class PhoneRules
         else body = Yesterday(s);
         if (Today(s, c) is { } today) body += " " + today;
         if (WaitOver(s, c) is { } over) body += " " + over;
+        if (Town.Upgrades.Arriving(s, c) is { } wave) body += " " + wave;   // a step on the modem ladder arrived (DP3)
         Add(s, new TextMessage { Day = s.Day, Body = body });
     }
 

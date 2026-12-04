@@ -43,6 +43,8 @@ public sealed class PipTips
         ["canhire"] = "Four paying customers. You can afford help. The notebook on your desk has the hiring page.",
         ["hired"] = "Jory Pike starts in the morning and waits at your door from eight. Jory only works on tickets you hand over: take one from the rail on your wall, walk out, and give it to them. Two a day.",
         ["fault"] = "A fault. Someone's line has gone bad. Take the toolbox to their door, the one marked !",
+        ["sol"] = "Nobody rings you about kettles any more: Sol's taking the town's repairs in at his counter. There's a card in his window. You've a phone company to run.",
+        ["solfault"] = "That fault is one of Sol's repairs come back. Sol says it's the phone company. It's your line, so it's your job: the toolbox, and the door marked !",
         ["pole"] = "First pole in. A pole line is days of work, not an afternoon: put a few up between other jobs and they stand where you left them. String each span with the drum and the ladder from the blue marker.",
         ["oddstart"] = "They've let you in. The patient is on the rug. Toolbox first, then E your way through it. R is a thump.",
         ["thump"] = "A firm thump and a confident nod. They'll pay. They'll also remember.",
@@ -113,6 +115,11 @@ public sealed class PipTips
         ["stray"] = "That hurried jumper went on the pair beside theirs. Pull it and punch it again, properly this time.",
         ["w.tail"] = "A tail: the end of a cable, left long so it reaches the frame.",
         ["w.joint"] = "A joint: where cables are spliced together. Whoever makes it is the jointer. Today, that's you.",
+        ["upgrade"] = "An upgrade call: they've a modem already and want the newer one. Same visit as any sale, but the box comes from Sol at today's price, and new kit is dear. Each one you leave a month is a house reading about it in the paper.",
+        ["restless"] = "Some houses are two modems behind now. They slip a little every week, and NezTel's man has the new one in his van. An upgrade visit puts them right.",
+        ["w.filter"] = "A line filter: a little plug on each phone socket that keeps the phone's voice and the broadband's whistle apart. Miss one and the line crackles every time somebody picks up the extension.",
+        ["w.setup"] = "A setup string: the line of letters you type into a modem to tell it how to behave. Every make wants a different one, and the manual is always in the other box.",
+        ["w.sync"] = "Sync: the broadband box and the exchange agreeing how fast the line can go. Long or tired copper agrees on less.",
         ["ferry"] = "Farland. Forty minutes on the ferry each way, so make a trip count. The van comes too if you leave it on the slipway; leave it at home and you're on foot over here.",
     };
 
@@ -128,6 +135,7 @@ public sealed class PipTips
         ("w.legs", new[] { "A leg", "B leg", "A and B legs" }), ("w.terminal", new[] { "pole terminal" }), ("w.pillar", new[] { "pillar" }),
         ("w.maincable", new[] { "main cable", "main pairs" }), ("w.conduit", new[] { "conduit" }), ("w.easement", new[] { "easement" }),
         ("w.joint", new[] { "joint" }), ("w.strip", new[] { "strip" }), ("w.ring", new[] { "rings" }), ("w.spare", new[] { "spare circuit" }), ("w.tail", new[] { "tail" }),
+        ("w.filter", new[] { "line filter" }), ("w.setup", new[] { "setup string" }), ("w.sync", new[] { "sync" }),
     };
 
     /// <summary>The words of the thing you just did (its prompt): PIP explains each trade word in it the first time.</summary>

@@ -187,6 +187,16 @@ public partial class GameRoot
         if (OS.GetCmdlineUserArgs().Contains("--shots=roads")) { await RoadShots(Shot); GetTree().Quit(); return; }
         // --shots=surfaces (LOOK2): things up close, and every model material with no surface (SurfaceShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=surfaces")) { await SurfaceShots(Shot); GetTree().Quit(); return; }
+        // --shots=sol (OJ1, DP3): Sol's shop front, the repairs card (from Act 3) and the modem prices (from the 2400): use --from=act5
+        if (OS.GetCmdlineUserArgs().Contains("--shots=sol") && _town.Lots.FirstOrDefault(l => l.Lot.Kind == Telo.Sim.Content.LotKind.Shop) is { } sol)
+        {
+            RefreshViews();
+            await Frames(4);
+            await Shot("-sol", sol.Body.ToGlobal(new Vector3(-1.2f, 1.65f, 9.0f)), sol.Body.ToGlobal(new Vector3(-1.5f, 1.4f, 4f)));
+            await Shot("-sol-card", sol.Body.ToGlobal(new Vector3(-2.05f, 1.5f, 4.65f)), sol.Body.ToGlobal(new Vector3(-2.2f, 1.4f, 4.08f)));
+            await Shot("-sol-prices", sol.Body.ToGlobal(new Vector3(-1.92f, 1.48f, 4.55f)), sol.Body.ToGlobal(new Vector3(-1.98f, 1.4f, 4.08f)));   // DP3: the modem price card (from the 2400: use --from=act5 for all three)
+            GetTree().Quit(); return;
+        }
         var hq = _town.Centre; var up = hq.Normalized();
         await Shot("-town", TownBuilder.Place(_planet, 22, 40, 0, 7).Origin, hq + up * 2);
         await Shot("-shop", TownBuilder.Place(_planet, 70, 20, 0, 2.2f).Origin, TownBuilder.Place(_planet, 76, 1, 0, 2).Origin);

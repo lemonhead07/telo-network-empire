@@ -43,6 +43,9 @@
 | cable plough | Ploughs a cable straight into a paddock: how the bush got its lines. | 2 | Build |
 | loading coil | A coil put in long rural lines every couple of kilometres to make voices clearer. It blocks broadband. | 4 | Fix |
 | pair gain | A box that lets two houses share one pair. Fine for talking, poor for modems. | 2 | Carry |
+| setup string | The line of letters typed into a modem to tell it how to behave. Every make wants a different one. | 1 | Connect |
+| line filter | A small plug on every phone socket that keeps the phone's voice and the broadband's whistle apart. | 4 | Connect |
+| sync | The broadband box and the exchange agreeing how fast the line can go. Long or tired copper agrees on less. | 4 | Connect |
 | party line | One line shared by several houses, each with its own ring. | 0 | Connect |
 | easement | The right to run your cable across someone else's land. | 1 | Build |
 | ring before you dig | Asking who has cables under the ground before you dig. | 1 | Build |

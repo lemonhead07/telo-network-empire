@@ -20,6 +20,13 @@ public class ScriptPlayerTests
 
     /// <summary>D42's pace (the goal), and the spread the unchanged game shows across seeds (the test's limit). See the pace check.</summary>
     private const double GoalActHours = 8, GoalRunHours = 30, MaxActHours = 12, MaxRunHours = 36;
+    /// <summary>
+    /// The floor: no shortcut skips the work. D42's is 20 h. OJ1 (2026-12-04) took the late game's odd jobs out, which left
+    /// 17.4 h on this seed (15.2-17.4 on 1983, 7 and 42), as D74 planned (DEPTH.md §5, Q23: shorter and honest, never padded).
+    /// DP3's upgrade visits brought it back to 21.3 h (19.3-21.3 on the three seeds), so the floor is 20 h again; DP5 and DP6
+    /// put the rest of the late game's work back.
+    /// </summary>
+    private const double MinRunHours = 20;
 
     private static (Simulation Sim, ActorState Me, PlanetGen Gen) NewGame()
     {
@@ -53,22 +60,25 @@ public class ScriptPlayerTests
         Assert.True(chapters[^1] > sim.Content.Plot.ToList().FindIndex(ch => ch.Id == "ch-farm"));
     }
 
-    /// <summary>
-    /// Early access is Acts 0 to 5: the bot plays from the first message to the lit board at the end of The Core (Act 5, D46) by
-    /// choosing actions, no cheats, so every step is reachable from the one before (nothing gated behind something that never comes).
-    /// </summary>
-    [Fact]
-    public void The_bot_plays_from_the_first_message_through_act_5()
+    /// <summary>One run from the first message to Act 6 on a sim seed (the planet is always the game's one world).</summary>
+    private sealed record Run(Simulation Sim, ActorState Me, PlanetGen Gen, List<string> Acts, List<double> Hours, List<string> Log,
+                              Dictionary<string, double> Tally, Interest Meter, List<string> LateOddJobs);
+
+    private static Run PlayToAct6(ulong seed)
     {
-        var (sim, me, gen) = NewGame();
+        var sim = Simulation.NewGame(TestContent.Db, seed);
+        var me = sim.Actor();
+        var gen = new PlanetGen(1983);
         var s = sim.State;
         var log = new List<string>();
         var acts = new List<string>();
+        var late = new List<string>();
         double lastReal = 0;
         double Hours() => sim.RealSeconds / 3600;
         var hours = new List<double>();                 // real hours of play when each act began
         var tally = new Dictionary<string, double>();   // where the real seconds went, by the line being followed
-        var taken = Bot.Play(sim, me, gen, () => s.ActIndex >= 6 || s.Day > Simulation.StartDate.Day + 365 * 30, 500000,
+        var meter = new Interest();                     // DP2: the same seconds by purpose, quiet days, choices, the dullest stretch
+        Bot.Play(sim, me, gen, () => s.ActIndex >= 6 || s.Day > Simulation.StartDate.Day + 365 * 30, 500000,
             (id, why) =>
             {
                 // TIME1 (D63): the meter counts real seconds of work and travel (Simulation.RealSeconds), not clock minutes
@@ -76,6 +86,8 @@ public class ScriptPlayerTests
                 lastReal = sim.RealSeconds;
                 var k = $"act{s.ActIndex} {id.Split(':')[0]} | " + System.Text.RegularExpressions.Regex.Replace(why, @"[0-9$,]+", "#");
                 tally[k[..Math.Min(k.Length, 90)]] = tally.GetValueOrDefault(k[..Math.Min(k.Length, 90)]) + d;
+                meter.Record(id, why, d, s.ActIndex, s.Day, () => Interest.Options(s, sim.Content));
+                if (s.ActIndex >= 3 && id.StartsWith("oddjob:")) late.Add($"{s.Date} {id} ({why})");
                 log.Add($"{s.Date} {Clock.Text(s)} {id}  ({why})");
                 if (acts.Count == 0 || !acts[^1].StartsWith($"act {s.ActIndex}:"))
                 {
@@ -83,9 +95,27 @@ public class ScriptPlayerTests
                     acts.Add($"act {s.ActIndex}: {s.Date} subs={s.TotalSubscribers} cash={s.Cash} projects={s.ProjectsDone.Count} realHours={Hours():0.0} lastMonth={s.RevenueLastMonth}");
                 }
             });
+        meter.Finish(s.ActIndex);
+        return new Run(sim, me, gen, acts, hours, log, tally, meter, late);
+    }
+
+    /// <summary>
+    /// Early access is Acts 0 to 5: the bot plays from the first message to the lit board at the end of The Core (Act 5, D46) by
+    /// choosing actions, no cheats, so every step is reachable from the one before (nothing gated behind something that never comes).
+    /// DP2: it prints the interest meter's table per act. TELO_SEEDS=1983,7,42 plays those sim seeds too, by hand (the check stays
+    /// one seed, so it stays fast): each must reach Act 6 with no odd job from Act 3 (OJ1); their pace and money are printed only.
+    /// </summary>
+    [Fact]
+    public void The_bot_plays_from_the_first_message_through_act_5()
+    {
+        var run = PlayToAct6(1983);
+        var (sim, me, gen, acts, hours, log) = (run.Sim, run.Me, run.Gen, run.Acts, run.Hours, run.Log);
+        var s = sim.State;
         _out.WriteLine(string.Join("\n", acts));
         if (Environment.GetEnvironmentVariable("TELO_BOTLOG") is { } path) File.WriteAllLines(path, log);   // the whole run, for reading
-        foreach (var kv in tally.OrderByDescending(k => k.Value).Take(15)) _out.WriteLine($"  {kv.Value / 3600:0.0}h  {kv.Key}");
+        foreach (var kv in run.Tally.OrderByDescending(k => k.Value).Take(15)) _out.WriteLine($"  {kv.Value / 3600:0.0}h  {kv.Key}");
+        _out.WriteLine("INTEREST seed 1983");
+        foreach (var line in run.Meter.Lines()) _out.WriteLine($"INTEREST {line}");
         Assert.True(s.ActIndex >= 6,
             $"stuck in act {s.ActIndex} on {s.Date}: subs={s.TotalSubscribers} cash={s.Cash} archive={s.Archive} projects={string.Join(",", s.ProjectsDone)}\n" +
             $"next: {Guidance.Next(s, sim.Content).Text}\n" + string.Join("\n", acts) + "\nLast actions:\n" + string.Join("\n", log.TakeLast(12)));
@@ -99,17 +129,16 @@ public class ScriptPlayerTests
             Assert.True(hours[i] - hours[i - 1] <= MaxActHours, $"act {i - 1} took {hours[i] - hours[i - 1]:0.0} real hours\n" + string.Join("\n", acts));
             if (hours[i] - hours[i - 1] > GoalActHours) _out.WriteLine($"PACE: act {i - 1} took {hours[i] - hours[i - 1]:0.0} real hours (goal {GoalActHours})");
         }
-        Assert.InRange(hours[^1], 20, MaxRunHours);
+        Assert.InRange(hours[^1], MinRunHours, MaxRunHours);
         if (hours[^1] > GoalRunHours) _out.WriteLine($"PACE: {hours[^1]:0.0} real hours to act 6 (goal 20-{GoalRunHours})");
         // EA1: money stays tight enough to matter (bands in DECISIONS.md D41), and a year into mobile (Act 6) it hasn't run away.
         // Acts 3 and 4 begin the day the last project is paid for, so their floor is "not in debt" rather than savings.
         // DC1: The Core's buildings soak up what Act 4 leaves; Act 6 begins just after paying for the lit board.
-        var bands = new (long Lo, long Hi)[] { (0, long.MaxValue), (300, 3_000), (500, 6_000), (0, 20_000), (1_500, 25_000), (8_000, 80_000), (1_500, 60_000) };
         foreach (var line in acts)
         {
             int act = int.Parse(line[4..line.IndexOf(':')]);
             long cash = long.Parse(line[(line.IndexOf("cash=") + 5)..].Split(' ')[0]);
-            Assert.InRange(cash, bands[act].Lo, bands[act].Hi);
+            Assert.InRange(cash, Bands[act].Lo, Bands[act].Hi);
         }
         // through the acts' own work, not around it: The Core is built, every data-centre project in it
         Assert.All(sim.Content.Projects.Where(p => p.Act == 5 && p.Id != "proj-peering"), p => Assert.Contains(p.Id, s.ProjectsDone));
@@ -118,7 +147,33 @@ public class ScriptPlayerTests
         _out.WriteLine($"a year into act 6: {s.Date} subs={s.TotalSubscribers} cash={s.Cash}");
         Assert.InRange(s.Cash, 0, 300_000);
         Assert.Contains("proj-first-mast", s.ProjectsDone.Concat(s.Projects.Keys).Append(Telo.Sim.Build.ProjectRules.Next(s, sim.Content)?.Id ?? ""));
+
+        // DP2: more seeds by hand (TELO_SEEDS=1983,7,42): the table for each, and the rules that hold on every seed
+        var late = run.LateOddJobs.Select(x => $"seed 1983: {x}").ToList();
+        foreach (var extra in (Environment.GetEnvironmentVariable("TELO_SEEDS") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(ulong.Parse).Where(x => x != 1983))
+        {
+            var other = PlayToAct6(extra);
+            _out.WriteLine($"INTEREST seed {extra}: {other.Hours[^1]:0.0} h to act 6");
+            _out.WriteLine(string.Join("\n", other.Acts));
+            foreach (var line in other.Meter.Lines()) _out.WriteLine($"INTEREST {line}");
+            foreach (var line in other.Acts)
+            {
+                int act = int.Parse(line[4..line.IndexOf(':')]);
+                long cash = long.Parse(line[(line.IndexOf("cash=") + 5)..].Split(' ')[0]);
+                if (cash < Bands[act].Lo || cash > Bands[act].Hi) _out.WriteLine($"BANDS: seed {extra} act {act} began with ${cash} (band {Bands[act].Lo}-{Bands[act].Hi})");
+            }
+            Assert.True(other.Sim.State.ActIndex >= 6, $"seed {extra} stuck in act {other.Sim.State.ActIndex}: {Guidance.Next(other.Sim.State, other.Sim.Content).Text}\n" + string.Join("\n", other.Log.TakeLast(12)));
+            late.AddRange(other.LateOddJobs.Select(x => $"seed {extra}: {x}"));
+        }
+        // OJ1: from Act 3 the town's odd jobs go to Sol's counter, and the bot never takes one
+        Assert.True(late.Count == 0, $"{late.Count} odd jobs from Act 3:\n" + string.Join("\n", late.Take(5)));
     }
+
+    /// <summary>
+    /// D41's money bands: cash on the day each act begins (Acts 0-6). Act 4's floor was $500 from OJ1 to DP3 (2026-12-04): the
+    /// late odd jobs had been about $2,800 of Act 3's income. DP3's upgrade visits brought the money back ($2,945 on this seed).
+    /// </summary>
+    private static readonly (long Lo, long Hi)[] Bands = { (0, long.MaxValue), (300, 3_000), (500, 6_000), (0, 20_000), (1_500, 25_000), (8_000, 80_000), (1_500, 60_000) };
 
     [Fact]
     public void The_same_seed_plays_the_same_game_and_actors_survive_a_save()

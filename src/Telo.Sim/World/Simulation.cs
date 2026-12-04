@@ -88,20 +88,31 @@ public sealed class Simulation
         // Word of mouth: happy subscribers bring enquiries.
         BookingRules.Day(s, Content, _rng);   // word of mouth and ads bring bookings; long waits go to NezTel
         ServiceRules.Day(s, Content, _rng);   // service in nines, people leaving NezTel, VIP bookings
+        Upgrades.Day(s, Content);             // the modem ladder: a step arrives, its wave of calls (DP3; its own dice)
+        if (s.Day % 7 == 0 && Onboarding.Reached(s, Content, OnboardingStep.Free)) Upgrades.Week(s, Content);   // two steps behind: restless
         Build.ProjectRules.Day(s, Content);   // towns your projects opened sign up
         if (s.Date.IsFirstOfMonth) MonthEnd();
         while (ActRules.TryAdvance(s, Content)) AlmanacRules.RefreshStatuses(s, Content);
+        TownRules.HandOver(s, Content, Benches.Values.Where(b => b.Kind != "order").Select(b => b.RefId));   // from Act 3 odd jobs go to Sol's (OJ1)
         Plan.AppointmentRules.Overnight(s, Content, _rng);   // missed windows remembered; today's requests answered
         QuestRules.Day(s, Content);   // a strange job on the machine or at a door (QU1: seeded from the seed, not the dice)
         Phone.PhoneRules.Morning(s, Content);   // one text in, every morning
         s.RngState = _rng.State;
     }
 
+    /// <summary>What the month's billing brings in: every connected line, and what built projects earn.</summary>
+    public static long MonthBilled(GameState s, ContentDb c) =>
+        s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee) + Build.ProjectRules.MonthlyRevenue(s, c);
+
+    /// <summary>The month's bills, but for the Board's mail bill (it adds up a few pence at a time as the month goes).</summary>
+    public static long MonthBills(GameState s, ContentDb c) =>
+        Build.ProjectRules.MonthlyCost(s, c) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0) + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s);
+
     private void MonthEnd()
     {
         var s = State;
-        long revenue = s.Customers.Where(c => c.Live && c.Installed).Sum(c => c.MonthlyFee) + Build.ProjectRules.MonthlyRevenue(s, Content);
-        long costs = Build.ProjectRules.MonthlyCost(s, Content) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0) + WorkRules.MonthlyUpkeep(s, Content) + BoardRules.MonthlyRental(s) + BoardService.TakeMonthlyBill(s);
+        long revenue = MonthBilled(s, Content);
+        long costs = MonthBills(s, Content) + BoardService.TakeMonthlyBill(s);
         s.RevenueLastMonth = revenue;
         s.RevenueThisMonth = 0;
         s.Cash += revenue - costs;
@@ -486,6 +497,7 @@ public sealed class Simulation
     public Customer? TakeEnquiry()
     {
         if (State.MessagesWaiting > 0) State.MessagesWaiting--;
+        if (OrderRules.Hear(State, Content) is not null) return null;   // an upgrade call (DP3): the oldest is played first
         Customer? c = null;
         var prospects = TownRules.Prospects(State, Content).ToList();
         // once the round is learned, some calls are existing subscribers wanting something from the catalogue

@@ -62,3 +62,47 @@ public class PacingTests
         Assert.True(TownRules.HouseholdOf(sim.State, second.LotId).Goodwill < 0 || second.LotId == job.LotId);
     }
 }
+
+public class SolTests
+{
+    /// <summary>
+    /// OJ1: from Act 3 the town takes its repairs to Sol's counter. Nobody offers you an odd job, the ones still on offer go to
+    /// him, the "what next" line never names one, and about once a fortnight one of his repairs comes back as a fault on your line.
+    /// </summary>
+    [Fact]
+    public void From_act_3_odd_jobs_go_to_Sols_counter_and_his_repairs_come_back_as_faults()
+    {
+        List<int> Run()
+        {
+            var sim = TestContent.NewGame();
+            var s = sim.State;
+            var gen = new Telo.Sim.Planet.PlanetGen(1983);
+            for (int i = 0; i < 80 && s.ActIndex < 3; i++)
+            {
+                if (s.ActIndex == 2 && s.Jobs.Count == 0) { sim.OfferJob(); sim.OfferJob(); }
+                sim.GodNextStage(gen);
+            }
+            Assert.Equal(3, s.ActIndex);
+            sim.AdvanceDay();
+            Assert.Empty(s.Jobs);                                    // the leftovers went to Sol
+            Assert.Null(sim.OfferJob());
+            var sol = new List<int>();
+            for (int d = 0; d < 120; d++)
+            {
+                sim.AdvanceDay();
+                Assert.Empty(s.Jobs);
+                Assert.DoesNotContain("odd job", Guidance.Next(s, sim.Content).Text, StringComparison.OrdinalIgnoreCase);
+                Assert.StartsWith(Guidance.QuietPrefix, Guidance.Quiet(s, sim.Content));
+                foreach (var f in s.Faults.Where(f => f.Source == TownRules.SolSource).ToList())
+                {
+                    sol.Add(s.Day);
+                    Assert.True(TownRules.Repair(s, f.Id, Tools.Toolbox));
+                }
+            }
+            return sol;
+        }
+        var days = Run();
+        Assert.InRange(days.Count, 3, 16);                           // about one a fortnight over four months
+        Assert.Equal(days, Run());                                   // seeded: the same game, the same comebacks
+    }
+}

@@ -48,6 +48,11 @@ public partial class GameRoot
                         Telo.Sim.Build.ProjectRules.Finish(s, _content, p);
                         if (p.Reward.Region > 0) s.RegionSigned[p.Id] = p.Reward.Region;
                     }
+                    // ...and the pages a player recalls to open each act early: GodNextAct has the world announce them instead,
+                    // which leaves later pages sealed (ADSL needs "The web" recalled, and Act 4 waited for 1999)
+                    for (int i = 1; i <= act && i < _content.Acts.Count; i++)
+                        if (_content.Acts[i].GateAnnouncement is { } gate && Telo.Sim.World.ActRules.GateEntry(s, _content, gate) is { } page)
+                            s.Entries[page.Id] = Telo.Sim.World.EntryStatus.Recalled;
                     Telo.Sim.Almanac.AlmanacRules.RefreshStatuses(s, _content, quiet: true);
                     // ...and everyone in the streets and villages they opened on the line (F4: the hire, the farm poles, the rest), Tobi on the Board
                     for (int i = 0; i < 8 && TownRules.Prospects(s, _content).Any(); i++)

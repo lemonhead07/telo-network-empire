@@ -47,8 +47,11 @@ public static class BookingRules
         if (!Onboarding.PhoneRings(s, c) || s.MessagesWaiting >= 9) return;
         int happy = s.Customers.Count(x => x.Live && x.Installed && x.Satisfaction >= 60);
         int wordOfMouth = Math.Min(900, 150 + 40 * happy + 4 * (Reputation(s) - 50) + 8 * BoardService.Appeal(s));
-        if (rng.ChancePermille(Math.Max(50, wordOfMouth))) s.MessagesWaiting++;
-        if (s.AdLevel > 0 && rng.ChancePermille(Ads[s.AdLevel].PerWeek * 1000 / 7)) s.MessagesWaiting++;
+        // OJ1: from Act 3 an odd job no longer fills a message nobody else would leave, so a message comes only when someone
+        // could be on the other end (the dice are thrown as before, so a seed plays the same until then)
+        bool anyone = c.Lots.Count == 0 || !TownRules.SolTakesRepairs(s) || TownRules.Prospects(s, c).Any() || OrderRules.Buyers(s, c).Any();
+        if (rng.ChancePermille(Math.Max(50, wordOfMouth)) && anyone) s.MessagesWaiting++;
+        if (s.AdLevel > 0 && rng.ChancePermille(Ads[s.AdLevel].PerWeek * 1000 / 7) && anyone) s.MessagesWaiting++;
         // customers who have waited too long for their install give up and go to NezTel
         foreach (var cust in s.Customers.Where(x => x.Live && !x.SocketFitted && !x.Installed && s.Day - x.JoinedDay > GiveUpDays).ToList())
         {
