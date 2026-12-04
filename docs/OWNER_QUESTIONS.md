@@ -25,6 +25,7 @@
 | Q20 | **Main Street's cable: landed when you start, or the game's very first job?** Landing it first is a strong opening ("you start alone, wiring a frame"), but it puts a few minutes of work before the first customer. | `THE_FRAME.md` §6.1 | Landed at the start. Church Lane, in Act 0, is the first cable you land, so the demo still shows a landing. | SB2 starts |
 | Q21 | **The frame in the street boxes: which, and when?** A: the look only. B: connect steps in street boxes become cross-connects (two strips, pairs cross for reasons the box shows). C: a living box with its own faults and visits. | `THE_FRAME.md` §6.5 | B with HO3 (January–February), the Eastgate pillar first; C after launch with FX1. | The 4 Jan fix pass |
 | Q22 | **Waves and wear (DP3) before your playtest, or after?** Before means you play demand that rises and falls and kit that ages on 28 Dec; it touches the economy a week before. | `DEPTH.md` §3 | Before, in the week of 21 Dec; if the script player can't hold the money bands, only the waves go in. | 21 Dec |
+| Q23 | **Dreams that show what you can't reach yet: fine as a tease?** The demo's dream glimpses the microwave tower over the ridge (Act 2) and the planet from high up; the last dream (the night the board is lit) shows cell masts and a satellite, which early access doesn't have. | `DREAMS.md` §5, D74 | Yes, always as see-through ghosts (remembered, not there yet) and never with words that promise them, so nothing reads as a feature list. | DR1 starts (week of 11 Jan) |
 
 ## Answered
 

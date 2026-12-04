@@ -72,7 +72,7 @@ About one session a week in each lane. Pictures and the demo have hard dates; ev
 | 21 Dec | **RD1** roads that meet the streets (pulled forward) | **DP3** waves and wear (D72), so the playtest plays it | |
 | 28 Dec | | | **Playtest:** one evening, Acts 0–2, with a notebook (what confused you, when you got bored, what felt fake) |
 | 4 Jan | The street box's inside, if Q21 says B (`THE_FRAME.md` §6.5) | Fix pass from the playtest, then **HO4** | **Register for Next Fest by Sun 10 Jan, 11:59pm Pacific**; swap in new pictures on the page (the frame's shot, after SB3) |
-| 11 Jan | spare | **LK1** + **DEMO1** | Make the demo's app in Steamworks. **First build to Ko-fi buyers** (after LK1) |
+| 11 Jan | **DR1** the night and dreams (D74) | **LK1** + **DEMO1** | Make the demo's app in Steamworks. **First build to Ko-fi buyers** (after LK1) |
 | 18 Jan | **MK2** clips | Demo fixes | |
 | 25 Jan | **MK2** trailer | **HO3** verbs, Acts 2–5 | Upload the demo; **submit it for review by Mon 1 Feb** (Valve asks for three weeks) |
 | 8 Feb | | **HO3** continued; **QU2** the other strange jobs | Next Fest materials and the trailer due **Mon 8 Feb** |

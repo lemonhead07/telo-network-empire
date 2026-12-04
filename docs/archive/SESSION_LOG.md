@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-04: dreams, an idea session (docs only)
+
+- **Asked:** dreams that play while you sleep, like cutscenes, to show the game off and make it feel premium.
+- **Found:** sleeping is instant today (no night at all); Acts 4–5 sleep two days in three, so dreams must be rare; the clip player (MK2) and every project's hidden finished model already exist; you are Nez living backwards (D35), so a dream of what's ahead is remembering it.
+- **Decided (owner):** a short night on every sleep, a 30–40 s dream of the age ahead on each act's first night and the night the board is lit (seven), built in the geometry lane's spare week of 11 Jan (D74). Written: `DREAMS.md`, DR1 in `BUILD_PLAN.md`, IN_WORLD rule 7's second exception, `LAUNCH.md` §4, Q23.
+- **Left:** Q23 (glimpses of places you can't reach yet, as ghosts); replaying dreams and comedy nightmares parked in `DREAMS.md` §7.
+
 ## 2026-12-03: MAP1, the line plan (gameplay lane)
 
 - **Built:** `Net/NetPlan.cs` works out your network as a plan from the game (never saved): each cable a row of its homes in pair order, a terminal every four pairs, a lead-in to each home that is yours (pencil while waiting, ink once wired), the farm's pole line, places from each project's new `plan` hint (`projects.json`; cables carry `plan` and `via` in `cables.json`, `ContentDb.Validate` checks them), struck through when given up for another, faults ringed in red. `World/LinePlan.cs` hangs it as an A0 sheet over the desk beside the line rack, drawn by `UI/LinePlanView.cs` in a `SubViewport`, larger while the network is small; the crosshair's point on it names the nearest mark on PIP's phone (`NetPlan.Line`: whose line, number, pair, terminal, since when, any fault), a real red pin on a fault. `--shots=plan`.
