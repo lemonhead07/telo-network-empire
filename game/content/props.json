@@ -1059,7 +1059,7 @@
     8.252
    ],
    "pivot": "ground, centre of footprint",
-   "tris": 2186,
+   "tris": 1546,
    "status": "modelled"
   },
   {
@@ -1072,7 +1072,7 @@
     9.107
    ],
    "pivot": "ground, centre of footprint",
-   "tris": 2630,
+   "tris": 1990,
    "status": "modelled"
   },
   {
@@ -1085,7 +1085,7 @@
     8.252
    ],
    "pivot": "ground, centre of footprint",
-   "tris": 2278,
+   "tris": 1638,
    "status": "modelled"
   },
   {
@@ -1098,7 +1098,7 @@
     8.252
    ],
    "pivot": "ground, centre of footprint",
-   "tris": 2078,
+   "tris": 1438,
    "status": "modelled"
   },
   {
@@ -1111,7 +1111,7 @@
     7.98
    ],
    "pivot": "ground, centre of footprint",
-   "tris": 2830,
+   "tris": 2190,
    "status": "modelled"
   },
   {
@@ -1124,7 +1124,7 @@
     9.107
    ],
    "pivot": "ground, centre of footprint",
-   "tris": 2450,
+   "tris": 1810,
    "status": "modelled"
   },
   {
@@ -3145,6 +3145,84 @@
    ],
    "pivot": "bottom, centre",
    "tris": 996,
+   "status": "modelled"
+  },
+  {
+   "id": "house.interior-a",
+   "name": "House front room (a)",
+   "what": "Furniture for a house, the front room: sofa under the back window, the television by the right wall, a low bookcase, a budgie. Curtains, rug (where bench jobs go), hall table (the telephone's). Joined; solid- boxes become collision.",
+   "size": [
+    7.55,
+    2.41,
+    6.55
+   ],
+   "pivot": "the house's origin",
+   "tris": 3876,
+   "status": "modelled"
+  },
+  {
+   "id": "house.interior-b",
+   "name": "House front room (b)",
+   "what": "Furniture for a house, the fireside: a gas fire under a mantel and mirror, two armchairs, knitting, a console with a mirror in the hall. Curtains, rug (where bench jobs go), hall table (the telephone's). Joined; solid- boxes become collision.",
+   "size": [
+    7.6,
+    3.3,
+    6.58
+   ],
+   "pivot": "the house's origin",
+   "tris": 4044,
+   "status": "modelled"
+  },
+  {
+   "id": "house.interior-c",
+   "name": "House front room (c)",
+   "what": "Furniture for a house, the dining room: a table laid for four with fruit, the best plates on the sideboard, photos, a lace runner. Curtains, rug (where bench jobs go), hall table (the telephone's). Joined; solid- boxes become collision.",
+   "size": [
+    7.55,
+    2.41,
+    6.55
+   ],
+   "pivot": "the house's origin",
+   "tris": 3944,
+   "status": "modelled"
+  },
+  {
+   "id": "house.interior-d",
+   "name": "House front room (d)",
+   "what": "Furniture for a house, the music room: an upright piano, a tall bookcase, a writing desk with a typewriter, a cat asleep, a telephone seat. Curtains, rug (where bench jobs go), hall table (the telephone's). Joined; solid- boxes become collision.",
+   "size": [
+    7.6,
+    2.41,
+    6.575
+   ],
+   "pivot": "the house's origin",
+   "tris": 5340,
+   "status": "modelled"
+  },
+  {
+   "id": "room.shell",
+   "name": "Your room (inside)",
+   "what": "The rented room's floor, walls and ceiling as RoomBuilder lays them out: two-tone paint with a dado rail, joists and a damp patch, a pendant lamp, the window framed with a blind half down, the meter board, a pipe, and a shelf of radio parts over the filing cabinet.",
+   "size": [
+    6.1,
+    3.3,
+    5.1
+   ],
+   "pivot": "room origin",
+   "tris": 1576,
+   "status": "modelled"
+  },
+  {
+   "id": "dc.interior",
+   "name": "The rooms inside",
+   "what": "The partitions with their doors held open, name boards, cable trays and the fibre trough overhead, the Plant Room's pipes and flue, the Planning Room's carpet and clutter, a splicing bench. Collision stays code-built.",
+   "size": [
+    31.88,
+    7.081,
+    23.4
+   ],
+   "pivot": "building origin, floor",
+   "tris": 11740,
    "status": "modelled"
   }
  ]

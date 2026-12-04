@@ -10,7 +10,7 @@ namespace Telo.Game;
 /// the Board's terminal is in the room:
 ///   xvfb-run -a godot --path game -- --shot=/abs/dir/x.png --shots=hands --from=act1
 /// saves x-hands-notebook-street (the notebook in your hands on Main Street, the street round it), x-hands-notebook-work (a
-/// page turned with the wheel), x-hands-almanac (PIP's Almanac in your hands in the room), x-hands-terminal and
+/// page turned with the wheel), x-hands-notebook-ties (a street's page: who rings whom, DP1), x-hands-almanac (PIP's Almanac in your hands in the room), x-hands-terminal and
 /// x-hands-terminal-2 (standing at the Board's terminal, the crosshair on a menu line and the pointer drawn there),
 /// x-hands-walk (walked away mid-read: still reading, the street moving past), and x-hands-switchboard and
 /// x-hands-switchboard-back (IW2: a jumper in your hand at the board, then a step back with the wire stretching after you).
@@ -38,6 +38,8 @@ public partial class GameRoot
         await Save("-hands-notebook-street");
         _notebook.OnWheel(1);
         await Save("-hands-notebook-work");
+        _notebook.ShowStreets();                // DP1: a street's page, who rings whom
+        await Save("-hands-notebook-ties");
         // walk on down the street while reading: nothing holds you still
         var from = _player.GlobalPosition;
         Input.ActionPress("move_forward");

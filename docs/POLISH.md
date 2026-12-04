@@ -59,7 +59,7 @@ All 119 project steps in Acts 0–5 fall into a few kinds of work. Build each ki
 **Looks unfinished:**
 - Hills are big flat triangles; grass is one colour; the light is flat at midday (`docs/img/village-wrenfold.png`).
 - ~~No textures anywhere~~: done in LOOK2 (2026-12-01): brick, tiles, render, boards, floorboards, wallpaper, carpet, asphalt and paving, concrete and floor tiles (`content/surfaces.json`). Left: the gardens' code-built walls, fences and paths.
-- The data centre's rooms are grey boxes with a few props in them (`docs/img/halden-rooms.png`); house interiors have placeholder furniture; your room is built from plain boxes.
+- The data centre's rooms are grey boxes with a few props in them (`docs/img/halden-rooms.png`); house interiors have placeholder furniture; your room is built from plain boxes. *(Fixed by ROOM1, 2026-12-04.)*
 - Still boxes in the first hours: Sol's Electronics and Hollow Farm (solid), the Yard (`yard.counter`, `yard.bay`, `kit.parts-crate`), the title letter and PIP's handset, staff figures, NezTel's plaques, the ferry.
 
 ## 4. What has to meet the bar, and when

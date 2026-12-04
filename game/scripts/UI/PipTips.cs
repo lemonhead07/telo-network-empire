@@ -35,6 +35,7 @@ public sealed class PipTips
         ["dial"] = "Dial tone. Sign the job sheet by the door and collect your kit.",
         ["signed"] = "House done. The line is still dead until you jumper it at the switchboard in your room.",
         ["switch"] = "The switchboard, or the frame as the trade calls it. Left: each street's cable, a pair for every house, on strips. Right: the Board's numbers, eight to a module. The card in the clip says whose pair goes to which number. A jumper off the reel joins them.",
+        ["ties"] = "Word of mouth: they ring someone who's already yours. Everyone rings a few people most (the shop and the pub, everyone), and a line's happier when the people on the other end are yours too. The notebook has a page for each street: who rings whom.",
         ["oddjob"] = "One subscriber. That won't cover rent. A neighbour has an odd job: look for the $.",
         ["knock"] = "Cash in hand. Customers won't all ring you: go and knock on a door.",
         ["free"] = "You know the round now. The phone will start ringing by itself, and my Almanac and your notebook are open on the desk.",

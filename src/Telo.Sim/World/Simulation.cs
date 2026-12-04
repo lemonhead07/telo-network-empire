@@ -491,7 +491,11 @@ public sealed class Simulation
         // once the round is learned, some calls are existing subscribers wanting something from the catalogue
         bool free = Onboarding.Reached(State, Content, OnboardingStep.Free);
         if (free && (prospects.Count == 0 || _rng.ChancePermille(400)) && OrderRules.Offer(State, Content, _rng) is not null) { }
-        else if (prospects.Count > 0) c = TownRules.SignUp(State, prospects[_rng.Next(prospects.Count)]);
+        else if (prospects.Count > 0)
+        {
+            var who = Ties.PickProspect(State, Content, prospects, _rng);   // word of mouth runs along ties (DP1)
+            c = TownRules.SignUp(State, who, Ties.HeardFrom(State, Content, who.Id));
+        }
         else if (Content.Lots.Count == 0)
         {
             var (arch, fee) = Archetypes[_rng.Next(Archetypes.Length)];

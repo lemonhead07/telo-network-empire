@@ -253,6 +253,8 @@ public sealed record LotDef
     /// so nobody pops out from it, and neighbours pop in while it's open (Town/PeopleRules).
     /// </summary>
     public bool Business { get; init; }
+    /// <summary>Who they ring most (DP1, <c>Town/Ties.cs</c>): lot ids on the same site, replacing the seeded picks. Ties go both ways.</summary>
+    public IReadOnlyList<string>? Rings { get; init; }
 }
 
 /// <summary>

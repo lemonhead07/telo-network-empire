@@ -6,8 +6,22 @@
 
 - **Asked:** the owner: "How are we currently feeling about the gameplay loop?", then "yes, run the idea session".
 - **Measured:** a throwaway harness over the bot (`Bot.Choose`, `Actions.Perform`), seeds 1983, 7, 42: 32–35 h; from Act 3 only the build is left (towns sign up by themselves, nothing breaks, nothing to decide); Acts 4–5 are 75–83% $20 odd jobs, which the "what next" line sends you to; without them 18–23 h, Act 4 under an hour; early access spans about thirteen months of game time, so DP3 by the year would barely show. `DEPTH.md` §5.
-- **Decided:** D74, the owner chose "keep it running first" (over contracts and the founder's desk) and an hour of Act 3 in the playtest. Items OJ1 + DP2 (now), DP3 re-keyed to progress (14 Dec), DP5 storms + PT1 (21 Dec), DP6 old towns + DP4 (4 Jan); DP1 moved to `AFTER_LAUNCH.md`. Q22 answered, Q23 added. `DEPTH.md` §3 no longer claims the sky draws weather (it doesn't).
+- **Decided:** D74, the owner chose "keep it running first" (over contracts and the founder's desk) and an hour of Act 3 in the playtest. Items OJ1 + DP2 (now), DP3 re-keyed to progress (14 Dec), DP5 storms + PT1 (21 Dec), DP6 old towns + DP4 (4 Jan); it first moved DP1 after launch, then found a parallel dev session had built it that morning, and kept it as built (merged on the way out). Q22 answered, Q23 added. `DEPTH.md` §3 no longer claims the sky draws weather (it doesn't).
 - **Left:** contracts, hurry a crew, messages away from home and the founder's desk are shaped in `IDEAS.md` as the next levers.
+
+## 2026-12-04: DP1, who calls whom (gameplay lane)
+
+- **Built:** `Town/Ties.cs`: each home, shop and business rings one to three others on its site, nearer likelier, the shop and businesses four times likelier, both ways; derived from the seed and `lots.json` (`rings`, Mrs. Feeney's set), never saved. The machine's enquirer is weighted by happy customers they ring and the sign-up names who told them; satisfaction ±1 a week by whether most of the people they ring are yours; walkers visit them; the notebook's street pages; PIP's `ties` line. Fixed: staff held tickets nobody could do yet and froze the run (`StaffRules.Waits`).
+- **Checked:** `tools/check.sh` (115 sim tests: `TiesTests` ×2 and the staff ticket test); five seeds before and after; `--shots=hands` (the street page).
+- **Bar:** serves R5 (who you connect first matters: a connected street climbs to 100, a lone line sits near 70) and R1 (a choice of whom to wire next); risks R8 (pace: Act 1 −25%, Act 3 +19% on five seeds, total −1.2%). Nothing floats: the notebook in your hands, PIP's phone, walkers. No new trade words. Pictures looked at: `-hands-notebook-ties`.
+- **Left:** ties on the line plan (IDEAS); Act 3's length (engineering backlog, the pace).
+
+## 2026-12-04: ROOM1, rooms that are lived in (geometry lane)
+
+- **Built:** four furnished front rooms for the houses (`house.interior-a`…`-d` in `tools/models/town.py`: hall table and phone, sofa, rug, television, bookcases, pictures, a fireplace, a piano, a cat) and eight wallpapers (a new bold pattern), both picked by the lot in `World/HouseRooms.cs`; collision from the models' `solid-` boxes. Your room's shell is the `room.shell` model (two-tone paint, joists, damp, pendant, the window's frame and blind, a shelf of radio parts) over `RoomBuilder`'s collision. Halden's rooms are `dc.interior` (`tools/models/dc.py`): walls and lintels with name boards, open fire doors, cable trays and drops, the chilled-water pipes to the cooling units, the 415 V switchboard, the Planning Room's clutter, the Meet-Me splice bench. `--shots=rooms`.
+- **Checked:** `tools/check.sh quick`; `--smoke` (SMOKE OK: install points and bench jobs line up); `--from=act5 --shots=rooms` (your room from three sides, each house layout from two, four Halden rooms).
+- **Bar:** POLISH §1 "rooms that are lived or worked in": met for your room, the town's houses and Halden; Sol's, the Yard and the farm are ROOM2. The style stays (low-poly, flat, a few colours each). Nothing floats; no new words. Pictures looked at: every `--shots=rooms` picture.
+- **Left:** more layouts, lettered room names, doors that open (IDEAS).
 
 ## 2026-12-03: MAP1, the line plan (gameplay lane)
 

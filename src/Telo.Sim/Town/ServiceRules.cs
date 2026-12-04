@@ -49,6 +49,9 @@ public static class ServiceRules
             VipLost(s, c, vip, "their day came and went");
 
         if (s.Day % 7 != 0 || !Onboarding.Reached(s, c, OnboardingStep.Free)) return;
+        // who they ring (DP1): calls to people on your lines are cheap and clear, calls across to NezTel's cost them
+        foreach (var cust in s.Customers.Where(x => x.Live && x.Installed))
+            cust.Satisfaction = Math.Clamp(cust.Satisfaction + Ties.WeeklyMood(s, c, cust), 0, 100);
         // beating NezTel by a nine: its customers start to switch, a few a week, more as the gap grows
         int ppm = Ppm(s), gap = Nines(ppm) - Nines(NezTelPpm);
         for (int i = 0; i < gap && s.NezLots.Count > 0; i++)

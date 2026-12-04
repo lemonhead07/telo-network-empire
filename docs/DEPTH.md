@@ -42,6 +42,10 @@ Measured on 2026-12-04, the gaps are worst in Acts 3–5, where only the build i
 
 *Re-planned 2026-12-04 (D74) after the late game was measured (§5): the depth work goes to Acts 3–5 first, where only the build is left. Items written out in `BUILD_PLAN.md`.*
 
+**Built:**
+
+- **DP1 Who calls whom (R5, R1).** *Built 2026-12-04 (`SYSTEMS.md` → Who calls whom).* Each household rings one to three others most (seeded per lot, with data overrides; the shop, the pub and the gossip ring many). A line is happier when the people it rings are yours too (calls across to NezTel cost them), and word of mouth runs along those ties: a happy customer's people enquire first. So **who you connect first** is a decision, and the notebook's street page shows who rings whom. One session; no save change (derived from the seed). It deepens Acts 0–2 (who you connect first); it doesn't change §5's late game, where towns sign up by themselves.
+
 **Before the playtest (28 Dec):**
 
 - **OJ1 Odd jobs to Sol's counter, and DP2 the interest meter (R2, R8).** From Act 3 the "what next" line never sends you to a $20 odd job, the page that opens the next act comes first, and a quiet day says what it waits for (the money for the next build, a crew). DP2 makes §5's measurement part of the script player, so every later item shows what it added. Now (week of 7 Dec), one session.
@@ -55,7 +59,7 @@ Measured on 2026-12-04, the gaps are worst in Acts 3–5, where only the build i
 
 **Next levers, if DP2 still shows long dull stretches after DP6** (shaped in §5): contracts (option A) and the founder's desk (option C).
 
-**After launch:** DP1 who calls whom (R5: ties between households, so who you connect first matters; it deepens Acts 0–2, which already measure well; `AFTER_LAUNCH.md`); choices of order (loosen a few project gates so two builds can come in either order, with the script player on several seeds); bargaining for Nez's trunk (Act 2) and the spectrum auction (Act 5's auction house) as real game-theory scenes; ties carrying into mobile (Act 6: calls follow people); NezTel's full strategy ladder.
+**After launch:** DP1's ties carrying into mobile (Act 6: calls follow people) and the platform; choices of order (loosen a few project gates so two builds can come in either order, with the script player on several seeds); bargaining for Nez's trunk (Act 2) and the spectrum auction (Act 5's auction house) as real game-theory scenes; ties carrying into mobile (Act 6: calls follow people); NezTel's full strategy ladder.
 
 ## 4. How a session uses this
 

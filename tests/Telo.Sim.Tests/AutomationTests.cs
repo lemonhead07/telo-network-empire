@@ -46,6 +46,25 @@ public class AutomationTests
         Assert.True(s.Cash <= cash - jory.PieceRate * 2 + 400 && jory.JobsThisWeek == 0);
     }
 
+    /// <summary>DP1 found this: a ticket nobody can do yet (a cable nobody has landed) held a technician's day for ever.</summary>
+    [Fact]
+    public void A_ticket_that_cannot_be_done_yet_goes_back_on_the_rail_and_the_next_one_gets_done()
+    {
+        var sim = Hired();
+        var s = sim.State; var c = sim.Content;
+        s.Modems = 5;
+        var far = TownRules.SignUp(s, c.Lots["lot-eg-n5"]);    // Eastgate: its cable comes with the cabinet, not built yet
+        var near = TownRules.SignUp(s, c.Lots["lot-n3"]);      // Main Street
+        Assert.True(StaffRules.Assign(s, c, $"install:{far.Id}", "install"));
+        Assert.True(StaffRules.Assign(s, c, $"install:{near.Id}", "install"));
+        sim.AdvanceDay();
+        Assert.True(near.Installed);
+        Assert.True(far.SocketFitted && !far.Installed);
+        Assert.DoesNotContain($"install:{far.Id}", s.Assigned.Keys);
+        Assert.NotNull(StaffRules.Waits(s, c, StaffRules.Tickets(s, c).Single(t => t.Key == $"install:{far.Id}")));
+        Assert.False(StaffRules.Assign(s, c, $"install:{far.Id}", "install"));   // stays on the rail until the cable's landed
+    }
+
     [Fact]
     public void WithADepotStaffCollectTheirOwnTickets_AndTheClockDoesTheWorkDuringTheDay()
     {

@@ -368,7 +368,10 @@ public partial class DataCentre : Node3D
         Wall(false, -7f, -InZ, 4f, Gap(Room.MeetMe, Room.Hall));
         Wall(false, 7f, -InZ, 4f, Gap(Room.Hall, Room.Plant));
         Wall(false, 2f, 4f, InZ, Gap(Room.Planning, Room.Bay));
-        _inside.AddChild(mesh.Instance("Partitions"));
+        // the rooms as drawn (ROOM1, dc.py: walls, lintels, doors, trays, pipes, clutter) over the code-built collision;
+        // its walls mirror Doors, so a moved doorway is moved in both
+        if (Props.HasModel("dc.interior")) Place(_inside, "dc.interior", Vector3.Zero);
+        else _inside.AddChild(mesh.Instance("Partitions"));
 
         // a name over every doorway, on each side: the room you're walking into
         string NameOf(Room r) => r == Room.Outside ? "WAY OUT" : Rooms.First(x => x.Room == r).Name;
