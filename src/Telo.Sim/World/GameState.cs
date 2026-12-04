@@ -195,6 +195,23 @@ public sealed class InstallProgress
     public int KnownFault { get; set; } = -1;
 }
 
+/// <summary>A signed job sheet (IN3): the customer's stars and line, and a callback if they complained of a point you skipped.</summary>
+public sealed class JobSheet
+{
+    public required string Id { get; set; }
+    public required string CustomerId { get; set; }
+    public int Day { get; set; }
+    public int Stars { get; set; }
+    public string Line { get; set; } = "";
+    /// <summary>Who did the job: null for you, else the staff member's name.</summary>
+    public string? By { get; set; }
+    /// <summary>The standard's point they complained of (clips, screw, staples), or null.</summary>
+    public string? Callback { get; set; }
+    public string? CallbackDefect { get; set; }
+    public int CallbackMinutes { get; set; }
+    public bool CalledBack { get; set; }
+}
+
 /// <summary>Something a subscriber has rung up to order and is waiting for.</summary>
 public sealed class Order
 {
@@ -283,7 +300,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 31;
+    public const int CurrentVersion = 32;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -356,6 +373,8 @@ public sealed class GameState
     public List<Customer> Customers { get; set; } = new();
     public Dictionary<string, PromiseRecord> Ledger { get; set; } = new();
     public List<LatentDefect> Defects { get; set; } = new();
+    /// <summary>v32 (IN3): the signed job sheets on the spike, newest last.</summary>
+    public List<JobSheet> Sheets { get; set; } = new();
     /// <summary>Surfaced faults waiting for a repair visit (v2).</summary>
     public List<Fault> Faults { get; set; } = new();
     /// <summary>Customers connected by staff without you (v2).</summary>

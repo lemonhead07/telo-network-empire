@@ -117,6 +117,7 @@ public partial class GameRoot
         var s = Sim.State;
         if (lot.Kind == LotKind.Yard) return ("work.tick", "cash.till");
         if (TownRules.FaultAt(s, lot.Id) is not null) return ("tool.screw", "sw.test.ok");
+        if (JobSheets.CallbackAt(s, lot.Id) is not null) return ("tool.staple", "work.done");
         if (TownRules.JobAt(s, lot.Id) is { } job) return (SoundCue.ForStep(job.Title).Hold, "work.done");
         return (null, null);
     }

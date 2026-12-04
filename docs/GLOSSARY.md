@@ -42,6 +42,8 @@
 | wall plug | A plastic sleeve in a drilled hole, so a screw holds in soft render or brick. (PIP: "w.plug") | 1 | Connect |
 | spare pair | The second pair in the lead-in, wired at the box for the day they want an extension. (PIP: "w.sparepair") | 1 | Connect |
 | termination | Where a wire is screwed down under its terminal (in the junction box, behind the socket). Let go as the screw seats: early is loose, late nicks the wire. (PIP: "termination") | 0 | Connect |
+| job sheet | What was done at the house, signed by the customer: from the end of the first hour, one to five stars and a line, judged only on what they can see. Goes on the spike on your desk. (PIP: "w.jobsheet") | 0 | Connect |
+| callback | Going back to put right what a job sheet complained of, before it turns into a fault: the defect goes, a star comes back. (PIP: "w.callback") | 1 | Connect |
 | joint, jointer | Where cables are spliced together, and the person who does it. | 1 | Build |
 | conduit, rodding, draw rope | The pipe a cable runs in; pushing rods through it; the rope left behind to pull the cable with. | 1 | Build |
 | cable plough | Ploughs a cable straight into a paddock: how the bush got its lines. | 2 | Build |

@@ -29,12 +29,12 @@ Under all ten: **autonomy, competence, relatedness** (self-determination theory)
 | R2 | `Guidance` "what next"; projects open each other; the frame's chalk outlines | Progress is one long road (`IDEAS.md`): never a choice of which build next |
 | R3 | Word of mouth (`BookingRules`), service in nines against NezTel's 99% (`ServiceRules`), long waits go to NezTel; brakes: the Board's lines, faults | No brake grows with the network except faults; money piles up in Acts 3–4 |
 | R4 | The frame: extend the plywood, then replace it (SB4); `TECH_TREE.md` rule 10, automation rots; the modem ladder (DP3): a house two steps behind grows restless; storms break old kit and hurried work first (DP5); towns left on dial-up lose lines to NezTel until upgraded (DP6) | |
-| R5 | Walkers visit neighbours (`PeopleRules`) | Word of mouth is a town total, not person to person |
+| R5 | Walkers visit neighbours (`PeopleRules`); a job sheet's stars travel along the customer's ties (IN3, Q25) | Word of mouth is a town total, not person to person |
 | R6 | The catalogue unlocks by Almanac page; each modem step comes as a wave, the keen first, then word of mouth (DP3) | The rest of the catalogue's demand is flat |
 | R7 | A modem step is dear the day it arrives and cheaper every few weeks (DP3) | Your own prices are fixed |
 | R8 | The round recipe; the evening at the Board (EV1); strange jobs; the interest meter measures each act (DP2); storm days, a rush then quiet (DP5) | Acts 4–5 are still mostly idle days between storms (§5) |
 | R9 | NezTel at 99%; its customers switch when you're better; three moves you can read and answer (DP4): the pole fee the council votes on, the price cut, the loyalty offer | Nothing after Act 5 (the auction) |
-| R10 | Terminations judged by the hand (IN2): loose breaks later, nicked fails the test; latent defects with a kind (IN1): a skipped point is a named person's bad line when the weather or the children find it, a storm finds the weather's (DP5); faults at the door, hurried jumpers | Stars on the job sheet (IN3) |
+| R10 | Terminations judged by the hand (IN2): loose breaks later, nicked fails the test; latent defects with a kind (IN1): a skipped point is a named person's bad line when the weather or the children find it, a storm finds the weather's (DP5); faults at the door, hurried jumpers; the job sheet (IN3): a skipped clip or screw is their complaint in their words, a callback in time takes it back | Callbacks done at the spot, not the door (HO4) |
 
 Measured on 2026-12-04, the gaps are worst in Acts 3–5, where only the build is left: §5.
 
@@ -105,6 +105,8 @@ B became OJ1, DP3 (re-keyed), DP5 (forward), DP6 and PT1. A and C wait in `IDEAS
 **After IN1 (2026-12-04, the same seeds):** 22.8 / 23.2 / 22.1 h. The standard adds a few minutes to the houses that need it and none to the rest; the bot does what each house needs and the spare pair. Act 4–5 idle days unchanged.
 
 **After IN2 (2026-12-04, the same seeds):** 22.0 / 23.8 / 20.6 h. The bot aims at the seat with a person's hand (±60‰): rested it always seats, tired it misses now and then, as the old dice did. A year into Act 6 the test seed has $298.5k: the cap is close.
+
+**After IN3 (2026-12-04, the same seeds):** 22.4 / 23.7 / 21.9 h. Callbacks add a few door holds; seeds 7 and 42 reach Act 4 sooner, below the $1,500 band ($846, $537). A year into Act 6 the test seed has $298.8k.
 
 ## Sources
 

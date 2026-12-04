@@ -46,7 +46,7 @@ public sealed record InstallTwist(string Id, InstallStep Stage, string Title, st
 
 public sealed record InstallOutcome(
     string CustomerId, bool Complete, bool Tested, int ElapsedMinutes, int OvertimeMinutes, bool Delegated, IReadOnlyList<string> Defects,
-    IReadOnlyList<DefectKind>? Kinds = null, bool OnePairOnly = false)
+    IReadOnlyList<DefectKind>? Kinds = null, bool OnePairOnly = false, Seen? Seen = null)
 {
     public bool Perfect => Complete && Defects.Count == 0;
     /// <summary>What kind each defect is (a storm brings out only the weather's).</summary>
@@ -336,10 +336,16 @@ public sealed class InstallJob
         defects.AddRange(Steps.Where(d => _rushed[(int)d.Step]).Select(d => (d.SlipDefect, DefectKind.Hidden)));
         if (_fault is { } f) defects.Add((Def(f).FaultDefect, DefectKind.Hidden));
         defects.AddRange(Steps.Where(d => _seats[(int)d.Step] != Seat.Seated).Select(d => (SeatDefect(d.Step, _seats[(int)d.Step]), DefectKind.Hidden)));
+        var skipped = new List<(string, int)>();   // IN3: what the customer can see was skipped, and its defect
         for (int i = 0; i < Standard.Count; i++)
-            if (!_standard[i] && Needs(Standard[i])) defects.Add((Standard[i].Defect, Standard[i].Kind));
-        return new InstallOutcome(CustomerId, CanFinish, Tested, ElapsedMinutes, Math.Max(0, ElapsedMinutes - SoftClockMinutes), false,
-            defects.Select(d => d.Text).ToList(), defects.Select(d => d.Kind).ToList(), OnePairOnly);
+            if (!_standard[i] && Needs(Standard[i]))
+            {
+                if (JobSheets.Visible.Contains(Standard[i].Id)) skipped.Add((Standard[i].Id, defects.Count));
+                defects.Add((Standard[i].Defect, Standard[i].Kind));
+            }
+        int over = Math.Max(0, ElapsedMinutes - SoftClockMinutes);
+        return new InstallOutcome(CustomerId, CanFinish, Tested, ElapsedMinutes, over, false,
+            defects.Select(d => d.Text).ToList(), defects.Select(d => d.Kind).ToList(), OnePairOnly, new Seen(skipped, Tested, over));
     }
 
     /// <summary>A technician does it instead (80–90% right). Mistakes look fine today and surface later.</summary>

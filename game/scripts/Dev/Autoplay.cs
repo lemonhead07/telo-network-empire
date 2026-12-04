@@ -374,7 +374,7 @@ public partial class GameRoot
             case "install" when parts[1] == "std" && lot?.Install?.StandardSpot(parts[2]) is { } sspot: await Use(sspot); break;
             case "install" when parts[1] == "test" && lot?.Install is { } site: await Use(site.Phone); break;
             case "install" when parts[1] == "sign" && lot?.Install is { } signSite: await Use(signSite.Sheet); break;
-            case "install" or "oddjob" or "knock" or "repair" or "order" or "socket" or "lease" or "yard" when lot is not null: await Use(lot.Door); break;
+            case "install" or "oddjob" or "knock" or "repair" or "callback" or "order" or "socket" or "lease" or "yard" when lot is not null: await Use(lot.Door); break;
             case "buy" when lot?.Counter is { } counter: await Use(counter, alt: parts[1] is "card" or "module"); break;
             case "bench" when lot is not null && _oddJobs.TryGetValue(lot.Lot.Id, out var bench): await Use(bench.Bench, alt: parts[1] == "thump"); break;
             case "switch": await SwitchWork(parts); break;

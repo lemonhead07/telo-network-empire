@@ -33,6 +33,8 @@ public sealed class PipTips
         ["step"] = "Hold E to do a step properly, and keep holding to carry on to the next. It takes as long as it takes.",
         ["standard"] = "The pale marks are the standard: more clips, a drip loop, a sealed box, wall plugs, the spare pair, a second screw, staples every foot. A few minutes each. Read the house first. Bent aerial: wind. Green stain: rain. Cracked render. A trike by the door. Do what it needs; skip what it doesn't.",
         ["standard-done"] = "Nobody will ever notice that. That's the point of it.",
+        ["jobsheet"] = "They looked it over and signed: stars and a line. They can only judge what they can see: a clip, a screw, a staple, whether you tried the phone, whether you took all afternoon. What's under the cover they'll never know. The weather will. Take the sheet; it goes on the spike on your desk.",
+        ["callback"] = "A sheet on the spike has a complaint on it. That's a callback: go back with the toolbox and put it right before it breaks. They'll be surprised. Surprised is good.",
         ["modem"] = "Modem's in. Lift their telephone and listen before you sign the job sheet by the door.",
         ["nodial"] = "No dial tone. One thing you fitted is bad. Its marker is back: redo it and test again.",
         ["dial"] = "Dial tone. Sign the job sheet by the door and collect your kit.",
@@ -106,6 +108,8 @@ public sealed class PipTips
         // the trade's words (WD1, D68, docs/GLOSSARY.md): each said once, the first time you do something named with it (Spot)
         ["w.drip"] = "A drip loop: the lead-in dips below the box and comes up into it, so the rain drips off the bottom of the loop instead of running in.",
         ["w.plug"] = "Wall plugs: plastic sleeves in a drilled hole, so a screw holds in soft render.",
+        ["w.jobsheet"] = "The job sheet: what was done at the house, signed by the customer. Their stars are the only review you'll ever get, and they're written in biro.",
+        ["w.callback"] = "A callback: going back to a job to put right what the customer complained of, before it turns into a fault.",
         ["w.sparepair"] = "The spare pair: a lead-in carries two. Wire both, and their extension one day is a job indoors, not up a ladder.",
         ["w.leadin"] = "That's the lead-in: the cable from the street to one house. Every customer gets their own.",
         ["w.socket"] = "The main socket: the first socket inside the house. Your network ends there and theirs begins. They'll ring you about their side anyway.",
@@ -150,7 +154,7 @@ public sealed class PipTips
         ("w.legs", new[] { "A leg", "B leg", "A and B legs" }), ("w.terminal", new[] { "pole terminal" }), ("w.pillar", new[] { "pillar" }),
         ("w.maincable", new[] { "main cable", "main pairs" }), ("w.conduit", new[] { "conduit" }), ("w.easement", new[] { "easement" }),
         ("w.joint", new[] { "joint" }), ("w.strip", new[] { "strip" }), ("w.ring", new[] { "rings" }), ("w.spare", new[] { "spare circuit" }), ("w.tail", new[] { "tail" }),
-        ("w.drip", new[] { "drip loop" }), ("w.plug", new[] { "wall plugs", "wall plug" }), ("w.sparepair", new[] { "spare pair" }),
+        ("w.drip", new[] { "drip loop" }), ("w.plug", new[] { "wall plugs", "wall plug" }), ("w.sparepair", new[] { "spare pair" }), ("w.jobsheet", new[] { "job sheet" }), ("w.callback", new[] { "callback" }),
         ("w.filter", new[] { "line filter" }), ("w.setup", new[] { "setup string" }), ("w.sync", new[] { "sync" }),
     };
 

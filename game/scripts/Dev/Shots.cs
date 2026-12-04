@@ -186,6 +186,8 @@ public partial class GameRoot
         if (OS.GetCmdlineUserArgs().Contains("--shots=walkmap")) { await WalkMapShots(path, cam); GetTree().Quit(); return; }
         // --shots=screw (IN2): a terminal screw half seated, seated and left loose (ScrewShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=screw")) { await ScrewShots(Shot); GetTree().Quit(); return; }
+        // --shots=sheets (IN3): a signed job sheet by the door, and the spike on the desk (SheetShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=sheets")) { await SheetShots(Shot); GetTree().Quit(); return; }
         // --shots=house (IN1): a house for each tell, and an install with the standard open and done (HouseTellsView.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=house")) { await HouseShots(Shot); GetTree().Quit(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--shots=roads")) { await RoadShots(Shot); GetTree().Quit(); return; }

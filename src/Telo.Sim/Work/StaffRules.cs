@@ -127,6 +127,7 @@ public static class StaffRules
         m.JobsToday++; m.JobsThisWeek++; s.TechInstalls++;
         if (sloppy)
             s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + rng.Range(7, 41), Source = "technician", CustomerId = cust.Id, Text = $"an install {m.Name.Split(' ')[0]} swore was tested" });
+        JobSheets.SignStaff(s, c, cust, m);   // IN3: their sheet goes on the spike too
         if (s.TechInstalls == 1) s.Emit(EventKind.Milestone, $"{m.Name} connected {cust.Name} while you were doing something else. Nobody needed you. It is a strange feeling.", cust.Id);
         return true;
     }

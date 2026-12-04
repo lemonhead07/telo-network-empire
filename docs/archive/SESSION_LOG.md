@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-04: IN3, the job sheet: stars and callbacks (gameplay lane)
+
+- **Built:** from the end of the first hour the customer signs your sheet (`Town/JobSheets.cs`): 1–5 stars and a line, judged only on what they can see (`Seen` from `InstallJob.Evaluate`: skipped clips, second screw, staples; untested; over 30 minutes late), never a loose termination or a damp box. A complaint is a callback: back at their door with the toolbox before it breaks, the defect goes and a star comes back. Stars move their mood and, gently, their ties' (Q25); staff sheets from their own dice. The clipboard by the door shows the signed sheet; the spike on the desk stacks them (`JobSpike`). Saves v32.
+- **Checked:** `tools/check.sh` (142 sim tests: `JobSheetTests` ×2); seeds 1983, 7, 42: 22.4 / 23.7 / 21.9 h, $298.8k a year into Act 6 on the test seed (cap $300k); seeds 7 and 42 start Act 4 at $846 and $537 (band $1,500, a note); `--shots=sheets`; IN2's autoplay to the end of the first hour.
+- **Bar:** serves R10 (a skipped clip is a named person's complaint, in their words) and R5 (Q25: stars travel along ties); risks R8 (callbacks are short door holds until HO4) and the cap. Nothing floats: the clipboard, the spike, PIP's phone. Words: job sheet, callback (PIP `w.jobsheet`, `w.callback`).
+- **Left:** the top sheet read in your hands, callback tickets for staff, a twist's mess on the sheet (IDEAS); HO4 next.
+
 ## 2026-12-04: IN2, a steady hand at the terminations (gameplay lane)
 
 - **Built:** the junction box's and the socket's first action is a termination: hold E and let go as the screw seats (`InstallJob.Judge`, pure: seat at 750‰ of the hold, window 75/55/40/25‰ by tiredness, doubled by Settings → Steady hands: generous). Early is loose (passes the test, breaks later), late or held through is a nicked wire (the test sends you back); both `hidden`. Shift+E: half the hold and the minutes. `TiredSlip` is gone. The bot aims with a person's hand (`Simulation.SteadyHand`, ±60‰). In the world: a let-go hold (`Interactable.LetsGo`), the brass screw turning in, flush with a click, the driver quiet, shaking when tired; PIP's `termination` and `shaky`; the standard's words moved into `PipTips.Words`. Saves v31.

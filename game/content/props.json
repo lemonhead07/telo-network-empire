@@ -3560,6 +3560,69 @@
     "in1"
    ],
    "status": "box"
+  },
+  {
+   "id": "room.job-spike",
+   "name": "The job spike on your desk",
+   "what": "A steel spike on a round wooden base (IN3), every signed job sheet pushed down onto it through the top margin, the newest on top. Placeholder: a cylinder base, a thin cone, a stack of paper squares.",
+   "size": [
+    0.1,
+    0.18,
+    0.1
+   ],
+   "pivot": "on the desk, centre of the base",
+   "tris": 60,
+   "colours": [
+    "spike-wood",
+    "spike-steel"
+   ],
+   "charm": "A ring of tea stains on the base, and a little cork on the point for when nobody is using it.",
+   "states": [
+    "empty",
+    "sheets"
+   ],
+   "takes": {
+    "plain": "Varnished wood, a clean point.",
+    "old": "Base worn pale where the hand goes, point a bit bent.",
+    "bodge": "A long nail through a jam-jar lid."
+   },
+   "replaces": "JobSpike's placeholder (code-built)",
+   "usedBy": [
+    "in3"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "paper.job-sheet",
+   "name": "A signed job sheet",
+   "what": "The carbon copy the customer signs at the end of an install (IN3): a printed form with boxes, five stars in biro, a line in their handwriting, a signature. On the clipboard by the door, then on the spike. Placeholder: the clipboard's paper with stars and a label.",
+   "size": [
+    0.13,
+    0.002,
+    0.17
+   ],
+   "pivot": "centre of the sheet",
+   "tris": 20,
+   "colours": [
+    "paper-carbon",
+    "biro-blue"
+   ],
+   "charm": "The firm's name printed at the top, misspelt by the printer, corrected in pen.",
+   "states": [
+    "blank",
+    "signed",
+    "called-back"
+   ],
+   "takes": {
+    "plain": "Pale yellow carbon copy.",
+    "old": "Curled at the corners, a tea ring.",
+    "bodge": "A page torn from a notepad, stars drawn in."
+   },
+   "replaces": "JobSheetLook (code-built stars and label)",
+   "usedBy": [
+    "in3"
+   ],
+   "status": "box"
   }
  ]
 }

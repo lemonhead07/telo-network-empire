@@ -86,6 +86,7 @@ public static class SaveCodec
             foreach (var p in s.Installs.Values) p.Standard ??= Array.Empty<bool>();
         if (s.Version < 31)   // IN2: a half-done install's terminations went in seated (the old dice were slips, kept as they were)
             foreach (var p in s.Installs.Values) p.Seats ??= Array.Empty<int>();
+        if (s.Version < 32) s.Sheets ??= new();   // IN3: no sheets before the job sheet
         s.Version = GameState.CurrentVersion;
         return s;
     }

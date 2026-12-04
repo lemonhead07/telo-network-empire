@@ -78,6 +78,9 @@ public static class Guidance
             return ($"Take the ticket \"{give.Title}\" from the rail in your room and hand it to {lm.Name.Split(' ')[0]}.", null);
         if (open.FirstOrDefault() is { } fault && s.Customers.FirstOrDefault(x => x.Id == fault.CustomerId) is { } faulty)
             return ($"Fault on {faulty.Name}'s line. Drive out and fix it (take the toolbox).", faulty.LotId);
+        // a job sheet with a complaint (IN3): put it right before it breaks
+        if (s.Sheets.FirstOrDefault(x => JobSheets.Open(s, x)) is { } sheet && s.Customers.FirstOrDefault(x => x.Id == sheet.CustomerId) is { Live: true } moaned)
+            return ($"Callback at {moaned.Name}'s: put right {JobSheets.SpotOf(sheet.Callback!)} before it breaks (take the toolbox).", moaned.LotId);
 
         // a cable a project brought in (SB2): its tail lies coiled by the frame until it's landed, then its pairs want testing
         if (SwitchRules.ToLand(s, c).FirstOrDefault() is { } tail)

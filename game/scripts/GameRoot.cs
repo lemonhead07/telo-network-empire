@@ -408,6 +408,7 @@ public partial class GameRoot : Node3D
         Dress(notebook, "room.notebook");
         _notebookScreen = Screen(room, _notebook, 0.48f, new Vector3(1.85f, 0.758f, back + 0.5f), new Vector3(-90, 0, 0), glows: false);
         _notebookPaper = Paper(notebook, _notebookScreen, "the company notebook", () => WorkRules.InterfaceFor(Sim.State, Sim.Content, "billing"), new Color(0.42f, 0.1f, 0.08f), 0.02f);
+        BuildSpike(room, back);   // the job spike (IN3, JobSheetsView.cs)
 
         // The Board's terminal, on a side table stood on two tea chests so its screen is read from standing (IW1). It turns up
         // with your first hire. Worked where it stands: look at a line and click, or type its number (Hands.cs).
@@ -558,6 +559,16 @@ public partial class GameRoot : Node3D
                 ? ($"Fix {broken.Name}'s line: {fault.Text}", Job(() => { if (Sim.Repair(fault.Id, KitOnSite())) Worked(TownRules.RepairMinutes); }))
                 : ($"{broken.Name} has a fault: {fault.Text}. You need {Cargo.Names(missing)} from the van", null);
         }
+        // a job sheet's complaint (IN3): back to put it right before it breaks
+        if (JobSheets.CallbackAt(s, lot.Id) is { } sheet && TownRules.CustomerAt(s, lot.Id) is { } moaned)
+        {
+            var missing = JobSheets.Needs & ~KitOnSite();
+            string what = JobSheets.SpotOf(sheet.Callback!);
+            if (capped) return ($"{moaned.Name} wrote \"{sheet.Line}\" on the job sheet. {BookingRules.CapReason}", null);
+            if (missing == Tools.None)
+                return ($"Callback: put right {what} at {moaned.Name}'s", Job(() => { if (Sim.CallBack(sheet.Id, KitOnSite())) Worked(sheet.CallbackMinutes); }));
+            return ($"{moaned.Name} wrote \"{sheet.Line}\" on the job sheet. You need {Cargo.Names(missing)} from the van", null);
+        }
         if (QuestAtDoor(lot) is { } quest) return quest;   // a strange job: the giver waiting to tell you, or a part on their rug (QU1)
         if (OrderRules.OrderAt(s, lot.Id) is { } order && _content.Products.TryGetValue(order.ProductId, out var product)
             && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } orderHome)
@@ -657,6 +668,7 @@ public partial class GameRoot : Node3D
                 if (!Sim.ApplyInstallOutcome(job.Evaluate())) return;
                 _installs.Remove(view.Lot.Id);
                 view.Install.ShowFitted();
+                if (Sim.LastSheet is { } sheet) { view.Install.ShowSigned(sheet, cust.Name); _pip.Once("jobsheet"); }   // IN3: they look it over and sign
                 _cargo.Refresh();
                 _pip.Once("signed");
             },
@@ -696,7 +708,7 @@ public partial class GameRoot : Node3D
             // The door closes behind you: only once the job is signed off, you have stepped off the doorstep, and none of your kit is still indoors.
             if (_oddJobs.TryGetValue(v.Lot.Id, out var bench) && !bench.Wanted()) EndOddJob(v.Lot.Id); // they got someone else in
             if (v.DoorOpen && !_devDoorsOpen.Contains(v.Lot.Id) && !_installs.ContainsKey(v.Lot.Id) && !_oddJobs.ContainsKey(v.Lot.Id) && !Indoors(v, playerPos, 1.1f)
-                && !_cargo.Items.Any(i => i.Where == Carryable.Place.Ground && Indoors(v, i.GlobalPosition, 0))) OpenDoor(v, false);
+                && !_cargo.Items.Any(i => i.Where == Carryable.Place.Ground && Indoors(v, i.GlobalPosition, 0))) { OpenDoor(v, false); v.Install.ClearSigned(); }
         }
     }
 
@@ -998,6 +1010,7 @@ public partial class GameRoot : Node3D
         var s = Sim.State;
         if (lot.Kind == LotKind.Yard) return Hold(Telo.Sim.Build.YardRules.BuyMinutes);
         if (TownRules.FaultAt(s, lot.Id) is not null) return Hold(TownRules.RepairMinutes);
+        if (JobSheets.CallbackAt(s, lot.Id) is { } sheet) return Hold(sheet.CallbackMinutes);
         if (TownRules.JobAt(s, lot.Id) is { } job && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: null }) return Hold(job.Hours * 60);
         if (TownRules.CustomerAt(s, lot.Id) is { SocketFitted: false } && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: null } && s.Modems > 0) return Hold(TownRules.SocketMinutes);
         return 0;
@@ -1102,6 +1115,7 @@ public partial class GameRoot : Node3D
             WatchOldTowns(); // the leaflet on the floor, PIP on old towns (OldTownsView.cs)
             WatchNezMoves(); // the council notice, NezTel's van on its street, PIP on NezTel's moves (NezMovesView.cs)
             WatchHouseTells(); // what each house needs of the standard, on the house (HouseTellsView.cs, IN1)
+            WatchSheets();     // the job spike on the desk, PIP on callbacks (JobSheetsView.cs, IN3)
             SyncQuays();
             if (SleepRules.PastBedtime(Sim.State)) _pip.Once("bedtime");
             if (Sim.State.Appointments.Count > 0) _pip.Once("booked");

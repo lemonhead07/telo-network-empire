@@ -574,17 +574,37 @@ public sealed class Simulation
     }
 
     /// <summary>Sign off a house install: the modem leaves stock, the socket is in, and any bodges go into the wall as latent defects.</summary>
+    /// <summary>The sheet the last install you signed off was given (IN3), for the house to show; null in the first hour.</summary>
+    public JobSheet? LastSheet { get; private set; }
+
+    /// <summary>Back at the house to put right what the sheet complained of (IN3).</summary>
+    public bool CallBack(string sheetId, Tools onSite)
+    {
+        if (!JobSheets.CallBack(State, sheetId, onSite)) return false;
+        FinishJob($"callback:{sheetId}", clean: true);
+        return true;
+    }
+
     public bool ApplyInstallOutcome(InstallOutcome o)
     {
         var s = State;
+        LastSheet = null;
         if (!o.Complete || !TownRules.FitSocket(s, o.CustomerId, Content)) return false;
         // mistakes compound: every extra bodge on the same line brings all of them to the surface sooner
+        var ids = new List<string>();
         for (int i = 0; i < o.Defects.Count; i++)
-            s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + Math.Max(3, _rng.Range(10, 45) / o.Defects.Count), Source = "install", CustomerId = o.CustomerId, Text = o.Defects[i], Kind = o.KindOf(i) });
+        {
+            ids.Add(s.NewId("defect"));
+            s.Defects.Add(new LatentDefect { Id = ids[^1], SurfaceDay = s.Day + Math.Max(3, _rng.Range(10, 45) / o.Defects.Count), Source = "install", CustomerId = o.CustomerId, Text = o.Defects[i], Kind = o.KindOf(i) });
+        }
         if (s.Customers.FirstOrDefault(c => c.Id == o.CustomerId) is { } wired) wired.OnePairOnly = o.OnePairOnly;   // IN1: the spare pair, or not
         if (o.OvertimeMinutes > 0 && s.Customers.FirstOrDefault(c => c.Id == o.CustomerId) is { } cust)
             cust.Satisfaction = Math.Clamp(cust.Satisfaction - Math.Min(5, 1 + o.OvertimeMinutes / 30), 0, 100);
-        if (s.Customers.FirstOrDefault(c => c.Id == o.CustomerId) is { } signed) ServiceRules.InstallSignedOff(s, Content, signed, o.Tested, o.Defects.Count);
+        if (s.Customers.FirstOrDefault(c => c.Id == o.CustomerId) is { } signed)
+        {
+            ServiceRules.InstallSignedOff(s, Content, signed, o.Tested, o.Defects.Count);
+            if (o.Seen is { } seen) LastSheet = JobSheets.SignYours(s, Content, signed, seen, ids);   // IN3: they look it over and sign
+        }
         s.RngState = _rng.State;
         if (!o.Delegated) FinishJob($"install:{o.CustomerId}", clean: o.Defects.Count == 0);
         return true;

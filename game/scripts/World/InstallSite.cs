@@ -2,6 +2,7 @@ using Godot;
 using Telo.Game.Audio;
 using Telo.Sim.Minigames.Install;
 using Telo.Sim.Town;
+using Telo.Sim.World;
 
 namespace Telo.Game.World;
 
@@ -44,6 +45,11 @@ public partial class InstallSite : Node3D
     private readonly List<Spot> _spots = new();
     private Interactable _phone = null!, _sheet = null!;
     private Node3D _sheetMesh = null!;
+    private Label3D _sheetText = null!;
+    private Node3D? _signedStars;
+    private Vector3 _sheetPos;
+    /// <summary>The signed sheet on the board by the door (IN3): who signed and how many stars, until you take it for the spike.</summary>
+    private (string Name, int Stars)? _signed;
     private InstallJob? _job;
     private Action<InstallStep>? _act;
     /// <summary>A termination let go (IN2): the stage, where in the hold (thousandths), and whether Shift was down.</summary>
@@ -175,12 +181,19 @@ public partial class InstallSite : Node3D
             .Box(new Vector3(0, -0.02f, -0.02f), new Vector3(0.26f, 0.33f, 0.01f), new Color(0.95f, 0.93f, 0.86f)).Instance());
         board.Position = sheetPos;
         _sheetMesh.AddChild(board);
-        _sheetMesh.AddChild(new Label3D { Text = "JOB\nSHEET", Position = sheetPos + new Vector3(0, 0, -0.03f), RotationDegrees = new Vector3(0, 180, 0), FontSize = 48, PixelSize = 0.0012f, Modulate = Black, OutlineSize = 0 });
+        _sheetPos = sheetPos;
+        _sheetText = new Label3D { Text = "JOB\nSHEET", Position = sheetPos + new Vector3(0, 0, -0.03f), RotationDegrees = new Vector3(0, 180, 0), FontSize = 48, PixelSize = 0.0012f, Modulate = Black, OutlineSize = 0,
+            Width = 200, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _sheetMesh.AddChild(_sheetText);
         AddChild(_sheetMesh);
         _sheet = Hotspot(sheetPos, new Vector3(0.4f, 0.5f, 0.2f));
         _sheet.Prompt = SheetPrompt;
-        _sheet.CanUse = () => _job is { CanFinish: true };
-        _sheet.OnUse = () => { if (_job is { CanFinish: true }) { Sfx.Play("paper.slip", _sheet.GlobalPosition); _signOff?.Invoke(); } };
+        _sheet.CanUse = () => _job is { CanFinish: true } || _signed is not null;
+        _sheet.OnUse = () =>
+        {
+            if (_job is { CanFinish: true }) { Sfx.Play("paper.slip", _sheet.GlobalPosition); _signOff?.Invoke(); }
+            else if (_signed is not null) { Sfx.Play("paper.page", _sheet.GlobalPosition); ClearSigned(); }   // folded into your pocket, for the spike
+        };
 
         Sync();
     }
@@ -190,6 +203,7 @@ public partial class InstallSite : Node3D
     /// <param name="standard">Do the standard's point with this index (<see cref="InstallJob.Standard"/>).</param>
     public void Begin(InstallJob job, Action<InstallStep> act, Action<InstallStep, int, bool> terminate, Action<int> standard, Action signOff, Func<Tools> onSite, Func<Tools, string> kitNames)
     {
+        ClearSigned();
         _job = job; _act = act; _terminate = terminate; _doStandard = standard; _signOff = signOff; _onSite = onSite; _kitNames = kitNames; _testNote = "";
         _stdKept.Clear();
         ClearTwist();
@@ -291,8 +305,9 @@ public partial class InstallSite : Node3D
         }
         // the twist goes once it's been dealt with
         if (_twistProp is not null && _job?.Twist is { } t) _twistProp.Visible = _job.Progress(t.Stage) == 0;
-        _phone.CollisionLayer = _sheet.CollisionLayer = _job is not null ? 2u : 0u;
-        _sheetMesh.Visible = _job is not null;
+        _phone.CollisionLayer = _job is not null ? 2u : 0u;
+        _sheet.CollisionLayer = _job is not null || _signed is not null ? 2u : 0u;
+        _sheetMesh.Visible = _job is not null || _signed is not null;
     }
 
     /// <summary>The marker for the step that is next pulses; the ones after it wait, small. While E is held it shrinks away.</summary>
@@ -559,8 +574,32 @@ public partial class InstallSite : Node3D
         return j.Tested ? _testNote : "Lift the handset and listen for dial tone";
     }
 
+    /// <summary>They looked it over and signed (IN3): the stars and their line on the board by the door, until you take it.</summary>
+    public void ShowSigned(JobSheet sheet, string name)
+    {
+        ClearSigned();
+        _signed = (name, sheet.Stars);
+        _sheetText.Text = JobSheetLook.Words(sheet, name);
+        _sheetText.FontSize = 19;
+        _sheetText.Position = _sheetPos + new Vector3(0, -0.01f, -0.03f);
+        _signedStars = JobSheetLook.Stars(sheet.Stars, _sheetPos + new Vector3(0, 0.09f, -0.031f), Vector3.Left, Vector3.Up, 0.014f);
+        _sheetMesh.AddChild(_signedStars);
+        Sync();
+    }
+
+    /// <summary>The signed sheet taken off the board (or left behind when you go: it's on the spike either way).</summary>
+    public void ClearSigned()
+    {
+        if (_signed is null) return;
+        _signed = null;
+        _signedStars?.QueueFree(); _signedStars = null;
+        _sheetText.Text = "JOB\nSHEET"; _sheetText.FontSize = 48; _sheetText.Position = _sheetPos + new Vector3(0, 0, -0.03f);
+        Sync();
+    }
+
     private string SheetPrompt()
     {
+        if (_job is null && _signed is { } signed) return $"{signed.Name} signed your job sheet: {signed.Stars} of 5 stars. Take it for the spike";
         if (_job is not { } j) return "";
         if (!j.CanFinish) return $"Job sheet for {j.CustomerName}. Next: {(j.NextStep is { } n ? InstallJob.Def(n).Verb.ToLowerInvariant() : "test")}";
         return j.Tested ? $"Sign off {j.CustomerName}'s install (tested)" : $"Sign off {j.CustomerName}'s install WITHOUT testing (or use their telephone first)";
