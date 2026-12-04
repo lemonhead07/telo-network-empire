@@ -3265,6 +3265,46 @@
     "oj1"
    ],
    "status": "box"
+  },
+  {
+   "id": "shop.price-card",
+   "name": "Sol's modem price card",
+   "what": "From the day the 2400 arrives (DP3), what Sol charges the trade for each modem on sale, newest first, and when the newest comes down next: an A5 index card with blue ruled lines, taped inside his display window left of the door. MODEMS at the top, 'this week', the prices in biro (a Label3D child named Prices that the game rewrites as they fall), 'to the trade — Sol' at the foot. Writing faces +Z (the street).",
+   "size": [
+    0.148,
+    0.21,
+    0.004
+   ],
+   "pivot": "bottom centre, on the glass",
+   "tris": 60,
+   "colours": [
+    "card-white",
+    "rule-blue",
+    "tape-yellow",
+    "ink"
+   ],
+   "charm": "Each old price is crossed out rather than rubbed out: the card is a little history of every price cut.",
+   "anchors": {
+    "prices": [
+     0,
+     0.14,
+     0.0035
+    ]
+   },
+   "states": [
+    "hidden (before the 2400)",
+    "in the window, prices rewritten as they fall"
+   ],
+   "takes": {
+    "plain": "Biro on a ruled index card, two strips of tape.",
+    "old": "A card gone soft at the corners, three rounds of prices crossed out above today's.",
+    "bodge": "The back of an invoice, numbers in felt pen, one corner already curling off the glass."
+   },
+   "replaces": "TownBuilder.PriceCardModel (code-drawn)",
+   "usedBy": [
+    "dp3"
+   ],
+   "status": "box"
   }
  ]
 }

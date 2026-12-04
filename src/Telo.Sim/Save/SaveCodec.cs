@@ -70,6 +70,8 @@ public static class SaveCodec
         // v23 (HO2): a project's crossed pair and revisit; an older save has neither, so nothing is crossed (the fields' defaults)
         if (s.Version < 24) s.Quests ??= new();   // v24 (QU1): strange jobs; an older save has none offered yet
         if (s.Version < 25 && s.Switch is { } frame && content is not null) Net.SwitchRules.LandAlreadyBuilt(s, content);   // v25 (SB2): cables already built are landed and tested
+        // v26 (DP3): the modem ladder; an older save's steps on sale arrive on the first morning after it loads, and nobody has rung yet
+        if (s.Version < 26) { s.Calls ??= new(); s.Arrived ??= new(); }
         s.Version = GameState.CurrentVersion;
         return s;
     }

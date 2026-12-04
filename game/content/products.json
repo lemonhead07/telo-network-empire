@@ -1,6 +1,6 @@
 [
   { "id": "prod-extension", "name": "Extension telephone", "pitch": "Could the telephone reach the kitchen as well?",
-    "price": 30, "cost": 8, "monthlyExtra": 1,
+    "price": 30, "cost": 8, "monthlyExtra": 1, "sockets": 1,
     "steps": [
       { "verb": "Run the cable to the next room", "clicks": 2, "minutes": 6, "needs": ["cableDrum"] },
       { "verb": "Fit the extension socket", "clicks": 2, "minutes": 5, "needs": ["toolbox"] },
@@ -24,7 +24,7 @@
     "bodgeDefect": "an outdoor bell that rings for next door's calls too" },
 
   { "id": "prod-secondline", "name": "Second line", "pitch": "One of us is always on it. We need another.",
-    "price": 45, "cost": 35, "monthlyExtra": 8, "callLengthPermille": 1400, "archetypes": ["small-business", "family", "gamer", "student"],
+    "price": 45, "cost": 35, "monthlyExtra": 8, "sockets": 1, "callLengthPermille": 1400, "archetypes": ["small-business", "family", "gamer", "student"],
     "steps": [
       { "verb": "Clip a second lead-in", "clicks": 3, "minutes": 6, "needs": ["cableDrum", "ladder"] },
       { "verb": "Fit the second socket", "clicks": 2, "minutes": 5, "needs": ["toolbox"] },
@@ -39,12 +39,35 @@
       { "verb": "Send a test page to yourself", "clicks": 2, "minutes": 4 } ],
     "bodgeDefect": "a fax machine that prints everything as one long grey stripe" },
 
-  { "id": "prod-fastmodem", "name": "2400 fast modem", "pitch": "I heard there's one twice as fast. Is that real?",
+  { "id": "prod-fastmodem", "name": "2400 fast modem", "short": "a 2400", "pitch": "I heard there's one twice as fast. Is that real?",
     "price": 80, "cost": 45, "monthlyExtra": 4, "callLengthPermille": 500, "requiresEntry": "alm-2400",
+    "generation": 1, "wave": { "ads": 10, "wordOfMouth": 40 }, "priceFalls": { "permille": 100, "everyDays": 21, "floor": 25 },
     "archetypes": ["gamer", "student", "curious", "small-business"],
     "steps": [
       { "verb": "Swap the old modem for the new one", "clicks": 1, "minutes": 5, "needs": ["toolbox"] },
       { "verb": "Set the little switches on the back", "clicks": 2, "minutes": 4 },
       { "verb": "Ring the Board and time it", "clicks": 1, "minutes": 4 } ],
-    "bodgeDefect": "a fast modem with its switches set to slow" }
+    "bodgeDefect": "a fast modem with its switches set to slow" },
+
+  { "id": "prod-14k", "name": "14.4k modem", "short": "a 14.4k", "pitch": "The 2400's fine, but my nephew says there's one does fourteen thousand now. Fourteen thousand what, I asked. He sighed.",
+    "restlessPitch": "Everyone's on the fast ones now. Ours takes all evening to fetch one file, and the phone's engaged the whole time.",
+    "price": 120, "cost": 90, "monthlyExtra": 6, "callLengthPermille": 400, "requiresEntry": "alm-14k",
+    "generation": 2, "wave": { "ads": 10, "wordOfMouth": 40 }, "priceFalls": { "permille": 100, "everyDays": 21, "floor": 40 },
+    "archetypes": ["gamer", "student", "small-business"],
+    "steps": [
+      { "verb": "Swap the old modem for the 14.4k", "clicks": 1, "minutes": 5, "needs": ["toolbox"] },
+      { "verb": "Type in its setup string", "clicks": 2, "minutes": 4 },
+      { "verb": "Ring the Board and time a file", "clicks": 1, "minutes": 4 } ],
+    "bodgeDefect": "a 14.4k modem that drops the call whenever anyone picks up the extension" },
+
+  { "id": "prod-broadband", "name": "Broadband", "short": "broadband", "pitch": "My grandson says the phone and the computer can both be on at once now. Can ours?",
+    "restlessPitch": "Two doors down they're on the internet all day and still take calls. We can't do either at teatime.",
+    "price": 150, "cost": 190, "monthlyExtra": 16, "callLengthPermille": 300, "requiresProject": "proj-dslam",
+    "generation": 3, "wave": { "ads": 12, "wordOfMouth": 45 }, "priceFalls": { "permille": 120, "everyDays": 14, "floor": 60 },
+    "archetypes": ["gamer", "student", "small-business"],
+    "steps": [
+      { "verb": "Fit a line filter on every socket", "clicks": 2, "minutes": 3, "perSocket": true, "needs": ["toolbox"] },
+      { "verb": "Swap the modem for the broadband box", "clicks": 1, "minutes": 5, "needs": ["toolbox"] },
+      { "verb": "Let it sync, then test the line", "clicks": 1, "minutes": 5 } ],
+    "bodgeDefect": "broadband that drops whenever the phone rings: a socket with no line filter" }
 ]

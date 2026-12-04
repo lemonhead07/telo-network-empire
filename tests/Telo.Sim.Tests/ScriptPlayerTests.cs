@@ -23,9 +23,10 @@ public class ScriptPlayerTests
     /// <summary>
     /// The floor: no shortcut skips the work. D42's is 20 h. OJ1 (2026-12-04) took the late game's odd jobs out, which left
     /// 17.4 h on this seed (15.2-17.4 on 1983, 7 and 42), as D74 planned (DEPTH.md §5, Q23: shorter and honest, never padded).
-    /// DP3, DP5 and DP6 put the late game's work back; the floor goes back to 20 h when they're measured.
+    /// DP3's upgrade visits brought it back to 21.3 h (19.3-21.3 on the three seeds), so the floor is 20 h again; DP5 and DP6
+    /// put the rest of the late game's work back.
     /// </summary>
-    private const double MinRunHours = 15;
+    private const double MinRunHours = 20;
 
     private static (Simulation Sim, ActorState Me, PlanetGen Gen) NewGame()
     {
@@ -169,11 +170,10 @@ public class ScriptPlayerTests
     }
 
     /// <summary>
-    /// D41's money bands: cash on the day each act begins (Acts 0-6). Act 4's floor was $1,500 until OJ1 (2026-12-04): the late
-    /// odd jobs had been about $2,800 of Act 3's income, so Act 4 now begins, the day its last project is paid for, with about a
-    /// month's bills kept back ($634 on this seed). DP3's upgrade visits are the hands that bring that money back (D41, amended).
+    /// D41's money bands: cash on the day each act begins (Acts 0-6). Act 4's floor was $500 from OJ1 to DP3 (2026-12-04): the
+    /// late odd jobs had been about $2,800 of Act 3's income. DP3's upgrade visits brought the money back ($2,945 on this seed).
     /// </summary>
-    private static readonly (long Lo, long Hi)[] Bands = { (0, long.MaxValue), (300, 3_000), (500, 6_000), (0, 20_000), (500, 25_000), (8_000, 80_000), (1_500, 60_000) };
+    private static readonly (long Lo, long Hi)[] Bands = { (0, long.MaxValue), (300, 3_000), (500, 6_000), (0, 20_000), (1_500, 25_000), (8_000, 80_000), (1_500, 60_000) };
 
     [Fact]
     public void The_same_seed_plays_the_same_game_and_actors_survive_a_save()

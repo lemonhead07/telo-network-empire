@@ -262,7 +262,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 25;
+    public const int CurrentVersion = 26;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -357,6 +357,10 @@ public sealed class GameState
     public Dictionary<string, int> HeadStartDays { get; set; } = new();
     /// <summary>Catalogue orders waiting to be fitted.</summary>
     public List<Order> Orders { get; set; } = new();
+    /// <summary>Upgrade calls on the answering machine, not played yet (v26, DP3): played, each becomes an order.</summary>
+    public List<Order> Calls { get; set; } = new();
+    /// <summary>The day each step of the modem ladder arrived in your world, by product id (v26, DP3): its wave and its price count from it.</summary>
+    public Dictionary<string, int> Arrived { get; set; } = new();
     public int OrdersDone { get; set; }
 
     // v5: running the Board

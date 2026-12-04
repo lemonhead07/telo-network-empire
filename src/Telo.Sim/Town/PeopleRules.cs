@@ -146,9 +146,11 @@ public static class PeopleRules
         Provider.Yours => "on your line", Provider.NezTel => "on NezTel's line", _ => "no line at all",
     };
 
-    /// <summary>What you learn looking at them: "Dot Brennan · happy · on your line".</summary>
+    /// <summary>What you learn looking at them: "Dot Brennan · happy · on your line", and once the modem ladder has begun (DP3) where
+    /// they are on it: "· on a 2400, two behind".</summary>
     public static string Describe(GameState s, ContentDb c, LotDef lot) =>
-        $"{lot.Resident} · {MoodWord(MoodOf(s, c, lot))} · {ProviderWord(ProviderOf(s, c, lot))}";
+        $"{lot.Resident} · {MoodWord(MoodOf(s, c, lot))} · {ProviderWord(ProviderOf(s, c, lot))}"
+        + (TownRules.CustomerAt(s, lot.Id) is { } cust && Upgrades.Homes(s, c).Contains(cust) && Upgrades.Standing(s, c, cust) is { Length: > 0 } kit ? $" · {kit}" : "");
 
     // ---- helpers -----------------------------------------------------------------------------------
     /// <summary>Metres along the streets between two lots on the same site (east-west plus north-south).</summary>

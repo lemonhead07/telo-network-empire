@@ -173,6 +173,8 @@ public sealed record ProductStepDef
     public int Clicks { get; init; } = 1;
     public int Minutes { get; init; } = 4;
     public List<Town.Tools> Needs { get; init; } = new();
+    /// <summary>Done once on every socket in the house (DP3's line filters): its clicks and minutes are for one socket.</summary>
+    public bool PerSocket { get; init; }
 }
 
 /// <summary>Something a subscriber can order besides the line: an extension, an answering machine, a faster modem.</summary>
@@ -195,6 +197,45 @@ public sealed record ProductDef
     /// <summary>How it changes the length of their evening calls to the Board (1000 = no change; a fast modem halves it).</summary>
     public int CallLengthPermille { get; init; } = 1000;
     public string BodgeDefect { get; init; } = "something fitted in a hurry";
+
+    // ---- the modem ladder (DP3, D72, D74; Town/Upgrades.cs) ----
+    /// <summary>
+    /// Its step on the modem ladder: 0 for anything else (the first modem, fitted with the line, is step 0 too). A ladder product
+    /// is never in the catalogue's random calls: its calls come in a <see cref="Wave"/>, and a house two steps behind grows restless.
+    /// Its <see cref="MonthlyExtra"/> replaces the step below's, and its <see cref="Archetypes"/> are who asks first (anyone asks in the end).
+    /// </summary>
+    public int Generation { get; init; }
+    /// <summary>Sockets it adds to the house (an extension, a second line): a step done "on every socket" is done this many more times.</summary>
+    public int Sockets { get; init; }
+    /// <summary>What people call it in passing, with its article ("a 2400", "broadband"); the name when empty.</summary>
+    public string Short { get; init; } = "";
+    /// <summary>On sale once this project is built (broadband: the DSLAM). Checked by <see cref="ContentDb.Validate"/>.</summary>
+    public string? RequiresProject { get; init; }
+    /// <summary>What a household two steps behind says when it rings about it.</summary>
+    public string RestlessPitch { get; init; } = "";
+    /// <summary>How a ladder step's calls come: a chance a day for each household that hasn't got it yet.</summary>
+    public WaveDef? Wave { get; init; }
+    /// <summary>What Sol charges falls from the day it arrives in your world (R7): <see cref="Cost"/> is the first day's.</summary>
+    public PriceFallDef? PriceFalls { get; init; }
+}
+
+/// <summary>
+/// A ladder step's calls (DEPTH.md R6, the Bass model): each day, a household that hasn't got it rings with a chance of
+/// <see cref="Ads"/> permille if it is one who asks first (the product's archetypes), plus <see cref="WordOfMouth"/> permille
+/// times the share who have it already: half among the people it rings (DP1's ties), half across the town.
+/// </summary>
+public sealed record WaveDef
+{
+    public int Ads { get; init; }
+    public int WordOfMouth { get; init; }
+}
+
+/// <summary>Sol's price comes down by <see cref="Permille"/> every <see cref="EveryDays"/> days from its arrival, never below <see cref="Floor"/>.</summary>
+public sealed record PriceFallDef
+{
+    public int Permille { get; init; }
+    public int EveryDays { get; init; } = 14;
+    public long Floor { get; init; }
 }
 
 public enum LotKind { House, Shop, Farm, Depot, Yard }

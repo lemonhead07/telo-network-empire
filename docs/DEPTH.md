@@ -28,11 +28,11 @@ Under all ten: **autonomy, competence, relatedness** (self-determination theory)
 | R1 | Bookings and the day's cap (two or three jobs); R to hurry (a latent defect); odd jobs or installs; hand a ticket to Jory or do it | From Act 2 the day is often "sleep until needed"; mid-game choices are thin |
 | R2 | `Guidance` "what next"; projects open each other; the frame's chalk outlines | Progress is one long road (`IDEAS.md`): never a choice of which build next |
 | R3 | Word of mouth (`BookingRules`), service in nines against NezTel's 99% (`ServiceRules`), long waits go to NezTel; brakes: the Board's lines, faults | No brake grows with the network except faults; money piles up in Acts 3–4 |
-| R4 | The frame: extend the plywood, then replace it (SB4); `TECH_TREE.md` rule 10, automation rots | Nothing ages: a 1983 modem is as good in 1995 |
+| R4 | The frame: extend the plywood, then replace it (SB4); `TECH_TREE.md` rule 10, automation rots; the modem ladder (DP3): a house two steps behind grows restless | Towns and links don't age (DP6); old kit doesn't break more (DP5) |
 | R5 | Walkers visit neighbours (`PeopleRules`) | Word of mouth is a town total, not person to person |
-| R6 | The catalogue unlocks by Almanac page | Demand per product is flat |
-| R7 | — | Fixed prices |
-| R8 | The round recipe; the evening at the Board (EV1); strange jobs | Nothing measures the dull stretches |
+| R6 | The catalogue unlocks by Almanac page; each modem step comes as a wave, the keen first, then word of mouth (DP3) | The rest of the catalogue's demand is flat |
+| R7 | A modem step is dear the day it arrives and cheaper every few weeks (DP3) | Your own prices are fixed |
+| R8 | The round recipe; the evening at the Board (EV1); strange jobs; the interest meter measures each act (DP2) | Acts 4–5 are still mostly idle days (§5) |
 | R9 | NezTel at 99%; its customers switch when you're better | NezTel never acts |
 | R10 | Latent defects, faults at the door, hurried jumpers | — |
 
@@ -45,11 +45,11 @@ Measured on 2026-12-04, the gaps are worst in Acts 3–5, where only the build i
 **Built:**
 
 - **DP1 Who calls whom (R5, R1).** *Built 2026-12-04 (`SYSTEMS.md` → Who calls whom).* Each household rings one to three others most (seeded per lot, with data overrides; the shop, the pub and the gossip ring many). A line is happier when the people it rings are yours too (calls across to NezTel cost them), and word of mouth runs along those ties: a happy customer's people enquire first. So **who you connect first** is a decision, and the notebook's street page shows who rings whom. One session; no save change (derived from the seed). It deepens Acts 0–2 (who you connect first); it doesn't change §5's late game, where towns sign up by themselves.
+- **OJ1 Odd jobs to Sol's counter, and DP2 the interest meter (R2, R8).** From Act 3 the "what next" line never sends you to a $20 odd job, the page that opens the next act comes first, and a quiet day says what it waits for (the money for the next build, a crew). DP2 makes §5's measurement part of the script player, so every later item shows what it added. *Built 2026-12-04.*
+- **DP3 Old kit, houses (R4, R6, R7).** *Built 2026-12-04 (`SYSTEMS.md` → The modem ladder).* A line's modem climbs a ladder (the first modem, 2400, 14.4k, broadband), each step arriving when its page or project does; its calls come as a wave (the keen first, then word of mouth along DP1's ties), its kit is dear on its first day and cheaper every few weeks, and a house two behind for a month grows restless until an upgrade visit, or goes to NezTel. Broadband pays per house upgraded, not on every line.
 
 **Before the playtest (28 Dec):**
 
-- **OJ1 Odd jobs to Sol's counter, and DP2 the interest meter (R2, R8).** From Act 3 the "what next" line never sends you to a $20 odd job, the page that opens the next act comes first, and a quiet day says what it waits for (the money for the next build, a crew). DP2 makes §5's measurement part of the script player, so every later item shows what it added. Now (week of 7 Dec), one session.
-- **DP3 Old kit, houses (R4, R6, R7: D72's engine, re-keyed).** Kit gets old when its successor arrives in *your* world (a page recalled, a project built), not by the year, because early access spans about thirteen months of game time. A line's modem climbs a ladder (the first modem, 2400, 14.4k, broadband); one step behind is fine, two behind grows restless until an upgrade visit; each step comes as a wave (early adopters, then word of mouth) and its kit gets cheaper week by week from its arrival, so the timing is the skill. Broadband stops paying every line by itself: each house is upgraded. Week of 14 Dec, one session.
 - **DP5 Storm days (R8, R4, R10), pulled forward.** A few storms an act, warned the evening before (the radio, the sky, the wind). That night the weak things break first: hurried and bodged work, lines two steps behind, and from Act 3 a link a project built (a whole town goes down until you fix it at the site). The morning after is a rush by importance, you choose the order, and the repair ladder's first hire, a lineman, takes house faults at 85%; then quiet. There is no weather in the game yet (this section said otherwise until 2026-12-04): the storm's look is a dark sky, thick haze and a synthesised wind. Week of 21 Dec, one session, with **PT1** (the playtest build starts in Act 3 with a double-click).
 
 **At the 4 Jan fix pass:**
@@ -96,6 +96,8 @@ Measured on 2026-12-04, the gaps are worst in Acts 3–5, where only the build i
 B became OJ1, DP3 (re-keyed), DP5 (forward), DP6 and PT1. A and C wait in `IDEAS.md` → Shaped as the next levers.
 
 **After OJ1 (2026-12-04, DP2's meter, seeds 1983, 7, 42):** 17.4 / 15.2 / 15.6 h. Act 3 2.8–6.9 h (orders now about half of it, repairs 5–10%), Act 4 0.3–0.4 h with 117–148 of its 123–157 days idle (under a minute of work), Act 5 0.8–1.0 h with 80–105 idle days. The gap to fill is about 4–6 h, mostly in Acts 4–5, as point 3 said. The script player prints this table every run (`INTEREST` lines; `TELO_SEEDS` for more seeds).
+
+**After DP3 (2026-12-04, the same seeds):** 21.3 / 19.4 / 19.3 h. Act 4 2.0–2.5 h, 57–59% of it upgrade visits (was 0.3–0.4 h); Act 3 2.1–4.4 h; Act 5 0.8–1.0 h, unchanged. Idle days are still most of the late acts (Act 4 86–90 of 123–128, Act 5 66–93 of 86–112), and Act 5 has nothing to upgrade yet: DP5's storms and DP6's old towns are for those.
 
 ## Sources
 

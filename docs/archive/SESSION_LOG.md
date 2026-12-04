@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-04: DP3, old kit, houses (gameplay lane)
+
+- **Built:** the modem ladder (`Town/Upgrades.cs`): the first modem, the 2400, a new 14.4k and broadband (`proj-dslam` now costs $300 a month and pays per house upgraded). A step arrives when its page or project does; its calls come as a wave on their own dice (the keen first, then word of mouth along DP1's ties and the town) and wait on the answering machine; Sol's price for it falls every few weeks from its arrival day; a house two behind for a month loses 3 a week and goes to NezTel under 40 until an upgrade visit. Saves v26. Sol's price card in his window, the walker's "on a 2400, two behind", PIP's morning text. Fixed: the bot stood three weeks at a Millbrook door with no modems.
+- **Checked:** `tools/check.sh` (120 sim tests: `UpgradeTests` ×4); seeds 1983, 7, 42: 21.3 / 19.4 / 19.3 h (17.4 / 15.2 / 15.6 after OJ1), Act 4 2.0–2.5 h (was 0.3–0.4); the run floor back to 20 h and Act 4's band to $1,500 (D41).
+- **Bar:** serves R4 (old kit ages), R6 (demand comes as waves), R7 (early costs margin, late costs customers) and R1 (whom to upgrade first); risks R8 (Acts 4–5 still mostly idle days; seed 42's Act 4 under its band). Nothing floats: the card on Sol's glass, the walker's line, PIP's phone. New words with PIP lines: line filter, setup string, sync (`GLOSSARY.md`). Pictures looked at: `-sol`, `-sol-prices`.
+- **Left:** Jory on upgrade visits (with DP5's repair ladder), the upgrade kit's props, the late acts' idle days (IDEAS); DP5 + PT1 next.
+
 ## 2026-12-04: OJ1, odd jobs to Sol's counter, and DP2, the interest meter (gameplay lane)
 
 - **Built:** from Act 3 the town's repairs go to Sol (`TownRules.SolTakesRepairs`): no new odd jobs, any not on your bench handed over, a REPAIRS card in his window (`shop.repairs-card`, a box), and now and then one of his bodges comes back as a fault on a customer's line (7% a day, "Sol says it's the phone company"). The "what next" line's quiet days say what you're waiting for and what comes in on the 1st (`Guidance.Quiet`); the machine no longer takes calls from nobody. Fixed: `--from=act3` never reached Act 4 (the shortcut skipped the pages a player recalls). `Act/Interest.cs` counts where each act's hours go, quiet and idle days, choices a day and the dullest stretch: the script player and the autoplay print `INTEREST` lines.

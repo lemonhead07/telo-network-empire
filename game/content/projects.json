@@ -186,9 +186,9 @@
 
   { "id": "proj-dslam", "model": "site.dslam-cabinet", "name": "Broadband in the exchange", "word": "broadband", "plan": {"on": "frame", "label": "broadband"}, "act": 4, "site": "town-start", "east": 66, "south": -22, "cost": 2500, "parts": "lorry",
     "requiresEntry": "alm-adsl", "requiresProjects": ["proj-ocean-cable"],
-    "story": "Always on, over the copper already in the ground. Racks of broadband kit in the exchange, and every line a short drive from it gets faster overnight.",
-    "doneText": "Broadband is on. Everybody's line is always on, and pays $10 a month more for it.",
-    "reward": { "perSubscriber": 10, "monthlyCost": 300 },
+    "story": "Always on, over the copper already in the ground. Racks of broadband kit in the exchange; each house still needs its own visit: a line filter on every socket and the new modem.",
+    "doneText": "Broadband is on in the exchange. Now every house wants it, and each one is a visit: a line filter on every socket, the box, and $10 a month more.",
+    "reward": { "monthlyCost": 300 },
     "steps": [
       { "verb": "Install the broadband racks", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
       { "verb": "Re-jumper the lines through them", "clicks": 3, "minutes": 15, "needs": ["cableDrum"] },

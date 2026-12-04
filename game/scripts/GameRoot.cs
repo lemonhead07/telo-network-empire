@@ -685,7 +685,7 @@ public partial class GameRoot : Node3D
 
     /// <summary>Something from the catalogue, fitted in the customer's front room.</summary>
     private void StartOrder(LotView view, Order order, ProductDef product) =>
-        StartBenchJob(view, OrderRules.NewTask(_content, order), "order", order.Id, new Color(0.78f, 0.72f, 0.58f), $"Show {view.Lot.Resident} how it works (+${product.Price})",
+        StartBenchJob(view, OrderRules.NewTask(_content, order, Sim.State), "order", order.Id, new Color(0.78f, 0.72f, 0.58f), $"Show {view.Lot.Resident} how it works (+${product.Price})",
             bodged => Sim.CompleteOrder(order.Id, bodged), () => Sim.State.Orders.Any(o => o.Id == order.Id), "order");
 
     /// <summary>A small job done by hand indoors: the thing sits on the rug, E works through its steps, R thumps it.</summary>
@@ -898,6 +898,8 @@ public partial class GameRoot : Node3D
         if (s.Faults.Any(f => f.Source == TownRules.SolSource)) _pip.Once("solfault");
         if (s.Lines.Values.Any(l => l.Planted > 0)) _pip.Once("pole");
         if (s.Orders.Count > 0) _pip.Once("catalogue");
+        if (s.Orders.Any(o => _content.Products.TryGetValue(o.ProductId, out var op) && Upgrades.OnLadder(op))) _pip.Once("upgrade");   // DP3
+        if (Upgrades.Homes(s, _content).Any(x => Upgrades.Restless(s, _content, x))) _pip.Once("restless");
         if (_lines.Any(l => LineRules.Complete(s, _planet, l.Premise))) _pip.Once("linedone");
 
         // the Board: lamps follow tonight as it happens; the tally is last night's
@@ -1104,6 +1106,12 @@ public partial class GameRoot : Node3D
                 if (lot.Resident is not null) lot.Resident.Visible = WorkUnderWay(lot.Lot.Id) || HomeRules.IsHome(Sim.State, _content, lot.Lot);
                 if (lot.Bay is not null) lot.Bay.Visible = _showBay || Telo.Sim.Build.YardRules.HasBay(Sim.State, _content);
                 if (lot.Card is not null) lot.Card.Visible = TownRules.SolTakesRepairs(Sim.State);
+                if (lot.PriceCard is not null && lot.Prices is not null)   // DP3: this week's modem prices, as they come down
+                {
+                    var prices = Upgrades.PriceCard(Sim.State, _content);
+                    lot.PriceCard.Visible = prices is not null;
+                    if (prices is not null && lot.Prices.Text != prices) lot.Prices.Text = prices;
+                }
             }
             _cargo.Refresh();
             foreach (var refresh in _lineRefresh) refresh();

@@ -71,6 +71,8 @@ public static class Guidance
                 ? ($"The switchboard is full. Buy a module of numbers at Sol's (${SwitchRules.PanelPrice}).", c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop)?.Id)
                 : ($"The switchboard is full. A module of numbers is ${SwitchRules.PanelPrice}; you have ${s.Cash}.", BestJob(s, c)?.LotId);
 
+        // the morning's upgrade calls before going out (DP3): played one at a time, each would send you out and back for the next
+        if (s.MessagesWaiting > 0 && s.Calls.Count > 0) return ($"Play the answering machine in your room ({s.MessagesWaiting} waiting).", null);
         // someone is waiting for something they ordered
         if (s.Orders.FirstOrDefault() is { } order && s.Customers.FirstOrDefault(x => x.Id == order.CustomerId) is { } buyer && c.Products.TryGetValue(order.ProductId, out var wanted))
             return ($"Order: fit {wanted.Name.ToLowerInvariant()} at {buyer.Name}'s (${wanted.Price}).", buyer.LotId);

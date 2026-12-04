@@ -31,6 +31,9 @@ public sealed class LotView
     public Node3D? Bay { get; init; }
     /// <summary>Sol's window card, REPAIRS TAKEN IN (OJ1, prop shop.repairs-card): shown once he takes the town's repairs, from Act 3.</summary>
     public Node3D? Card { get; init; }
+    /// <summary>Sol's price card (DP3, prop shop.price-card): today's modem prices, beside the repairs card; its ink is <see cref="Prices"/>.</summary>
+    public Node3D? PriceCard { get; init; }
+    public Label3D? Prices { get; init; }
 }
 
 /// <summary>What the rest of the game needs to know about the settlements.</summary>
@@ -356,13 +359,20 @@ public static class TownBuilder
         }
 
         // Sol's window card (OJ1): taped inside the display window, beside the radio, once the town takes its repairs to him
-        Node3D? card = null;
+        Node3D? card = null, priceCard = null;
+        Label3D? prices = null;
         if (shop)
         {
             card = Props.Make("shop.repairs-card", RepairsCard);
             card.Position = new Vector3(-2.2f, 1.3f, front + 0.08f);   // on the glass (the display window reads as opaque from the street)
             card.Visible = false;
             body.AddChild(card);
+            // and his price card (DP3): what the modems on the ladder cost us today, crossed out and written again as they come down
+            priceCard = Props.Make("shop.price-card", PriceCardModel);
+            priceCard.Position = new Vector3(-1.96f, 1.3f, front + 0.08f);
+            priceCard.Visible = false;
+            body.AddChild(priceCard);
+            prices = priceCard.FindChild("Prices", true, false) as Label3D;
         }
 
         var name = new Label3D
@@ -382,7 +392,7 @@ public static class TownBuilder
             Visible = false,
         };
         body.AddChild(marker);
-        return new LotView { Lot = lot, Door = door, Marker = marker, Counter = counter, Position = xf.Origin, Body = body, Install = install, SetDoor = setDoor, Lights = lights, Car = car, Park = park, DriveEntry = entry, Resident = resident, Bay = bay, Card = card };
+        return new LotView { Lot = lot, Door = door, Marker = marker, Counter = counter, Position = xf.Origin, Body = body, Install = install, SetDoor = setDoor, Lights = lights, Car = car, Park = park, DriveEntry = entry, Resident = resident, Bay = bay, Card = card, PriceCard = priceCard, Prices = prices };
     }
 
     /// <summary>The road surface, laid onto the real terrain by ray-casting down. Call once physics has the terrain.</summary>
@@ -530,6 +540,31 @@ public static class TownBuilder
         root.AddChild(Ink("taken in here", H - 0.065f, 0.016f, new Color(0.12f, 0.12f, 0.2f)));
         root.AddChild(Ink("radios · tellies\nkettles · aerials\nphones (ask)", H - 0.115f, 0.014f, new Color(0.12f, 0.12f, 0.2f)));
         root.AddChild(Ink("ready Thursday — Sol", 0.022f, 0.012f, new Color(0.12f, 0.12f, 0.2f)));
+        return root;
+    }
+
+    /// <summary>
+    /// Sol's price card (DP3, prop shop.price-card): a white card in the window with this week's modem prices in felt pen. The
+    /// prices are a <c>Label3D</c> named Prices, rewritten from <c>Upgrades.PriceCard</c> as they come down.
+    /// </summary>
+    private static Node3D PriceCardModel()
+    {
+        const float W = 0.148f, H = 0.21f;
+        var root = new Node3D { Name = "PriceCard" };
+        var card = new Color(0.95f, 0.95f, 0.92f); var tape = new Color(0.92f, 0.88f, 0.62f); var rule = new Color(0.25f, 0.45f, 0.7f);
+        var lp = new LowPoly().Box(new Vector3(0, H / 2, 0), new Vector3(W, H, 0.003f), card);
+        lp.Box(new Vector3(0, H - 0.06f, 0.0018f), new Vector3(W * 0.8f, 0.0012f, 0.0004f), rule);   // a rule under the heading; the prices sit clear of it
+        foreach (var x in new[] { -1, 1 }) lp.Box(new Vector3(x * (W / 2 - 0.006f), H - 0.008f, 0.0025f), new Vector3(0.03f, 0.012f, 0.0006f), tape);
+        root.AddChild(lp.Instance("Card"));
+        Label3D Ink(string name, string text, float y, float size, Color col) => new()
+        {
+            Name = name, Text = text, Position = new Vector3(0, y, 0.0035f), FontSize = 48, PixelSize = size / 48f, Modulate = col, OutlineSize = 0,
+            Shaded = true, DoubleSided = false, VerticalAlignment = VerticalAlignment.Top,
+        };
+        root.AddChild(Ink("Title", "MODEMS", H - 0.012f, 0.026f, new Color(0.12f, 0.2f, 0.55f)));
+        root.AddChild(Ink("Week", "this week", H - 0.042f, 0.013f, new Color(0.12f, 0.12f, 0.2f)));
+        root.AddChild(Ink("Prices", "", H - 0.068f, 0.0125f, new Color(0.12f, 0.12f, 0.2f)));
+        root.AddChild(Ink("Sign", "to the trade — Sol", 0.02f, 0.011f, new Color(0.12f, 0.12f, 0.2f)));
         return root;
     }
 
