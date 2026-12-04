@@ -145,6 +145,7 @@ public static class TownRules
 
     public static OddJob? OfferJob(GameState s, ContentDb c, DetRng rng)
     {
+        if (SolTakesRepairs(s)) return null;   // OJ1: they take it to Sol's counter now
         var free = c.Lots.Values.Where(l => l.Kind is not (LotKind.Depot or LotKind.Yard) && !FarTowns.Contains(l.Site) && JobAt(s, l.Id) is null && (l.Kind != LotKind.Farm || Onboarding.RoadOpen(s, c))).OrderBy(l => l.Id).ToList();
         if (free.Count == 0) return null;
         var lot = free[rng.Next(free.Count)];
@@ -171,6 +172,60 @@ public static class TownRules
         return job;
     }
 
+    // ---- Sol's counter (OJ1) -----------------------------------------------------------------------
+    /// <summary>The act from which Sol takes the town's repairs in at his counter: you have a phone company to run.</summary>
+    public const int SolFromAct = 3;
+    /// <summary>What a fault Sol caused says it came from.</summary>
+    public const string SolSource = "Sol's repair";
+    /// <summary>How often one of Sol's repairs comes back as a fault on your line, a day in a thousand: about once a fortnight.</summary>
+    public const int SolComebackPermille = 70;
+
+    /// <summary>From Act 3 nobody rings you with an odd job: the town takes its kettles and aerials to Sol (OJ1, DEPTH.md §5).</summary>
+    public static bool SolTakesRepairs(GameState s) => s.ActIndex >= SolFromAct;
+
+    private static readonly string[] SolBodges =
+    {
+        "Sol rewired their extension and now it rings twice for every call",
+        "Sol fitted their answering machine across the line and it hums",
+        "Sol mended their radio with a fuse from the phone socket",
+        "Sol moved their phone to the landing and nicked the wire under the carpet",
+        "Sol tuned their aerial and the line crackles whenever the telly's on",
+    };
+
+    /// <summary>
+    /// The day Sol takes over: odd jobs still on offer go to his counter, except one already on someone's rug
+    /// (<paramref name="onBench"/>), which you finish. Returns how many went.
+    /// </summary>
+    public static int HandOver(GameState s, ContentDb c, IEnumerable<string> onBench)
+    {
+        if (!SolTakesRepairs(s) || s.Jobs.Count == 0) return 0;
+        var keep = onBench.ToHashSet();
+        int n = s.Jobs.RemoveAll(j => !keep.Contains(j.Id));
+        if (n > 0) s.Emit(EventKind.Info, $"Sol's taking the town's repairs in at his counter now: {n} odd job{(n == 1 ? "" : "s")} went to him. You've a phone company to run.");
+        return n;
+    }
+
+    /// <summary>
+    /// The new problem OJ1 brings: about once a fortnight one of Sol's repairs comes back as a fault on one of your lines in the
+    /// places he serves. Seeded by the day, so it draws nothing from the game's dice. They blame you a little.
+    /// </summary>
+    public static Fault? SolComeback(GameState s, ContentDb c)
+    {
+        if (!SolTakesRepairs(s) || c.Lots.Count == 0) return null;
+        var rng = new DetRng(DetRng.Derive(s.Seed, $"sol:{s.Day}"));
+        if (!rng.ChancePermille(SolComebackPermille)) return null;
+        var who = s.Customers.Where(x => x.Live && x.Installed && x.LotId is { } l && c.Lots.TryGetValue(l, out var lot) && !FarTowns.Contains(lot.Site)
+                                         && lot.Kind is not (LotKind.Depot or LotKind.Yard) && s.Faults.All(f => f.CustomerId != x.Id)).OrderBy(x => x.Id).ToList();
+        if (who.Count == 0) return null;
+        var cust = who[rng.Next(who.Count)];
+        string text = SolBodges[rng.Next(SolBodges.Length)];
+        cust.Satisfaction = Math.Max(0, cust.Satisfaction - 5);
+        var fault = new Fault { Id = s.NewId("fault"), CustomerId = cust.Id, Text = text, Source = SolSource, OpenedDay = s.Day };
+        s.Faults.Add(fault);
+        s.Emit(EventKind.Defect, $"Fault on {cust.Name}'s line — {text}. \"Sol says it's the phone company.\"", cust.LotId);
+        return fault;
+    }
+
     public static void Tick(GameState s, ContentDb c, DetRng rng)
     {
         foreach (var j in s.Jobs.Where(j => j.ExpiresDay < s.Day).ToList())
@@ -178,6 +233,7 @@ public static class TownRules
             s.Jobs.Remove(j);
             if (c.Lots.TryGetValue(j.LotId, out var lot)) s.Emit(EventKind.Info, $"{lot.Resident} got someone else in for \"{j.Title}\".", j.LotId);
         }
-        if (c.Lots.Count > 0 && s.Jobs.Count < Onboarding.JobLimit(s, c) && rng.ChancePermille(600)) OfferJob(s, c, rng);
+        if (c.Lots.Count > 0 && s.Jobs.Count < Onboarding.JobLimit(s, c) && !SolTakesRepairs(s) && rng.ChancePermille(600)) OfferJob(s, c, rng);
+        SolComeback(s, c);
     }
 }

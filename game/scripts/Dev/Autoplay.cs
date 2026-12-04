@@ -130,6 +130,7 @@ public partial class GameRoot
                 await Snap($"act{act.Index}", force: true);
             }
             var (id, why) = Bot.Choose(Sim, Me, _planet);
+            Meter(id, why);
             // --autoplay-until=planned (TIME2): the first early night fills tomorrow's timesheet first, so the next day is a
             // planned one (the script player plans only at its own bedtime, 21:45; planning every early night costs it hours)
             if (until == "planned" && id == "sleep" && _plannedDay < 0
@@ -172,6 +173,9 @@ public partial class GameRoot
         }
 
         await Snap("end", force: true);
+        Meter(null, "");
+        _interest.Finish(Sim.State.ActIndex);
+        foreach (var line in _interest.Lines()) { _autoLog.Add($"INTEREST {line}"); GD.Print($"INTEREST {line}"); }   // DP2: where the real hours went, per act
         bool farm = Sim.Content.Premises.Values.Where(p => p.PoleLine is not null).All(p => LedgerRules.StatusOf(Sim.State, p.Id) == PromiseStatus.Served);
         string summary = $"AUTOPLAY {(Done(until) ? "OK" : "STOPPED")}: until={until} {Sim.State.Date} step={Onboarding.Current(Sim.State, _content)} act={Sim.State.ActIndex} subs={Sim.State.TotalSubscribers} cash={Sim.State.Cash} farm={farm} photos={_shotN} assists={_assists}";
         _autoLog.Add(summary);
@@ -184,6 +188,18 @@ public partial class GameRoot
         if (_autoDir is not null) Godot.FileAccess.Open($"{_autoDir}/autoplay.txt", Godot.FileAccess.ModeFlags.Write)?.StoreString(string.Join("\n", _autoLog));
         Engine.TimeScale = 1;
         GetTree().Quit(Done(until) ? 0 : 1);
+    }
+
+    // DP2: the interest meter, fed each action the bot chose with the real seconds until the next choice
+    private readonly Interest _interest = new();
+    private (string Id, string Why)? _metered;
+    private double _meteredAt;
+    private void Meter(string? id, string why)
+    {
+        if (_metered is { } last)
+            _interest.Record(last.Id, last.Why, Sim.RealSeconds - _meteredAt, Sim.State.ActIndex, Sim.State.Day, () => Interest.Options(Sim.State, _content));
+        _metered = id is null ? null : (id, why);
+        _meteredAt = Sim.RealSeconds;
     }
 
     private bool _teleport, _allProjects;

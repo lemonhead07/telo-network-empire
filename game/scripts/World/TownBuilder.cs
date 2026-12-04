@@ -29,6 +29,8 @@ public sealed class LotView
     public Vector3? DriveEntry { get; init; }
     /// <summary>The Yard's loading bay and lorry (EA2b): built with the Yard, shown once its lorry has big parts to deliver.</summary>
     public Node3D? Bay { get; init; }
+    /// <summary>Sol's window card, REPAIRS TAKEN IN (OJ1, prop shop.repairs-card): shown once he takes the town's repairs, from Act 3.</summary>
+    public Node3D? Card { get; init; }
 }
 
 /// <summary>What the rest of the game needs to know about the settlements.</summary>
@@ -353,6 +355,16 @@ public static class TownBuilder
             });
         }
 
+        // Sol's window card (OJ1): taped inside the display window, beside the radio, once the town takes its repairs to him
+        Node3D? card = null;
+        if (shop)
+        {
+            card = Props.Make("shop.repairs-card", RepairsCard);
+            card.Position = new Vector3(-2.2f, 1.3f, front + 0.08f);   // on the glass (the display window reads as opaque from the street)
+            card.Visible = false;
+            body.AddChild(card);
+        }
+
         var name = new Label3D
         {
             Text = yard ? $"{lot.Resident.ToUpperInvariant()}\nbuilders' and line merchants" : lot.Resident,
@@ -370,7 +382,7 @@ public static class TownBuilder
             Visible = false,
         };
         body.AddChild(marker);
-        return new LotView { Lot = lot, Door = door, Marker = marker, Counter = counter, Position = xf.Origin, Body = body, Install = install, SetDoor = setDoor, Lights = lights, Car = car, Park = park, DriveEntry = entry, Resident = resident, Bay = bay };
+        return new LotView { Lot = lot, Door = door, Marker = marker, Counter = counter, Position = xf.Origin, Body = body, Install = install, SetDoor = setDoor, Lights = lights, Car = car, Park = park, DriveEntry = entry, Resident = resident, Bay = bay, Card = card };
     }
 
     /// <summary>The road surface, laid onto the real terrain by ray-casting down. Call once physics has the terrain.</summary>
@@ -492,6 +504,33 @@ public static class TownBuilder
             .Box(new Vector3(-3f, 1.5f, 4.03f), new Vector3(2.6f, 1.5f, 0.08f), new Color(0.32f, 0.46f, 0.56f))
             .Box(new Vector3(-3f, 1.1f, 3.8f), new Vector3(0.6f, 0.5f, 0.4f), new Color(0.15f, 0.15f, 0.16f))          // a television in the window
             .Build();
+    }
+
+    /// <summary>
+    /// Sol's card (OJ1, prop shop.repairs-card): A5 on the back of a cereal box, felt pen, taped inside the glass at the corners,
+    /// and faded where the afternoon sun gets it. Pivot bottom centre; the writing faces +Z (out through the window).
+    /// </summary>
+    private static Node3D RepairsCard()
+    {
+        const float W = 0.148f, H = 0.21f;
+        var root = new Node3D { Name = "RepairsCard" };
+        var card = new Color(0.93f, 0.89f, 0.78f); var faded = new Color(0.97f, 0.95f, 0.86f); var tape = new Color(0.92f, 0.88f, 0.62f);
+        var lp = new LowPoly()
+            .Box(new Vector3(0, H / 2, 0), new Vector3(W, H, 0.003f), card)
+            .Box(new Vector3(-W * 0.32f, H / 2, 0.0018f), new Vector3(W * 0.36f, H, 0.0006f), faded);   // the sunny side
+        foreach (var (x, y) in new[] { (-1, 1), (1, 1), (-1, -1), (1, -1) })
+            lp.Box(new Vector3(x * (W / 2 - 0.006f), H / 2 + y * (H / 2 - 0.008f), 0.0025f), new Vector3(0.03f, 0.012f, 0.0006f), tape);
+        root.AddChild(lp.Instance("Card"));
+        Label3D Ink(string text, float y, float size, Color col) => new()
+        {
+            Text = text, Position = new Vector3(0, y, 0.0035f), FontSize = 48, PixelSize = size / 48f, Modulate = col, OutlineSize = 0,
+            Shaded = true, DoubleSided = false,
+        };
+        root.AddChild(Ink("REPAIRS", H - 0.035f, 0.03f, new Color(0.72f, 0.14f, 0.12f)));
+        root.AddChild(Ink("taken in here", H - 0.065f, 0.016f, new Color(0.12f, 0.12f, 0.2f)));
+        root.AddChild(Ink("radios · tellies\nkettles · aerials\nphones (ask)", H - 0.115f, 0.014f, new Color(0.12f, 0.12f, 0.2f)));
+        root.AddChild(Ink("ready Thursday — Sol", 0.022f, 0.012f, new Color(0.12f, 0.12f, 0.2f)));
+        return root;
     }
 
     /// <summary>1 Main Street: a small yard and workshop, to let.</summary>

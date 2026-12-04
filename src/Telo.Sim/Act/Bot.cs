@@ -189,6 +189,8 @@ public static class Bot
     public static (string Place, string[] Want) Target(Simulation sim, PlanetGen gen, string text, string? lotId)
     {
         var s = sim.State; var c = sim.Content;
+        // a quiet day names what it waits for (OJ1): whatever words it uses, the answer is bed
+        if (text.StartsWith(Guidance.QuietPrefix)) return (Places.Room, new[] { "sleep" });
         if (lotId is not null)
             return (lotId, text.Contains("modem") && text.Contains("Buy") ? new[] { "buy:modem" }
                 : text.Contains("line card") ? new[] { "buy:card" }

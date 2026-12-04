@@ -43,6 +43,8 @@ public sealed class PipTips
         ["canhire"] = "Four paying customers. You can afford help. The notebook on your desk has the hiring page.",
         ["hired"] = "Jory Pike starts in the morning and waits at your door from eight. Jory only works on tickets you hand over: take one from the rail on your wall, walk out, and give it to them. Two a day.",
         ["fault"] = "A fault. Someone's line has gone bad. Take the toolbox to their door, the one marked !",
+        ["sol"] = "Nobody rings you about kettles any more: Sol's taking the town's repairs in at his counter. There's a card in his window. You've a phone company to run.",
+        ["solfault"] = "That fault is one of Sol's repairs come back. Sol says it's the phone company. It's your line, so it's your job: the toolbox, and the door marked !",
         ["pole"] = "First pole in. A pole line is days of work, not an afternoon: put a few up between other jobs and they stand where you left them. String each span with the drum and the ladder from the blue marker.",
         ["oddstart"] = "They've let you in. The patient is on the rug. Toolbox first, then E your way through it. R is a thump.",
         ["thump"] = "A firm thump and a confident nod. They'll pay. They'll also remember.",

@@ -91,17 +91,26 @@ public sealed class Simulation
         Build.ProjectRules.Day(s, Content);   // towns your projects opened sign up
         if (s.Date.IsFirstOfMonth) MonthEnd();
         while (ActRules.TryAdvance(s, Content)) AlmanacRules.RefreshStatuses(s, Content);
+        TownRules.HandOver(s, Content, Benches.Values.Where(b => b.Kind != "order").Select(b => b.RefId));   // from Act 3 odd jobs go to Sol's (OJ1)
         Plan.AppointmentRules.Overnight(s, Content, _rng);   // missed windows remembered; today's requests answered
         QuestRules.Day(s, Content);   // a strange job on the machine or at a door (QU1: seeded from the seed, not the dice)
         Phone.PhoneRules.Morning(s, Content);   // one text in, every morning
         s.RngState = _rng.State;
     }
 
+    /// <summary>What the month's billing brings in: every connected line, and what built projects earn.</summary>
+    public static long MonthBilled(GameState s, ContentDb c) =>
+        s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee) + Build.ProjectRules.MonthlyRevenue(s, c);
+
+    /// <summary>The month's bills, but for the Board's mail bill (it adds up a few pence at a time as the month goes).</summary>
+    public static long MonthBills(GameState s, ContentDb c) =>
+        Build.ProjectRules.MonthlyCost(s, c) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0) + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s);
+
     private void MonthEnd()
     {
         var s = State;
-        long revenue = s.Customers.Where(c => c.Live && c.Installed).Sum(c => c.MonthlyFee) + Build.ProjectRules.MonthlyRevenue(s, Content);
-        long costs = Build.ProjectRules.MonthlyCost(s, Content) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0) + WorkRules.MonthlyUpkeep(s, Content) + BoardRules.MonthlyRental(s) + BoardService.TakeMonthlyBill(s);
+        long revenue = MonthBilled(s, Content);
+        long costs = MonthBills(s, Content) + BoardService.TakeMonthlyBill(s);
         s.RevenueLastMonth = revenue;
         s.RevenueThisMonth = 0;
         s.Cash += revenue - costs;

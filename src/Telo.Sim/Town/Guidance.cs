@@ -12,9 +12,11 @@ namespace Telo.Sim.Town;
 public static class Guidance
 {
     public const string QuietText = "Quiet day. Sleep until something needs you, or read PIP's Almanac.";
+    /// <summary>Every quiet line starts so (OJ1: it goes on to name what the day is waiting for).</summary>
+    public const string QuietPrefix = "Quiet day.";
     public const string RingingText = "The Board's ringing: put the callers through at the switchboard.";
     /// <summary>Nothing needs the player right now.</summary>
-    public static bool IsQuiet(GameState s, ContentDb c) => Next(s, c).Text == QuietText;
+    public static bool IsQuiet(GameState s, ContentDb c) => Next(s, c).Text.StartsWith(QuietPrefix);
 
     public static (string Text, string? LotId) Next(GameState s, ContentDb c)
     {
@@ -41,6 +43,10 @@ public static class Guidance
 
         // the Board's ringing of an evening and it's yours to answer (EV1): a cord into each lit port
         if (EveningBoard.CanPutThrough(s)) return (RingingText, null);
+
+        // OJ1: from Act 3 the page that opens the next act comes before anything but work under way
+        if (TownRules.SolTakesRepairs(s) && ActRules.EarlyStartEntry(s, c) is { } ahead && s.Archive >= ahead.ArchiveCost)
+            return ($"Get ahead: recall \"{ahead.Title}\" in PIP's Almanac ({ahead.ArchiveCost} Archive).", null);
 
         // a VIP booking: by their day, no bodges, test the line
         if (s.Customers.FirstOrDefault(x => x.Live && x.VipDay is not null && !x.SocketFitted) is { } vip)
@@ -112,7 +118,8 @@ public static class Guidance
                 : s.Cash >= TownRules.ModemPrice
                     ? ($"Buy a modem at the electronics shop (${TownRules.ModemPrice}).", c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop)?.Id)
                     : BestJob(s, c) is { } pj ? ($"You can't afford a modem. Earn cash: {pj.Title.ToLowerInvariant()} at {Who(c, pj)}'s (${pj.Pay}).", pj.LotId)
-                    : ("You can't afford a modem. Sleep and check for odd jobs tomorrow.", null);
+                    : TownRules.SolTakesRepairs(s) ? ($"You can't afford a modem until the 1st, when about ${Math.Max(0, World.Simulation.MonthBilled(s, c) - World.Simulation.MonthBills(s, c))} comes in.", (string?)null)
+                    : ("You can't afford a modem. Sleep and check for odd jobs tomorrow.", (string?)null);
 
         if (!tech && s.ReadyForFrame > 0) return ($"Wire {s.ReadyForFrame} new line(s) at the switchboard in your room.", null);
         if (s.MessagesWaiting > 0) return ($"Play the answering machine in your room ({s.MessagesWaiting} waiting).", null);
@@ -150,7 +157,44 @@ public static class Guidance
         var prospect = TownRules.Prospects(s, c).FirstOrDefault(l => s.Day >= TownRules.HouseholdOf(s, l.Id).RetryDay);
         if (prospect is not null) return ($"Knock on doors to find customers. Try {prospect.Resident}'s.", prospect.Id);
         if (BestJob(s, c) is { } any) return ($"Odd job: {any.Title.ToLowerInvariant()} at {Who(c, any)}'s (${any.Pay}).", any.LotId);
-        return (QuietText, null);
+        return (Quiet(s, c), null);
+    }
+
+    /// <summary>
+    /// A quiet day says what it is waiting for (OJ1, DEPTH.md R2: the one bottleneck you can see): the next build's crew or lorry,
+    /// the money for its parts (and when the month's money comes in), what it still needs, or a town still signing up.
+    /// </summary>
+    public static string Quiet(GameState s, ContentDb c)
+    {
+        string When(int day) => day - s.Day <= 1 ? "tomorrow" : day - s.Day < 7 ? Clock.Weekday(day).ToString() : new Core.GameDate(day).ToString();
+        long net = World.Simulation.MonthBilled(s, c) - World.Simulation.MonthBills(s, c);
+        string money = net > 0 ? $"about ${net} comes in on the 1st" : "the month's bills take all that comes in";
+        if (Build.ProjectRules.Next(s, c) is { } p)
+        {
+            if (Build.ProjectRules.Started(s, p.Id))
+            {
+                var prog = Build.ProjectRules.ProgressOf(s, p.Id);
+                if (prog.WaitUntil > s.Day && Build.ProjectRules.Step(s, p) is { } st)
+                    return $"{QuietPrefix} {p.Name}: {(st.WaitText.Length > 0 ? st.WaitText : "waiting")} until {When(prog.WaitUntil)}.";
+            }
+            else if (s.Parts.TryGetValue(p.Id, out var order) && order.Lorry && order.ArrivesDay > s.Day)
+                return $"{QuietPrefix} The Yard's lorry brings the parts for {p.Name} {(order.ArrivesDay - s.Day <= 1 ? "tomorrow" : "on " + When(order.ArrivesDay))}.";
+            else if (!s.Parts.ContainsKey(p.Id) && !Build.ProjectRules.CanAffordStart(s, c, p))
+            {
+                long keep = Build.ProjectRules.Reserve(s, c, p);
+                return s.Cash < p.Cost
+                    ? $"{QuietPrefix} Next: {p.Name}, ${p.Cost}. You have ${s.Cash}; {money}."
+                    : $"{QuietPrefix} Next: {p.Name}, ${p.Cost}, with a month's bills (${keep}) kept back. You have ${s.Cash}; {money}.";
+            }
+            else if (Build.YardRules.ShutAllDay(s, c)) return $"{QuietPrefix} The Yard is shut today: the parts for {p.Name} tomorrow.";
+        }
+        else if (c.Projects.FirstOrDefault(x => x.Act <= s.ActIndex && !Build.ProjectRules.Done(s, x.Id)) is { } next && Build.ProjectRules.Locked(s, c, next) is { } why)
+            return $"{QuietPrefix} {next.Name} {why}.";
+        if (c.Projects.FirstOrDefault(x => x.Reward.Region > 0 && Build.ProjectRules.Done(s, x.Id) && s.RegionSigned.GetValueOrDefault(x.Id) < x.Reward.Region) is { } town && town.Reward.RegionName.Length > 0)
+            return $"{QuietPrefix} {town.Reward.RegionName} is signing up: {s.RegionSigned.GetValueOrDefault(town.Id)} of {town.Reward.Region} so far.";
+        if (ActRules.EarlyStartEntry(s, c) is { } page)
+            return $"{QuietPrefix} \"{page.Title}\" in PIP's Almanac opens what's next: {page.ArchiveCost} Archive, and you have {s.Archive}.";
+        return QuietText;
     }
 
     /// <summary>
@@ -172,6 +216,7 @@ public static class Guidance
         return ($"Project: {proj.Name}: buy the parts at {yard.Resident} (${proj.Cost}{(proj.Parts == PartsBy.Lorry ? ", delivered by lorry" : "")}).", yard.Id);
     }
 
-    private static OddJob? BestJob(GameState s, ContentDb c) => s.Jobs.OrderByDescending(j => j.Pay).FirstOrDefault();
+    /// <summary>The best-paid odd job on offer; none from Act 3, when the town takes them to Sol's counter (OJ1).</summary>
+    private static OddJob? BestJob(GameState s, ContentDb c) => TownRules.SolTakesRepairs(s) ? null : s.Jobs.OrderByDescending(j => j.Pay).FirstOrDefault();
     private static string Who(ContentDb c, OddJob j) => c.Lots.TryGetValue(j.LotId, out var l) ? l.Resident : "a neighbour";
 }

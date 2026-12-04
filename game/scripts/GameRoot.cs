@@ -894,6 +894,8 @@ public partial class GameRoot : Node3D
         if (StaffRules.CanLeaseDepot(s)) _pip.Once("tolet");
         if (s.StaffMembers.Count > 0 && Clock.Weekday(s.Day) == DayOfWeek.Friday) _pip.Once("payday");
         if (s.Faults.Count > 0) _pip.Once("fault");
+        if (TownRules.SolTakesRepairs(s)) _pip.Once("sol");   // OJ1: no more odd jobs; Sol's card is in his window
+        if (s.Faults.Any(f => f.Source == TownRules.SolSource)) _pip.Once("solfault");
         if (s.Lines.Values.Any(l => l.Planted > 0)) _pip.Once("pole");
         if (s.Orders.Count > 0) _pip.Once("catalogue");
         if (_lines.Any(l => LineRules.Complete(s, _planet, l.Premise))) _pip.Once("linedone");
@@ -1101,6 +1103,7 @@ public partial class GameRoot : Node3D
                 // in, or letting you work in their front room (the street doesn't show them then: Walkers.WorkUnderWay)
                 if (lot.Resident is not null) lot.Resident.Visible = WorkUnderWay(lot.Lot.Id) || HomeRules.IsHome(Sim.State, _content, lot.Lot);
                 if (lot.Bay is not null) lot.Bay.Visible = _showBay || Telo.Sim.Build.YardRules.HasBay(Sim.State, _content);
+                if (lot.Card is not null) lot.Card.Visible = TownRules.SolTakesRepairs(Sim.State);
             }
             _cargo.Refresh();
             foreach (var refresh in _lineRefresh) refresh();

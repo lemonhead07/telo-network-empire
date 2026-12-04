@@ -3224,6 +3224,47 @@
    "pivot": "building origin, floor",
    "tris": 11740,
    "status": "modelled"
+  },
+  {
+   "id": "shop.repairs-card",
+   "name": "Sol's repairs card",
+   "what": "From Act 3 (OJ1) the town takes its repairs to Sol's counter instead of ringing you: an A5 card on the back of a cereal box, taped to his display window beside the radio. REPAIRS in red felt pen, then 'taken in here', what he'll look at, and 'ready Thursday — Sol'. Writing faces +Z (the street).",
+   "size": [
+    0.148,
+    0.21,
+    0.004
+   ],
+   "pivot": "bottom centre, on the glass",
+   "tris": 60,
+   "colours": [
+    "card-cream",
+    "card-faded",
+    "tape-yellow",
+    "felt-red",
+    "ink"
+   ],
+   "charm": "Sun-faded down one side, where the afternoon gets it.",
+   "anchors": {
+    "tape": [
+     0,
+     0.105,
+     0.003
+    ]
+   },
+   "states": [
+    "hidden (Acts 0-2)",
+    "in the window (from Act 3)"
+   ],
+   "takes": {
+    "plain": "Felt pen on the grey back of a cereal box.",
+    "old": "A stencilled card gone yellow, the old prices crossed out.",
+    "bodge": "Biro on a torn-off flap, the tape peeling at one corner."
+   },
+   "replaces": "TownBuilder.RepairsCard (code-drawn)",
+   "usedBy": [
+    "oj1"
+   ],
+   "status": "box"
   }
  ]
 }

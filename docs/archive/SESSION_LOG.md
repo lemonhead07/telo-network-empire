@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-04: OJ1, odd jobs to Sol's counter, and DP2, the interest meter (gameplay lane)
+
+- **Built:** from Act 3 the town's repairs go to Sol (`TownRules.SolTakesRepairs`): no new odd jobs, any not on your bench handed over, a REPAIRS card in his window (`shop.repairs-card`, a box), and now and then one of his bodges comes back as a fault on a customer's line (7% a day, "Sol says it's the phone company"). The "what next" line's quiet days say what you're waiting for and what comes in on the 1st (`Guidance.Quiet`); the machine no longer takes calls from nobody. `Act/Interest.cs` counts where each act's hours go, quiet and idle days, choices a day and the dullest stretch: the script player and the autoplay print `INTEREST` lines.
+- **Checked:** `tools/check.sh`; `SolTests`; seeds 1983, 7, 42: 17.4 / 15.2 / 15.6 h to Act 6 (31–32 h before), no odd jobs from Act 3; `--shots=sol`.
+- **Bar:** serves R2 (the job changes: odd jobs end when you've a company to run); risks R8 (pace: Act 4 is 0.3–0.4 h with 117–148 idle days, so the run floor is 15 h until DP3–DP6, D41 amended). Nothing floats: a card on the glass, PIP's `sol` and `solfault` on the phone. No new trade words. Pictures looked at: `x-sol`, `x-sol-card`.
+- **Left:** DP3, DP5, DP6 must fill Acts 4–5 (put the 20 h floor and Act 4's $1,500 back); Sol's display window is opaque (IDEAS).
+
 ## 2026-12-04: dreams, an idea session (docs only)
 
 - **Asked:** dreams that play while you sleep, like cutscenes, to show the game off and make it feel premium.

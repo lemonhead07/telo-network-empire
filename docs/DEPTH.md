@@ -95,6 +95,8 @@ Measured on 2026-12-04, the gaps are worst in Acts 3–5, where only the build i
 
 B became OJ1, DP3 (re-keyed), DP5 (forward), DP6 and PT1. A and C wait in `IDEAS.md` → Shaped as the next levers.
 
+**After OJ1 (2026-12-04, DP2's meter, seeds 1983, 7, 42):** 17.4 / 15.2 / 15.6 h. Act 3 2.8–6.9 h (orders now about half of it, repairs 5–10%), Act 4 0.3–0.4 h with 117–148 of its 123–157 days idle (under a minute of work), Act 5 0.8–1.0 h with 80–105 idle days. The gap to fill is about 4–6 h, mostly in Acts 4–5, as point 3 said. The script player prints this table every run (`INTEREST` lines; `TELO_SEEDS` for more seeds).
+
 ## Sources
 
 - Sid Meier, "Interesting Decisions", GDC 2012: [GDC Vault](https://gdcvault.com/play/1015756/Interesting); [Game Developer write-up](https://gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions).

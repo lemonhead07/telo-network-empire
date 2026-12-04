@@ -29,10 +29,14 @@ public static class OrderRules
     /// already waiting. Not from the far towns (EA3a): nobody drives an hour and a half for a $30 extension, so they buy their extras
     /// in their own high street, as they get their odd jobs done by their own handymen.
     /// </summary>
+    /// <summary>Your subscribers who could ring to order something: a house in reach, nothing on order, something they don't have yet.</summary>
+    public static IEnumerable<Customer> Buyers(GameState s, ContentDb c) =>
+        s.Customers.Where(x => x.Live && x.Installed && x.LotId is not null && c.Lots.TryGetValue(x.LotId, out var lot) && lot.Kind == LotKind.House && !TownRules.FarTowns.Contains(lot.Site)
+                               && s.Orders.All(o => o.CustomerId != x.Id) && Sellable(s, c, x).Any()).OrderBy(x => x.Id, StringComparer.Ordinal);
+
     public static Order? Offer(GameState s, ContentDb c, DetRng rng)
     {
-        var buyers = s.Customers.Where(x => x.Live && x.Installed && x.LotId is not null && c.Lots.TryGetValue(x.LotId, out var lot) && lot.Kind == LotKind.House && !TownRules.FarTowns.Contains(lot.Site)
-                                            && s.Orders.All(o => o.CustomerId != x.Id) && Sellable(s, c, x).Any()).OrderBy(x => x.Id, StringComparer.Ordinal).ToList();
+        var buyers = Buyers(s, c).ToList();
         if (buyers.Count == 0) return null;
         var cust = buyers[rng.Next(buyers.Count)];
         var wants = Sellable(s, c, cust).ToList();
