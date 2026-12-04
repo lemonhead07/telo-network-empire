@@ -97,6 +97,10 @@ public static class Actions
     private static void Project(Simulation sim, ActorState a, ProjectDef p, List<GameAction> list, Tools onSite)
     {
         var s = sim.State;
+        // storm damage at a site that's down (DP5): test, find it and make it good, test
+        if (StormRules.Step(s, p) is { } mend)
+            list.Add(new("storm:do", $"{mend.Verb} ({s.Down[p.Id].Prog.Click + 1} of {mend.Clicks})", mend.Minutes, StormRules.Blocked(s, p, onSite),
+                () => StormRules.Do(s, sim.Content, p, onSite), Pace: Pace.Work));
         if (ProjectRules.Step(s, p) is not { } st) return;
         bool start = !ProjectRules.Started(s, p.Id);
         list.Add(new("project:do", ProjectRules.NextVerb(s, p)!, start ? YardRules.UnloadMinutes : st.Minutes, ProjectRules.Blocked(s, sim.Content, p, onSite), () =>
@@ -424,7 +428,7 @@ public static class Actions
             if (line.Planted < n) yield return Places.Pole(p.Id, line.Planted);
             if (LineRules.CanString(sim.State, gen, p)) yield return Places.Pole(p.Id, LineRules.StringSite(line.Strung, n));
         }
-        foreach (var p in sim.Content.Projects.Where(p => ProjectRules.Available(sim.State, sim.Content, p))) yield return Places.Project(p.Id);
+        foreach (var p in sim.Content.Projects.Where(p => ProjectRules.Available(sim.State, sim.Content, p) || StormRules.IsDown(sim.State, p.Id))) yield return Places.Project(p.Id);
     }
 
     /// <summary>The boxed modem and line cards are only on the van while there is stock for them.</summary>

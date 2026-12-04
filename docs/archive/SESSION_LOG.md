@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-04: DP5, storm days, with PT1, the playtest's Act 3 hour (gameplay lane)
+
+- **Built:** storms from the seed (`Town/StormRules.cs`): two to five an act from Act 1, forecast in the morning text and on the radio at 17:00. That night every hidden defect surfaces, lines two modems behind lose their modem one in four, and from Act 3 a linked town can go down (`GameState.Down`, saves v27): it loses lines to NezTel daily and pays nothing until mended at its cable pit (test, make good, test). The morning after lists what's down by importance. Merv the lineman (`repair` stage 1) takes house faults at 85%. In the world: a grey sky without sun or stars, thick haze, a synthesised gale, the radio's dial lit, the pit with a branch across it (`Storms.cs`). PT1: `release.yml`'s *playtest* box adds Act 3 starters (they never save).
+- **Checked:** `tools/check.sh` (124 sim tests: `StormTests` ×4); seeds 1983, 7, 42: 23.7 / 24.0 / 20.7 h, repairs in every act from 1, Act 4 starts $5,410 / $1,949 / $5,385; `--from=act3` under xvfb; the starters run.
+- **Bar:** serves R8 (a rush then quiet), R4 (old kit breaks first), R10 (hurried work comes back) and R1 (which first is yours); risks R8 (the first storm can bring 18 faults: a wall, not a rush? IDEAS). Nothing floats: the radio, the sky, the pit, PIP's phone. No new trade words. Pictures looked at: `-storm-clear`, `-storm-town`, `-storm-radio`, `-storm-pit`, `-storm-mended`, `a3-room-desk`.
+- **Left:** the owner runs the playtest release by hand; rain, lightning, the window pane, a branch on each broken lead-in (IDEAS); DP6 next.
+
 ## 2026-12-04: DP3, old kit, houses (gameplay lane)
 
 - **Built:** the modem ladder (`Town/Upgrades.cs`): the first modem, the 2400, a new 14.4k and broadband (`proj-dslam` now costs $300 a month and pays per house upgraded). A step arrives when its page or project does; its calls come as a wave on their own dice (the keen first, then word of mouth along DP1's ties and the town) and wait on the answering machine; Sol's price for it falls every few weeks from its arrival day; a house two behind for a month loses 3 a week and goes to NezTel under 40 until an upgrade visit. Saves v26. Sol's price card in his window, the walker's "on a 2400, two behind", PIP's morning text. Fixed: the bot stood three weeks at a Millbrook door with no modems.

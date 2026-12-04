@@ -16,6 +16,7 @@ public partial class GameRoot
         Hall = () => HallHeard(Telo.Game.Audio.Sfx.Ear()),
         Altitude = () => Telo.Game.Audio.Sfx.Ear().Length() - (float)_planet.RadiusM,
         BirdAt = p => !Wet(p),
+        Storm = () => _stormLevel,   // the gale on a storm night (Storms.cs)
     };
 
     /// <summary>Rings of points round the ear: how far out (m), and how loud the sea is if they're in the water.</summary>

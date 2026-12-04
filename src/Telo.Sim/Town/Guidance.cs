@@ -16,6 +16,10 @@ public static class Guidance
     public const string QuietPrefix = "Quiet day.";
     public const string RingingText = "The Board's ringing: put the callers through at the switchboard.";
     /// <summary>Nothing needs the player right now.</summary>
+    /// <summary>The repair work (work.json): its first hire is the lineman (DP5).</summary>
+    public const string RepairWork = "repair";
+    /// <summary>The lineman is offered on a morning with this many faults open (after a storm), not before.</summary>
+    public const int LinemanFaults = 4;
     public static bool IsQuiet(GameState s, ContentDb c) => Next(s, c).Text.StartsWith(QuietPrefix);
 
     public static (string Text, string? LotId) Next(GameState s, ContentDb c)
@@ -55,7 +59,24 @@ public static class Guidance
                 : $"VIP: {vip.Name} needs a line by {new Core.GameDate(vip.VipDay!.Value)}. Buy a modem at the electronics shop first.",
                 s.Modems > 0 ? vip.LotId : c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop)?.Id);
 
-        if (s.Faults.FirstOrDefault() is { } fault && s.Customers.FirstOrDefault(x => x.Id == fault.CustomerId) is { } faulty)
+        // a storm (DP5): a whole town cut off first, then the lines by importance (the surgery, the pub, the shop, the farm, homes)
+        if (s.Down.Keys.Select(c.Project).OfType<ProjectDef>().FirstOrDefault() is { } cut)
+            return ($"Storm damage: {cut.Reward.RegionName} is cut off. Mend it at {cut.Name} (take the toolbox).", Act.Places.Project(cut.Id));
+        // after the first storm: a lineman takes the house faults (DP5, the repair ladder's first hire)
+        if (s.StormsSeen > 0 && s.Faults.Count >= LinemanFaults && c.Work.ContainsKey(RepairWork) && WorkRules.CanUpgrade(s, c, RepairWork) == UpgradeResult.Ok && WorkRules.Next(s, c, RepairWork) is { Hire: { } lineman } fix)
+            return ($"Hire {lineman.Name}, a lineman, for the house faults (${fix.Cost}), in the company notebook in your room.", null);
+        if (s.StormsSeen > 0 && s.Faults.Count >= LinemanFaults && c.Work.ContainsKey(RepairWork) && WorkRules.CanUpgrade(s, c, RepairWork) == UpgradeResult.NeedsEntry
+            && WorkRules.Next(s, c, RepairWork) is { RequiresEntry: { } need, Hire: { } who } && c.Almanac.TryGetValue(need, out var mon)
+            && s.Entries.GetValueOrDefault(need) == EntryStatus.Readable && s.Archive >= mon.ArchiveCost)
+            return ($"For a lineman ({who.Name}): recall \"{mon.Title}\" in PIP's Almanac ({mon.ArchiveCost} Archive).", null);
+        var open = StormRules.ByImportance(s, c).Where(f => !s.Assigned.ContainsKey($"repair:{f.Id}")).ToList();
+        // a lineman takes the homes' faults (the surgery, the pub, the shop and the farm are still yours to choose): hand him the ticket
+        if (!s.HasDepot && Clock.IsWorkingDay(s.Day) && Clock.Hour(s) < Clock.WorkEndsHour
+            && s.StaffMembers.FirstOrDefault(m => m.Does.Contains(TicketKind.Repair)) is { } lm
+            && open.Select(f => (f, t: StaffRules.Tickets(s, c).FirstOrDefault(t => t.Key == $"repair:{f.Id}")))
+                .FirstOrDefault(x => x.t is not null && StaffRules.CanTake(s, c, lm, x.t) && s.Customers.FirstOrDefault(y => y.Id == x.f.CustomerId) is { } h && StormRules.Rank(c, h) >= 4) is { t: { } give })
+            return ($"Take the ticket \"{give.Title}\" from the rail in your room and hand it to {lm.Name.Split(' ')[0]}.", null);
+        if (open.FirstOrDefault() is { } fault && s.Customers.FirstOrDefault(x => x.Id == fault.CustomerId) is { } faulty)
             return ($"Fault on {faulty.Name}'s line. Drive out and fix it (take the toolbox).", faulty.LotId);
 
         // a cable a project brought in (SB2): its tail lies coiled by the frame until it's landed, then its pairs want testing

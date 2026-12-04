@@ -87,6 +87,16 @@ public sealed class PartsOrder
     public int ArrivesDay { get; set; }
 }
 
+/// <summary>A site a storm took down (DP5): since when, what happened, and the repair under way there.</summary>
+public sealed class SiteDown
+{
+    public int Day { get; set; }
+    public string Damage { get; set; } = "";
+    /// <summary>Lines that went to NezTel while it was down.</summary>
+    public int Lost { get; set; }
+    public ProjectProgress Prog { get; set; } = new();
+}
+
 public sealed class Fault
 {
     public required string Id { get; set; }
@@ -262,7 +272,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 26;
+    public const int CurrentVersion = 27;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -361,6 +371,12 @@ public sealed class GameState
     public List<Order> Calls { get; set; } = new();
     /// <summary>The day each step of the modem ladder arrived in your world, by product id (v26, DP3): its wave and its price count from it.</summary>
     public Dictionary<string, int> Arrived { get; set; } = new();
+    /// <summary>Sites a storm took down, by project id (v27, DP5): the town is cut off until the repair there is done.</summary>
+    public Dictionary<string, SiteDown> Down { get; set; } = new();
+    /// <summary>Storms lived through (v27, DP5): the lineman's line waits for the first.</summary>
+    public int StormsSeen { get; set; }
+    /// <summary>Days each town has been cut off this month (v27, DP5): a day cut off is a day its lines don't pay. Cleared when the month is billed.</summary>
+    public Dictionary<string, int> DownDays { get; set; } = new();
     public int OrdersDone { get; set; }
 
     // v5: running the Board

@@ -72,6 +72,8 @@ public static class SaveCodec
         if (s.Version < 25 && s.Switch is { } frame && content is not null) Net.SwitchRules.LandAlreadyBuilt(s, content);   // v25 (SB2): cables already built are landed and tested
         // v26 (DP3): the modem ladder; an older save's steps on sale arrive on the first morning after it loads, and nobody has rung yet
         if (s.Version < 26) { s.Calls ??= new(); s.Arrived ??= new(); }
+        // v27 (DP5): storm days; an older save has no site down and has seen no storm
+        if (s.Version < 27) { s.Down ??= new(); s.DownDays ??= new(); }
         s.Version = GameState.CurrentVersion;
         return s;
     }

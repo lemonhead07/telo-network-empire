@@ -15,6 +15,11 @@ on:
         description: "Version number, like 0.2.0 (digits and dots)"
         required: true
         type: string
+      playtest:
+        description: "Playtest build: add a 'Play from Act 3' starter beside the normal one (PT1)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # to make the tag and the draft release
@@ -106,6 +111,15 @@ jobs:
           "dist/telo-$VERSION-linux/telo.x86_64" --headless -- --smoke | tee smoke.log
           grep -q "SMOKE OK" smoke.log
 
+      - name: Playtest starters (runs by hand with "playtest" ticked only)
+        if: github.event_name == 'workflow_dispatch' && inputs.playtest
+        run: |
+          # a double-click straight into Act 3's first morning, beside the normal start (a developer start: it never autosaves)
+          printf '@echo off\r\ncd /d "%%~dp0"\r\nstart "" telo.exe -- --from=act3\r\n' > "dist/telo-$VERSION-windows/Play from Act 3.bat"
+          printf '#!/bin/sh\ncd "$(dirname "$0")"\nexec ./telo.x86_64 -- --from=act3 "$@"\n' > "dist/telo-$VERSION-linux/play-from-act3.sh"
+          chmod +x "dist/telo-$VERSION-linux/play-from-act3.sh"
+          test -s "dist/telo-$VERSION-windows/Play from Act 3.bat" && test -x "dist/telo-$VERSION-linux/play-from-act3.sh"
+
       - name: Zip the builds
         working-directory: dist
         run: |
@@ -130,6 +144,12 @@ jobs:
           **Windows:** unzip, open the folder, run \`telo.exe\`. Windows may say it protected your PC (the game isn't signed yet): click *More info*, then *Run anyway*.
           **Linux:** unzip, run \`telo.x86_64\`.
           EOF
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.playtest }}" = "true" ]; then
+            cat >> notes.md <<EOF
+
+          **Playtest: an hour from Act 3.** Beside the normal start there is \`Play from Act 3.bat\` (Windows) and \`play-from-act3.sh\` (Linux): it starts on Act 3's first morning with the earlier acts' work done. It never saves, so your own game is safe. Things to try: an upgrade wave (Sol's price card, the houses two modems behind), a storm (the radio warns you in the evening; the morning after, PIP lists what's down), a town cut off (mend it at its site with the toolbox), and how the quiet stretches between feel.
+          EOF
+          fi
           files="telo-$VERSION-linux.zip telo-$VERSION-windows.zip"
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" $files --clobber

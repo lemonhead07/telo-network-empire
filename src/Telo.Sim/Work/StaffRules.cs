@@ -101,6 +101,7 @@ public static class StaffRules
 
     private static bool Work(GameState s, ContentDb c, DetRng rng, StaffMember m, Ticket t)
     {
+        if (t.Kind == TicketKind.Repair) return Repair(s, c, rng, m, t);
         if (t.Kind != TicketKind.Install || s.Customers.FirstOrDefault(x => $"install:{x.Id}" == t.Key) is not { } cust) { s.Assigned.Remove(t.Key); return false; }
         if (!cust.SocketFitted)
         {
@@ -127,6 +128,25 @@ public static class StaffRules
         if (sloppy)
             s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + rng.Range(7, 41), Source = "technician", CustomerId = cust.Id, Text = $"an install {m.Name.Split(' ')[0]} swore was tested" });
         if (s.TechInstalls == 1) s.Emit(EventKind.Milestone, $"{m.Name} connected {cust.Name} while you were doing something else. Nobody needed you. It is a strange feeling.", cust.Id);
+        return true;
+    }
+
+    /// <summary>
+    /// A house fault mended by the lineman (DP5): the line is good again today, and one time in seven (their accuracy) it only
+    /// looks it, and comes back in a few weeks.
+    /// </summary>
+    private static bool Repair(GameState s, ContentDb c, DetRng rng, StaffMember m, Ticket t)
+    {
+        var fault = s.Faults.FirstOrDefault(f => $"repair:{f.Id}" == t.Key);
+        s.Assigned.Remove(t.Key);
+        if (fault is null) return false;
+        s.Faults.Remove(fault);
+        s.FaultsFixed++;
+        m.JobsToday++; m.JobsThisWeek++;
+        var cust = s.Customers.FirstOrDefault(x => x.Id == fault.CustomerId);
+        if (cust is not null) cust.Satisfaction = Math.Min(100, cust.Satisfaction + 10);
+        if (!rng.ChancePermille(m.AccuracyPermille) && cust is not null)
+            s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + rng.Range(7, 41), Source = "lineman", CustomerId = cust.Id, Text = $"the fault {m.Name.Split(' ')[0]} said was mended" });
         return true;
     }
 

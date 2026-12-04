@@ -140,6 +140,7 @@ public partial class GameRoot : Node3D
         _notebook = new NotebookView { Sim = Sim };
         _board = new BoardView { Sim = Sim };
         BuildRoom(_town.Hq);
+        BuildRadio(_town.Hq);   // the radio on the shelf of radio parts: the storm forecast (Storms.cs)
 
         _player = new FirstPersonController { SeaRadius = radius, FeetHeld = () => _frontDoor, StepSound = GroundSound };   // the pause stops the tree, so nothing else holds you
         AddChild(_player);
@@ -1062,6 +1063,7 @@ public partial class GameRoot : Node3D
         if (!_frontDoor && !_holdClock) LiveTheDay(delta);   // reading or at a screen, the clock runs on (D23, IW1)
         UpdateHands((float)delta);   // the crosshair on a screen, paper in your hands (Hands.cs)
         _sky.SetHour(SkyHour(Hour));
+        UpdateStorm((float)delta);   // the sky greys and the gale rises on a storm day (Storms.cs)
         _wallClock.Show(Hour, _holdClock ? 0 : (float)delta);
         _phone.Visible = _deviceUp || !AnyScreenOpen;
         if (_autosaveDue) { _autosaveDue = false; Autosave(); }
@@ -1075,6 +1077,7 @@ public partial class GameRoot : Node3D
             _slowTick = 0.5f;
             SyncProjects();
             SyncQuests();   // strange jobs' sites, people and the keepsake shelf (Quests.cs)
+            WatchStorms();   // the radio's forecast, PIP on storms, the sites a storm cut off (Storms.cs)
             SyncQuays();
             if (SleepRules.PastBedtime(Sim.State)) _pip.Once("bedtime");
             if (Sim.State.Appointments.Count > 0) _pip.Once("booked");

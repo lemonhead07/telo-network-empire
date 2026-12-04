@@ -195,7 +195,7 @@ public static class Bot
             return (lotId, text.Contains("modem") && text.Contains("Buy") ? new[] { "buy:modem" }
                 : text.Contains("line card") ? new[] { "buy:card" }
                 : text.Contains("module of numbers at Sol's") ? new[] { "buy:module" }
-                : new[] { "repair:", "install:", "socket:", "order:", "oddjob:", "knock:", "lease", "project:", "yard:" });
+                : new[] { "repair:", "storm:", "install:", "socket:", "order:", "oddjob:", "knock:", "lease", "project:", "yard:" });
         if (text.Contains("Pole line"))
         {
             var p = c.Premises.Values.First(p => p.PoleLine is not null && LedgerRules.StatusOf(s, p.Id) != PromiseStatus.Served && p.Act <= s.ActIndex + 1);
@@ -216,6 +216,7 @@ public static class Bot
             : text.Contains("switchboard") || text.Contains("Wire") ? new[] { "switch:pull:", "switch:pairchange:", "switch:read:", "switch:test:", "switch:mend:", "switch:jumper:", "switch:throw" }
             : text.Contains("ticket") ? new[] { "ticket:" }
             : text.Contains("co-sysop") ? new[] { "invest:board" }
+            : text.Contains("lineman") && text.StartsWith("Hire") ? new[] { $"invest:{Guidance.RepairWork}" }
             : text.Contains("Hire") ? new[] { "invest:install" }
             : text.Contains("Put up an ad") ? new[] { "ads:up" }
             : text.Contains("terminal") || text.Contains("uploads") ? new[] { "board:letin:", "board:mail", "board:file:" }

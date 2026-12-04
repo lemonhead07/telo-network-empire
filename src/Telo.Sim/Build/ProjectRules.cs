@@ -173,7 +173,7 @@ public static class ProjectRules
         foreach (var p in c.Projects.Where(p => p.Reward.Region > 0 && Done(s, p.Id)))
         {
             int signed = s.RegionSigned.GetValueOrDefault(p.Id);
-            if (signed >= p.Reward.Region) continue;
+            if (signed >= p.Reward.Region || Town.StormRules.IsDown(s, p.Id)) continue;   // cut off by a storm: nobody signs up (DP5)
             s.RegionSigned[p.Id] = Math.Min(p.Reward.Region, signed + Math.Max(1, (p.Reward.Region + 20) / 21));
             if (s.RegionSigned[p.Id] >= p.Reward.Region && p.Reward.RegionName.Length > 0)
                 s.Emit(EventKind.Milestone, $"{p.Reward.RegionName}: all {p.Reward.Region} signed up.", p.Id);
@@ -183,7 +183,8 @@ public static class ProjectRules
     /// <summary>What built projects bring in each month: a service on every line, flat income, and the towns they opened.</summary>
     public static long MonthlyRevenue(GameState s, ContentDb c) =>
         c.Projects.Where(p => Done(s, p.Id)).Sum(p =>
-            p.Reward.PerSubscriber * s.LiveSubscribers + p.Reward.MonthlyRevenue + s.RegionSigned.GetValueOrDefault(p.Id) * p.Reward.RegionFee);
+            p.Reward.PerSubscriber * s.LiveSubscribers + p.Reward.MonthlyRevenue
+            + s.RegionSigned.GetValueOrDefault(p.Id) * p.Reward.RegionFee * (30 - Math.Min(30, s.DownDays.GetValueOrDefault(p.Id))) / 30);   // a day cut off is a day unpaid (DP5)
 
     /// <summary>What built projects cost each month, except bills another built project has ended (your own link replaces the lease).</summary>
     public static long MonthlyCost(GameState s, ContentDb c)

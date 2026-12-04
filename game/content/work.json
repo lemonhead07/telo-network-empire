@@ -143,13 +143,22 @@
       {
         "mode": "delegated",
         "interface": "terminal",
-        "accuracyPermille": 880,
-        "cost": 2000,
-        "monthlyUpkeep": 80,
+        "accuracyPermille": 850,
+        "cost": 600,
+        "monthlyUpkeep": 30,
         "requiresAct": 2,
         "requiresEntry": "alm-monitoring",
-        "description": "A field tech dispatched from a terminal showing alarm lights.",
-        "newProblem": "The terminal shows symptoms, not causes."
+        "description": "Merv Tolley, lineman, takes the house faults from the tickets you hand over: two a day, eight till five, Monday to Friday. A terminal shows which lines have alarms.",
+        "newProblem": "The terminal shows symptoms, not causes.",
+        "hire": {
+          "name": "Merv Tolley",
+          "does": [
+            "repair"
+          ],
+          "jobsPerDay": 2,
+          "pieceRate": 8,
+          "weeklyWage": 26
+        }
       },
       {
         "mode": "automated",

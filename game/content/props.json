@@ -3305,6 +3305,74 @@
     "dp3"
    ],
    "status": "box"
+  },
+  {
+   "id": "site.storm-pit",
+   "name": "A town's cable pit after a storm",
+   "what": "Where a storm cut a town off (DP5): the concrete cable pit beside its exchange or cable cabinet, its lid dragged off and leaning on the grass, muddy water in the bottom, the incoming cable along the floor with its joint split open (black, a frayed copper end), the cream terminal block on the back wall where the test set clips on. Once made good the split joint is gone and a new grey sleeve with a yellow band sits in its place. Parts named hidden-after-1-joint and shown-after-1-sleeve; work points wp-s0-01-clip, wp-s1-01-cut, wp-s1-02-tape, wp-s1-03-screw, wp-s2-01-clip (the terminal block and the joint).",
+   "size": [
+    1.4,
+    0.25,
+    1.2
+   ],
+   "pivot": "centre of the pit, at ground level",
+   "tris": 300,
+   "colours": [
+    "concrete",
+    "mud-water",
+    "cable-black",
+    "terminal-cream",
+    "copper",
+    "sleeve-grey"
+   ],
+   "charm": "A chalk tally on the pit wall from whoever mended it last time, and a frog sitting on the lid.",
+   "states": [
+    "hidden (the town is on)",
+    "as the storm left it",
+    "made good (shown only until the town is back on)"
+   ],
+   "takes": {
+    "plain": "A clean pit, one split joint, the lid neatly beside it.",
+    "old": "Moss on the rim, three generations of joints along the cable, a rusted lifting key left in the lid.",
+    "bodge": "The lid propped on a brick, the joint wrapped in a bread bag and gaffer tape."
+   },
+   "replaces": "Storms.StormPit (code-drawn)",
+   "usedBy": [
+    "dp5"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "piece.storm-branch",
+   "name": "A branch the storm brought down",
+   "what": "A gum limb about 2.4 m long lying across a storm site (DP5), a fork near one end, a few clumps of grey-green leaves still on it, bark peeling in strips. Cleared away once the damage is made good.",
+   "size": [
+    2.4,
+    0.4,
+    0.8
+   ],
+   "pivot": "bottom centre, on the ground",
+   "tris": 200,
+   "colours": [
+    "bark",
+    "bark-pale",
+    "gum-leaf"
+   ],
+   "charm": "One clump of leaves still has a bird's nest in it, empty.",
+   "states": [
+    "lying across the site",
+    "gone once made good"
+   ],
+   "takes": {
+    "plain": "A straight limb, two clumps of leaves.",
+    "old": "A grey dead limb, most of its leaves gone, a fungus shelf on one side.",
+    "bodge": "Half of it sawn off already and stacked to one side, the saw left on top."
+   },
+   "replaces": "Storms.StormPit's branch (code-drawn)",
+   "usedBy": [
+    "dp5"
+   ],
+   "status": "box"
   }
  ]
 }

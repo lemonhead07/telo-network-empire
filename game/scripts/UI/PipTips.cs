@@ -90,6 +90,11 @@ public sealed class PipTips
         ["cordpull"] = "Cord back on the shelf. That line's free for the next caller.",
         ["cutoff"] = "They were still talking. You've just hung up on them. They'll mention it.",
         ["grace"] = "Grace Okafor has the board from six till eleven, with her knitting. She pulls most of the cords. Most.",
+        // storm days (DP5): the radio warns, the weak things break first, a town can be cut off
+        ["storm"] = "Storms find what was done in a hurry. Anything clipped quick, anything two modems behind: it'll be on tomorrow's list. Nothing to do tonight but make sure the toolbox is in the van.",
+        ["stormafter"] = "The morning after. The list is in order of who loses most while they're off: businesses, then shops, farms, houses. You don't have to follow it, but they'll know if you didn't.",
+        ["towncut"] = "A whole town cut off. Every day it's down its lines don't pay, and a few give up and go to NezTel. Toolbox, then the site: test, find it, test.",
+        ["lineman"] = "Merv takes the house faults. Hand him the ticket from the rail, the same as Jory. He's right most of the time. When he isn't, you'll hear about it in a few weeks.",
         ["closed"] = "Road closed. The council is resurfacing it. Nobody has seen the council.",
         // the trade's words (WD1, D68, docs/GLOSSARY.md): each said once, the first time you do something named with it (Spot)
         ["w.leadin"] = "That's the lead-in: the cable from the street to one house. Every customer gets their own.",

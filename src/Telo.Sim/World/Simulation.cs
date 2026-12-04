@@ -83,6 +83,8 @@ public sealed class Simulation
         OrderRules.Tick(s, Content);
         SwitchRules.Tidy(s);
         StaffRules.EndOfDay(s, Content, _rng, s.Day - 1);
+        StormRules.Night(s, Content);         // last night's storm (DP5): the weak things break first, a town may be cut off
+        StormRules.Day(s, Content);           // a town cut off loses lines to NezTel
         SurfaceDefects();
         DriftSatisfaction();
         // Word of mouth: happy subscribers bring enquiries.
@@ -114,6 +116,7 @@ public sealed class Simulation
         long revenue = MonthBilled(s, Content);
         long costs = MonthBills(s, Content) + BoardService.TakeMonthlyBill(s);
         s.RevenueLastMonth = revenue;
+        s.DownDays.Clear();   // DP5: billed, so the days cut off are counted
         s.RevenueThisMonth = 0;
         s.Cash += revenue - costs;
         s.Emit(EventKind.Money, $"Month closed: billed ${revenue}, paid ${costs}. Cash ${s.Cash}.");
@@ -264,6 +267,8 @@ public sealed class Simulation
     public bool QuestChoose(string id, string option) => QuestRules.Choose(State, Content, id, option);
     /// <summary>One click of a strange job's step outdoors; the caller passes its minutes (judged before the work moves on).</summary>
     public bool QuestStep(string id, Tools onSite) => QuestRules.Do(State, Content, id, onSite);
+    /// <summary>One click of mending a site the storm took down (DP5, StormRules.RepairDef).</summary>
+    public bool StormStep(string projectId, Tools onSite) => Content.Project(projectId) is { } p && StormRules.Do(State, Content, p, onSite);
     /// <summary>An indoors part handed back on the rug: the visit is over (the clock was on it as a job).</summary>
     public bool QuestBenchDone(string id)
     {
