@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-04: mistakes and installs, an idea session (docs only)
+
+- **Asked:** how mistakes are made and whether they can be refined; then the owner: replace R with real fast-or-careful work, plan the install, and customer reviews after the tutorial, with fix-it-later-or-it-breaks.
+- **Found:** every mistake ends as the same fault and the same hold-E fix; staff mistakes are dice you can't touch; from Act 3 your own work can't go wrong unseen; storms surface everything at once.
+- **Decided (owner):** plan + steady hand, and a signed job sheet with a star rating (D76). Written: IN1 (the standard and the house), IN2 (terminations), IN3 (stars and callbacks) in `BUILD_PLAN.md`, HO4 amended, Q25 (stars travel along ties), Q26 (before the demo), IDEAS shaped.
+- **Left:** the player laying the lead-in's route, the standard for odd jobs, fittings and projects, stars on orders (IDEAS).
+
 ## 2026-12-04: DP5, storm days, with PT1, the playtest's Act 3 hour (gameplay lane)
 
 - **Built:** storms from the seed (`Town/StormRules.cs`): two to five an act from Act 1, forecast in the morning text and on the radio at 17:00. That night every hidden defect surfaces, lines two modems behind lose their modem one in four, and from Act 3 a linked town can go down (`GameState.Down`, saves v27): it loses lines to NezTel daily and pays nothing until mended at its cable pit (test, make good, test). The morning after lists what's down by importance. Merv the lineman (`repair` stage 1) takes house faults at 85%. In the world: a grey sky without sun or stars, thick haze, a synthesised gale, the radio's dial lit, the pit with a branch across it (`Storms.cs`). PT1: `release.yml`'s *playtest* box adds Act 3 starters (they never save).
