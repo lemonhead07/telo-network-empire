@@ -2,6 +2,20 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-04: dreams, an idea session (docs only)
+
+- **Asked:** dreams that play while you sleep, like cutscenes, to show the game off and make it feel premium.
+- **Found:** sleeping is instant today (no night at all); Acts 4–5 sleep two days in three, so dreams must be rare; the clip player (MK2) and every project's hidden finished model already exist; you are Nez living backwards (D35), so a dream of what's ahead is remembering it.
+- **Decided (owner):** a short night on every sleep, a 30–40 s dream of the age ahead on each act's first night and the night the board is lit (seven), built in the geometry lane's spare week of 11 Jan (D75). Written: `DREAMS.md`, DR1 in `BUILD_PLAN.md`, IN_WORLD rule 7's second exception, `LAUNCH.md` §4, Q24.
+- **Left:** Q24 (glimpses of places you can't reach yet, as ghosts); replaying dreams and comedy nightmares parked in `DREAMS.md` §7.
+
+## 2026-12-04: the late game, an idea session (docs only)
+
+- **Asked:** the owner: "How are we currently feeling about the gameplay loop?", then "yes, run the idea session".
+- **Measured:** a throwaway harness over the bot (`Bot.Choose`, `Actions.Perform`), seeds 1983, 7, 42: 32–35 h; from Act 3 only the build is left (towns sign up by themselves, nothing breaks, nothing to decide); Acts 4–5 are 75–83% $20 odd jobs, which the "what next" line sends you to; without them 18–23 h, Act 4 under an hour; early access spans about thirteen months of game time, so DP3 by the year would barely show. `DEPTH.md` §5.
+- **Decided:** D74, the owner chose "keep it running first" (over contracts and the founder's desk) and an hour of Act 3 in the playtest. Items OJ1 + DP2 (now), DP3 re-keyed to progress (14 Dec), DP5 storms + PT1 (21 Dec), DP6 old towns + DP4 (4 Jan); it first moved DP1 after launch, then found a parallel dev session had built it that morning, and kept it as built (merged on the way out). Q22 answered, Q23 added. `DEPTH.md` §3 no longer claims the sky draws weather (it doesn't).
+- **Left:** contracts, hurry a crew, messages away from home and the founder's desk are shaped in `IDEAS.md` as the next levers.
+
 ## 2026-12-04: DP1, who calls whom (gameplay lane)
 
 - **Built:** `Town/Ties.cs`: each home, shop and business rings one to three others on its site, nearer likelier, the shop and businesses four times likelier, both ways; derived from the seed and `lots.json` (`rings`, Mrs. Feeney's set), never saved. The machine's enquirer is weighted by happy customers they ring and the sign-up names who told them; satisfaction ±1 a week by whether most of the people they ring are yours; walkers visit them; the notebook's street pages; PIP's `ties` line. Fixed: staff held tickets nobody could do yet and froze the run (`StaffRules.Waits`).

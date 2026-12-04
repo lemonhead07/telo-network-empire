@@ -168,7 +168,7 @@ Build these as sim rules first; each says where it lives.
 7. **Mastery.** Each rep of a task makes you faster (to a floor). Your staff cap below your mastery, so teaching well matters. *Per-task mastery counter. Old hands at the frame feel genuinely quick.*
 8. **Staff are people.** Names, quirks, stress, ambition. Overwork them and accuracy drops; they quit and take what they know, unless it's in the Binder. *Bus factor as gameplay. Pairs with People › Procedures Binder.*
 9. **Rush jobs.** Tell a crew to rush: 30% faster, double the defects. Great before a deadline, painful a month later. *One lever, reused on every hand-off stage.*
-10. **Automation rots.** Each automated stage has an upkeep chore. Skip it and the stage slides back down a rung, often on the worst day. *"Maintain" is a real rung: a cheap, recurring task to delegate in turn.*
+10. **Automation rots.** Each automated stage has an upkeep chore. Skip it and the stage slides back down a rung, often on the worst day. *"Maintain" is a real rung: a cheap, recurring task to delegate in turn.* Kit goes old too, but not by the calendar: it ages from the day its successor arrives in your world (D74, `DEPTH.md` DP3).
 11. **Chaos shortcuts.** Every node has one fast, cheap, wrong option that persists in the world: a stapled cable, a dirty pair, a skipped backup. *Matches the minigame rule. Feeds Echo, evidence and latent defects.*
 12. **The boss problem.** From Act 3 the Boardroom pulls you into meetings. Going back to the frame lifts crew morale but costs the quarter. *The emotional ladder: the company becomes bigger than you.*
 

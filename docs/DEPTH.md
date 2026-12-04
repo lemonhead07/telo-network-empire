@@ -1,6 +1,6 @@
 # Depth: what keeps every hour interesting
 
-*Idea session, 2026-12-03. The owner: "research some game theory things to apply to the game as rules … think of ways to make gameplay interesting consistently." Ten rules (D73, proposed), what the game already does for each, and the additions ranked by how much depth a day of work buys. Builds on D72 (grow at the edge of what's modern). Sources at the end.*
+*Idea session, 2026-12-03. The owner: "research some game theory things to apply to the game as rules … think of ways to make gameplay interesting consistently." Ten rules (D73, proposed), what the game already does for each, and the additions ranked by how much depth a day of work buys. Builds on D72 (grow at the edge of what's modern). Sources at the end. **2026-12-04 (D74):** the late game measured (§5) and the items re-planned around Acts 3–5 (§3).*
 
 ## 1. The ten rules
 
@@ -36,27 +36,64 @@ Under all ten: **autonomy, competence, relatedness** (self-determination theory)
 | R9 | NezTel at 99%; its customers switch when you're better | NezTel never acts |
 | R10 | Latent defects, faults at the door, hurried jumpers | — |
 
+Measured on 2026-12-04, the gaps are worst in Acts 3–5, where only the build is left: §5.
+
 ## 3. Additions, ranked by depth per day of work
 
-**Before the playtest (28 Dec), in the gameplay lane's freed weeks** (SB2 and SB3 finished early). Written out in `BUILD_PLAN.md`:
+*Re-planned 2026-12-04 (D74) after the late game was measured (§5): the depth work goes to Acts 3–5 first, where only the build is left. Items written out in `BUILD_PLAN.md`.*
 
-- **DP1 Who calls whom (R5, R1).** *Built 2026-12-04 (`SYSTEMS.md` → Who calls whom).* Each household rings one to three others most (seeded per lot, with data overrides; the shop, the pub and the gossip ring many). A line is happier when the people it rings are yours too (calls across to NezTel cost them), and word of mouth runs along those ties: a happy customer's people enquire first. So **who you connect first** is a decision, and the notebook's street page shows who rings whom. One session; no save change (derived from the seed).
-- **DP2 The interest meter (R1, R8).** The script player reports, per act: real choices a day (two or more sensible actions), the longest stretch without something new (a place, verb, person, problem or product), and flags any stretch over 15 minutes. It gives "consistently interesting" a number every session can check. Half a session.
-- **DP3 Waves and wear (R4, R6, R7: D72's engine).** Each product gets a wave in `products.json` (when it starts, how fast ads and word of mouth spread it, where it fills), a year it's "modern" until, and a price that falls by year. Customers on a product past its prime grow restless (satisfaction slips; NezTel's newer offer tempts them) until you upgrade them (a visit: a new modem, a new socket); kit past its prime faults more. The economy is checked by the script player on several seeds (Q14). One to two sessions. If the cash bands (D41) won't hold, ship the waves (demand only) and leave the wear for after the playtest.
+**Built:**
 
-**After the playtest, placed at the 4 Jan fix pass** (shaped here, not ready yet):
+- **DP1 Who calls whom (R5, R1).** *Built 2026-12-04 (`SYSTEMS.md` → Who calls whom).* Each household rings one to three others most (seeded per lot, with data overrides; the shop, the pub and the gossip ring many). A line is happier when the people it rings are yours too (calls across to NezTel cost them), and word of mouth runs along those ties: a happy customer's people enquire first. So **who you connect first** is a decision, and the notebook's street page shows who rings whom. One session; no save change (derived from the seed). It deepens Acts 0–2 (who you connect first); it doesn't change §5's late game, where towns sign up by themselves.
 
-- **DP4 NezTel answers back (R9).** Three readable moves, each announced by a thing in the world (a NezTel leaflet through the door, a van on your street, a notice in the paper): match your price after four weeks; a "loyalty offer" in the street where you're growing fastest; lobby for a council fee on your poles. The player answers with service (nines), price (a price war hurts both), or by making ties (DP1) that NezTel can't break. One session.
-- **DP5 Storm days (R8, R4).** A few storms a year from the seed, announced the evening before (the radio, the sky). Old kit and bodged joints fail first; the morning after is a rush of faults by importance (the surgery, the shop, the farm), then quiet. Tension and release, and the payoff for careful work. One session; reuses faults and the weather the sky already draws.
-- **Choices of order (R2, autonomy):** loosen a few project gates so two builds can come in either order (`IDEAS.md`, "Progress is one long road"), with the script player on several seeds. Half a session.
+**Before the playtest (28 Dec):**
 
-**After launch:** bargaining for Nez's trunk (Act 2) and the spectrum auction (Act 5's auction house) as real game-theory scenes; DP1's ties carrying into mobile (Act 6: calls follow people) and the platform; NezTel's full strategy ladder.
+- **OJ1 Odd jobs to Sol's counter, and DP2 the interest meter (R2, R8).** From Act 3 the "what next" line never sends you to a $20 odd job, the page that opens the next act comes first, and a quiet day says what it waits for (the money for the next build, a crew). DP2 makes §5's measurement part of the script player, so every later item shows what it added. Now (week of 7 Dec), one session.
+- **DP3 Old kit, houses (R4, R6, R7: D72's engine, re-keyed).** Kit gets old when its successor arrives in *your* world (a page recalled, a project built), not by the year, because early access spans about thirteen months of game time. A line's modem climbs a ladder (the first modem, 2400, 14.4k, broadband); one step behind is fine, two behind grows restless until an upgrade visit; each step comes as a wave (early adopters, then word of mouth) and its kit gets cheaper week by week from its arrival, so the timing is the skill. Broadband stops paying every line by itself: each house is upgraded. Week of 14 Dec, one session.
+- **DP5 Storm days (R8, R4, R10), pulled forward.** A few storms an act, warned the evening before (the radio, the sky, the wind). That night the weak things break first: hurried and bodged work, lines two steps behind, and from Act 3 a link a project built (a whole town goes down until you fix it at the site). The morning after is a rush by importance, you choose the order, and the repair ladder's first hire, a lineman, takes house faults at 85%; then quiet. There is no weather in the game yet (this section said otherwise until 2026-12-04): the storm's look is a dark sky, thick haze and a synthesised wind. Week of 21 Dec, one session, with **PT1** (the playtest build starts in Act 3 with a double-click).
+
+**At the 4 Jan fix pass:**
+
+- **DP6 Old towns (R4, R1).** Towns opened by projects are on the ladder too: once two steps behind (when broadband comes), a share of their lines goes to NezTel each week until you upgrade the town with a small optional project at its exchange, which raises its fee. Which town first, and now or after the next build, is the choice. One session.
+- **DP4 NezTel answers back (R9).** Three readable moves, each announced by a thing in the world (a NezTel leaflet through the door, a van on your street, a notice in the paper): match your price after four weeks; a "loyalty offer" in the town or street where you're growing fastest; lobby for a council fee on your poles. The player answers with service (nines), price (a price war hurts both) or upgrades (DP3, DP6). One session.
+
+**Next levers, if DP2 still shows long dull stretches after DP6** (shaped in §5): contracts (option A) and the founder's desk (option C).
+
+**After launch:** DP1's ties carrying into mobile (Act 6: calls follow people) and the platform; choices of order (loosen a few project gates so two builds can come in either order, with the script player on several seeds); bargaining for Nez's trunk (Act 2) and the spectrum auction (Act 5's auction house) as real game-theory scenes; ties carrying into mobile (Act 6: calls follow people); NezTel's full strategy ladder.
 
 ## 4. How a session uses this
 
 - **Designing** anything new: name the rule it serves (R1–R10) and the one it risks. Check `AGES.md` §6 for who else uses it.
 - **Finishing** a gameplay item: run DP2's meter once DP2 exists, and say in the session log if an act got duller.
 - **Balancing** (D72): tune the race, not the totals. The question is never "is there enough money" but "is there a good reason to spend it now, and a cost to waiting".
+
+## 5. The late game, measured (2026-12-04, D74)
+
+*The owner asked "how are we currently feeling about the gameplay loop?" A throwaway harness drove the script player's bot (`Bot.Choose`, `Actions.Perform`) on seeds 1983, 7 and 42 and sorted its real seconds by purpose, counting travel and fetching kit toward the job they serve. DP2 builds the same measure into the script player. Ranges are over the three seeds.*
+
+| | Act 0 | Act 1 | Act 2 | Act 3 | Act 4 | Act 5 |
+|---|---|---|---|---|---|---|
+| Real hours | 1.1–1.4 | 4.7–6.8 | 5.2–8.6 | 4.4–10.8 | 5.8–6.9 | 5.7–6.4 |
+| The projects that move the act | 9–16% | 6–10% | 4–8% | 2–6% | 2% | 9% |
+| Odd jobs ($15–29) and their trips | 7–13% | 20–23% | 15–22% | 31–69% | 81–83% | 75–78% |
+| Days "Quiet day" came up | 0–3 of 12 | 10–18 of 53–72 | 6–18 of 46–79 | 16–24 of 47–96 | 60–76 of 97–98 | 59–64 of 88–91 |
+| Longest stretch with nothing new | 11–22 min | 38–61 min | 70–166 min | 74–264 min | 104–129 min | 73–95 min |
+
+32.1–35.0 hours in all (D42's goal is 20–30).
+
+1. **From Act 3 only the build is left.** A town signs itself up over three weeks once its project is built (`ProjectRules.Day`), so there is nothing to sell; nothing in a town breaks, so nothing to keep; no build waits on a choice, so nothing to decide. Each project is a few holds, then a wait: Acts 3–4 wait for the month's money (seed 1983 bought each build on the 1st: 1 Jul, 1 Aug, 1 Sep, 1 Oct), Act 5 for its crews (5–10 days a project, thirteen in a row).
+2. **The "what next" line fills the wait with odd jobs** (`Guidance.Next` falls back to `BestJob` in every act) while the company takes $5,000–43,000 a month, and it ranks a $20 odd job above recalling the page that opens the next act. The bot follows it; so would a player.
+3. **Without the odd jobs the late game is nearly empty.** With them gone from Act 3 and the recall shown instead, the run is 18.1–22.7 h (22.7 on the test's seed), Act 4 0.2–0.6 h (126–130 of its 131 days with nothing to do) and Act 5 1.0–1.6 h; the money bands still hold on the test's seed. Whatever replaces them must bring about 4–6 hours of real work to Acts 3–5, and never padding.
+4. **The calendar barely moves.** All of early access runs from January 1983 to February 1984 for the bot (April 1984 without odd jobs). Anything counted in calendar years would hardly show before Act 6: DP3 as first written (waves by year, `primeUntil`, prices by year) is re-keyed to the day each step arrives in your world.
+5. **Smaller:** trips home to play the answering machine take 0.2–1.5 h an act in Acts 1–3 (the most in seed 1983's Act 3); billing, support and repair have work stages in `work.json` that no rule reads (only `install` is); far towns have no odd jobs or orders, so trips home from them are long.
+
+**Three ways to fill it, put to the owner:**
+
+- **A. Contracts first.** Odd jobs to Sol's from Act 3; banks, colleges and businesses offer jobs the size of the act, two at a time (a lump sum and a monthly fee, so work brings the next build sooner); pay to hurry a crew's wait (a latent defect risk); messages that reach you away from home. Pulls the money lever hardest; adds no upkeep.
+- **B. Keep it running first (chosen, D74).** Kit gets old when its successor arrives; houses and towns on old kit want upgrades that pay; storm days break old kit and hurried work, and you choose the order of repairs; odd jobs to Sol's. Gives the late game keep and sell work; the payday wait stays the act's clock, with upgrades as its lever.
+- **C. The founder's desk.** Decisions: two builds open at once, a bank loan to build now, tenders against NezTel, NezTel's moves. Truest to "the job changes as you play", and the most new design.
+
+B became OJ1, DP3 (re-keyed), DP5 (forward), DP6 and PT1. A and C wait in `IDEAS.md` → Shaped as the next levers.
 
 ## Sources
 
