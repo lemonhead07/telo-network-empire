@@ -12,7 +12,7 @@ namespace Telo.Game;
 /// The front door (EA6a): what a player sees before and around the game, all of it on things in the room.
 ///   The title is a typed letter pinned above the desk in the rented room, the world built behind it as the backdrop. You stand
 ///   in the room facing it and look round as you like (IW1): the crosshair is the pencil on the letter, click a line (or E, or
-///   its number key). Continue, New game, Load, Settings, How to play, Quit.
+///   its number key). Continue, New game, Load, Settings, How to play, The directory, Quit.
 ///   Pause (Esc) brings PIP's handset up in front of you and stops the game: Resume, Save, Load, Settings, How to play,
 ///   Quit to title, Quit game. Esc again puts it away.
 ///   Saves: three slots and an autosave (each morning and on quitting), see <see cref="SaveSlots"/>.
@@ -48,6 +48,9 @@ public partial class GameRoot
 
     /// <summary>PIP's how-to-play pages (EA6b, HowToPlayView), on the title letter or on PIP's handset.</summary>
     public void OpenHowToPlay() => ShowOnDevice(Fresh(new HowToPlayView()));
+
+    /// <summary>The directory (LK1, DirectoryView): who made the game and who chipped in, as a page of the 1983 phone book.</summary>
+    public void OpenDirectory() => ShowOnDevice(Fresh(new DirectoryView(_content.Credits)));
 
     /// <summary>Pages made fresh each time they're opened are freed when they close.</summary>
     private static T Fresh<T>(T v) where T : ModalView { v.Closed += () => v.QueueFree(); return v; }
@@ -199,6 +202,7 @@ public partial class GameRoot
         items.Add(new("Load", () => _title.Go(() => LoadPage(_title)), SaveSlots.All.Any(s => SaveSlots.Read(s) is not null)));
         items.Add(new("Settings", OpenSettings));
         items.Add(new("How to play", OpenHowToPlay));
+        items.Add(new("The directory", OpenDirectory));   // LK1: the credits, as a page of the phone book
         items.Add(new("Quit", () => GetTree().Quit()));
         return new MenuView.Page("TELO: Network Empire",
             $"A telephone company, from one rented room. 1983 to 2035.{(Version.Length > 0 ? $"      {Version}" : "")}", items);
@@ -265,7 +269,7 @@ public partial class GameRoot
     }
 
     /// <summary>
-    /// --shots=title: the title letter as a returning player sees it, its Load page, then the pause page on PIP's handset out
+    /// --shots=title: the title letter as a returning player sees it, its Load page, the directory (LK1), then the pause page on PIP's handset out
     /// in the street and its Save page. Driven by real clicks on the letter and real key presses, so it is a check as well;
     /// it ends by saving a slot and loading it back, and the rebuilt world reports and quits (so this returns false: don't quit).
     /// </summary>
@@ -289,6 +293,17 @@ public partial class GameRoot
         later.Day += 3; later.Cash = 2415;
         SaveSlots.Write(SaveSlots.Autosave, later);
         bool continues = SaveSlots.Newest() is { Cash: 2415 } && SaveSlots.Read("slot-1") is { Cash: 2340, Act: 1 };
+        // LK1: the old folder's games come across into an empty new one, once, and load there; a folder with a game is left alone
+        string oldDir = ProjectSettings.GlobalizePath("user://shot-old"), newDir = ProjectSettings.GlobalizePath("user://shot-new");
+        DirAccess.MakeDirRecursiveAbsolute(oldDir + "/saves");
+        DirAccess.CopyAbsolute(ProjectSettings.GlobalizePath(SaveSlots.PathOf("slot-1")), oldDir + "/saves/slot-1.json");
+        using (var cfg = Godot.FileAccess.Open(oldDir + "/settings.cfg", Godot.FileAccess.ModeFlags.Write)) cfg?.StoreString("[controls]\nmouse_sensitivity=7\n");
+        int across = SaveSlots.CopyAcross(oldDir, newDir), again = SaveSlots.CopyAcross(oldDir, newDir);
+        string was = SaveSlots.Dir; SaveSlots.Dir = "user://shot-new/saves";
+        bool moved = across == 2 && again == 0 && SaveSlots.Load("slot-1", _content, out _) is { Cash: 2340 };
+        SaveSlots.Dir = was;
+        foreach (string f in new[] { oldDir + "/saves/slot-1.json", oldDir + "/settings.cfg", newDir + "/saves/slot-1.json", newDir + "/settings.cfg", oldDir + "/saves", newDir + "/saves", oldDir, newDir })
+            DirAccess.RemoveAbsolute(f);
 
         EnterFrontDoor();
         float clock = Sim.State.Minute + _minuteFrac;
@@ -307,6 +322,17 @@ public partial class GameRoot
         bool onLetter = _titleScreen!.View != _title && _titleScreen.View.IsOpen;              // shown on the letter, over the menu
         await Key(Godot.Key.Escape);                                                           // and Esc comes back to it
         onLetter &= _titleScreen.View == _title && _title.IsOpen && _frontDoor;
+        // LK1: the directory, its listings and its small print, on the letter
+        if (_title.PointOf("The directory") is { } dirLine) await Click(dirLine);
+        await Frames(6);
+        Snap("-title-directory");
+        bool directory = _titleScreen.View is DirectoryView;
+        await Key(Godot.Key.Right);
+        await Frames(6);
+        Snap("-title-directory-2");
+        directory &= _titleScreen.View is DirectoryView { PageIndex: 1 };
+        await Key(Godot.Key.Escape);
+        directory &= _titleScreen.View == _title && _frontDoor;
         await Key(Godot.Key.Key2);                                                             // 2: New game
         await Frames(4);
         bool started = !_frontDoor && _titleCard is null;
@@ -336,8 +362,8 @@ public partial class GameRoot
         await Key(Godot.Key.Escape);                                                           // Esc again: back to work
         await Frames(4);
         bool resumed = !_deviceUp && !GetTree().Paused && !_pause.IsOpen;
-        bool ok = continues && held && loadPage && onLetter && started && paused && stillPaused && onHandset && resumed;
-        GD.Print($"TITLE {(ok ? "OK" : "FAIL")}: continueReadsNewest={continues} titleHolds={held} clickedLoad={loadPage} settingsOnLetter={onLetter} newGame={started} "
+        bool ok = continues && held && loadPage && onLetter && directory && moved && started && paused && stillPaused && onHandset && resumed;
+        GD.Print($"TITLE {(ok ? "OK" : "FAIL")}: continueReadsNewest={continues} titleHolds={held} clickedLoad={loadPage} settingsOnLetter={onLetter} directory={directory} oldFolderMoves={moved} newGame={started} "
             + $"escPauses={paused} escBacksOut={stillPaused} settingsOnHandset={onHandset} escResumes={resumed}");
 
         // save into slot 2 from the pause page, then load it back: the world is rebuilt from the slot and play carries on

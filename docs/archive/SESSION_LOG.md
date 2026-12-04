@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-04: LK1, the launch kit (gameplay lane)
+
+- **Built:** the game's files in a plain `TELO` folder (`use_custom_user_dir`: `%APPDATA%/TELO`, `~/.local/share/TELO`); a player's saves and settings come across from the engine's old folder once, never over a game (`SaveSlots.MoveFromOldFolder`). Settings' last line, *Saves and logs*, shows the path, opens it and says what to send with a report (the newest save and `logs/godot.log`). The title letter's **The directory**: the credits as a 1983 phone-book page (`directory.json`, `UI/DirectoryView.cs`), the engine's licence and its parts' notices overleaf. `LAUNCH.md` §5 names the Auto-Cloud roots. `--autoplay-until=fixed` (with `--autoplay-fault`) plays a planted repair to the end.
+- **Checked:** `tools/check.sh` (145 sim tests: `TheDirectoryHasNoBlankLines`); `--shots=title` (`directory=True oldFolderMoves=True`, both pages photographed); `--smoke` unchanged.
+- **Bar:** serves `POLISH.md` §1 for a stranger's copy (saves findable and synced, a way to report a problem, credits and the licence a shipped game must carry); no DEPTH rule. Nothing floats: the directory is paper on the title letter. No new trade words.
+- **Left:** the owner's listing (Q27); Ko-fi supporters added by hand before each build; DEMO1 next.
+
 ## 2026-12-04: HO4, no jobs done at the door (gameplay lane)
 
 - **Built:** repairs at the spot (`RepairJob`): lift their handset (dead), check the line out from the socket (socket, skirting cable, junction box, lead-in: green when fine, red where it is), redo that part, listen again; the fault closes only then. Faults know their part (`Fault.Stage`, from what the install skimped; saves v33). A job sheet's callback is its one pale mark. Odd jobs at Sol's counter and the farmyard are a bench like a house's rug. The bot repairs by the same book; its minutes vary by part (22–48).

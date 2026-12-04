@@ -3,7 +3,7 @@ using Godot;
 namespace Telo.Game.UI;
 
 /// <summary>
-/// The settings page: mouse, screen, graphics, the length of a day, volume (GameSettings). A page drawn on an object
+/// The settings page: mouse, screen, graphics, the length of a day, volume (GameSettings), and where the saves and logs are (LK1). A page drawn on an object
 /// like every other screen, in that object's look. Worked with the keyboard (arrows or W/S to choose, arrows or A/D to change,
 /// Enter to step through, a number to jump to a line, 0 or Esc to go back) or by clicking the arrows.
 /// Every change takes effect at once and is saved. Back closes the view (ModalView.Closed).
@@ -25,6 +25,7 @@ public partial class SettingsView : ModalView
     }
 
     private readonly List<Row> _rows;
+    private bool _opened;
     private int _sel;
     private Label _hint = null!;
 
@@ -84,6 +85,13 @@ public partial class SettingsView : ModalView
                 Step = (d, _) => GameSettings.Volume = Math.Clamp(GameSettings.Volume + d * 10, 0, 100),
                 Hint = () => "Everything you hear, all at once.",
             },
+            new Row
+            {
+                // LK1: where the game keeps its files, so a player can send a save and a log with a report
+                Name = "Saves and logs", Value = () => _opened ? "Opened" : "Open the folder",
+                Step = (_, _) => { _opened = OS.ShellOpen(SaveSlots.FolderPath) == Error.Ok; },
+                Hint = () => $"{SaveSlots.FolderPath}\nTo report a problem, send the newest save (in saves) and logs/godot.log, with a line on what you were doing.",
+            },
         };
     }
 
@@ -104,7 +112,7 @@ public partial class SettingsView : ModalView
 
         Btn(Footer, "Back", Close).AddThemeFontSizeOverride("font_size", 22);
         Btn(Footer, "Defaults", () => { GameSettings.ResetToDefaults(); Changed(); }).AddThemeFontSizeOverride("font_size", 22);
-        var keys = new Label { Text = "↑↓ choose   ←→ change   1–6 jump to a line", SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Modulate = new Color(1, 1, 1, 0.7f) };
+        var keys = new Label { Text = $"↑↓ choose   ←→ change   1–{_rows.Count} jump to a line", SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Modulate = new Color(1, 1, 1, 0.7f) };
         keys.AddThemeFontSizeOverride("font_size", 19);
         Footer.AddChild(keys);
         Refresh();

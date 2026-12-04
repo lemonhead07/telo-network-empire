@@ -87,6 +87,39 @@ public static class SaveSlots
     }
 
     /// <summary>
+    /// LK1: the game's files moved from the engine's own folder (…/godot/app_userdata/TELO- Network Empire) to a plain TELO
+    /// one, so a player can find it and Steam can sync it. The first time the new folder holds no saves and no settings,
+    /// everything in the old one is copied across: saves, settings, the save from before slots. The old folder is left alone.
+    /// Returns how many files came across.
+    /// </summary>
+    public static int MoveFromOldFolder()
+    {
+        string name = ((string)ProjectSettings.GetSetting("application/config/name")).Replace(":", "-");   // as the engine made it safe
+        string data = OS.GetDataDir();
+        foreach (string engine in new[] { "godot", "Godot" })
+            if (DirAccess.DirExistsAbsolute($"{data}/{engine}/app_userdata/{name}"))
+                return CopyAcross($"{data}/{engine}/app_userdata/{name}", ProjectSettings.GlobalizePath("user://"));
+        return 0;
+    }
+
+    /// <summary>The copy itself, from one folder to another (both real paths), only into a folder with no game in it yet.</summary>
+    public static int CopyAcross(string from, string to)
+    {
+        if (from.TrimEnd('/') == to.TrimEnd('/')) return 0;
+        if (Godot.FileAccess.FileExists($"{to}/settings.cfg") || Godot.FileAccess.FileExists($"{to}/save.json")
+            || All.Any(s => Godot.FileAccess.FileExists($"{to}/saves/{s}.json"))) return 0;   // not empty: never written over
+        int n = 0;
+        DirAccess.MakeDirRecursiveAbsolute($"{to}/saves");
+        foreach (string f in new[] { "settings.cfg", "save.json", "save-before-slots.json" }.Concat(All.Select(s => $"saves/{s}.json")))
+            if (Godot.FileAccess.FileExists($"{from}/{f}") && DirAccess.CopyAbsolute($"{from}/{f}", $"{to}/{f}") == Error.Ok) n++;
+        if (n > 0) GD.Print($"Brought {n} file(s) across from {from} to {to}.");
+        return n;
+    }
+
+    /// <summary>The folder a player opens to send a save and a log with a report (LK1), as a real path.</summary>
+    public static string FolderPath => ProjectSettings.GlobalizePath("user://").TrimEnd('/', '\\');
+
+    /// <summary>
     /// A game saved before there were slots (user://save.json) moves into the first empty slot, once, so nobody loses it.
     /// The old file is renamed rather than deleted.
     /// </summary>

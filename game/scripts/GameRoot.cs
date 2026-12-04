@@ -106,6 +106,7 @@ public partial class GameRoot : Node3D
 
     public override void _Ready()
     {
+        if (!_booted && !IsDevRun(OS.GetCmdlineUserArgs())) SaveSlots.MoveFromOldFolder();   // LK1: before the settings are read
         InputSetup.Register();
         GameSettings.Apply();   // the player's window, graphics and volume (automated runs get the defaults)
         AddChild(new Telo.Game.Audio.Sfx());   // every sound, synthesised at startup (EA7, Audio/)

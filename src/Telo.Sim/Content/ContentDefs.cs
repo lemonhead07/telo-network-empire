@@ -576,3 +576,21 @@ public sealed record QuestDef
     /// <summary>What you write up last, in the trade's words: what really happened (the notebook's page).</summary>
     public string FieldNote { get; init; } = "";
 }
+
+/// <summary>
+/// The directory (LK1): the credits, set as a page of a 1983 phone book. Makers first, then the people who chipped in on
+/// Ko-fi (members and early buyers, D60). Each line is a name and what stands where the number would be.
+/// </summary>
+public sealed class DirectoryDef
+{
+    public List<DirectoryLine> Makers { get; set; } = new();
+    public List<DirectoryLine> Supporters { get; set; } = new();
+}
+
+public sealed class DirectoryLine
+{
+    /// <summary>As the book lists it: surname first, in capitals, if they gave one ("OKAFOR Grace").</summary>
+    public string Name { get; set; } = "";
+    /// <summary>What stands in the number's place: what they did ("game, words, the planet"), or "member since 1/27".</summary>
+    public string Line { get; set; } = "";
+}
