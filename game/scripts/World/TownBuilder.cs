@@ -287,6 +287,7 @@ public static class TownBuilder
             body.AddChild(open);
             setDoor = isOpen => { closed.Visible = !isOpen; open.Visible = isOpen; shape.SetDeferred(CollisionShape3D.PropertyName.Disabled, isOpen); };
 
+            HouseRooms.Furnish(body, lot, look);   // the front room's furniture and wallpaper (ROOM1)
             body.AddChild(new OmniLight3D { Position = new Vector3(0, wallH - 0.6f, 0), LightColor = new Color(1f, 0.86f, 0.68f), LightEnergy = 1.0f, OmniRange = 7 });
             install = new InstallSite(wallH, HouseFloor, poleDist);
             body.AddChild(install);
@@ -441,12 +442,11 @@ public static class TownBuilder
         if (verges.Count > 0) root.AddChild(verges.Instance("Verges"));
     }
 
-    /// <summary>A hollow house you can walk into: thin walls around a doorway, a floor, a ceiling and a few sticks of furniture.</summary>
+    /// <summary>A hollow house you can walk into: thin walls around a doorway, a floor and a ceiling (the furniture: HouseRooms).</summary>
     private static Mesh HouseMesh(Color wall, Color roof, float wallH, List<(Vector3 Pos, Vector3 Size)> solids)
     {
         const float F = HouseFloor, T = 0.2f;
         var glass = new Color(0.30f, 0.42f, 0.52f); var trim = new Color(0.93f, 0.9f, 0.84f);
-        var wood = new Color(0.42f, 0.28f, 0.16f); var fabric = new Color(0.36f, 0.42f, 0.5f);
         var lp = new LowPoly();
         void Solid(Vector3 c, Vector3 s, Color col) { lp.Box(c, s, col); solids.Add((c, s)); }
 
@@ -475,14 +475,7 @@ public static class TownBuilder
             lp.Box(new Vector3(x, 1.7f, -3.26f), new Vector3(1.3f, 1.0f, 0.04f), new Color(0.62f, 0.78f, 0.9f));
         }
 
-        // placeholder furniture: hall table (the telephone lives here), sofa, rug, television
-        Solid(new Vector3(-3.35f, F + 0.35f, -0.5f), new Vector3(0.7f, 0.7f, 0.9f), wood);
-        Solid(new Vector3(1.6f, F + 0.25f, -2.7f), new Vector3(2.2f, 0.5f, 0.9f), fabric);
-        lp.Box(new Vector3(1.6f, F + 0.6f, -3.05f), new Vector3(2.2f, 0.7f, 0.2f), fabric)
-          .Box(new Vector3(1.5f, F + 0.01f, -0.9f), new Vector3(2.6f, 0.02f, 1.8f), new Color(0.55f, 0.25f, 0.22f));
-        Solid(new Vector3(3.4f, F + 0.3f, 0.8f), new Vector3(0.6f, 0.6f, 1.0f), wood);
-        lp.Box(new Vector3(3.35f, F + 0.85f, 0.8f), new Vector3(0.5f, 0.5f, 0.6f), new Color(0.15f, 0.15f, 0.16f))
-          .Box(new Vector3(3.09f, F + 0.87f, 0.8f), new Vector3(0.02f, 0.36f, 0.46f), new Color(0.3f, 0.4f, 0.42f));
+        // the furniture is HouseRooms (ROOM1): one of four front rooms per lot, with its own collision
         return lp.Build();
     }
 

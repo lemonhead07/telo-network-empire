@@ -602,6 +602,258 @@ def person_noc(top, skin, hair, extras=()):
     return build
 
 
+# ======================================================================================== the rooms inside (ROOM1)
+# DataCentre.cs's partitions as a model (their collision stays code-built), with what makes them rooms: door frames and
+# fire doors held open on magnets, a board behind each doorway's name (the code writes the names), cable trays and a
+# yellow fibre trough overhead, the Plant Room's chilled-water pipes and generator flue, the Planning Room's carpet and
+# clutter, a splicing bench in Meet-Me. Building-local metres: x along the front, z out of the front door, floor y = 0.
+# Keep in step with DataCentre.Doors / Rooms / PartitionH; clear of what the projects put in (generator x 9.8..13,
+# z -10.3..-8.9; batteries x 14.6..15.7, z -6..-2.5; CRACs at z -11.1; core rack x 0, z -6.2; customer racks z -1.8;
+# ODF walls x -15.5, z -9.7..-4.8; ducts x -14..-13.2, z -11..-6.3; the cage x -12.5..-9.5, z 0.3..3.3; NOC desk at -11, 6.9).
+k.PALETTE.update({"partition": (0.86, 0.85, 0.80), "cove": (0.30, 0.31, 0.33), "door-steel": (0.42, 0.52, 0.60),
+                  "office-carpet": (0.40, 0.44, 0.50), "hazard": (0.95, 0.80, 0.10), "pipe-blue": (0.22, 0.42, 0.72),
+                  "pipe-red": (0.72, 0.20, 0.16), "lagging": (0.82, 0.82, 0.78), "exit-green": (0.10, 0.62, 0.30),
+                  "extinguisher": (0.80, 0.10, 0.08), "whiteboard": (0.95, 0.95, 0.93), "plant-pot": (0.30, 0.30, 0.32),
+                  "leaf-1": (0.24, 0.46, 0.22), "label": (0.95, 0.94, 0.88), "glass-in": (0.62, 0.78, 0.90), "ink": (0.12, 0.12, 0.14)})
+
+PH, IX, IZ, TOP = 3.2, 15.7, 11.7, 6.68
+# (name, along x?, the wall's line, from, to, (gap centre, width, door leaves?, names on the -side, +side face))
+DC_WALLS = [
+    ("z4", True, 4.0, -IX, IX, [(-14.8, 1.4, True), (-3.0, 1.4, True), (4.5, 3.0, False), (11.2, 2.0, False)]),
+    ("xm7", False, -7.0, -IZ, 4.0, [(-2.6, 1.4, True)]),
+    ("x7", False, 7.0, -IZ, 4.0, [(-2.6, 1.4, True)]),
+    ("x2", False, 2.0, 4.0, IZ, [(8.2, 1.4, True)]),
+]
+
+
+def _wall_box(name, along_x, line, a, b, y0, y1, thick, colour):
+    mid, length = (a + b) / 2, b - a
+    if along_x:
+        gbox(name, (mid, (y0 + y1) / 2, line), (length, y1 - y0, thick), colour)
+    else:
+        gbox(name, (line, (y0 + y1) / 2, mid), (thick, y1 - y0, length), colour)
+
+
+def tray(n, a, b, y, w=0.45, colour="rail", cables=("copper-lead", "fibre"), rods=True):
+    """A ladder tray from a to b (x, z) at height y, hung from the roof on rods, with cables laid in it."""
+    from mathutils import Vector
+    A, B = Vector((a[0], a[1])), Vector((b[0], b[1]))
+    d = B - A
+    L = d.length
+    u = d / L
+    side = Vector((-u.y, u.x))
+    for s in (-1, 1):
+        p0, p1 = A + side * s * w / 2, B + side * s * w / 2
+        k.beam(f"{n}-rail{s}", G(p0.x, y, p0.y), G(p1.x, y, p1.y), 0.05, M(colour))
+    for i in range(int(L / 0.3) + 1):
+        c = A + u * min(i * 0.3, L)
+        p0, p1 = c - side * w / 2, c + side * w / 2
+        k.beam(f"{n}-rung{i}", G(p0.x, y - 0.02, p0.y), G(p1.x, y - 0.02, p1.y), 0.02, M(colour))
+    for j, col in enumerate(cables):
+        off = (j - (len(cables) - 1) / 2) * w / (len(cables) + 0.5)
+        p0, p1 = A + side * off, B + side * off
+        k.beam(f"{n}-cable{j}", G(p0.x, y + 0.01, p0.y), G(p1.x, y + 0.01, p1.y), 0.05, M(col))
+    if rods:
+        for i in range(int(L / 2.0) + 1):
+            c = A + u * min(i * 2.0 + 0.3, L - 0.1)
+            for s in (-1, 1):
+                p = c + side * s * (w / 2 + 0.03)
+                k.beam(f"{n}-rod{i}{s}", G(p.x, y - 0.03, p.y), G(p.x, TOP, p.y), 0.012, M("rail"))
+
+
+def pipe(n, pts, r, colour, brackets=True):
+    """A pipe through a list of (x, y, z) points, with a bend block at each corner."""
+    for i in range(len(pts) - 1):
+        k.beam(f"{n}-{i}", G(*pts[i]), G(*pts[i + 1]), r * 2, M(colour), round_=True)
+        if 0 < i:
+            gbox(f"{n}-bend{i}", pts[i], (r * 2.3, r * 2.3, r * 2.3), colour)
+    if brackets:
+        for i in range(len(pts) - 1):
+            (x0, y0, z0), (x1, y1, z1) = pts[i], pts[i + 1]
+            if abs(y1 - y0) < 0.01:
+                L = math.hypot(x1 - x0, z1 - z0)
+                for j in range(1, int(L / 2.5) + 1):
+                    t = j * 2.5 / L
+                    x, z = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t
+                    k.beam(f"{n}-hanger{i}{j}", G(x, y0 + r, z), G(x, TOP, z), 0.012, M("rail"))
+
+
+def dc_interior():
+    # --- the partitions: plaster on studs, a cove skirting both sides, a steel cap, a lintel over each doorway
+    for name, ax, line, a, b, gaps in DC_WALLS:
+        cur = a
+        for (c, w, _) in sorted(gaps) + [(b + 1, 0, False)]:
+            g0, g1 = c - w / 2, c + w / 2
+            if g0 > b:
+                g0 = b
+            if g0 - cur > 0.01:
+                _wall_box(f"wall-{name}-{cur:.1f}", ax, line, cur, g0, 0, PH, 0.2, "partition")
+                for s in (-1, 1):
+                    _wall_box(f"cove-{name}-{cur:.1f}{s}", ax, line + s * 0.105, cur, g0, 0, 0.1, 0.012, "cove")
+            if g1 <= b:
+                _wall_box(f"lintel-{name}-{c}", ax, line, g0, g1, 2.3, PH, 0.2, "partition")
+            cur = max(cur, g1)
+        _wall_box(f"cap-{name}", ax, line, a, b, PH, PH + 0.04, 0.24, "rail")
+    # --- door frames, the fire doors held open flat to the wall on magnets, and the boards the names are painted on
+    for name, ax, line, a, b, gaps in DC_WALLS:
+        for (c, w, leaves) in gaps:
+            for s in (-1, 1):   # the jambs
+                jc = c + s * (w / 2 - 0.03)
+                if ax:
+                    gbox(f"jamb-{name}-{c}{s}", (jc, 1.15, line), (0.06, 2.3, 0.26), "hazard" if not leaves else "door-steel")
+                else:
+                    gbox(f"jamb-{name}-{c}{s}", (line, 1.15, jc), (0.26, 2.3, 0.06), "hazard" if not leaves else "door-steel")
+            if ax:
+                gbox(f"head-{name}-{c}", (c, 2.27, line), (w, 0.06, 0.26), "door-steel")
+            else:
+                gbox(f"head-{name}-{c}", (line, 2.27, c), (0.26, 0.06, w), "door-steel")
+            if not leaves:   # a wide opening: black and yellow chevrons on the jambs
+                for s in (-1, 1):
+                    jc = c + s * (w / 2 - 0.03)
+                    for i in range(5):
+                        y = 0.25 + i * 0.4
+                        if ax:
+                            gbox(f"chev-{name}-{c}{s}{i}", (jc, y, line), (0.065, 0.15, 0.265), "ink")
+                        else:
+                            gbox(f"chev-{name}-{c}{s}{i}", (line, y, jc), (0.265, 0.15, 0.065), "ink")
+            else:   # two leaves swung right round, flat on the wall's +side face either side of the gap
+                lw = w / 2 - 0.04
+                for s in (-1, 1):
+                    lc = c + s * (w / 2 + lw / 2 + 0.02)
+                    off = line + 0.14
+                    if ax:
+                        gbox(f"leaf-{name}-{c}{s}", (lc, 1.12, off), (lw, 2.2, 0.05), "door-steel")
+                        gbox(f"vision-{name}-{c}{s}", (lc, 1.55, off + 0.027), (0.18, 0.55, 0.004), "glass-in")
+                        gbox(f"push-{name}-{c}{s}", (lc + s * 0.2, 1.05, off + 0.027), (0.08, 0.3, 0.004), "rail")
+                        gbox(f"magnet-{name}-{c}{s}", (lc + s * (lw / 2 - 0.05), 2.0, off - 0.035), (0.08, 0.08, 0.03), "cove")
+                    else:
+                        gbox(f"leaf-{name}-{c}{s}", (off, 1.12, lc), (0.05, 2.2, lw), "door-steel")
+                        gbox(f"vision-{name}-{c}{s}", (off + 0.027, 1.55, lc), (0.004, 0.55, 0.18), "glass-in")
+                        gbox(f"push-{name}-{c}{s}", (off + 0.027, 1.05, lc + s * 0.2), (0.004, 0.3, 0.08), "rail")
+                        gbox(f"magnet-{name}-{c}{s}", (off - 0.035, 2.0, lc + s * (lw / 2 - 0.05)), (0.03, 0.08, 0.08), "cove")
+            for s in (-1, 1):   # name boards over the doorway, both faces (the code's Label3D names sit on them)
+                bw = max(w + 0.3, 2.2)
+                if ax:
+                    gbox(f"board-{name}-{c}{s}", (c, 2.75, line + s * 0.103), (bw, 0.4, 0.006), "label")
+                else:
+                    gbox(f"board-{name}-{c}{s}", (line + s * 0.103, 2.75, c), (0.006, 0.4, bw), "label")
+    # --- overhead: the spine tray from Meet-Me through the Hall to the Plant Room, trays over both rows, the fibre trough
+    tray("spine", (-14.5, -4.0), (15.2, -4.0), 3.7)
+    tray("row-core", (-2.6, -6.2), (2.6, -6.2), 2.45, w=0.3, cables=("copper-lead", "fibre", "power-red"))
+    tray("row-cust", (-2.6, -1.8), (2.6, -1.8), 2.45, w=0.3, cables=("copper-lead", "power-red"))
+    for x in (-2.6, 2.6):   # the row trays fed down from the spine
+        for z in (-6.2, -1.8):
+            k.beam(f"drop{x}{z}", G(x, 2.45, z), G(x, 3.7, z), 0.08, M("copper-lead"))
+            k.beam(f"drop-run{x}{z}", G(x, 3.7, z), G(x, 3.7, -4.0), 0.08, M("copper-lead"))
+    tray("meetme", (-13.6, -11.2), (-13.6, -5.0), 2.7, w=0.35, cables=("fibre", "fibre", "copper-lead"))
+    trough = [(-15.1, 2.4, -7.25), (-14.2, 2.95, -7.25), (-7.0, 2.95, -7.25), (-0.2, 2.95, -7.25), (-0.2, 2.95, -6.6), (-0.2, 2.1, -6.6)]
+    for i in range(len(trough) - 1):
+        k.beam(f"trough{i}", G(*trough[i]), G(*trough[i + 1]), 0.14, M("fibre"))
+    for x in (-12.0, -9.0, -4.5, -2.0):
+        k.beam(f"trough-rod{x}", G(x, 3.02, -7.25), G(x, TOP, -7.25), 0.012, M("rail"))
+    gbox("firestop-m7", (-7.0, 2.95, -7.25), (0.26, 0.3, 0.3), "lamp-red")   # where the trough goes through the wall
+    # row signs hung from the trays
+    for nm, z, txt in (("a", -6.2, "ROW A  CORE"), ("b", -1.8, "ROW B  CUSTOMERS")):
+        gbox(f"rowsign-{nm}", (0, 2.82, z), (1.4, 0.26, 0.02), "trim-blue")
+        label(f"rowsign-{nm}-t1", txt, (0, 2.82, z + 0.012), 0.11, "label")
+        label(f"rowsign-{nm}-t2", txt, (0, 2.82, z - 0.012), 0.11, "label", face="-Z")
+        for sx in (-0.6, 0.6):
+            k.beam(f"rowsign-{nm}-chain{sx}", G(sx, 2.95, z), G(sx, TOP, z), 0.008, M("rail"))
+    # --- the Plant Room: chilled water out to the Hall's coolers, the generator's flue up through the roof, a pump set
+    for nm, y, col in (("flow", 3.9, "pipe-blue"), ("return", 4.2, "pipe-red")):
+        pts = [(14.6, 0.9, -0.6), (14.6, y, -0.6), (14.6, y, -11.35), (-4.5, y, -11.35)]
+        pipe(f"chw-{nm}", pts, 0.07, col)
+        for x in (-4.5, 0.0, 4.5):
+            k.beam(f"chw-{nm}-drop{x}", G(x + (0.25 if nm == "flow" else -0.25), y, -11.35), G(x + (0.25 if nm == "flow" else -0.25), 1.95, -11.35), 0.1, M(col), round_=True)
+        k.cylinder(f"chw-{nm}-valve", G(14.6, 2.2, -0.45 if nm == "flow" else -0.75), 0.13, 0.03, M("lamp-red" if nm == "flow" else "pipe-blue"), axis="Y", sides=10)
+    for i, z in enumerate((-1.1, 0.1)):   # the pumps on their plinth
+        gbox(f"pump-plinth{i}", (14.6, 0.1, z), (0.9, 0.2, 0.9), "slab")
+        k.cylinder(f"pump{i}", G(14.6, 0.55, z), 0.22, 0.5, M("pipe-blue"), axis="Y", sides=10)
+        k.cylinder(f"pump-motor{i}", G(14.6, 0.55, z + 0.4), 0.17, 0.35, M("kit-grey"), axis="Y", sides=10)
+    pipe("flue", [(10.2, 3.36, -9.8), (10.2, TOP + 0.4, -9.8)], 0.11, "lagging", brackets=False)
+    gbox("flue-collar", (10.2, TOP - 0.05, -9.8), (0.4, 0.1, 0.4), "rail")
+    pipe("fuel", [(11.8, 0.12, -8.85), (11.8, 0.12, -6.8), (15.5, 0.12, -6.8)], 0.025, "ink", brackets=False)
+    gbox("switchboard", (7.45, 1.1, 1.4), (0.5, 2.2, 1.6), "kit-grey", bevel=0.01)
+    for i in range(3):
+        gbox(f"sb-door{i}", (7.705, 1.1, 0.88 + i * 0.52), (0.01, 2.0, 0.48), "kit-grey")
+        gbox(f"sb-handle{i}", (7.715, 1.1, 1.06 + i * 0.52), (0.02, 0.15, 0.03), "ink")
+    gbox("danger", (7.712, 1.75, 1.4), (0.006, 0.25, 0.3), "hazard")
+    label("danger-t", "415 V", (7.716, 1.72, 1.4), 0.07, "ink", face="+X")
+    k.beam("busbar", G(7.45, 2.2, 1.4), G(7.45, 3.7, 1.4), 0.2, M("kit-grey"))
+    k.beam("busbar-run", G(7.45, 3.7, 1.4), G(7.45, 3.7, -4.0), 0.2, M("kit-grey"))
+    # an extinguisher by the doors: (x, z) of its board on the wall, and which way the wall faces
+    for x, z, nx, nz in ((8.0, 3.885, 0, -1), (-6.9, 11.69, 0, -1), (-4.1, 4.115, 0, 1), (-6.885, -3.8, 1, 0)):
+        gbox(f"ext-board{x}", (x, 1.0, z), (0.3, 0.6, 0.02) if nz else (0.02, 0.6, 0.3), "label")
+        gcyl(f"ext{x}", (x + nx * 0.11, 0.3, z + nz * 0.11), 0.08, 0.55, "extinguisher", sides=8)
+        gcyl(f"ext-top{x}", (x + nx * 0.11, 0.85, z + nz * 0.11), 0.03, 0.08, "ink", sides=6)
+    # walkway lines on the Plant Room floor
+    for x in (8.2, 9.2):
+        gbox(f"walkway{x}", (x, 0.003, -3.8), (0.06, 0.004, 15.4), "hazard")
+    # --- the Planning Room: carpet tiles, filing cabinets, a drawing board, a whiteboard, the clock, boxes off the lorry
+    gbox("carpet", ((-IX + 1.9) / 2, 0.006, (4.1 + IZ) / 2), (IX + 1.9 - 0.02, 0.012, IZ - 4.1 - 0.02), "office-carpet")
+    for i in range(3):
+        z = 8.4 + i * 0.5
+        gbox(f"filing{i}", (-15.42, 0.66, z), (0.55, 1.32, 0.47), "kit-grey", bevel=0.01)
+        for d in range(4):
+            gbox(f"filing{i}-pull{d}", (-15.14, 1.15 - d * 0.32, z), (0.02, 0.03, 0.14), "ink")
+            gbox(f"filing{i}-card{d}", (-15.142, 1.08 - d * 0.32, z), (0.004, 0.04, 0.09), "label")
+    gbox("files-top", (-15.42, 1.4, 8.9), (0.3, 0.16, 0.38), "crate")
+    gbox("whiteboard", (-15.68, 1.55, 6.2), (0.03, 1.0, 1.8), "whiteboard")
+    gbox("whiteboard-tray", (-15.62, 1.03, 6.2), (0.08, 0.03, 1.6), "rail")
+    for i, (z, col) in enumerate(((5.7, "pipe-blue"), (6.0, "lamp-red"), (6.5, "exit-green"))):
+        gbox(f"wb-line{i}", (-15.66, 1.75 - i * 0.18, z + 0.3), (0.004, 0.025, 0.7), col)
+    # the drawing board: a tilted board on a stand, a stool, a scale rule and a lamp
+    t.slab("drafting-board", (-4.4, 0.95, 9.3), (-3.2, 0.95, 9.3), (-3.2, 1.35, 8.6), (-4.4, 1.35, 8.6), 0.03, "whiteboard")
+    for sx in (-4.3, -3.3):
+        k.beam(f"drafting-leg{sx}", G(sx, 0.0, 9.0), G(sx, 1.1, 8.95), 0.05, M("rail"))
+    gbox("drafting-sheet", (-3.8, 1.17, 8.95), (0.84, 0.004, 0.56), "map-paper", rot_y=0.0)
+    gcyl("stool", (-3.8, 0, 9.75), 0.18, 0.7, "rail", sides=8, r2=0.05)
+    gcyl("stool-seat", (-3.8, 0.7, 9.75), 0.2, 0.05, "chair", sides=10)
+    # cardboard boxes stacked by the Hall door: servers come in boxes
+    for i, (x, y, z, w, h, d) in enumerate(((-0.6, 0.25, 5.0, 0.8, 0.5, 0.6), (-0.6, 0.75, 5.0, 0.7, 0.5, 0.55), (0.4, 0.2, 5.1, 0.6, 0.4, 0.6))):
+        gbox(f"box{i}", (x, y, z), (w, h, d), "crate")
+        gbox(f"box{i}-tape", (x, y + h / 2 + 0.002, z), (w, 0.004, 0.06), "tape")
+        gbox(f"box{i}-label", (x, y, z + d / 2 + 0.003), (0.2, 0.14, 0.004), "label")
+    # a coat stand and the water cooler by the people door, a tall plant in the corner
+    gcyl("coat-stand", (-7.4, 0, 11.2), 0.025, 1.8, "rail", sides=6)
+    gcyl("coat-stand-foot", (-7.4, 0, 11.2), 0.25, 0.04, "rail", sides=6)
+    gbox("coat", (-7.4, 1.35, 11.1), (0.42, 0.7, 0.14), "polo-navy", bevel=0.04)
+    gbox("cooler", (-8.3, 0.55, 11.35), (0.32, 1.1, 0.32), "whiteboard")
+    gcyl("cooler-bottle", (-8.3, 1.1, 11.35), 0.13, 0.4, "glass-in", sides=10, r2=0.08)
+    gcyl("pot", (-15.25, 0, 11.25), 0.22, 0.4, "plant-pot", sides=8, r2=0.26)
+    for i in range(8):
+        a = i * 2.2
+        gbox(f"frond{i}", (-15.25 + math.cos(a) * 0.18, 0.55 + i * 0.12, 11.25 + math.sin(a) * 0.18), (0.42, 0.02, 0.09), "leaf-1", rot_y=-a)
+    k.cylinder("clock-rim", G(-9.0, 2.55, 4.13), 0.2, 0.04, M("ink"), axis="Y", sides=14)
+    k.cylinder("clock-face", G(-9.0, 2.55, 4.152), 0.17, 0.005, M("dial-face"), axis="Y", sides=14)
+    for i, z in enumerate((10.82, 10.95, 11.05)):   # rolled drawings on the plan chest
+        k.cylinder(f"roll{i}", G(-0.5 + i * 0.05, 0.95 + (i % 2) * 0.05, z), 0.04, 1.1, M("map-paper"), axis="X", sides=8)
+    # a fire exit sign over the people door and the bay
+    for x, z in ((-6.0, 11.55), (9.75, 11.55)):
+        gbox(f"exit{x}", (x, 2.85 if x < 0 else 5.0, z), (0.5, 0.18, 0.04), "exit-green")
+        label(f"exit-t{x}", "FIRE EXIT", (x, 2.85 if x < 0 else 5.0, z - 0.022), 0.06, "label", face="-Z")
+    # --- Meet-Me: a splicing bench against the Hall wall, a drum of fibre
+    gbox("bench", (-7.45, 0.85, -9.6), (0.7, 0.05, 1.6), "desk-top")
+    for z in (-10.3, -8.9):
+        gbox(f"bench-leg{z}", (-7.45, 0.42, z), (0.6, 0.84, 0.04), "rail")
+    gbox("splicer", (-7.45, 0.95, -9.9), (0.28, 0.16, 0.3), "kit-dark", bevel=0.02)
+    gbox("splicer-screen", (-7.6, 1.0, -9.9), (0.005, 0.08, 0.12), "lamp-green")
+    gbox("label-printer", (-7.45, 0.92, -9.2), (0.2, 0.1, 0.12), "fibre")
+    k.cylinder("fibre-drum", G(-9.2, 0.45, -9.8), 0.45, 0.35, M("crate"), axis="X", sides=14)
+    k.cylinder("fibre-drum-core", G(-9.2, 0.45, -9.8), 0.25, 0.36, M("fibre"), axis="X", sides=14)
+    gbox("no-food", (-6.895, 1.6, -0.6), (0.006, 0.3, 0.5), "label")
+    label("no-food-t", "NO FOOD", (-6.889, 1.63, -0.6), 0.07, "lamp-red", face="+X")
+    label("no-drink-t", "OR DRINK", (-6.889, 1.53, -0.6), 0.06, "ink", face="+X")
+    # one mesh for all of it
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in meshes:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]
+    bpy.ops.object.join()
+    bpy.context.active_object.name = "interior"
+
+
 PROPS = {
     # the rack and its kit
     "dc.rack-42u": (dc_rack_42u, "42U rack", "An open-front 19-inch rack, 0.6 x 2.0 x 1.0 m: black frame, grey side panels, numbered rails, a cable tray on the roof, tape across unused slots. Empties u01 (bottom slot, front rail) and u42.", "floor, centre; front +Z", False),
@@ -629,6 +881,7 @@ PROPS = {
     "dc.noc-desk": (dc_noc_desk, "Night shift desk", "A long desk with a bank of site lamps (green is good), four monitors (empties screen-0..3 at each face for the game to draw on), phones, chairs, mugs, an alarm with IGNORE stuck on it.", "floor, centre; operators sit at +Z", False),
     # the building
     "dc.slab-portacabin": (dc_slab_portacabin, "Slab and site office", "A 34 x 26 m concrete slab with shuttering still on one edge, a portacabin office on blocks, a COMING SOON board, steel and a skip.", "slab centre, ground", False),
+    "dc.interior": (dc_interior, "The rooms inside", "The partitions with their doors held open, name boards, cable trays and the fibre trough overhead, the Plant Room's pipes and flue, the Planning Room's carpet and clutter, a splicing bench. Collision stays code-built.", "building origin, floor", False),
     "dc.hall-shell": (dc_hall_shell, "The hall (shell)", "The 32 x 24 x 7 m clad steel hall on its slab: roller door to the loading bay, people door, THE CORE on the band, roof fans, parapet and a ladder up. Hollow inside for the five rooms. Empties door-people, door-roller.", "slab centre, ground; front +Z", False),
     # people
     "person.dana": (person_dana, "Dana Wilke (DC technician)", "Navy polo, lanyard, a yellow fibre lead over one shoulder, a fibre pen in the pocket.", "feet, facing +Z", False),

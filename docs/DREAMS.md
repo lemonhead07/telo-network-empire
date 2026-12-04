@@ -1,6 +1,6 @@
-# Dreams: the night, and remembering what's ahead (D74)
+# Dreams: the night, and remembering what's ahead (D75)
 
-*Idea session, 2026-12-04. The owner chose: a short night on every sleep, and a full dream of the age ahead on the first sleep of each act; built in the geometry lane's spare week of 11 Jan, so the demo has one and the trailer can use them. Item **DR1** in `BUILD_PLAN.md`. Open: Q23 in `OWNER_QUESTIONS.md`.*
+*Idea session, 2026-12-04. The owner chose: a short night on every sleep, and a full dream of the age ahead on the first sleep of each act; built in the geometry lane's spare week of 11 Jan, so the demo has one and the trailer can use them. Item **DR1** in `BUILD_PLAN.md`. Open: Q24 in `OWNER_QUESTIONS.md`.*
 
 **The owner's words:** "a bunch of 'dreams' that play while the player sleeps … like a cutscene of sorts … what could we do to show off the game visually … the player is not going to be able to trigger it by themselves, it is only planned visuals … I feel like it will make the game way more premium."
 

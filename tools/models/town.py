@@ -107,7 +107,7 @@ def label(name, body, c, size, colour, face="+Z", extrude=0.003):
 # Footprint, walls, door and windows match TownBuilder.HouseMesh exactly (collision is still built there):
 # 8 x 7 m, walls 0.2 thick, floor 0.15 up, door gap 1.1 wide in the middle of the front (+Z) wall,
 # windows 1.3 x 1.0 centred at x = +-2.5, y = 1.7 front and back. The junction box and drop-wire clips go on the
-# front wall at x = -3.6, so nothing stands proud there. Furniture solids: hall table, sofa, television stand.
+# front wall at x = -3.6, so nothing stands proud there. The furniture is house.interior-a..d (ROOM1), placed by the game.
 F, T, W, D = 0.15, 0.2, 8.0, 7.0
 
 HOUSES = {
@@ -271,39 +271,7 @@ def house(v):
     for s in (-1, 1):
         gbox(f"skirt-side{s}", (s * (W / 2 - T - 0.015), F + sk / 2, 0), (0.02, sk, D - 2 * T), "skirting")
         gbox(f"skirt-front{s}", (s * 2.3, F + sk / 2, D / 2 - T - 0.015), (3.3, sk, 0.02), "skirting")
-    # hall table (the telephone lives on it), with a drawer
-    gbox("hall-table-top", (-3.35, F + 0.68, -0.5), (0.7, 0.05, 0.9), "wood")
-    for dx in (-0.3, 0.3):
-        for dz in (-0.4, 0.4):
-            gbox(f"hall-leg{dx}{dz}", (-3.35 + dx, F + 0.33, -0.5 + dz), (0.05, 0.66, 0.05), "wood")
-    gbox("hall-drawer", (-3.35, F + 0.58, -0.5), (0.6, 0.12, 0.8), "wood-light")
-    gbox("hall-knob", (-3.0, F + 0.58, -0.5), (0.03, 0.03, 0.06), "brass")
-    # sofa: seat, back, arms, cushions
-    gbox("sofa-base", (1.6, F + 0.22, -2.7), (2.2, 0.44, 0.9), fabric)
-    gbox("sofa-back", (1.6, F + 0.6, -3.05), (2.2, 0.7, 0.2), fabric)
-    for s in (-1, 1):
-        gbox(f"sofa-arm{s}", (1.6 + s * 1.05, F + 0.42, -2.7), (0.18, 0.4, 0.9), fabric)
-        gbox(f"cushion{s}", (1.6 + s * 0.48, F + 0.49, -2.65), (0.9, 0.1, 0.72), fabric, bevel=0.03)
-    # rug where the bench jobs are laid out
-    gbox("rug", (1.5, F + 0.008, -0.9), (2.6, 0.016, 1.8), "rug")
-    gbox("rug-border", (1.5, F + 0.006, -0.9), (2.8, 0.012, 2.0), "rug-edge")
-    # television on its stand
-    gbox("tv-stand", (3.4, F + 0.3, 0.8), (0.6, 0.6, 1.0), "wood")
-    gbox("tv", (3.35, F + 0.85, 0.8), (0.5, 0.5, 0.6), "tv", bevel=0.02)
-    gbox("tv-screen", (3.09, F + 0.87, 0.8), (0.02, 0.36, 0.46), "tv-screen")
-    k.beam("aerial-a", G(3.35, F + 1.1, 0.8), G(3.35, F + 1.4, 0.6), 0.012, M("steel"))
-    k.beam("aerial-b", G(3.35, F + 1.1, 0.8), G(3.35, F + 1.4, 1.0), 0.012, M("steel"))
-    # standard lamp, bookcase under the back window, a picture, the ceiling light
-    gcyl("lamp-base", (-3.3, F, -2.9), 0.16, 0.04, "brass", sides=8)
-    gcyl("lamp-pole", (-3.3, F + 0.04, -2.9), 0.02, 1.4, "brass", sides=6)
-    gcyl("lamp-shade", (-3.3, F + 1.35, -2.9), 0.25, 0.3, "lampshade", sides=8, r2=0.15)
-    gbox("bookcase", (-2.5, F + 0.45, -3.12), (1.3, 0.9, 0.32), "wood")
-    for row in range(2):
-        for i in range(8):
-            gbox(f"book{row}-{i}", (-3.05 + i * 0.14, F + 0.22 + row * 0.42, -3.04), (0.08, 0.3 - (i % 3) * 0.03, 0.22),
-                 ["book-1", "book-2", "book-3", "book-4"][(i + row) % 4])
-    gbox("picture-frame", (W / 2 - T - 0.02, 1.8, 2.0), (0.04, 0.6, 0.8), "wood-light")
-    gbox("picture", (W / 2 - T - 0.045, 1.8, 2.0), (0.01, 0.48, 0.68), "wall-blue")
+    # the furniture is a separate model, one of four layouts per lot (house.interior-a..d below, ROOM1); the ceiling light stays
     gcyl("ceiling-rose", (0, wh - 0.14, 0), 0.08, 0.04, "ceiling", sides=8)
     gcyl("ceiling-shade", (0, wh - 0.45, 0), 0.25, 0.25, "lampshade", sides=8, r2=0.08)
     k.beam("flex", G(0, wh - 0.1, 0), G(0, wh - 0.22, 0), 0.01, M("ink"))
@@ -311,6 +279,509 @@ def house(v):
 
 def _house(v):
     return lambda: house(v)
+
+
+# ======================================================================================== indoors (ROOM1)
+# The front room's furniture, one of four layouts (house.interior-a..d) that the game picks per lot by its id
+# (World/HouseRooms.cs), which also repapers the house model's "paper-" walls per lot so neighbours don't match.
+# Same space as house(): the house's own origin, floor top at y = F, the front door at +Z. Everything is joined into one
+# mesh except boxes named "solid-...": the game turns those into the furniture's collision and drops them.
+# Keep clear in every layout, because the game's own things stand there:
+#   * the hall table's footprint x -3.7..-3.0, z -0.95..-0.05, its top at F + 0.705 (telephone at z -0.25, modem at -0.75);
+#   * the left wall from z -0.05 to the front, below 1.1 m: the cable, its staples, the socket (z 0.3) and their twists;
+#   * the rug at (1.5, F, -0.9), 2.6 x 1.8: bench jobs are laid out on it, so nothing stands on it;
+#   * a lane in from the door (x -0.7..0.7), the resident at (-2.3, F, 2.2), the job sheet on the front wall at x 1.1..1.4;
+#   * windows (1.2-2.2 m front and back at x +-2.5; 1.25-2.15 m on the sides at z -1.6): nothing taller than 1.0 under them.
+k.PALETTE.update({
+    "solid": (1.0, 0.0, 1.0),
+    "curtain-gold": (0.80, 0.62, 0.30), "curtain-green": (0.38, 0.48, 0.32), "curtain-rose": (0.76, 0.48, 0.46),
+    "curtain-brown": (0.55, 0.38, 0.24),
+    "rug-brown": (0.45, 0.30, 0.20), "rug-orange": (0.84, 0.52, 0.24), "rug-green": (0.30, 0.44, 0.32),
+    "rug-blue": (0.27, 0.35, 0.54), "rug-cream": (0.88, 0.82, 0.68),
+    "leaf-1": (0.24, 0.46, 0.22), "leaf-2": (0.36, 0.56, 0.26), "plate": (0.92, 0.92, 0.88), "clock-face": (0.95, 0.93, 0.86),
+    "chrome": (0.80, 0.81, 0.82), "gold": (0.85, 0.70, 0.30), "fire-glow": (1.0, 0.62, 0.24), "page": (0.93, 0.91, 0.84),
+    "apple": (0.70, 0.16, 0.12), "orange": (0.95, 0.55, 0.12), "paper-pink": (0.92, 0.72, 0.74), "lamp-amber": (1.0, 0.78, 0.38), "cat-ginger": (0.84, 0.52, 0.26), "wood-dark": (0.28, 0.18, 0.11),
+    "cardigan": (0.62, 0.24, 0.30), "cardigan-green": (0.30, 0.48, 0.40), "lamp-green": (0.36, 0.78, 0.30), "slate": (0.30, 0.31, 0.33),
+})
+
+
+def _turn(face, x, z):
+    return {"+Z": (x, z), "-Z": (-x, -z), "+X": (z, -x), "-X": (-z, x)}[face]
+
+
+class At:
+    """A piece of furniture standing at (ox, oz) on the floor with its front facing `face` (+Z, -Z, +X or -X).
+    Its own coordinates: x across its front, y up from the floor, z forward (out of its front)."""
+
+    def __init__(self, name, ox, oz, face="+Z"):
+        self.name, self.ox, self.oz, self.face = name, ox, oz, face
+
+    def p(self, x, y, z):
+        rx, rz = _turn(self.face, x, z)
+        return (self.ox + rx, F + y, self.oz + rz)
+
+    def s(self, sx, sy, sz):
+        return (sz, sy, sx) if self.face in ("+X", "-X") else (sx, sy, sz)
+
+    def box(self, n, c, s, colour, bevel=0.0, rot=0.0):
+        return gbox(f"{self.name}-{n}", self.p(*c), self.s(*s), colour, bevel=bevel, rot_y=rot)
+
+    def cyl(self, n, base, r, h, colour, sides=8, r2=None):
+        return gcyl(f"{self.name}-{n}", self.p(*base), r, h, colour, sides=sides, r2=r2)
+
+    def beam(self, n, a, b, thick, colour, round_=False):
+        return k.beam(f"{self.name}-{n}", G(*self.p(*a)), G(*self.p(*b)), thick, M(colour), round_=round_)
+
+    def disc(self, n, c, r, t, colour, sides=12):
+        """A disc facing forward (a plate on its edge, a clock face)."""
+        return k.cylinder(f"{self.name}-{n}", G(*self.p(*c)), r, t, M(colour), axis="Y" if self.face in ("+Z", "-Z") else "X", sides=sides)
+
+    def solid(self, c, s):
+        o = gbox(f"solid-{self.name}", self.p(*c), self.s(*s), "solid")
+        o.hide_render = True
+        return o
+
+
+def sofa(name, ox, oz, face, fabric, w=2.2, seats=2, cushion=None):
+    a, d = At(name, ox, oz, face), 0.85
+    a.box("base", (0, 0.27, 0), (w, 0.3, d), fabric)
+    a.box("back", (0, 0.62, -d / 2 + 0.11), (w, 0.66, 0.22), fabric, bevel=0.03)
+    for sx in (-1, 1):
+        a.box(f"arm{sx}", (sx * (w / 2 - 0.09), 0.42, 0), (0.18, 0.42, d), fabric, bevel=0.03)
+        for sz in (-1, 1):
+            a.box(f"foot{sx}{sz}", (sx * (w / 2 - 0.1), 0.06, sz * (d / 2 - 0.08)), (0.06, 0.12, 0.06), "wood-dark")
+    cw = (w - 0.36) / seats
+    for i in range(seats):
+        x = -w / 2 + 0.18 + cw * (i + 0.5)
+        a.box(f"seat{i}", (x, 0.47, 0.16), (cw - 0.02, 0.12, 0.5), fabric, bevel=0.03)
+        a.box(f"backcush{i}", (x, 0.68, -0.135), (cw - 0.04, 0.42, 0.14), fabric, bevel=0.04)
+    if cushion:   # a scatter cushion in another colour, propped in the corner
+        a.box("scatter", (-w / 2 + 0.36, 0.66, -0.02), (0.36, 0.34, 0.12), cushion, bevel=0.04, rot=0.25)
+    a.solid((0, 0.45, 0), (w, 0.9, d))
+    return a
+
+
+def armchair(name, ox, oz, face, fabric, cushion=None):
+    return sofa(name, ox, oz, face, fabric, w=0.95, seats=1, cushion=cushion)
+
+
+def television(name, ox, oz, face, w=1.0, doors=True):
+    """A rented colour set on a cabinet: wood-effect case, screen, two knobs, a rabbit-ears aerial."""
+    a = At(name, ox, oz, face)
+    a.box("cabinet", (0, 0.25, 0), (w, 0.5, 0.45), "wood")
+    if doors:
+        for sx in (-1, 1):
+            a.box(f"door{sx}", (sx * w / 4, 0.25, 0.228), (w / 2 - 0.04, 0.4, 0.01), "wood-light")
+            a.box(f"knob{sx}", (sx * 0.05, 0.27, 0.24), (0.025, 0.04, 0.02), "brass")
+    a.box("tv", (0, 0.76, -0.02), (0.68, 0.52, 0.42), "tv", bevel=0.02)
+    a.box("screen", (-0.06, 0.77, 0.195), (0.46, 0.38, 0.01), "tv-screen", bevel=0.01)
+    a.box("trim", (0.25, 0.76, 0.192), (0.12, 0.46, 0.01), "wood")
+    for i in range(2):
+        a.disc(f"dial{i}", (0.25, 0.86 - i * 0.12, 0.2), 0.03, 0.02, "chrome", sides=8)
+    a.beam("ears-a", (0.0, 1.02, -0.05), (-0.22, 1.42, -0.1), 0.012, "chrome")
+    a.beam("ears-b", (0.0, 1.02, -0.05), (0.2, 1.4, -0.08), 0.012, "chrome")
+    a.cyl("ears-base", (0.0, 1.02, -0.05), 0.05, 0.03, "tv", sides=8)
+    a.box("doily", (-0.28, 1.025, 0.08), (0.12, 0.004, 0.12), "label")
+    a.solid((0, 0.5, 0), (w, 1.0, 0.45))
+    return a
+
+
+BOOK = ["book-1", "book-2", "book-3", "book-4"]
+
+
+def bookcase(name, ox, oz, face, w=1.3, h=0.95, d=0.32, shelves=2, ornament=True):
+    a = At(name, ox, oz, face)
+    for sx in (-1, 1):
+        a.box(f"side{sx}", (sx * (w / 2 - 0.015), h / 2, 0), (0.03, h, d), "wood")
+    a.box("top", (0, h - 0.015, 0), (w, 0.03, d), "wood")
+    a.box("back", (0, h / 2, -d / 2 + 0.01), (w, h, 0.02), "wood-dark")
+    a.box("plinth", (0, 0.04, 0.0), (w - 0.06, 0.08, d - 0.02), "wood")
+    gap = (h - 0.11) / shelves
+    for r in range(shelves):
+        y0 = 0.08 + r * gap
+        if r:
+            a.box(f"shelf{r}", (0, y0, 0), (w - 0.06, 0.02, d - 0.03), "wood")
+        x = -w / 2 + 0.05
+        i = r * 5
+        while x < w / 2 - 0.12:
+            bw = 0.04 + ((i * 7) % 4) * 0.012
+            bh = min(gap - 0.05, 0.2 + ((i * 5) % 5) * 0.025)
+            a.box(f"book{r}-{i}", (x + bw / 2, y0 + 0.01 + bh / 2, 0.02), (bw, bh, d - 0.1), BOOK[i % 4])
+            x += bw + (0.07 if i % 9 == 4 else 0.008)   # now and then a gap where one's been taken out
+            i += 1
+            if ornament and r == shelves - 1 and x > w / 2 - 0.42:   # the last shelf ends in a china dog, a vase
+                a.cyl(f"vase{r}", (w / 2 - 0.16, y0 + 0.01, 0.02), 0.05, 0.18, "plate", sides=8, r2=0.03)
+                break
+    if ornament:
+        a.box("frame", (-w / 4, h + 0.1, 0.0), (0.16, 0.2, 0.02), "gold")
+        a.box("photo", (-w / 4, h + 0.1, 0.012), (0.12, 0.15, 0.005), "wall-blue")
+        a.cyl("clockish", (w / 4, h, 0.0), 0.06, 0.04, "brass", sides=8)
+    a.solid((0, h / 2, 0), (w, h, d))
+    return a
+
+
+def standard_lamp(name, ox, oz, lit=False):
+    a = At(name, ox, oz)
+    a.cyl("base", (0, 0, 0), 0.16, 0.04, "brass")
+    a.cyl("pole", (0, 0.04, 0), 0.02, 1.4, "brass", sides=6)
+    a.cyl("shade", (0, 1.32, 0), 0.25, 0.3, "lamp-amber" if lit else "lampshade", sides=8, r2=0.15)
+    return a
+
+
+def plant(name, ox, oz, big=False, base_y=0.0):
+    a = At(name, ox, oz)
+    r = 0.17 if big else 0.1
+    a.cyl("pot", (0, base_y, 0), r, r * 1.6, "chimney-pot", sides=8, r2=r * 1.25)
+    a.cyl("soil", (0, base_y + r * 1.55, 0), r * 1.15, 0.02, "wood-dark", sides=8)
+    n = 9 if big else 6
+    for i in range(n):   # leaves fanned round the stem, rising
+        ang = i * 2.4
+        rise = base_y + r * 1.6 + 0.05 + i * (0.09 if big else 0.04)
+        reach = (0.26 if big else 0.14) * (1 - i / (n + 3))
+        a.box(f"leaf{i}", (math.cos(ang) * reach / 2, rise, math.sin(ang) * reach / 2), (reach, 0.015, 0.08 if big else 0.05),
+              "leaf-1" if i % 2 else "leaf-2", rot=-ang)
+    if big:
+        a.cyl("stem", (0, base_y + r * 1.6, 0), 0.015, 0.8, "wood-dark", sides=5)
+    return a
+
+
+def picture(name, x, y, z, face, w, h, sky="wall-blue", land="leaf-1", frame="gold"):
+    """A framed picture on a wall: (x, y, z) on the wall's face, facing into the room. A landscape: sky over land."""
+    a = At(name, x, z, face)
+    a.box("frame", (0, y - F, 0.015), (w, h, 0.03), frame)
+    a.box("sky", (0, y - F + h * 0.12, 0.032), (w - 0.08, h * 0.5 - 0.04, 0.005), sky)
+    a.box("land", (0, y - F - h * 0.2, 0.032), (w - 0.08, h * 0.36 - 0.02, 0.005), land)
+    return a
+
+
+def wall_clock(name, x, y, z, face, r=0.15, rim="wood"):
+    a = At(name, x, z, face)
+    a.disc("rim", (0, y - F, 0.02), r, 0.04, rim, sides=14)
+    a.disc("face", (0, y - F, 0.042), r * 0.86, 0.005, "clock-face", sides=14)
+    a.box("hand-h", (0.02, y - F + 0.03, 0.047), (0.015, r * 0.5, 0.004), "ink", rot=0.6)
+    a.box("hand-m", (-0.03, y - F + 0.01, 0.048), (0.01, r * 0.75, 0.004), "ink", rot=-0.9)
+    return a
+
+
+def curtains(name, x, z, face, w, colour, y0=1.1, y1=2.42, side=0.3):
+    """Curtains drawn back either side of a window and a pelmet over it. (x, z) is the window's centre on the wall's face."""
+    a = At(name, x, z, face)
+    for sx in (-1, 1):
+        cx = sx * (w / 2 + side / 2 - 0.04)
+        a.box(f"panel{sx}", (cx, (y0 + y1) / 2 - F, 0.09), (side, y1 - y0, 0.04), colour)
+        for i in (-1, 1):   # two folds standing out of it
+            a.box(f"fold{sx}{i}", (cx + i * side / 4, (y0 + y1) / 2 - F, 0.11), (0.05, y1 - y0 - 0.02, 0.04), colour)
+        a.box(f"tie{sx}", (cx, 1.45 - F, 0.12), (side + 0.02, 0.05, 0.06), colour)
+    a.box("pelmet", (0, y1 + 0.04 - F, 0.1), (w + 2 * side + 0.1, 0.2, 0.1), colour, bevel=0.01)
+    return a
+
+
+def all_curtains(colour):
+    for x in (-2.5, 2.5):
+        curtains(f"cf{x}", x, D / 2 - T, "-Z", 1.3, colour)
+        curtains(f"cb{x}", x, -D / 2 + T, "+Z", 1.3, colour)
+    for sx in (-1, 1):
+        curtains(f"cs{sx}", sx * (W / 2 - T), -1.6, "+X" if sx < 0 else "-X", 0.9, colour, y0=1.15, y1=2.35, side=0.24)
+
+
+def rug(main, edge, stripes=None, diamond=None, rings=None):
+    """The rug where bench jobs are laid out: 2.6 x 1.8 at (1.5, F, -0.9), lying flat (nothing stands on it)."""
+    gbox("rug-border", (1.5, F + 0.006, -0.9), (2.8, 0.012, 2.0), edge)
+    gbox("rug", (1.5, F + 0.008, -0.9), (2.6, 0.016, 1.8), main)
+    if stripes:
+        for i in range(5):
+            gbox(f"rug-stripe{i}", (1.5, F + 0.017, -1.6 + i * 0.35), (2.4, 0.004, 0.08), stripes)
+        for i in range(14):   # a fringe on the short ends
+            for sx in (-1, 1):
+                gbox(f"rug-fringe{i}{sx}", (1.5 + sx * 1.44, F + 0.004, -1.75 + i * 0.13), (0.1, 0.006, 0.02), edge)
+    if diamond:
+        gbox("rug-diamond", (1.5, F + 0.017, -0.9), (0.9, 0.004, 0.9), diamond, rot_y=math.pi / 4)
+        gbox("rug-diamond-in", (1.5, F + 0.019, -0.9), (0.45, 0.004, 0.45), edge, rot_y=math.pi / 4)
+    if rings:
+        for i, (ww, dd) in enumerate(((2.3, 1.5), (1.8, 1.0))):
+            gbox(f"rug-ring{i}", (1.5, F + 0.017 + i * 0.002, -0.9), (ww, 0.004, dd), rings if i == 0 else main)
+            gbox(f"rug-ring{i}-in", (1.5, F + 0.018 + i * 0.002, -0.9), (ww - 0.12, 0.004, dd - 0.12), main if i == 0 else edge)
+
+
+def hall_table(style):
+    """Where the telephone lives (InstallSite puts it, and the modem, on the top). Same footprint and top in every style."""
+    a, top = At("hall", -3.35, -0.5, "+X"), 0.705   # front faces into the room; x along the wall
+    wood = "wood-light" if style == "lace" else "wood"
+    a.box("top", (0, top - 0.025, 0), (0.9, 0.05, 0.7), wood, bevel=0.008)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            if style == "console":
+                a.beam(f"leg{sx}{sz}", (sx * 0.4, 0.0, sz * 0.28), (sx * 0.38, top - 0.05, sz * 0.25), 0.035, "wood-dark", round_=True)
+            else:
+                a.box(f"leg{sx}{sz}", (sx * 0.4, (top - 0.05) / 2, sz * 0.3), (0.05, top - 0.05, 0.05), wood)
+    if style == "drawer":
+        a.box("drawer", (0, top - 0.11, 0.02), (0.8, 0.12, 0.62), "wood-light")
+        a.box("knob", (0, top - 0.11, 0.34), (0.06, 0.03, 0.03), "brass")
+    if style in ("console", "gossip", "lace"):   # a shelf underneath with the directories on it
+        a.box("shelf", (0, 0.16, 0), (0.82, 0.02, 0.6), wood)
+        for i, c in enumerate(("book-4", "book-2", "book-4")):
+            a.box(f"directory{i}", (-0.15 + i * 0.03, 0.2 + i * 0.045, -0.05), (0.3, 0.045, 0.22), c)
+    if style == "console":   # a mirror over it, on the wall
+        a.box("mirror-frame", (0, 1.65 - F, -0.33), (0.62, 0.8, 0.03), "gold")
+        a.box("mirror", (0, 1.65 - F, -0.315), (0.52, 0.7, 0.005), "glass-in")
+    if style == "lace":
+        a.box("runner", (0, top + 0.002, 0.0), (0.82, 0.004, 0.3), "label")
+        a.box("pad", (0.0, top + 0.006, -0.26), (0.18, 0.012, 0.12), "page")
+        a.beam("pen", (-0.08, top + 0.014, -0.22), (0.08, top + 0.014, -0.25), 0.012, "book-2", round_=True)
+    if style == "gossip":   # a telephone seat: the table with a padded seat at its end and an arm between
+        a.box("seat-frame", (-0.73, 0.22, 0), (0.55, 0.44, 0.62), "wood")
+        a.box("seat", (-0.73, 0.49, 0.02), (0.5, 0.1, 0.56), "fabric-4", bevel=0.03)
+        a.box("seat-arm", (-0.47, 0.6, 0), (0.06, 0.32, 0.6), "wood")
+        a.solid((-0.73, 0.3, 0), (0.55, 0.6, 0.62))
+    a.solid((0, top / 2, 0), (0.9, top, 0.7))
+
+
+def side_table(name, ox, oz, lamp=True, extra=None):
+    a = At(name, ox, oz)
+    a.box("top", (0, 0.55, 0), (0.45, 0.04, 0.45), "wood", bevel=0.006)
+    a.box("shelf", (0, 0.15, 0), (0.4, 0.02, 0.4), "wood")
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            a.box(f"leg{sx}{sz}", (sx * 0.19, 0.27, sz * 0.19), (0.04, 0.54, 0.04), "wood")
+    if lamp:
+        a.cyl("lamp-base", (0.05, 0.57, -0.05), 0.07, 0.2, "plate", sides=8, r2=0.04)
+        a.cyl("lamp-shade", (0.05, 0.75, -0.05), 0.15, 0.2, "lampshade", sides=8, r2=0.09)
+    if extra == "papers":
+        a.box("papers", (-0.02, 0.18, 0.0), (0.34, 0.05, 0.26), "page")
+    a.solid((0, 0.3, 0), (0.45, 0.6, 0.45))
+
+
+def birdcage(name, ox, oz):
+    a = At(name, ox, oz)
+    a.cyl("foot", (0, 0, 0), 0.2, 0.03, "brass")
+    a.cyl("stand", (0, 0.03, 0), 0.015, 1.1, "brass", sides=6)
+    a.cyl("floor", (0, 1.13, 0), 0.18, 0.02, "brass", sides=10)
+    for i in range(10):
+        ang = i * math.tau / 10
+        a.beam(f"bar{i}", (math.cos(ang) * 0.17, 1.14, math.sin(ang) * 0.17), (math.cos(ang) * 0.12, 1.5, math.sin(ang) * 0.12), 0.006, "brass")
+    a.cyl("dome", (0, 1.5, 0), 0.12, 0.08, "brass", sides=10, r2=0.02)
+    a.beam("perch", (-0.12, 1.24, 0), (0.12, 1.24, 0), 0.01, "wood")
+    a.box("budgie", (0.0, 1.29, 0.0), (0.05, 0.07, 0.09), "lamp-green", bevel=0.015)
+    a.box("budgie-head", (0.0, 1.33, 0.035), (0.04, 0.04, 0.04), "lamp-green", bevel=0.01)
+
+
+def fireplace(name, z):
+    """A chimney breast on the right wall with a gas fire, a mantel, a mirror and the things people put on mantels."""
+    a = At(name, W / 2 - T, z, "-X")
+    a.box("breast", (0, 1.6, 0.18), (1.4, 3.3, 0.36), "paper-1").name = "paper-breast"   # papered with the walls (HouseRooms)
+    a.box("skirt", (0, 0.05, 0.365), (1.4, 0.1, 0.01), "skirting")
+    for sx in (-1, 1):
+        a.box(f"post{sx}", (sx * 0.58, 0.55, 0.4), (0.18, 1.1, 0.1), "wood-dark")
+    a.box("mantel", (0, 1.13, 0.43), (1.55, 0.06, 0.2), "wood-dark", bevel=0.006)
+    a.box("tiles", (0, 0.55, 0.37), (0.98, 1.1, 0.02), "slate")
+    a.box("fire", (0, 0.32, 0.43), (0.56, 0.5, 0.12), "chrome", bevel=0.01)
+    for i in range(3):
+        a.box(f"radiant{i}", (-0.16 + i * 0.16, 0.3, 0.49), (0.1, 0.3, 0.01), "fire-glow")
+    a.box("grille", (0, 0.52, 0.495), (0.5, 0.05, 0.01), "ink")
+    a.box("hearth", (0, 0.015, 0.62), (1.5, 0.03, 0.5), "slate")
+    a.box("mirror-frame", (0, 1.75, 0.37), (0.9, 0.7, 0.03), "gold")
+    a.box("mirror", (0, 1.75, 0.385), (0.8, 0.6, 0.005), "glass-in")
+    a.box("clock", (0, 1.27, 0.43), (0.22, 0.22, 0.09), "wood", bevel=0.02)
+    a.disc("clock-face", (0, 1.28, 0.48), 0.07, 0.005, "clock-face")
+    for sx in (-1, 1):
+        a.cyl(f"candlestick{sx}", (sx * 0.6, 1.16, 0.43), 0.035, 0.2, "brass", sides=6, r2=0.015)
+    for i, c in enumerate(("paper-pink", "page", "book-4")):   # birthday cards
+        a.box(f"card{i}", (-0.42 + i * 0.1, 1.24, 0.42 + (i % 2) * 0.03), (0.08, 0.12, 0.004), c, rot=0.3 * (i - 1))
+    a.solid((0, 0.6, 0.25), (1.55, 1.2, 0.5))
+    a.solid((0, 1.6, 0.18), (1.4, 3.3, 0.36))
+
+
+def dining(name, ox, oz):
+    """A table laid for four, along x: chairs either side (front and back)."""
+    a = At(name, ox, oz)
+    a.box("top", (0, 0.72, 0), (1.3, 0.04, 0.85), "wood", bevel=0.008)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            a.box(f"leg{sx}{sz}", (sx * 0.58, 0.35, sz * 0.36), (0.06, 0.7, 0.06), "wood")
+    a.box("runner", (0, 0.742, 0), (1.1, 0.004, 0.3), "label")
+    a.cyl("bowl", (0.05, 0.74, 0), 0.14, 0.08, "plate", sides=10, r2=0.18)
+    for i, (dx, dz, c) in enumerate(((0.0, 0.0, "apple"), (0.07, 0.05, "orange"), (-0.06, 0.05, "apple"), (0.03, -0.06, "orange"))):
+        a.box(f"fruit{i}", (0.05 + dx, 0.84 + (i // 2) * 0.03, dz), (0.07, 0.07, 0.07), c, bevel=0.025)
+    a.cyl("vase", (-0.4, 0.74, 0.05), 0.05, 0.22, "glass-in", sides=8, r2=0.03)
+    for i in range(3):
+        a.box(f"flower{i}", (-0.42 + i * 0.02, 1.0 + i * 0.03, 0.05 + (i - 1) * 0.04), (0.06, 0.06, 0.06), ("paper-pink", "book-4", "apple")[i], bevel=0.02)
+    for sz in (-1, 1):
+        for sx in (-1, 1):
+            c = At(f"{name}-chair{sx}{sz}", ox + sx * 0.36, oz + sz * 0.62, "-Z" if sz > 0 else "+Z")
+            c.box("seat", (0, 0.45, 0), (0.42, 0.05, 0.42), "wood")
+            c.box("pad", (0, 0.48, 0.01), (0.38, 0.03, 0.36), "fabric-3")
+            for lx in (-1, 1):
+                for lz in (-1, 1):
+                    c.box(f"leg{lx}{lz}", (lx * 0.18, 0.22, lz * 0.18), (0.035, 0.44, 0.035), "wood")
+                c.box(f"post{lx}", (lx * 0.18, 0.72, -0.19), (0.035, 0.5, 0.035), "wood")
+            c.box("rail", (0, 0.9, -0.19), (0.4, 0.1, 0.025), "wood")
+    a.solid((0, 0.38, 0), (1.3, 0.76, 1.7))
+
+
+def sideboard(name, ox, oz, face, w=1.8):
+    a = At(name, ox, oz, face)
+    a.box("body", (0, 0.45, 0), (w, 0.74, 0.46), "wood")
+    a.box("top", (0, 0.835, 0.0), (w + 0.04, 0.03, 0.48), "wood-dark", bevel=0.006)
+    a.box("plinth", (0, 0.04, 0.0), (w - 0.06, 0.08, 0.42), "wood-dark")
+    n = 3
+    for i in range(n):
+        x = -w / 2 + w / n * (i + 0.5)
+        a.box(f"door{i}", (x, 0.38, 0.232), (w / n - 0.05, 0.44, 0.01), "wood-light")
+        a.box(f"drawer{i}", (x, 0.71, 0.232), (w / n - 0.05, 0.13, 0.01), "wood-light")
+        a.box(f"pull{i}", (x, 0.71, 0.243), (0.1, 0.02, 0.015), "brass")
+    for i in range(3):   # the best plates, stood up on the back
+        a.disc(f"plate{i}", (-0.5 + i * 0.3, 1.0, -0.16), 0.13, 0.015, "plate", sides=14)
+        a.disc(f"plate-rim{i}", (-0.5 + i * 0.3, 1.0, -0.15), 0.1, 0.01, "book-2" if i % 2 else "leaf-1", sides=14)
+    a.cyl("vase", (0.6, 0.85, 0.02), 0.07, 0.3, "book-2", sides=8, r2=0.04)
+    a.cyl("bowl", (-0.15, 0.85, 0.08), 0.12, 0.06, "gold", sides=10, r2=0.15)
+    a.solid((0, 0.43, 0), (w, 0.86, 0.48))
+
+
+def piano(name, ox, oz, face):
+    a = At(name, ox, oz, face)
+    w = 1.45
+    a.box("case", (0, 0.66, -0.1), (w, 1.22, 0.34), "wood-dark")
+    a.box("lid", (0, 1.285, -0.08), (w + 0.04, 0.03, 0.4), "wood-dark", bevel=0.006)
+    a.box("keybed", (0, 0.72, 0.12), (w - 0.1, 0.06, 0.25), "wood-dark")
+    a.box("keys", (0, 0.76, 0.14), (1.22, 0.025, 0.15), "label")
+    for i in range(24):
+        if i % 7 in (2, 6):
+            continue
+        a.box(f"black{i}", (-0.58 + i * 0.05, 0.778, 0.11), (0.022, 0.02, 0.09), "ink")
+    a.box("fall", (0, 0.81, 0.05), (w - 0.1, 0.06, 0.04), "wood-dark")
+    a.box("music", (0, 0.98, 0.07), (0.42, 0.3, 0.01), "page", rot=0.0)
+    for sx in (-1, 1):
+        a.box(f"cheek{sx}", (sx * (w / 2 - 0.04), 0.4, 0.12), (0.08, 0.8, 0.26), "wood-dark")
+        a.box(f"toe{sx}", (sx * (w / 2 - 0.06), 0.04, 0.22), (0.08, 0.08, 0.2), "wood-dark")
+        a.cyl(f"sconce{sx}", (sx * 0.62, 1.3, -0.08), 0.03, 0.14, "brass", sides=6, r2=0.015)
+    a.box("photo", (-0.35, 1.38, -0.12), (0.14, 0.18, 0.02), "gold")
+    a.box("metronome", (0.35, 1.3, -0.12), (0.1, 0.18, 0.08), "wood")
+    a.solid((0, 0.65, 0.0), (w, 1.3, 0.55))
+    s = At(f"{name}-stool", ox + _turn(face, 0, 0.62)[0], oz + _turn(face, 0, 0.62)[1], face)
+    s.box("seat", (0, 0.5, 0), (0.7, 0.07, 0.36), "wood-dark")
+    s.box("pad", (0, 0.545, 0), (0.64, 0.03, 0.3), "fabric-4")
+    for lx in (-1, 1):
+        for lz in (-1, 1):
+            s.box(f"leg{lx}{lz}", (lx * 0.3, 0.24, lz * 0.14), (0.04, 0.48, 0.04), "wood-dark")
+    s.solid((0, 0.28, 0), (0.7, 0.56, 0.36))
+
+
+def writing_desk(name, ox, oz, face):
+    a = At(name, ox, oz, face)
+    a.box("top", (0, 0.73, 0), (1.2, 0.04, 0.55), "wood", bevel=0.006)
+    a.box("pedestal", (0.38, 0.36, 0), (0.4, 0.7, 0.5), "wood")
+    for i in range(3):
+        a.box(f"drawer{i}", (0.38, 0.6 - i * 0.22, 0.252), (0.36, 0.18, 0.01), "wood-light")
+        a.box(f"pull{i}", (0.38, 0.6 - i * 0.22, 0.262), (0.08, 0.02, 0.012), "brass")
+    for sz in (-1, 1):
+        a.box(f"leg{sz}", (-0.55, 0.36, sz * 0.22), (0.05, 0.7, 0.05), "wood")
+    a.box("typewriter", (-0.1, 0.81, 0.02), (0.42, 0.12, 0.3), "cardigan-green", bevel=0.02)
+    a.box("keys", (-0.1, 0.86, 0.1), (0.36, 0.03, 0.12), "ink")
+    a.box("platen", (-0.1, 0.9, -0.08), (0.46, 0.06, 0.06), "ink")
+    a.box("sheet", (-0.1, 0.99, -0.1), (0.21, 0.2, 0.005), "page")
+    a.box("pile", (0.38, 0.77, 0.05), (0.22, 0.05, 0.3), "page")
+    a.cyl("mug", (0.4, 0.75, -0.15), 0.04, 0.09, "plate", sides=8)
+    a.solid((0, 0.38, 0), (1.2, 0.76, 0.55))
+    c = At(f"{name}-chair", ox + _turn(face, 0, 0.55)[0], oz + _turn(face, 0, 0.55)[1], face)
+    c.box("seat", (0, 0.45, 0), (0.42, 0.05, 0.42), "wood")
+    for lx in (-1, 1):
+        for lz in (-1, 1):
+            c.box(f"leg{lx}{lz}", (lx * 0.18, 0.22, lz * 0.18), (0.035, 0.44, 0.035), "wood")
+        c.box(f"post{lx}", (lx * 0.18, 0.72, 0.19), (0.035, 0.5, 0.035), "wood")
+    c.box("rail", (0, 0.9, 0.19), (0.4, 0.1, 0.025), "wood")
+    c.box("cardigan", (0, 0.82, 0.22), (0.44, 0.3, 0.05), "cardigan")
+
+
+def cat(name, x, y, z):
+    """Asleep, curled on whatever it likes."""
+    a = At(name, x, z)
+    a.box("body", (0, y - F + 0.07, 0), (0.36, 0.14, 0.26), "cat-ginger", bevel=0.06)
+    a.box("head", (0.15, y - F + 0.1, 0.07), (0.13, 0.11, 0.12), "cat-ginger", bevel=0.04)
+    for sz in (-1, 1):
+        a.cyl(f"ear{sz}", (0.17, y - F + 0.15, 0.07 + sz * 0.035), 0.025, 0.04, "cat-ginger", sides=4, r2=0.0)
+    a.beam("tail", (-0.16, y - F + 0.03, 0.08), (0.08, y - F + 0.03, 0.16), 0.04, "cat-ginger", round_=True)
+
+
+def knitting(name, ox, oz):
+    a = At(name, ox, oz)
+    a.cyl("basket", (0, 0, 0), 0.17, 0.22, "wood-light", sides=10, r2=0.2)
+    for i, c in enumerate(("cardigan", "cardigan-green", "book-4")):
+        a.box(f"wool{i}", (-0.07 + i * 0.07, 0.24, (i % 2) * 0.05 - 0.02), (0.1, 0.1, 0.1), c, bevel=0.035)
+    a.beam("needle-a", (-0.05, 0.22, 0.0), (0.12, 0.42, -0.05), 0.008, "chrome", round_=True)
+    a.beam("needle-b", (0.0, 0.22, 0.03), (0.15, 0.4, 0.02), 0.008, "chrome", round_=True)
+
+
+def house_interior(v):
+    """The four layouts. a: the front room. b: the fireside. c: the dining room. d: the music room."""
+    if v == "a":
+        hall_table("drawer")
+        all_curtains("curtain-gold")
+        rug("rug", "rug-edge", stripes="rug-edge")
+        sofa("sofa", 1.6, -2.82, "+Z", "fabric-1", cushion="curtain-gold")
+        television("tv", 3.52, 0.8, "-X")
+        bookcase("books", -2.5, -3.08, "+Z")
+        standard_lamp("lamp", -3.45, -2.95)
+        armchair("chair", 3.3, 2.35, "-X", "fabric-1")
+        side_table("side", 0.2, -2.95, extra="papers")
+        birdcage("cage", -1.05, -2.85)
+        plant("plant", -1.05, 2.95, big=True)
+        picture("pic-r", W / 2 - T, 1.85, 2.35, "-X", 0.7, 0.5)
+        picture("pic-b", 0.55, 1.75, -D / 2 + T, "+Z", 0.5, 0.4, sky="paper-pink", land="wall-sage", frame="wood")
+        wall_clock("clock", -0.2, 2.3, -D / 2 + T, "+Z")
+    elif v == "b":
+        hall_table("console")
+        all_curtains("curtain-green")
+        rug("rug-orange", "rug-brown", stripes="rug-brown")
+        fireplace("fire", -0.2)
+        armchair("chair1", 2.95, 1.15, "-Z", "fabric-2", cushion="curtain-green")
+        armchair("chair2", 3.0, -2.7, "+Z", "fabric-2")
+        sofa("sofa", -0.9, -2.82, "+Z", "fabric-2", w=2.0)
+        television("tv", -3.52, -2.6, "+X", w=0.9)
+        standard_lamp("lamp", 0.45, -3.0)
+        knitting("knitting", 2.3, 1.7)
+        bookcase("books", 2.5, 3.12, "-Z", h=0.9)
+        picture("pic-b", -0.9, 1.75, -D / 2 + T, "+Z", 0.8, 0.55)
+        picture("pic-l", -W / 2 + T, 1.8, 1.4, "+X", 0.45, 0.6, sky="wall-blue", land="rug-brown", frame="wood")
+    elif v == "c":
+        hall_table("lace")
+        all_curtains("curtain-rose")
+        rug("rug-green", "rug-cream", diamond="rug-cream")
+        dining("table", 2.4, 1.65)
+        sofa("sofa", 3.35, -1.3, "-X", "fabric-3", cushion="curtain-rose")
+        sideboard("sideboard", -0.3, -3.06, "+Z")
+        television("tv", -2.6, -3.0, "+Z", w=0.9, doors=False)
+        armchair("chair", -2.35, -1.55, "-Z", "fabric-3")
+        plant("plant", 3.4, -2.9, big=True)
+        for i, x in enumerate((-0.9, -0.3, 0.3)):
+            picture(f"photo{i}", x, 1.65 + (i % 2) * 0.12, -D / 2 + T, "+Z", 0.3, 0.38, sky="page", land="wall-sage", frame="wood-dark")
+        wall_clock("clock", W / 2 - T, 2.4, 1.0, "-X", rim="gold")
+    else:
+        hall_table("gossip")
+        all_curtains("curtain-brown")
+        rug("rug-blue", "rug-cream", rings="rug-orange")
+        piano("piano", 3.52, 0.9, "-X")
+        bookcase("books", 0.4, -3.08, "+Z", w=2.0, h=1.95, shelves=5)
+        plant("shelf-plant", 0.9, -3.08, base_y=1.95)
+        sofa("sofa", -2.2, -2.82, "+Z", "fabric-4", w=2.0, cushion="rug-blue")
+        television("tv", 3.52, -2.8, "-X", w=0.9)
+        armchair("chair", 3.25, -1.45, "-X", "fabric-4")
+        cat("cat", 3.2, F + 0.53, -1.45)
+        writing_desk("desk", 2.5, 3.0, "-Z")
+        plant("plant", -1.05, 2.95, big=True)
+        wall_clock("clock", -1.0, 2.2, -D / 2 + T, "+Z")
+        picture("pic-l", -W / 2 + T, 1.8, 1.4, "+X", 0.6, 0.45, sky="paper-pink", land="rug-blue")
+    # one mesh for the lot (the solid- boxes stay apart: the game makes them collision; so do paper- ones: it repapers them)
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH" and not o.name.startswith(("solid-", "paper-"))]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in meshes:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]
+    bpy.ops.object.join()
+    bpy.context.active_object.name = "furniture"
+
+
+def _interior(v):
+    return lambda: house_interior(v)
 
 
 # ======================================================================================== shared pieces
@@ -946,6 +1417,122 @@ def room_hq():
     gbox("bike-basket", (bx, 0.92, bz + 0.5), (0.3, 0.2, 0.25), "wood-light")
 
 
+# ---------------------------------------------------------------------------------------- your room's own walls (ROOM1)
+# RoomBuilder.BuildShell's boxes as a model: the same floor, walls and ceiling (collision stays code-built), painted two
+# tones inside with a dado rail, skirting, a ceiling with joists and a damp patch, a pendant lamp where the room's light is,
+# the window framed round the code's glowing pane (east wall, z 0.2..1.4, y 1.15..2.05; no sill: the keepsake shelf is
+# under it), the doorway's lining, a light switch, the meter board, a pipe in the corner, a socket with the kettle's flex,
+# and the shelf of radio parts over the filing cabinet. Kept clear: the frame's wall (north, x -2.96..-0.54), the line
+# plan (north, x 0.7..1.9, y 1.18..2.02), the memory wall (south, x -1.68..0.62, y 0.98..2.34), the left wall's
+# boards (x -2.95, z -1.6..1.35), the ad board (east, z -1.55..-0.75) and the keepsake shelf (east, z 0.35..1.25, y 1.0).
+k.PALETTE.update({"room-paint": (0.80, 0.74, 0.60), "room-dado": (0.36, 0.40, 0.30), "damp": (0.62, 0.56, 0.44),
+                  "enamel": (0.22, 0.32, 0.26), "bulb": (1.0, 0.92, 0.70), "conduit": (0.52, 0.52, 0.50),
+                  "valve": (0.78, 0.80, 0.78), "radio-wood": (0.48, 0.30, 0.17), "grille-cloth": (0.70, 0.60, 0.42),
+                  "cardboard": (0.66, 0.52, 0.34), "copper": (0.76, 0.44, 0.24), "meter-face": (0.92, 0.90, 0.82),
+                  "wire-red": (0.75, 0.15, 0.10), "wire-blue": (0.15, 0.30, 0.70)})
+
+
+def room_shell():
+    Wh, Dh, H = 3.0, 2.5, 2.7
+    ix, iz = Wh - 0.05, Dh - 0.05          # the walls' inner faces
+    dx0, dx1, dh = 0.7, 1.7, 2.1           # the doorway in the south (+Z) wall
+    gbox("floor", (0, -0.25, 0), (2 * Wh, 0.5, 2 * Dh), "floorboard")
+    gbox("ceiling", (0, H + 0.05, 0), (2 * Wh, 0.1, 2 * Dh), "ceiling")
+    gbox("wall-n", (0, H / 2, -Dh), (2 * Wh, H, 0.1), "room-paint")
+    gbox("wall-w", (-Wh, H / 2, 0), (0.1, H, 2 * Dh), "room-paint")
+    gbox("wall-e", (Wh, H / 2, 0), (0.1, H, 2 * Dh), "room-paint")
+    gbox("wall-s-l", ((-Wh + dx0) / 2, H / 2, Dh), (dx0 + Wh, H, 0.1), "room-paint")
+    gbox("wall-s-r", ((dx1 + Wh) / 2, H / 2, Dh), (Wh - dx1, H, 0.1), "room-paint")
+    gbox("wall-s-top", (1.2, (H + dh) / 2, Dh), (1.0, H - dh, 0.1), "room-paint")
+    # the lower walls painted dark (it hides the knocks), a dado rail over it, skirting under it
+    dado, t = 1.0, 0.004
+    def band(name, c, s):
+        gbox(f"dado-{name}", c, s, "room-dado")
+    band("n", (0, (dado + 0.1) / 2, -iz + t), (2 * ix, dado - 0.1, 2 * t))
+    band("w", (-ix + t, (dado + 0.1) / 2, 0), (2 * t, dado - 0.1, 2 * iz))
+    band("e", (ix - t, (dado + 0.1) / 2, 0), (2 * t, dado - 0.1, 2 * iz))
+    band("s-l", ((-ix + dx0) / 2, (dado + 0.1) / 2, iz - t), (dx0 + ix, dado - 0.1, 2 * t))
+    band("s-r", ((dx1 + ix) / 2, (dado + 0.1) / 2, iz - t), (ix - dx1, dado - 0.1, 2 * t))
+    for name, c, s in (("n", (0, 0, -iz + 0.012), (2 * ix, 0, 0.024)), ("w", (-ix + 0.012, 0, 0), (0.024, 0, 2 * iz)),
+                       ("e", (ix - 0.012, 0, 0), (0.024, 0, 2 * iz)), ("s-l", ((-ix + dx0) / 2, 0, iz - 0.012), (dx0 + ix, 0, 0.024)),
+                       ("s-r", ((dx1 + ix) / 2, 0, iz - 0.012), (ix - dx1, 0, 0.024))):
+        gbox(f"skirt-{name}", (c[0], 0.06, c[2]), (s[0], 0.12, s[2]), "skirting")
+        gbox(f"rail-{name}", (c[0], dado, c[2]), (s[0], 0.04, s[2]), "wood")
+    # the doorway's lining and architrave
+    for xx in (dx0 - 0.04, dx1 + 0.04):
+        gbox(f"door-arch{xx}", (xx, dh / 2, iz - 0.015), (0.08, dh, 0.03), "trim")
+    gbox("door-head", (1.2, dh + 0.04, iz - 0.015), (dx1 - dx0 + 0.16, 0.08, 0.03), "trim")
+    # a light switch by the door, its cable up to the ceiling in conduit, and the meter board in the corner
+    gbox("switch", (2.25, 1.35, iz - 0.012), (0.08, 0.12, 0.024), "label", bevel=0.005)
+    gbox("switch-dolly", (2.25, 1.36, iz - 0.028), (0.015, 0.04, 0.012), "ink")
+    gbox("conduit-a", (2.25, (1.41 + H) / 2, iz - 0.012), (0.02, H - 1.41, 0.02), "conduit")
+    gbox("meter-board", (2.5, 2.1, iz - 0.012), (0.42, 0.5, 0.024), "wood-dark")
+    gbox("meter", (2.42, 2.16, iz - 0.05), (0.18, 0.24, 0.06), "ink", bevel=0.01)
+    gbox("meter-window", (2.42, 2.2, iz - 0.081), (0.12, 0.07, 0.004), "meter-face")
+    gbox("fuse", (2.62, 2.0, iz - 0.04), (0.12, 0.16, 0.05), "conduit")
+    gbox("meter-tail", (2.62, (2.08 + H) / 2, iz - 0.012), (0.03, H - 2.08, 0.02), "ink")
+    # the pipe up the south-west corner, behind the bed's head, with its stopcock and two brackets
+    gcyl("pipe", (-ix + 0.04, 0.0, iz - 0.04), 0.018, H, "copper", sides=8)
+    k.beam("stopcock", G(-ix + 0.04, 0.5, iz - 0.04), G(-ix + 0.13, 0.5, iz - 0.04), 0.03, M("copper"))
+    k.beam("stopcock-handle", G(-ix + 0.13, 0.46, iz - 0.04), G(-ix + 0.13, 0.54, iz - 0.04), 0.02, M("ink"))
+    for y in (1.0, 2.2):
+        gbox(f"pipe-clip{y}", (-ix + 0.04, y, iz - 0.04), (0.05, 0.03, 0.05), "conduit")
+    # a socket low on the east wall, the kettle's flex up the back of the cabinet
+    gbox("socket", (ix - 0.012, 0.32, 1.55), (0.024, 0.09, 0.14), "label", bevel=0.004)
+    gbox("plug", (ix - 0.035, 0.32, 1.52), (0.03, 0.06, 0.05), "ink")
+    k.beam("flex-a", G(ix - 0.05, 0.32, 1.52), G(ix - 0.05, 1.3, 1.78), 0.012, M("ink"))
+    k.beam("flex-b", G(ix - 0.05, 1.3, 1.78), G(2.7, 1.42, 1.95), 0.012, M("ink"))
+    # the ceiling: two joists, a damp patch over the frame's corner, a crack, and the lamp on its flex
+    for zz in (-1.1, 1.1):
+        gbox(f"joist{zz}", (0, H - 0.06, zz), (2 * ix, 0.12, 0.12), "wood-dark")
+    for i, (cx, cz, w, d, r) in enumerate(((-2.4, -2.0, 0.7, 0.45, 0.3), (-2.1, -1.8, 0.5, 0.4, -0.4), (-2.55, -1.75, 0.35, 0.3, 0.9))):
+        gbox(f"damp{i}", (cx, H - 0.002, cz), (w, 0.003, d), "damp", rot_y=r)
+    gbox("crack", (0.9, H - 0.002, 0.45), (1.1, 0.003, 0.012), "damp", rot_y=0.35)
+    gcyl("rose", (0.5, H - 0.03, 0), 0.06, 0.03, "label", sides=8)
+    k.beam("lamp-flex", G(0.5, H - 0.03, 0), G(0.5, 2.42, 0), 0.008, M("ink"))
+    gcyl("shade", (0.5, 2.28, 0), 0.2, 0.14, "enamel", sides=10, r2=0.04)
+    gcyl("shade-in", (0.5, 2.275, 0), 0.19, 0.01, "label", sides=10)
+    gbox("bulb", (0.5, 2.25, 0), (0.07, 0.08, 0.07), "bulb", bevel=0.025)
+    # the window: lined and framed round the glowing pane, a glazing bar and meeting rail, the blind half down
+    z0, z1, y0, y1, fx = 0.2, 1.4, 1.15, 2.05, ix - 0.045
+    gbox("win-head", (fx, y1 + 0.04, (z0 + z1) / 2), (0.09, 0.08, z1 - z0 + 0.16), "trim")
+    gbox("win-foot", (ix - 0.012, y0 - 0.025, (z0 + z1) / 2), (0.024, 0.05, z1 - z0 + 0.16), "trim")
+    for zz in (z0 - 0.04, z1 + 0.04):
+        gbox(f"win-side{zz}", (fx, (y0 + y1) / 2, zz), (0.09, y1 - y0 + 0.1, 0.08), "trim")
+    gbox("win-bar", (ix - 0.09, (y0 + y1) / 2, (z0 + z1) / 2), (0.012, y1 - y0, 0.04), "trim")
+    gbox("win-rail", (ix - 0.09, 1.58, (z0 + z1) / 2), (0.014, 0.05, z1 - z0), "trim")
+    gbox("win-latch", (ix - 0.1, 1.58, (z0 + z1) / 2 + 0.06), (0.02, 0.025, 0.07), "brass")
+    k.cylinder("blind-roll", G(ix - 0.11, y1 - 0.02, (z0 + z1) / 2), 0.035, z1 - z0 + 0.1, M("grille-cloth"), axis="Y", sides=8)
+    gbox("blind", (ix - 0.1, y1 - 0.11, (z0 + z1) / 2), (0.006, 0.16, z1 - z0 - 0.04), "grille-cloth")
+    gbox("blind-bar", (ix - 0.1, y1 - 0.19, (z0 + z1) / 2), (0.016, 0.02, z1 - z0 - 0.02), "wood")
+    k.beam("blind-cord", G(ix - 0.1, y1 - 0.19, z1 - 0.15), G(ix - 0.1, y1 - 0.42, z1 - 0.15), 0.004, M("ink"))
+    gcyl("blind-ring", (ix - 0.1, y1 - 0.45, z1 - 0.15), 0.015, 0.03, "brass", sides=6)
+    # the shelf of radio parts over the filing cabinet: two boards on brackets, a set in bits, a meter, valves in boxes
+    sz0, sz1 = 1.58, 2.4
+    for i, y in enumerate((1.78, 2.14)):
+        gbox(f"shelf{i}", (ix - 0.11, y, (sz0 + sz1) / 2), (0.22, 0.025, sz1 - sz0), "wood")
+        for zz in (sz0 + 0.1, sz1 - 0.1):
+            gbox(f"bracket{i}{zz}", (ix - 0.012, y - 0.1, zz), (0.02, 0.18, 0.03), "ink")
+            k.beam(f"brace{i}{zz}", G(ix - 0.02, y - 0.18, zz), G(ix - 0.18, y - 0.02, zz), 0.015, M("ink"))
+    top = 1.78 + 0.0125
+    gbox("chassis", (ix - 0.12, top + 0.03, 1.78), (0.16, 0.06, 0.3), "conduit")
+    for j, zz in enumerate((1.69, 1.75, 1.82, 1.88)):
+        gcyl(f"valve{j}", (ix - 0.14 + (j % 2) * 0.04, top + 0.06, zz), 0.016, 0.07 + (j % 2) * 0.02, "valve", sides=6)
+    gbox("transformer", (ix - 0.1, top + 0.1, 1.67), (0.07, 0.08, 0.06), "ink")
+    gbox("multimeter", (ix - 0.11, top + 0.07, 2.03), (0.08, 0.14, 0.11), "ink", bevel=0.01)
+    gbox("multimeter-face", (ix - 0.152, top + 0.1, 2.03), (0.004, 0.05, 0.08), "meter-face")
+    for j, c in enumerate(("wire-red", "wire-blue")):
+        k.cylinder(f"reel{j}", G(ix - 0.1, top + 0.04, 2.2 + j * 0.1), 0.04, 0.05, M(c), axis="X", sides=10)
+    gcyl("solder", (ix - 0.1, top, 2.34), 0.035, 0.03, "conduit", sides=10)
+    top2 = 2.14 + 0.0125
+    gbox("radio", (ix - 0.12, top2 + 0.12, 1.78), (0.18, 0.24, 0.34), "radio-wood", bevel=0.02)
+    gbox("radio-grille", (ix - 0.212, top2 + 0.14, 1.72), (0.004, 0.14, 0.16), "grille-cloth")
+    gbox("radio-dial", (ix - 0.212, top2 + 0.05, 1.86), (0.004, 0.05, 0.12), "meter-face")
+    for j in range(4):
+        gbox(f"box{j}", (ix - 0.11, top2 + 0.05 + (j // 2) * 0.1, 2.02 + (j % 2) * 0.17), (0.16, 0.1, 0.15), "cardboard")
+        gbox(f"box-label{j}", (ix - 0.192, top2 + 0.05 + (j // 2) * 0.1, 2.02 + (j % 2) * 0.17), (0.004, 0.04, 0.09), "label")
+
+
 # ======================================================================================== in your room
 # Each matches the box GameRoot builds for it (pivot at the box centre, front facing +Z), except the terminal,
 # whose pivot is on the floor like its node; its screen is a quad 0.42 wide at (0, 0.9, 0.135) drawn by the game.
@@ -1240,6 +1827,14 @@ for v in HOUSES:
     PROPS[f"house.{v}"] = (_house(v), f"House ({v})", f"A small 1980s house, style {v}: hollow, with a furnished front room. "
                            "Walls, door gap and windows match TownBuilder.HouseMesh.", "ground, centre of footprint", False)
 
+for v, what in (("a", "the front room: sofa under the back window, the television by the right wall, a low bookcase, a budgie"),
+                ("b", "the fireside: a gas fire under a mantel and mirror, two armchairs, knitting, a console with a mirror in the hall"),
+                ("c", "the dining room: a table laid for four with fruit, the best plates on the sideboard, photos, a lace runner"),
+                ("d", "the music room: an upright piano, a tall bookcase, a writing desk with a typewriter, a cat asleep, a telephone seat")):
+    PROPS[f"house.interior-{v}"] = (_interior(v), f"House front room ({v})", f"Furniture for a house, {what}. Curtains, rug "
+                                    "(where bench jobs go), hall table (the telephone's). Joined; solid- boxes become collision.",
+                                    "the house's origin", False)
+
 PROPS["shop.sols"] = (shop_sols, "Sol's Electronics", "The town's electronics shop: display window of televisions, striped awning, the counter hatch where modems are sold, a roof aerial.", "ground, centre of footprint", False)
 PROPS["depot.yard"] = (depot_yard, "1 Main Street (the depot)", "A brick workshop with a roller door and a sign board; the yard you lease for your staff.", "ground, centre of footprint", False)
 PROPS["farm.hollow"] = (farm_hollow, "Hollow Farm", "Farmhouse with a porch, red barn with X-braced doors and hay loft, silo, tractor, hay bales, the fence toward the road.", "farmhouse ground centre", False)
@@ -1264,6 +1859,7 @@ PROPS["person.sysop"] = (lambda: person("hoodie", "jeans", "skin-2", "hair-dark"
 
 PROPS["room.hq"] = (room_hq, "Your room (outside)", "The rented workshop seen from the street: rendered walls round RoomBuilder's room, pitched roof, sign board, open door, aerial, bins, a bicycle.", "room origin", False)
 
+PROPS["room.shell"] = (room_shell, "Your room (inside)", "The rented room's floor, walls and ceiling as RoomBuilder lays them out: two-tone paint with a dado rail, joists and a damp patch, a pendant lamp, the window framed with a blind half down, the meter board, a pipe, and a shelf of radio parts over the filing cabinet.", "room origin", False)
 PROPS["room.desk"] = (room_desk, "Desk", "Your desk: drawer pedestal, a mug of cold coffee, a pencil pot. Top surface at +0.37 from the centre.", "box centre", False)
 PROPS["room.answering-machine"] = (room_answering_machine, "Answering machine", "Black cassette answering machine with a red light.", "box centre", False)
 PROPS["room.camp-bed"] = (room_camp_bed, "Camp bed", "A folding camp bed with a red blanket and a pillow.", "box centre", False)

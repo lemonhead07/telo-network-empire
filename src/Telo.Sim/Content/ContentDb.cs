@@ -137,6 +137,8 @@ public sealed class ContentDb
         {
             if (l.Premise is { } pr && !Premises.ContainsKey(pr)) e.Add($"lot {l.Id}: unknown premise '{pr}'");
             if (l.NeedsProject is { } np && Project(np) is null) e.Add($"lot {l.Id}: unknown project '{np}'");
+            foreach (var r in l.Rings ?? Array.Empty<string>())
+                if (!Lots.TryGetValue(r, out var rl) || rl.Site != l.Site || !Town.Ties.Rings(rl)) e.Add($"lot {l.Id}: rings '{r}', which isn't a home, shop or business on its site");
         }
         // the frame's cables (SB1): every home on this side of the water sits on exactly one pair, with spares left over
         var onCable = new HashSet<string>();

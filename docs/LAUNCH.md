@@ -17,7 +17,7 @@ The owner wants it **polished before anything goes out** (D56): it should look f
 | Geometry | ✅ **LOOK1** light and land (done 26 Nov, ahead of its week) | Flat midday light; hills that are big flat triangles | 1 session |
 | Geometry | **MK1** store pictures | Steam needs capsules and at least 5 screenshots; today's are test shots | 1 session |
 | Geometry | **LOOK2** surfaces | No textures anywhere: tiles, brick, asphalt, carpet, concrete | 1–2 sessions |
-| Geometry | **ROOM1** rooms that are lived in | Bare grey data-centre rooms, placeholder furniture in houses | 1 session |
+| Geometry | ✅ **ROOM1** rooms that are lived in (done 4 Dec) | Bare grey data-centre rooms, placeholder furniture in houses | 1 session |
 | Geometry | **ROOM2** the last boxes | Sol's, the farm, the Yard, the ferry, the title letter, staff | 1 session |
 | Geometry | **RD1** roads that meet the streets (added 26 Nov, `docs/TOWNS_AND_ROADS.md`) | Five roads stop 35–80 m short of a street, behind gardens | 1 session |
 | Geometry | **MK2** clips and trailer | Something to post, and a trailer for the page | 1–2 sessions |
@@ -67,12 +67,12 @@ About one session a week in each lane. Pictures and the demo have hard dates; ev
 | Week of | Geometry lane | Gameplay lane | Owner |
 |---|---|---|---|
 | 30 Nov | **LOOK1** light and land | ✅ EA7 sound; **AP1** the bot walks; **TIME1** the day on the timesheet (rules) | Steamworks account and fee; Ko-fi page and first post |
-| 7 Dec | ✅ MK1 store pictures (done 29 Nov); **ROOM1** rooms (pulled forward) | ✅ TIME2, IW1, IW2, EV1 and HO2 (all done early, by 1 Dec); ✅ QU1 strange jobs and WD1 the trade's words (done by 2 Dec); ✅ SB1 the frame (D71, done 3 Dec); ✅ TREE1 the memory wall and MAP1 the line plan (pulled forward, done 3 Dec) | Fill in the store page; **submit it for review by Fri 11 Dec** (Valve takes a few working days and slows over the holidays) |
-| 14 Dec | ✅ LOOK2 surfaces (done 1 Dec); ✅ SB3 the frame's models (done 3 Dec); **ROOM2** the last boxes (pulled forward) | ✅ SB2 growing the frame (done 3 Dec); **DP1** who calls whom; **DP2** the interest meter (`DEPTH.md`) | The page goes live as "Coming soon". Post it everywhere (§6). Show the $20 Ko-fi shop item |
-| 21 Dec | **RD1** roads that meet the streets (pulled forward) | **DP3** waves and wear (D72), so the playtest plays it | |
-| 28 Dec | | | **Playtest:** one evening, Acts 0–2, with a notebook (what confused you, when you got bored, what felt fake) |
-| 4 Jan | The street box's inside, if Q21 says B (`THE_FRAME.md` §6.5) | Fix pass from the playtest, then **HO4** | **Register for Next Fest by Sun 10 Jan, 11:59pm Pacific**; swap in new pictures on the page (the frame's shot, after SB3) |
-| 11 Jan | **DR1** the night and dreams (D74) | **LK1** + **DEMO1** | Make the demo's app in Steamworks. **First build to Ko-fi buyers** (after LK1) |
+| 7 Dec | ✅ MK1 store pictures (done 29 Nov); ✅ **ROOM1** rooms (pulled forward, done 4 Dec) | ✅ TIME2, IW1, IW2, EV1 and HO2 (all done early, by 1 Dec); ✅ QU1 strange jobs and WD1 the trade's words (done by 2 Dec); ✅ SB1 the frame (D71, done 3 Dec); ✅ TREE1 the memory wall and MAP1 the line plan (pulled forward, done 3 Dec); ✅ **DP1** who calls whom (pulled forward, done 4 Dec); **OJ1** odd jobs to Sol's counter and **DP2** the interest meter (D74) | Fill in the store page; **submit it for review by Fri 11 Dec** (Valve takes a few working days and slows over the holidays) |
+| 14 Dec | ✅ LOOK2 surfaces (done 1 Dec); ✅ SB3 the frame's models (done 3 Dec); **ROOM2** the last boxes (pulled forward) | ✅ SB2 growing the frame (done 3 Dec); **DP3** old kit, houses (D74, `DEPTH.md`) | The page goes live as "Coming soon". Post it everywhere (§6). Show the $20 Ko-fi shop item |
+| 21 Dec | **RD1** roads that meet the streets (pulled forward) | **DP5** storm days and **PT1** the playtest's Act 3 hour, so the playtest plays both | |
+| 28 Dec | | | **Playtest:** one evening, Acts 0–2, then an hour from Act 3 (the "Play from Act 3" file), with a notebook (what confused you, when you got bored, what felt fake) |
+| 4 Jan | The street box's inside, if Q21 says B (`THE_FRAME.md` §6.5) | Fix pass from the playtest; **DP6** old towns and DP4 NezTel answers back (D74); then **HO4** | **Register for Next Fest by Sun 10 Jan, 11:59pm Pacific**; swap in new pictures on the page (the frame's shot, after SB3) |
+| 11 Jan | **DR1** the night and dreams (D75) | **LK1** + **DEMO1** | Make the demo's app in Steamworks. **First build to Ko-fi buyers** (after LK1) |
 | 18 Jan | **MK2** clips | Demo fixes | |
 | 25 Jan | **MK2** trailer | **HO3** verbs, Acts 2–5 | Upload the demo; **submit it for review by Mon 1 Feb** (Valve asks for three weeks) |
 | 8 Feb | | **HO3** continued; **QU2** the other strange jobs | Next Fest materials and the trailer due **Mon 8 Feb** |

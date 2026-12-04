@@ -69,7 +69,10 @@ public static class PeopleRules
         }
         if (open.Count == 0) return Array.Empty<Outing>();
         var shops = open.Where(IsShop).ToList();
-        var dest = shops.Count > 0 && rng.ChancePermille(ShopPermille) ? shops[rng.Next(shops.Count)] : open[rng.Next(open.Count)];
+        // the shop, or round to someone they ring (DP1) if one of them is in, or else whoever's in
+        var tied = open.Where(l => !IsShop(l) && Ties.Tied(s, c, lot.Id, l.Id)).ToList();
+        var dest = shops.Count > 0 && rng.ChancePermille(ShopPermille) ? shops[rng.Next(shops.Count)]
+            : tied.Count > 0 ? tied[rng.Next(tied.Count)] : open[rng.Next(open.Count)];
         int walk = WalkMinutesFor(Along(lot, dest));
         int stay = IsShop(dest) ? rng.Range(ShopStayMin, ShopStayMax + 1) : rng.Range(VisitStayMin, VisitStayMax + 1);
         if (leave + walk + stay + walk > LatestBack) return Array.Empty<Outing>();   // too late to go far: they stay in tonight

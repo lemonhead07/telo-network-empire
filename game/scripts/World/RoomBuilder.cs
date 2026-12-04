@@ -16,20 +16,29 @@ public static class RoomBuilder
 
     public const float DoorX = 1.2f, DoorW = 1.0f, DoorH = 2.1f;
 
-    /// <summary>Walls, floor, roof, a doorway on the south (+Z) side with a ramp, and interior lights.</summary>
+    /// <summary>Walls, floor, roof, a doorway on the south (+Z) side with a ramp, and interior lights. The floor, walls and
+    /// ceiling are drawn by the room.shell model when there is one (ROOM1: paint, the window's frame, the shelf of radio
+    /// parts); their collision is always these boxes.</summary>
     public static void BuildShell(Node3D root)
     {
-        Box(root, new Vector3(0, -0.25f, 0), new Vector3(W, 0.5f, D), Floor, solid: true, surface: "floorboard");
-        Box(root, new Vector3(0, H + 0.05f, 0), new Vector3(W, 0.1f, D), Wall * 0.9f, solid: true, surface: "plaster");
+        bool model = Props.HasModel("room.shell");
+        if (model) root.AddChild(Props.Make("room.shell"));
+        void Part(Vector3 pos, Vector3 size, Color color, string surface)
+        {
+            if (model) root.AddChild(Solid(pos, size));
+            else Box(root, pos, size, color, solid: true, surface: surface);
+        }
+        Part(new Vector3(0, -0.25f, 0), new Vector3(W, 0.5f, D), Floor, "floorboard");
+        Part(new Vector3(0, H + 0.05f, 0), new Vector3(W, 0.1f, D), Wall * 0.9f, "plaster");
         Box(root, new Vector3(0, H + 0.2f, 0), new Vector3(W + 0.6f, 0.2f, D + 0.6f), new Color(0.28f, 0.2f, 0.18f)); // roof slab
-        Box(root, new Vector3(0, H / 2, -D / 2), new Vector3(W, H, 0.1f), Wall, solid: true, surface: "render");
-        Box(root, new Vector3(-W / 2, H / 2, 0), new Vector3(0.1f, H, D), Wall, solid: true, surface: "render");
-        Box(root, new Vector3(W / 2, H / 2, 0), new Vector3(0.1f, H, D), Wall, solid: true, surface: "render");
+        Part(new Vector3(0, H / 2, -D / 2), new Vector3(W, H, 0.1f), Wall, "render");
+        Part(new Vector3(-W / 2, H / 2, 0), new Vector3(0.1f, H, D), Wall, "render");
+        Part(new Vector3(W / 2, H / 2, 0), new Vector3(0.1f, H, D), Wall, "render");
         // south wall in three pieces around the doorway
         float l0 = -W / 2, l1 = DoorX - DoorW / 2, r0 = DoorX + DoorW / 2, r1 = W / 2;
-        Box(root, new Vector3((l0 + l1) / 2, H / 2, D / 2), new Vector3(l1 - l0, H, 0.1f), Wall, solid: true, surface: "render");
-        Box(root, new Vector3((r0 + r1) / 2, H / 2, D / 2), new Vector3(r1 - r0, H, 0.1f), Wall, solid: true, surface: "render");
-        Box(root, new Vector3(DoorX, (H + DoorH) / 2, D / 2), new Vector3(DoorW, H - DoorH, 0.1f), Wall, solid: true, surface: "render");
+        Part(new Vector3((l0 + l1) / 2, H / 2, D / 2), new Vector3(l1 - l0, H, 0.1f), Wall, "render");
+        Part(new Vector3((r0 + r1) / 2, H / 2, D / 2), new Vector3(r1 - r0, H, 0.1f), Wall, "render");
+        Part(new Vector3(DoorX, (H + DoorH) / 2, D / 2), new Vector3(DoorW, H - DoorH, 0.1f), Wall, "render");
         // ramp from the doorstep down to the ground
         var ramp = new StaticBody3D { Position = new Vector3(DoorX, -0.11f, D / 2 + 0.75f), RotationDegrees = new Vector3(6.5f, 0, 0) };
         ramp.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.5f, 0.1f, 1.6f) } });
@@ -57,17 +66,20 @@ public static class RoomBuilder
         return body;
     }
 
+    /// <summary>Collision only: a solid box nothing draws.</summary>
+    public static StaticBody3D Solid(Vector3 pos, Vector3 size)
+    {
+        var body = new StaticBody3D { Position = pos };
+        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+        return body;
+    }
+
     /// <summary>A plain box; with <paramref name="surface"/> it is made of that (LOOK2: "floorboard", "render" ...).</summary>
     public static MeshInstance3D Box(Node3D root, Vector3 pos, Vector3 size, Color color, bool solid = false, string? surface = null)
     {
         Material mat = surface is not null && Surfaces.ForColour(color, surface) is { } made ? made : Mat(color);
         var mesh = new MeshInstance3D { Position = pos, Mesh = new BoxMesh { Size = size }, MaterialOverride = mat };
-        if (solid)
-        {
-            var body = new StaticBody3D { Position = pos };
-            body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
-            root.AddChild(body);
-        }
+        if (solid) root.AddChild(Solid(pos, size));
         root.AddChild(mesh);
         return mesh;
     }
