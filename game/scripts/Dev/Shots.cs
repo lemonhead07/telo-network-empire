@@ -178,6 +178,8 @@ public partial class GameRoot
         if (OS.GetCmdlineUserArgs().Contains("--shots=wall")) { await WallShots(path); GetTree().Quit(); return; }
         // --shots=plan (MAP1): the line plan above the desk, whole and close, a home under the crosshair (PlanShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=plan")) { await PlanShots(path); GetTree().Quit(); return; }
+        // --shots=rooms (ROOM1): inside your room, one house of each layout, and (with --from=act5) Halden's rooms (RoomShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=rooms")) { await RoomShots(Shot); GetTree().Quit(); return; }
         // --shots=day (TIME2): the wall clock and the sky racing at home, and PIP's warning as you walk off a job (DayShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=day")) { await DayShots(path, cam); GetTree().Quit(); return; }
         // --shots=walkmap (AP1): where a body can walk, seen from above (WalkMapShots.cs)

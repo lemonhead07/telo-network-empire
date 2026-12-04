@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-03, after MAP1 (the line plan over the desk), TREE1 (the memory wall), the depth idea session (D72, D73, `DEPTH.md`) and SB1–SB3 (the switchboard is a frame that grows). 112 sim tests and `--smoke` pass. Saves are v25. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+*Left off: 2026-12-04, after ROOM1 (furnished houses, your room, Halden's rooms), MAP1 (the line plan), TREE1 (the memory wall), the depth idea session (D72, D73, `DEPTH.md`) and SB1–SB3 (the frame). 112 sim tests and `--smoke` pass. Saves are v25. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
 
 ## Start here
 
@@ -15,7 +15,7 @@
 ## Where things stand
 
 **Geometry lane:**
-1. **Next: ROOM1** rooms that are lived in (now; we're two weeks ahead), then ROOM2 (14 Dec), then RD1 (21 Dec). Keep the memory wall's (TREE1: the south wall between the bed and the door, room x −1.68 to +0.62, 0.98–2.34 m up), the line plan's (MAP1: over the desk, x 0.7 to 1.9, 1.18–2.02 m up) and the switchboard's wall clear: the frame (now modelled, SB3) grows to about 2.25 m, from the corner to the line rack (x −1.56 to +0.86 in its own space, world −2.96 to −0.54 in the room). Surfaces are there to use: give new code-built things a surface (`Surfaces.ForColour`, `lp.Instance().MadeOf("…")`), and every new palette colour a line in `game/content/surfaces.json` (the Blender kit warns). QU1's keepsake shelf is under the window (`Quests.cs` `BuildShelf`); its four props are boxes (IDEAS).
+1. **Next: ROOM2** the last boxes (14 Dec; we're a week ahead), then RD1 (21 Dec). Keep the room's walls as ROOM1 left them: the memory wall (south wall, room x −1.68 to +0.62), the line plan (over the desk, x 0.7 to 1.9), the frame (to about 2.25 m, room x −2.96 to −0.54), QU1's keepsake shelf under the window, the radio-parts shelf on the east wall. New palette colours need a line in `game/content/surfaces.json` (the Blender kit warns). `--shots=rooms` (with `--from=act5`) photographs every furnished room.
 2. **RD1**, roads that meet the streets (`docs/TOWNS_AND_ROADS.md`). It moves roads, so it runs the gameplay checks. The streets' new pavements (`TownBuilder.PavementWidth`) stop at junctions by `Street.Covers`; RD1's paved patch where road meets street goes with them.
 3. MK2, clips and the trailer. Started: `--clip` (`Dev/Clips.cs`) and `tools/press/make_clip.sh` made the owner's reel. `Dev/PressShots.cs`'s stagings are the clips' opening frames.
 
@@ -27,10 +27,10 @@
 5. **QU2**, the other seven strange jobs, beside HO3 in February: data on QU1's system (`SYSTEMS.md` → Strange jobs). HO3 names Acts 2–5's steps in the trade's words (WD1 did Acts 0–1).
 
 **Recent work, newest first** (details in `docs/archive/SESSION_LOG.md` and `docs/archive/BUILD_PLAN_DONE.md`):
+- **2026-12-04, ROOM1, rooms that are lived in:** each house's front room is one of four furnished layouts with one of eight wallpapers, picked by the lot (`World/HouseRooms.cs`, `house.interior-a…d`); your room's shell is a model with a shelf of radio parts (`room.shell`); Halden's rooms are drawn by `dc.interior` (trays, chilled-water pipes, fire doors, the Planning Room's clutter). `--shots=rooms`.
 - **2026-12-03, MAP1, the line plan:** an A0 sheet over the desk draws your network as built (`Net/NetPlan.cs` lays it out from the game, `World/LinePlan.cs` and `UI/LinePlanView.cs` draw it): every street a row of its homes with their numbers, terminals and lead-ins, the farm's pole line, the pillar, Millbrook's hop, the sea cable, struck-through leased line; ink for yours, pencil for waiting; a red pin on a fault. Look at a mark and PIP's phone says whose line it is and since when. `--shots=plan`.
 - **2026-12-03, TREE1, the memory wall:** a cork board on the south wall of your room with every Almanac page and project from 1983 to 2035 as index cards and string (`Tree/TreeView.cs` lays it out, `World/MemoryWall.cs` draws it): ticked in red when done, a red pin when open, one remembered word when ahead, the 2035 column written from the start. PIP's phone says what a card needs and costs; E takes a page's card off the wall to read (and recall). The coat and hat moved right of the door. `--shots=wall`.
-- **2026-12-03, depth (idea session):** `docs/DEPTH.md`, ten rules from game design and game theory (D73), and the owner's balance rule (D72: grow at the edge of what's modern); DP1–DP3 ready; the street boxes get the frame too (`THE_FRAME.md` §6.5, Q21).
-- Older (SB3 the frame's models, SB1 the frame, the frame's idea session, WD1, QU1, jobs from their end, HO2, LOOK2, EV1, IW2, the caller board, IW1, TIME2, the owner's reel and MK1, TIME1, AP1, clean-up B, clean-up A, HO1, LOOK1, EA7, the launch answers, DC2, EA6, EA3): `docs/archive/SESSION_LOG.md`.
+- Older (depth, SB3 the frame's models, SB1 the frame, the frame's idea session, WD1, QU1, jobs from their end, HO2, LOOK2, EV1, IW2, the caller board, IW1, TIME2, the owner's reel and MK1, TIME1, AP1, clean-up B, clean-up A, HO1, LOOK1, EA7, the launch answers, DC2, EA6, EA3): `docs/archive/SESSION_LOG.md`.
 
 **Useful to know:**
 - **Headless autoplay** (`godot --headless --path game -- --autoplay …`, with no photo folder) runs about ten times faster than under `xvfb-run`, so use it for long checks. It ends with `HOLD BARS n` (should be 0) and `AUTOPLAY OK`. `--autoplay-all-projects --autoplay-fast` plays every project in the world and the rest at rules speed; `--autoplay-build=a,b` builds those first. Long sped-up runs sometimes crash Godot (engineering backlog, 2026-12-01): rerun, and note it if it repeats.

@@ -187,6 +187,24 @@ def wallpaper():
     return norm(img, spread=0.35)
 
 
+def wallpaper_bold():
+    # the bolder 1970s roll: big rings in a half-drop, each with a dot, between faint vertical bands (ROOM1)
+    img = np.full((N, N), 0.5)
+    img += soft_line(np.abs(((U * 2) % 1.0) - 0.5) / 2, 0.02) * 0.08
+    pic = Image.new("L", (N, N), 0)
+    d = ImageDraw.Draw(pic)
+    for cx in (0, 128, 256):
+        for cy in (0, 128, 256):
+            x, y = cx + (64 if (cx // 128) % 2 else 0), cy + (64 if (cx // 128) % 2 else 0)
+            for (px, py) in ((x, y), (x - N, y), (x, y - N), (x - N, y - N)):
+                d.ellipse([px - 44, py - 44, px + 44, py + 44], outline=255, width=12)
+                d.ellipse([px - 12, py - 12, px + 12, py + 12], fill=170)
+    motif = np.asarray(pic, float) / 255
+    img -= motif * 0.3
+    img += (fbm((4, 16), 103) - 0.5) * 0.06
+    return norm(img, spread=0.38)
+
+
 def concrete():
     blot = fbm((3, 6, 12), 111) - 0.5
     sand = value_noise(256, 112, smooth=False) - 0.5
@@ -294,7 +312,7 @@ def cardboard():
 TEXTURES = {
     "brick": brick, "roof-tile": roof_tile, "slate": slate, "render": render, "plaster": plaster,
     "weatherboard": weatherboard, "wood": wood, "floorboard": floorboard, "carpet": carpet, "fabric": fabric,
-    "wallpaper": wallpaper, "concrete": concrete, "floor-tile": floor_tile, "lino": lino, "metal": metal,
+    "wallpaper": wallpaper, "wallpaper-bold": wallpaper_bold, "concrete": concrete, "floor-tile": floor_tile, "lino": lino, "metal": metal,
     "corrugated": corrugated, "asphalt": asphalt, "paving": paving, "stone": stone, "bark": bark, "cardboard": cardboard,
 }
 

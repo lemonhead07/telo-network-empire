@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-04: ROOM1, rooms that are lived in (geometry lane)
+
+- **Built:** four furnished front rooms for the houses (`house.interior-a`…`-d` in `tools/models/town.py`: hall table and phone, sofa, rug, television, bookcases, pictures, a fireplace, a piano, a cat) and eight wallpapers (a new bold pattern), both picked by the lot in `World/HouseRooms.cs`; collision from the models' `solid-` boxes. Your room's shell is the `room.shell` model (two-tone paint, joists, damp, pendant, the window's frame and blind, a shelf of radio parts) over `RoomBuilder`'s collision. Halden's rooms are `dc.interior` (`tools/models/dc.py`): walls and lintels with name boards, open fire doors, cable trays and drops, the chilled-water pipes to the cooling units, the 415 V switchboard, the Planning Room's clutter, the Meet-Me splice bench. `--shots=rooms`.
+- **Checked:** `tools/check.sh quick`; `--smoke` (SMOKE OK: install points and bench jobs line up); `--from=act5 --shots=rooms` (your room from three sides, each house layout from two, four Halden rooms).
+- **Bar:** POLISH §1 "rooms that are lived or worked in": met for your room, the town's houses and Halden; Sol's, the Yard and the farm are ROOM2. The style stays (low-poly, flat, a few colours each). Nothing floats; no new words. Pictures looked at: every `--shots=rooms` picture.
+- **Left:** more layouts, lettered room names, doors that open (IDEAS).
+
 ## 2026-12-03: MAP1, the line plan (gameplay lane)
 
 - **Built:** `Net/NetPlan.cs` works out your network as a plan from the game (never saved): each cable a row of its homes in pair order, a terminal every four pairs, a lead-in to each home that is yours (pencil while waiting, ink once wired), the farm's pole line, places from each project's new `plan` hint (`projects.json`; cables carry `plan` and `via` in `cables.json`, `ContentDb.Validate` checks them), struck through when given up for another, faults ringed in red. `World/LinePlan.cs` hangs it as an A0 sheet over the desk beside the line rack, drawn by `UI/LinePlanView.cs` in a `SubViewport`, larger while the network is small; the crosshair's point on it names the nearest mark on PIP's phone (`NetPlan.Line`: whose line, number, pair, terminal, since when, any fault), a real red pin on a fault. `--shots=plan`.
