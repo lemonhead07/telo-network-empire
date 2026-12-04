@@ -187,6 +187,8 @@ public sealed class InstallProgress
     public bool[] Rushed { get; set; } = Array.Empty<bool>();
     /// <summary>v30 (IN1): which of the standard's points are done.</summary>
     public bool[] Standard { get; set; } = Array.Empty<bool>();
+    /// <summary>v31 (IN2): how each stage's termination went in (<c>Seat</c>: 0 seated, 1 loose, 2 nicked).</summary>
+    public int[] Seats { get; set; } = Array.Empty<int>();
     public int ElapsedMinutes { get; set; }
     public bool Tested { get; set; }
     public bool FaultFixed { get; set; }
@@ -281,7 +283,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 30;
+    public const int CurrentVersion = 31;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }

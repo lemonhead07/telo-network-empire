@@ -110,6 +110,7 @@ public partial class GameRoot : Node3D
         GameSettings.Apply();   // the player's window, graphics and volume (automated runs get the defaults)
         AddChild(new Telo.Game.Audio.Sfx());   // every sound, synthesised at startup (EA7, Audio/)
         InstallSite.HoldFor = minutes => Hold(minutes);
+        InstallSite.Shake = () => SleepRules.Level(Sim.State) switch { Tiredness.Tired => 0.0015f, Tiredness.Exhausted => 0.003f, Tiredness.Wrecked => 0.005f, _ => 0f };   // tired hands (IN2)
         _content = LoadContent();
         // developer flags count for the launch they came with; after Quit to title or a load the game starts as a player's would
         var args = _booted ? Array.Empty<string>() : OS.GetCmdlineUserArgs();
@@ -618,20 +619,32 @@ public partial class GameRoot : Node3D
         OpenDoor(view, true);
         _pip.Once("install");
         if (Onboarding.Reached(Sim.State, _content, OnboardingStep.Free)) _pip.Once("standard");   // the first install past the first hour
+        _pip.Once("termination");
+        void Done()
+        {
+            Sim.RecordInstall(job);
+            // the modem is out of its box and on their table: the empty box goes back on the van
+            if (job.IsDone(InstallStep.Modem) && _cargo.Items.FirstOrDefault(i => i.Tool == Tools.ModemBox && i.Where != Carryable.Place.Van) is { } boxed) _cargo.Stow(boxed);
+            _cargo.Refresh();
+            view.Install!.Sync();
+        }
         view.Install!.Begin(job,
             step =>
             {
                 if (step == InstallStep.Test) { var r = job.Test(); view.Install.NoteTest(r); _pip.Once(r.DialTone ? "dial" : "nodial"); }
-                else if (job.Do(step, KitOnSite()))
+                else if (job.Do(step, KitOnSite())) _pip.Once(step == InstallStep.Modem ? "modem" : "step");
+                Done();
+            },
+            (step, release, fast) =>
+            {
+                // a termination (IN2): the sim judges where E was let go; nobody says how it went (the test, or the weather, will)
+                var tired = SleepRules.Level(Sim.State);
+                if (job.Terminate(step, release, tired, fast, GameSettings.SteadyGenerous, KitOnSite()))
                 {
-                    _pip.Once(step == InstallStep.Modem ? "modem" : "step");
-                    if (Sim.TiredSlip()) { job.Slip(step); _pip.Once("slip"); } // tired hands: it went in crooked
+                    _pip.Once("termination-done");
+                    if (tired >= Tiredness.Tired) _pip.Once("shaky");
                 }
-                Sim.RecordInstall(job);
-                // the modem is out of its box and on their table: the empty box goes back on the van
-                if (job.IsDone(InstallStep.Modem) && _cargo.Items.FirstOrDefault(i => i.Tool == Tools.ModemBox && i.Where != Carryable.Place.Van) is { } boxed) _cargo.Stow(boxed);
-                _cargo.Refresh();
-                view.Install.Sync();
+                Done();
             },
             std =>
             {

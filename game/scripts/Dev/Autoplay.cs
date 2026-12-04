@@ -937,6 +937,16 @@ public partial class GameRoot
                 Input.ActionRelease("interact");
                 await Physics(2);
             }
+            else if (hold > 0 && it.LetsGo())
+            {
+                // a termination (IN2): hold, and let go as the screw seats, as a steady hand would
+                Input.ActionPress("interact");
+                await Seconds(hold * Telo.Sim.Minigames.Install.InstallJob.SeatAt / 1000f * 0.6f);
+                await Snap("hold");
+                await Seconds(hold * Telo.Sim.Minigames.Install.InstallJob.SeatAt / 1000f * 0.4f);
+                Input.ActionRelease("interact");
+                await Physics(2);
+            }
             else if (hold > 0)
             {
                 Input.ActionPress("interact");

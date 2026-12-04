@@ -84,6 +84,8 @@ public static class SaveCodec
         if (s.Version < 29) s.Campaign ??= new();   // DP4: NezTel's moves begin with the next act's first morning
         if (s.Version < 30)   // IN1: old defects stay the weather's (Kind's default); a half-done install has none of the standard done
             foreach (var p in s.Installs.Values) p.Standard ??= Array.Empty<bool>();
+        if (s.Version < 31)   // IN2: a half-done install's terminations went in seated (the old dice were slips, kept as they were)
+            foreach (var p in s.Installs.Values) p.Seats ??= Array.Empty<int>();
         s.Version = GameState.CurrentVersion;
         return s;
     }

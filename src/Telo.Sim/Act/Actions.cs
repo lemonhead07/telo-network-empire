@@ -371,7 +371,13 @@ public static class Actions
         {
             var missing = job.Missing(step, onSite);
             list.Add(new($"install:do:{step}", $"{job.VerbFor(step)} ({job.Progress(step) + 1} of {job.Clicks(step)})", job.MinutesFor(step),
-                missing == Tools.None ? null : $"you need the {Names(missing)} here", () => { if (job.Do(step, onSite) && sim.TiredSlip()) job.Slip(step); sim.RecordInstall(job); }, Pace: Pace.Step));
+                missing == Tools.None ? null : $"you need the {Names(missing)} here", () =>
+                {
+                    // a termination: the bot aims at the seat with a person's hand (IN2); tired, it misses now and then
+                    if (job.TerminationNext(step)) job.Terminate(step, sim.SteadyHand(), SleepRules.Level(sim.State), onSite: onSite);
+                    else job.Do(step, onSite);
+                    sim.RecordInstall(job);
+                }, Pace: Pace.Step));
             return;
         }
         if (!job.Tested || job.KnownFault is not null)

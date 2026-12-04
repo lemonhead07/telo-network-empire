@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-04: IN2, a steady hand at the terminations (gameplay lane)
+
+- **Built:** the junction box's and the socket's first action is a termination: hold E and let go as the screw seats (`InstallJob.Judge`, pure: seat at 750‰ of the hold, window 75/55/40/25‰ by tiredness, doubled by Settings → Steady hands: generous). Early is loose (passes the test, breaks later), late or held through is a nicked wire (the test sends you back); both `hidden`. Shift+E: half the hold and the minutes. `TiredSlip` is gone. The bot aims with a person's hand (`Simulation.SteadyHand`, ±60‰). In the world: a let-go hold (`Interactable.LetsGo`), the brass screw turning in, flush with a click, the driver quiet, shaking when tired; PIP's `termination` and `shaky`; the standard's words moved into `PipTips.Words`. Saves v31.
+- **Checked:** `tools/check.sh` (140 sim tests: `TerminationTests` ×3); seeds 1983, 7, 42: 22.0 / 23.8 / 20.6 h, $298.5k a year into Act 6 on the test seed (cap $300k: the perfect bot broke it at $300.8k); `--shots=screw`.
+- **Bar:** serves R10 (a hurried or tired hand is a named person's crackling line later) and R1 (Shift: quicker or surer); risks the first hour (a new feel on the first install: the generous setting and PIP's line) and fairness for players with slow hands. Nothing on the glass: the screw and its sound are the gauge. New trade word: termination.
+- **Left:** the box model's own terminals beside the one you turn; a chewed slot seen, not only heard (IDEAS); IN3 next.
+
 ## 2026-12-04: IN1, the standard and the house (gameplay lane)
 
 - **Built:** R no longer hurries an install (`Rush` gone). Seven points of the standard beyond the job (`InstallJob.Standard`: clips, drip loop, seal, wall plugs, spare pair, second screw, staples), open once their stage begins; each house needs 0–2 of wind, rain, soft render, children from the seed (`HouseNeeds`; none in the first hour, `Simulation.HouseOf`). A needed point skipped is a defect of its kind (`LatentDefect.Kind`, saves v30); storms find only `weather` ones. No spare pair: the next extension starts at the box. In the world: pale marks and their pieces (`InstallSite.Std`), the tells on every house (bent aerial, damp stain, cracked render, trike), PIP's `standard` line; drip loop, wall plug and spare pair in `GLOSSARY.md`.

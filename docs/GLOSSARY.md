@@ -38,9 +38,10 @@
 | aerial cable | Cable strung from pole to pole. | 0 | Build |
 | lead-in | The cable from the street to one house. | 0 | Connect |
 | main socket | The first socket inside the house: where your network ends and theirs begins. | 0 | Connect |
-| drip loop | A dip left in the lead-in below the box, so rain runs off the bottom of the loop and not into the box. (PIP: "standard") | 1 | Connect |
-| wall plug | A plastic sleeve in a drilled hole, so a screw holds in soft render or brick. (PIP: "standard") | 1 | Connect |
-| spare pair | The second pair in the lead-in, wired at the box for the day they want an extension. (PIP: "standard") | 1 | Connect |
+| drip loop | A dip left in the lead-in below the box, so rain runs off the bottom of the loop and not into the box. (PIP: "w.drip") | 1 | Connect |
+| wall plug | A plastic sleeve in a drilled hole, so a screw holds in soft render or brick. (PIP: "w.plug") | 1 | Connect |
+| spare pair | The second pair in the lead-in, wired at the box for the day they want an extension. (PIP: "w.sparepair") | 1 | Connect |
+| termination | Where a wire is screwed down under its terminal (in the junction box, behind the socket). Let go as the screw seats: early is loose, late nicks the wire. (PIP: "termination") | 0 | Connect |
 | joint, jointer | Where cables are spliced together, and the person who does it. | 1 | Build |
 | conduit, rodding, draw rope | The pipe a cable runs in; pushing rods through it; the rope left behind to pull the cable with. | 1 | Build |
 | cable plough | Ploughs a cable straight into a paddock: how the bush got its lines. | 2 | Build |

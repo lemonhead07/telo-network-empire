@@ -304,13 +304,17 @@ public sealed class Simulation
 
     private void PassOut() => Sleep(collapsed: true);
 
-    /// <summary>Did tiredness spoil a step that was done properly? Seeded, so the same game slips the same way.</summary>
-    public bool TiredSlip()
+    /// <summary>
+    /// Where a person's hand lets go of a termination (IN2), for the bot and staff: aiming at the seat, off by up to
+    /// <see cref="HandSpread"/> thousandths either way. Rested it always seats; tired, the window narrows and some miss.
+    /// </summary>
+    public int SteadyHand()
     {
-        bool slip = _rng.ChancePermille(SleepRules.SlipPermille(State));
+        int release = InstallJob.SeatAt + _rng.Range(-HandSpread, HandSpread + 1);
         State.RngState = _rng.State;
-        return slip;
+        return release;
     }
+    public const int HandSpread = 60;
 
     /// <summary>A line goes live: the customer starts paying, beginning with a connection fee in your hand today.</summary>
     private void GoLive(Customer c) => GoLive(State, Content, c);

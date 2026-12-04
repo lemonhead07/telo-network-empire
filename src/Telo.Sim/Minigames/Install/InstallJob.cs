@@ -33,6 +33,9 @@ public enum HouseNeed
 /// </summary>
 public sealed record StandardPoint(string Id, InstallStep Stage, string Verb, int Minutes, Tools Needs, HouseNeed Need, DefectKind Kind, string Defect);
 
+/// <summary>How a termination went in (IN2): let go as the screw seats, too early (loose) or too late (the wire nicked).</summary>
+public enum Seat { Seated, Loose, Nicked }
+
 public sealed record InstallTestResult(bool DialTone, InstallStep? FaultAt);
 
 /// <summary>
@@ -98,6 +101,54 @@ public sealed class InstallJob
             "a cable along the skirting pulled loose and chewed"),
     };
 
+    // ---- the terminations (IN2): a steady hand --------------------------------------------------------------
+    /// <summary>
+    /// Where in the hold the screw seats (thousandths of the whole hold): let go here. The hold runs on past it to 1000,
+    /// which is a wire nicked under the screw. Shift+E halves the hold, so the same share is half the time.
+    /// </summary>
+    public const int SeatAt = 750;
+
+    /// <summary>Either side of the seat, in thousandths of the hold, that still counts: tiredness narrows it; "steady hands: generous" doubles it.</summary>
+    public static int Window(Tiredness tired, bool generous) => (tired switch
+    {
+        Tiredness.Rested => 75, Tiredness.Tired => 55, Tiredness.Exhausted => 40, _ => 25,
+    }) * (generous ? 2 : 1);
+
+    /// <summary>The judgement, pure: the same release, the same tiredness, the same result.</summary>
+    public static Seat Judge(int releasePermille, Tiredness tired, bool generous = false)
+    {
+        int w = Window(tired, generous);
+        return releasePermille < SeatAt - w ? Seat.Loose : releasePermille > SeatAt + w ? Seat.Nicked : Seat.Seated;
+    }
+
+    /// <summary>The stages whose first action is a termination: the pair screwed down in the junction box and behind the main socket.</summary>
+    public static bool Terminates(InstallStep step) => step is InstallStep.JunctionBox or InstallStep.Socket;
+    /// <summary>The next action on this stage is its termination (its first own action, after any twist).</summary>
+    public bool TerminationNext(InstallStep step) => Terminates(step) && Progress(step) == TwistOffset(step) && CanDo(step);
+    public Seat SeatOf(InstallStep step) => _seats[(int)step];
+
+    private static string SeatDefect(InstallStep step, Seat seat) => (step, seat) switch
+    {
+        (InstallStep.JunctionBox, Seat.Loose) => "a pair screwed down loose in the junction box: it crackles when the wind blows",
+        (InstallStep.JunctionBox, _) => "a wire nicked under a terminal screw in the junction box",
+        (_, Seat.Loose) => "a loose termination behind the main socket: the line drops when a door slams",
+        _ => "a nicked wire behind the main socket",
+    };
+
+    /// <summary>
+    /// The termination done by hand (IN2): one action like <see cref="Do"/>, judged by where in the hold E was let go.
+    /// <paramref name="fast"/> (Shift+E) takes half the minutes. A loose one passes the dial-tone test today; a nicked one doesn't.
+    /// </summary>
+    public bool Terminate(InstallStep step, int releasePermille, Tiredness tired, bool fast = false, bool generous = false, Tools onSite = Tools.All)
+    {
+        if (!TerminationNext(step)) return false;
+        int minutes = MinutesFor(step);
+        if (!Do(step, onSite)) return false;
+        if (fast) ElapsedMinutes -= minutes / 2;
+        _seats[(int)step] = Judge(releasePermille, tired, generous);
+        return true;
+    }
+
     /// <summary>
     /// What a house needs, from the seed and its lot (0-2 of the four, about a third with none): the same house always needs
     /// the same, whoever installs it and whenever.
@@ -132,6 +183,7 @@ public sealed class InstallJob
     private readonly int[] _progress = new int[Steps.Count];
     private readonly bool[] _rushed = new bool[Steps.Count];
     private readonly bool[] _standard = new bool[Standard.Count];
+    private readonly Seat[] _seats = new Seat[Steps.Count];
     private InstallStep? _fault;
     /// <summary>What this house needs of the standard (its tells show it).</summary>
     public HouseNeed House { get; }
@@ -169,7 +221,7 @@ public sealed class InstallJob
     // ---- saving a job in the middle --------------------------------------------------------------
     public InstallProgress Snapshot() => new()
     {
-        Progress = (int[])_progress.Clone(), Rushed = (bool[])_rushed.Clone(), Standard = (bool[])_standard.Clone(), ElapsedMinutes = ElapsedMinutes, Tested = Tested,
+        Progress = (int[])_progress.Clone(), Rushed = (bool[])_rushed.Clone(), Standard = (bool[])_standard.Clone(), Seats = _seats.Select(x => (int)x).ToArray(), ElapsedMinutes = ElapsedMinutes, Tested = Tested,
         FaultFixed = _fault is null, KnownFault = KnownFault is { } k ? (int)k : -1,
     };
 
@@ -179,6 +231,7 @@ public sealed class InstallJob
         if (p.Progress.Length != _progress.Length || p.Rushed.Length != _rushed.Length) return this;
         p.Progress.CopyTo(_progress, 0); p.Rushed.CopyTo(_rushed, 0);
         if (p.Standard.Length == _standard.Length) p.Standard.CopyTo(_standard, 0);   // a job saved before the standard (v29) has none done
+        if (p.Seats.Length == _seats.Length) for (int i = 0; i < _seats.Length; i++) _seats[i] = (Seat)p.Seats[i];   // before IN2 (v30): all seated
         ElapsedMinutes = p.ElapsedMinutes; Tested = p.Tested;
         if (p.FaultFixed) _fault = null;
         KnownFault = p.KnownFault >= 0 && p.KnownFault < Steps.Count ? (InstallStep)p.KnownFault : null;
@@ -236,6 +289,7 @@ public sealed class InstallJob
     {
         if (step == InstallStep.Test) return CanFinish && Test().DialTone;
         if (!CanDo(step) || Missing(step, onSite) != Tools.None) return false;
+        if (TerminationNext(step)) _seats[(int)step] = Seat.Seated;   // a careful hand lets go as it seats (Terminate judges the player's)
         ElapsedMinutes += MinutesFor(step);
         _progress[(int)step]++;
         Tested = false;
@@ -262,6 +316,14 @@ public sealed class InstallJob
             Tested = false;
             return new InstallTestResult(false, f);
         }
+        // a nicked wire: no dial tone from there, so the termination is done again (a loose one still passes today)
+        if (Steps.FirstOrDefault(d => _seats[(int)d.Step] == Seat.Nicked) is { } nick)
+        {
+            KnownFault = nick.Step;
+            _progress[(int)nick.Step] = TwistOffset(nick.Step);
+            Tested = false;
+            return new InstallTestResult(false, nick.Step);
+        }
         Tested = true;
         return new InstallTestResult(true, null);
     }
@@ -273,6 +335,7 @@ public sealed class InstallJob
         var defects = new List<(string Text, DefectKind Kind)>();
         defects.AddRange(Steps.Where(d => _rushed[(int)d.Step]).Select(d => (d.SlipDefect, DefectKind.Hidden)));
         if (_fault is { } f) defects.Add((Def(f).FaultDefect, DefectKind.Hidden));
+        defects.AddRange(Steps.Where(d => _seats[(int)d.Step] != Seat.Seated).Select(d => (SeatDefect(d.Step, _seats[(int)d.Step]), DefectKind.Hidden)));
         for (int i = 0; i < Standard.Count; i++)
             if (!_standard[i] && Needs(Standard[i])) defects.Add((Standard[i].Defect, Standard[i].Kind));
         return new InstallOutcome(CustomerId, CanFinish, Tested, ElapsedMinutes, Math.Max(0, ElapsedMinutes - SoftClockMinutes), false,

@@ -72,6 +72,14 @@ public partial class SettingsView : ModalView
             },
             new Row
             {
+                Name = "Steady hands", Value = () => GameSettings.SteadyGenerous ? "Generous" : "Normal",
+                Step = (_, _) => GameSettings.SteadyGenerous = !GameSettings.SteadyGenerous,
+                Hint = () => GameSettings.SteadyGenerous
+                    ? "Twice the time to let go as a screw seats. Tiredness still narrows it."
+                    : "Let go of E as a terminal screw seats: the head goes flush, a click, the driver goes quiet. Early is loose, late nicks the wire.",
+            },
+            new Row
+            {
                 Name = "Volume", Value = () => GameSettings.Volume == 0 ? "Off" : $"{GameSettings.Volume}%", Fill = () => GameSettings.Volume / 100f,
                 Step = (d, _) => GameSettings.Volume = Math.Clamp(GameSettings.Volume + d * 10, 0, 100),
                 Hint = () => "Everything you hear, all at once.",

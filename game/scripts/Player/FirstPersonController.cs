@@ -36,6 +36,8 @@ public partial class FirstPersonController : SphereBody
     public float HoldProgress { get; private set; }
     private Interactable? _holding;
     private float _held;
+    /// <summary>A let-go hold (IN2) was held right through: nothing more until E comes up.</summary>
+    private bool _waitUp;
 
     // ---- sound (EA7): a footstep for each stride walked on the ground, and the sounds of holding E to work ----------------
     /// <summary>Metres between footsteps.</summary>
@@ -125,18 +127,38 @@ public partial class FirstPersonController : SphereBody
         Focus = _ray.IsColliding() ? _ray.GetCollider() as Interactable : null;
         if (Focus is null && _look.IsColliding() && _look.GetCollider() is Interactable far && (far.CollisionLayer & LookLayer) != 0) Focus = far;
 
-        // hold E to work: the job is done when the hold completes; keep holding to carry straight on
-        if (Focus is { } f && Input.IsActionPressed("interact") && f.CanUse() && f.HoldSeconds() is var need and > 0)
+        // hold E to work: the job is done when the hold completes; keep holding to carry straight on.
+        // A let-go hold (IN2) is judged when E comes up instead, and held right through it waits for E to come up.
+        if (_waitUp && !Input.IsActionPressed("interact")) _waitUp = false;
+        if (_waitUp) { }
+        else if (Focus is { } f && Input.IsActionPressed("interact") && f.CanUse() && f.HoldSeconds() is var need and > 0)
         {
-            if (f != _holding) { if (_holding is not null && IsInstanceValid(_holding)) _holding.OnHold?.Invoke(0); _holding = f; _held = 0; _workIn = WorkSound(f.StartSound, null, f); }
+            if (f != _holding)
+            {
+                if (_holding is not null && IsInstanceValid(_holding))
+                {
+                    if (_holding.LetsGo() && HoldProgress > 0) _holding.OnLetGo?.Invoke(HoldProgress);   // slid off a screw: as good as letting go
+                    _holding.OnHold?.Invoke(0);
+                }
+                _holding = f; _held = 0; HoldProgress = 0; _workIn = WorkSound(f.StartSound, null, f);
+            }
             _workIn -= (float)delta;
             if (_workIn <= 0) _workIn = WorkSound(f.HoldSound, "work.tick", f);
             _held += (float)delta;
             HoldProgress = Mathf.Clamp(_held / need, 0, 1);
             f.OnHold?.Invoke(HoldProgress);   // the work shows on the thing (WorkPoints: the piece turns, sinks, slides home)
-            if (_held >= need) { _held = 0; HoldProgress = 0; WorkSound(f.DoneSound, "work.done", f); _workIn = 0.35f; string said = f.Prompt(); f.OnUse?.Invoke(); Did?.Invoke(said); }
+            if (_held >= need && f.LetsGo()) { _held = 0; HoldProgress = 0; _waitUp = true; string said = f.Prompt(); f.OnLetGo?.Invoke(1f); f.OnHold?.Invoke(0); _holding = null; Did?.Invoke(said); }
+            else if (_held >= need) { _held = 0; HoldProgress = 0; WorkSound(f.DoneSound, "work.done", f); _workIn = 0.35f; string said = f.Prompt(); f.OnUse?.Invoke(); Did?.Invoke(said); }
         }
-        else { if (_holding is not null && IsInstanceValid(_holding)) _holding.OnHold?.Invoke(0); _holding = null; _held = 0; HoldProgress = 0; }
+        else
+        {
+            if (_holding is not null && IsInstanceValid(_holding))
+            {
+                if (_holding.LetsGo() && HoldProgress > 0) { string said = _holding.Prompt(); _holding.OnLetGo?.Invoke(HoldProgress); Did?.Invoke(said); }   // let go: judged where it stood
+                _holding.OnHold?.Invoke(0);
+            }
+            _holding = null; _held = 0; HoldProgress = 0;
+        }
     }
 
     /// <summary>A footstep each stride along the ground (none in the air or the water); a thud on landing from a jump. In your ear.</summary>

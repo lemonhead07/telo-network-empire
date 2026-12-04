@@ -46,6 +46,18 @@ public partial class InstallSite : Node3D
     private Node3D _sheetMesh = null!;
     private InstallJob? _job;
     private Action<InstallStep>? _act;
+    /// <summary>A termination let go (IN2): the stage, where in the hold (thousandths), and whether Shift was down.</summary>
+    private Action<InstallStep, int, bool>? _terminate;
+    /// <summary>Each terminating stage's screw: drawn turning and sinking while you hold, then where it was left.</summary>
+    private readonly Dictionary<InstallStep, (Node3D Screw, Vector3 At, Vector3 Out)> _screws = new();
+    private bool _seatHeard;
+    /// <summary>How far tired hands shake the screwdriver, in metres (set by the game from the sim's tiredness).</summary>
+    public static Func<float> Shake { get; set; } = () => 0f;
+    /// <summary>Developer pictures only: no work marks drawn.</summary>
+    public static bool DevNoMarks { get; set; }
+    /// <summary>A tap isn't a termination: let go before this share of the hold and nothing happens.</summary>
+    public const float MinLetGo = 0.2f;
+    private static float SeatT => InstallJob.SeatAt / 1000f;
     private Action? _signOff;
     private Func<Tools> _onSite = () => Tools.All;
     private Func<Tools, string> _kitNames = t => t.ToString();
@@ -93,6 +105,7 @@ public partial class InstallSite : Node3D
         AddPiece(InstallStep.JunctionBox, 0, P("install.junction-box", jb, new Vector3(0.2f, 0.26f, 0.06f), Grey));
         AddPiece(InstallStep.JunctionBox, 1, P("install.junction-cover", jb + new Vector3(0, 0, 0.04f), new Vector3(0.22f, 0.28f, 0.03f), Cream));
         Point(InstallStep.JunctionBox, 0, 1, jb);
+        Screw(InstallStep.JunctionBox, jb + new Vector3(0.0f, 0.04f, 0.03f), Vector3.Back);
 
         // --- inside: through the wall, along the left skirting to a socket by the hall table ---
         float wx = -3.77f, sk = f + 0.1f;
@@ -101,6 +114,7 @@ public partial class InstallSite : Node3D
         AddPiece(InstallStep.Socket, 0, P("install.socket-back", socket, new Vector3(0.03f, 0.1f, 0.1f), Grey));
         AddPiece(InstallStep.Socket, 1, P("install.socket-face", socket + new Vector3(0.02f, 0, 0), new Vector3(0.02f, 0.12f, 0.12f), Cream));
         Point(InstallStep.Socket, 0, 1, socket);
+        Screw(InstallStep.Socket, socket + new Vector3(0.015f, 0.02f, 0), Vector3.Right);
         AddPiece(InstallStep.Cable, 0, Wire(entry, corner), Wire(corner, s1), Staple(s1));
         AddPiece(InstallStep.Cable, 1, Wire(s1, s2), Staple(s2));
         AddPiece(InstallStep.Cable, 2, Wire(s2, s3), Staple(s3), Wire(s3, new Vector3(wx, sk, 0.3f)), Wire(new Vector3(wx, sk, 0.3f), socket));
@@ -174,9 +188,9 @@ public partial class InstallSite : Node3D
     // ---- driven by GameRoot ------------------------------------------------------------------
     /// <param name="onSite">Kit the player has with them right now.</param>
     /// <param name="standard">Do the standard's point with this index (<see cref="InstallJob.Standard"/>).</param>
-    public void Begin(InstallJob job, Action<InstallStep> act, Action<int> standard, Action signOff, Func<Tools> onSite, Func<Tools, string> kitNames)
+    public void Begin(InstallJob job, Action<InstallStep> act, Action<InstallStep, int, bool> terminate, Action<int> standard, Action signOff, Func<Tools> onSite, Func<Tools, string> kitNames)
     {
-        _job = job; _act = act; _doStandard = standard; _signOff = signOff; _onSite = onSite; _kitNames = kitNames; _testNote = "";
+        _job = job; _act = act; _terminate = terminate; _doStandard = standard; _signOff = signOff; _onSite = onSite; _kitNames = kitNames; _testNote = "";
         _stdKept.Clear();
         ClearTwist();
         if (job.Twist is { } t && _twistAt.TryGetValue(t.Stage, out var at))
@@ -261,6 +275,13 @@ public partial class InstallSite : Node3D
             s.Ghost.Visible = _job is not null && Done(s) <= s.Last;
             s.Hotspot.CollisionLayer = _job is not null ? 2u : 0u;
         }
+        foreach (var (step, sc) in _screws)
+        {
+            // left where the hand left it: flush, standing proud (loose) or sunk and crooked (nicked); under the cover once it's on
+            bool terminated = _job is { } jt && jt.Progress(step) > jt.TwistOffset(step) && !jt.IsDone(step);
+            sc.Screw.Visible = terminated;
+            if (terminated) PoseScrew(step, _job!.SeatOf(step) switch { Seat.Loose => 0.45f, Seat.Nicked => 1f, _ => SeatT }, 0f);
+        }
         foreach (var p in _std)
         {
             bool open = _job is { } j && j.StandardOpen(p.Index);
@@ -280,6 +301,8 @@ public partial class InstallSite : Node3D
         if (_job is null) return;
         _t += delta;
         foreach (var s in _spots)
+            s.Ghost.Visible = !DevNoMarks && _job is not null && Done(s) <= s.Last && !(s == _holdSpot && Terminating(s));   // on a screw, the screw is the gauge
+        foreach (var s in _spots)
             s.Ghost.Scale = Vector3.One * (s == _holdSpot ? Mathf.Lerp(1.1f, 0.15f, _holdT)
                 : SpotTurn(s) ? 1.25f + 0.3f * (float)Math.Sin(_t * 6) : 0.55f);
         foreach (var p in _std) p.Ghost.Scale = Vector3.One * (0.9f + 0.12f * (float)Math.Sin(_t * 2.2 + p.Index));   // the standard breathes; the job pulses
@@ -293,11 +316,17 @@ public partial class InstallSite : Node3D
     {
         if (t <= 0)
         {
+            _seatHeard = false;
             if (_holdSpot == spot) { _holdSpot = null; _holdT = 0; Sync(); }
             return;
         }
         _holdSpot = spot; _holdT = t;
         if (_job is null) return;
+        if (!spot.Twist && _job.TerminationNext(spot.Step) && _screws.ContainsKey(spot.Step))
+        {
+            PoseScrew(spot.Step, t, Shake());
+            if (t >= SeatT && !_seatHeard) { _seatHeard = true; Sfx.Play("tool.clip", _screws[spot.Step].Screw.GlobalPosition, db: 2); }   // flush: the click
+        }
         int index = _job.Progress(spot.Step) - _job.TwistOffset(spot.Step);
         var piece = _pieces.FirstOrDefault(p => p.Step == spot.Step && p.Index == index);
         if (piece is null) return;
@@ -306,6 +335,50 @@ public partial class InstallSite : Node3D
         foreach (var child in piece.Node.GetChildren().OfType<Node3D>())
             if (_square.TryGetValue(child, out var square))
                 child.Transform = new Transform3D(square.Basis.Scaled(Vector3.One * Mathf.Lerp(0.7f, 1f, e)), square.Origin + new Vector3(0, 0.12f * (1 - e), 0));
+    }
+
+    // ---- the terminations (IN2) -------------------------------------------------------------------
+    /// <summary>Developer pictures (--shots=screw): the stage's spot as if E were held to <paramref name="t"/>, and where its screw is.</summary>
+    public Vector3? DevHold(InstallStep step, float t)
+    {
+        if (_spots.FirstOrDefault(x => x.Step == step && !x.Twist) is not { } spot || !_screws.TryGetValue(step, out var sc)) return null;
+        HoldPiece(spot, t);
+        return sc.Screw.GlobalPosition;
+    }
+
+    private bool Terminating(Spot s) => !s.Twist && _job is { } j && j.TerminationNext(s.Step) && _screws.ContainsKey(s.Step) && SpotReady(s);
+
+    /// <summary>A terminal screw: a brass head with its slot, on a short shank, pointing out along <paramref name="outward"/>.</summary>
+    private void Screw(InstallStep step, Vector3 at, Vector3 outward)
+    {
+        var brass = new Color(0.78f, 0.66f, 0.32f);
+        var mesh = new LowPoly()
+            .Cylinder(new Vector3(0, -0.02f, 0), 0.0035f, 0.0035f, 0.02f, 6, Steel)
+            .Cylinder(Vector3.Zero, 0.014f, 0.012f, 0.005f, 8, brass)
+            .Box(new Vector3(0, 0.0052f, 0), new Vector3(0.022f, 0.0018f, 0.0032f), new Color(0.25f, 0.2f, 0.1f))
+            .Instance("TermScrew");
+        var screw = new Node3D { Name = $"Screw-{step}", Visible = false };
+        screw.AddChild(mesh);
+        AddChild(screw);
+        _screws[step] = (screw, at, outward);
+    }
+
+    /// <summary>
+    /// The screw at <paramref name="t"/> of the hold: turning in from two centimetres proud, flush at the seat, then on past it,
+    /// sinking and tipping as it bites the wire. <paramref name="shake"/> is tired hands (metres either way).
+    /// </summary>
+    private void PoseScrew(InstallStep step, float t, float shake)
+    {
+        var (screw, at, outward) = _screws[step];
+        float proud = t <= SeatT ? Mathf.Lerp(0.018f, 0f, t / SeatT) : Mathf.Lerp(0f, -0.003f, (t - SeatT) / (1 - SeatT));
+        float tip = t > SeatT ? 0.35f * (t - SeatT) / (1 - SeatT) : 0f;
+        var up = outward.Normalized();
+        var side = Mathf.Abs(up.Dot(Vector3.Up)) > 0.9f ? Vector3.Right : Vector3.Up;
+        var x = side.Cross(up).Normalized(); var z = x.Cross(up).Normalized();
+        var basis = new Basis(x, up, z) * new Basis(Vector3.Up, t * 14f) * new Basis(Vector3.Right, tip);
+        var jitter = shake > 0 ? (x * (GD.Randf() - 0.5f) + z * (GD.Randf() - 0.5f)) * 2 * shake : Vector3.Zero;
+        screw.Transform = new Transform3D(basis, at + up * proud + jitter);
+        screw.Visible = true;
     }
 
     // ---- prompts -----------------------------------------------------------------------------
@@ -317,6 +390,8 @@ public partial class InstallSite : Node3D
         if (done > s.Last) return s.Twist ? $"{j.Twist!.Title}: dealt with" : $"{d.Title}: done";
         if (j.CanDo(s.Step) && done >= s.First && j.Missing(s.Step, _onSite()) is var missing && missing != Tools.None)
             return $"{j.VerbFor(s.Step)}: you need {_kitNames(missing)} here (from the van)";
+        if (!s.Twist && j.TerminationNext(s.Step))
+            return $"{(j.KnownFault == s.Step ? "Redo: " : "")}{j.VerbFor(s.Step)}: terminate the pair. Let go as the screw seats (Shift: quicker)";
         if (j.CanDo(s.Step) && done >= s.First)
             return $"{(j.KnownFault == s.Step ? "Redo: " : "")}{j.VerbFor(s.Step)} ({j.Progress(s.Step) + 1} of {j.Clicks(s.Step)})";
         var first = j.NextStep is { } n ? InstallJob.Def(n) : d;
@@ -514,11 +589,21 @@ public partial class InstallSite : Node3D
         hot.Prompt = () => SpotPrompt(spot);
         hot.CanUse = () => SpotReady(spot);
         hot.OnUse = () => { if (SpotReady(spot)) _act?.Invoke(step); };
-        hot.HoldSeconds = () => SpotReady(spot) ? HoldFor(_job!.MinutesFor(step)) : 0f;
+        hot.HoldSeconds = () => !SpotReady(spot) ? 0f
+            : Terminating(spot) ? HoldFor(_job!.MinutesFor(step)) / SeatT * (Input.IsActionPressed("sprint") ? 0.5f : 1f)   // the seat comes when a plain step would end
+            : HoldFor(_job!.MinutesFor(step));
         hot.OnHold = t => HoldPiece(spot, t);
+        // a termination (IN2): judged by where you let go
+        hot.LetsGo = () => Terminating(spot);
+        hot.OnLetGo = t =>
+        {
+            if (t < MinLetGo || !Terminating(spot)) { Sync(); return; }
+            if (t >= 1f) Sfx.Play("tool.thump", _screws[step].Screw.GlobalPosition, db: -6, pitch: 1.3f);   // held right through: the slot chews, the wire's nicked
+            _terminate?.Invoke(step, Mathf.RoundToInt(t * 1000), Input.IsActionPressed("sprint"));
+        };
         // the top clip of the lead-in is up the ladder: it rattles against the wall as you start
         hot.StartSound = () => !twist && step == InstallStep.DropWire && _job is { } j && j.Progress(step) == j.TwistOffset(step) ? "kit.ladder" : null;
-        hot.HoldSound = () => ToolFor(spot);
+        hot.HoldSound = () => Terminating(spot) && _holdT >= SeatT ? null : ToolFor(spot);   // seated: the driver goes quiet
         hot.DoneSound = () => DoneFor(spot);
         _spots.Add(spot);
     }
