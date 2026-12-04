@@ -25,7 +25,7 @@ Under all ten: **autonomy, competence, relatedness** (self-determination theory)
 
 | Rule | Built | Gap |
 |---|---|---|
-| R1 | Bookings and the day's cap (two or three jobs); R to hurry (a latent defect); odd jobs or installs; hand a ticket to Jory or do it | From Act 2 the day is often "sleep until needed"; mid-game choices are thin |
+| R1 | Bookings and the day's cap (two or three jobs); on an install, read the house and do the standard it needs, or skip it (IN1); odd jobs or installs; hand a ticket to Jory or do it | From Act 2 the day is often "sleep until needed"; mid-game choices are thin |
 | R2 | `Guidance` "what next"; projects open each other; the frame's chalk outlines | Progress is one long road (`IDEAS.md`): never a choice of which build next |
 | R3 | Word of mouth (`BookingRules`), service in nines against NezTel's 99% (`ServiceRules`), long waits go to NezTel; brakes: the Board's lines, faults | No brake grows with the network except faults; money piles up in Acts 3–4 |
 | R4 | The frame: extend the plywood, then replace it (SB4); `TECH_TREE.md` rule 10, automation rots; the modem ladder (DP3): a house two steps behind grows restless; storms break old kit and hurried work first (DP5); towns left on dial-up lose lines to NezTel until upgraded (DP6) | |
@@ -34,7 +34,7 @@ Under all ten: **autonomy, competence, relatedness** (self-determination theory)
 | R7 | A modem step is dear the day it arrives and cheaper every few weeks (DP3) | Your own prices are fixed |
 | R8 | The round recipe; the evening at the Board (EV1); strange jobs; the interest meter measures each act (DP2); storm days, a rush then quiet (DP5) | Acts 4–5 are still mostly idle days between storms (§5) |
 | R9 | NezTel at 99%; its customers switch when you're better; three moves you can read and answer (DP4): the pole fee the council votes on, the price cut, the loyalty offer | Nothing after Act 5 (the auction) |
-| R10 | Latent defects, faults at the door, hurried jumpers; a storm surfaces them all at once (DP5) | — |
+| R10 | Latent defects with a kind (IN1): a skipped point is a named person's bad line when the weather or the children find it, a storm finds the weather's (DP5); faults at the door, hurried jumpers | Stars on the job sheet (IN3) |
 
 Measured on 2026-12-04, the gaps are worst in Acts 3–5, where only the build is left: §5.
 
@@ -101,6 +101,8 @@ B became OJ1, DP3 (re-keyed), DP5 (forward), DP6 and PT1. A and C wait in `IDEAS
 **After DP6 (2026-12-04, the same seeds):** 23.8 / 24.1 / 20.8 h. The bot upgrades the Farland coast and Millbrook in Act 4 (7% of its 2.6–3.1 h); Act 4 is otherwise unchanged, 96–103 idle days of 145–148. The upgrades are a choice, not a filler: the idle days are for DP4 and the next levers.
 
 **After DP4 (2026-12-04, the same seeds):** 23.9 / 24.1 / 20.9 h. The moves are choices, not hours: the vote is won by service already given, the cut is a yes or no in the notebook, the loyalty man finds nobody on a perfect player's street. Act 4–5 idle days are unchanged; contracts (A) and the founder's desk (C) are the next levers if the playtest finds them dull.
+
+**After IN1 (2026-12-04, the same seeds):** 22.8 / 23.2 / 22.1 h. The standard adds a few minutes to the houses that need it and none to the rest; the bot does what each house needs and the spare pair. Act 4–5 idle days unchanged.
 
 ## Sources
 

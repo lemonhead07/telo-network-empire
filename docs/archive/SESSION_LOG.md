@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-04: IN1, the standard and the house (gameplay lane)
+
+- **Built:** R no longer hurries an install (`Rush` gone). Seven points of the standard beyond the job (`InstallJob.Standard`: clips, drip loop, seal, wall plugs, spare pair, second screw, staples), open once their stage begins; each house needs 0–2 of wind, rain, soft render, children from the seed (`HouseNeeds`; none in the first hour, `Simulation.HouseOf`). A needed point skipped is a defect of its kind (`LatentDefect.Kind`, saves v30); storms find only `weather` ones. No spare pair: the next extension starts at the box. In the world: pale marks and their pieces (`InstallSite.Std`), the tells on every house (bent aerial, damp stain, cracked render, trike), PIP's `standard` line; drip loop, wall plug and spare pair in `GLOSSARY.md`.
+- **Checked:** `tools/check.sh` (137 sim tests: `StandardTests` ×5, seven old tests moved off `Rush`); seeds 1983, 7, 42: 22.8 / 23.2 / 22.1 h; `--shots=house` (a house per tell, the standard open and done, inside).
+- **Bar:** serves R1 (read the house: do it or save the time) and R10 (a skipped point is a named person's bad line when the weather or the children find it); risks R8 (a few more minutes on some installs) and the first hour's pace (kept plain). Nothing floats: the tells are on the house, PIP's phone teaches it once. New trade words: drip loop, wall plug, spare pair, each in PIP's line.
+- **Left:** the straight lead-in beside the drip loop, standard pieces after a load, the twist's unused defect text, models for the tells (IDEAS); IN2 next.
+
 ## 2026-12-04: DP4, NezTel answers back (gameplay lane)
 
 - **Built:** NezTel's three moves (`Nez/NezMoves.cs`, `GameState.Campaign`: saves v29), each on a day from the seed: the pole fee (Act 3; a notice outside your door, the council's vote four weeks on, its councillors the businesses you serve, re-voted monthly), the price cut (Act 4; your biggest town, $3 a line for twelve weeks: hold and lose 4% a week, or match in the notebook and they give up in four), the loyalty offer (Act 5; the van on your best street, the unhappiest under 60 leaves each week). The written plan judged the vote by nines; Act 3 runs at 89–94%, so it could never be won: the council is the readable answer.

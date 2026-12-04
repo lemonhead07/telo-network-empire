@@ -33,15 +33,6 @@ public class TwistTests
             for (int k = 0; k < careful.Clicks(d.Step); k++) Assert.True(careful.Do(d.Step));
         Assert.Empty(careful.Evaluate().Defects);
 
-        // bodge the twist's stage instead: its own trouble goes into the wall too
-        var rushed = InstallJob.Generate(Seed(t), "c", "Ada", faultPermille: 0, twists: true);
-        foreach (var d in InstallJob.Steps.Where(d => d.Step != InstallStep.Test))
-        {
-            if (d.Step == stage && d.CanRush) { Assert.True(rushed.Rush(d.Step)); continue; }
-            for (int k = 0; k < rushed.Clicks(d.Step); k++) rushed.Do(d.Step);
-        }
-        Assert.Contains(t.Twist.Defect, rushed.Evaluate().Defects);
-
         ulong Seed(InstallJob j) => (ulong)(jobs.IndexOf(j) + 1);
     }
 }

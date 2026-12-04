@@ -69,10 +69,18 @@ public static class OrderRules
     public static OddJobTask NewTask(ContentDb c, Order order, GameState? s = null)
     {
         var p = c.Products[order.ProductId];
-        int sockets = Sockets(c, s?.Customers.FirstOrDefault(x => x.Id == order.CustomerId));
-        return new OddJobTask(order.Id, p.Name, 1, p.Steps.Select(st => new OddStepDef(st.Verb, st.PerSocket ? st.Clicks * sockets : st.Clicks,
-            st.PerSocket ? st.Minutes * sockets : st.Minutes, st.Needs.Aggregate(Tools.None, (a, b) => a | b))).ToList());
+        var cust = s?.Customers.FirstOrDefault(x => x.Id == order.CustomerId);
+        int sockets = Sockets(c, cust);
+        var steps = p.Steps.Select(st => new OddStepDef(st.Verb, st.PerSocket ? st.Clicks * sockets : st.Clicks,
+            st.PerSocket ? st.Minutes * sockets : st.Minutes, st.Needs.Aggregate(Tools.None, (a, b) => a | b))).ToList();
+        // IN1: only the pair in use was wired at the box, so a new socket starts up the ladder at the junction box
+        if (p.Sockets > 0 && cust is { OnePairOnly: true }) steps.Insert(0, new OddStepDef(SpareVerb, 1, SpareMinutes, Tools.Ladder | Tools.Toolbox));
+        return new OddJobTask(order.Id, p.Name, 1, steps);
     }
+
+    /// <summary>The visit to the junction box an extension or second line needs where the spare pair wasn't wired (IN1).</summary>
+    public const string SpareVerb = "Up the ladder to the junction box: wire the spare pair";
+    public const int SpareMinutes = 15;
 
     /// <summary>Phone sockets in the house: the main one, and one for each extension or second line fitted.</summary>
     public static int Sockets(ContentDb c, Customer? cust) =>
@@ -92,6 +100,7 @@ public static class OrderRules
         bool restless = Upgrades.OnLadder(p) && Upgrades.Restless(s, c, cust);
         cust.MonthlyFee += more;
         cust.Products.Add(p.Id);
+        if (p.Sockets > 0) cust.OnePairOnly = false;   // the spare pair is wired now (IN1)
         s.OrdersDone++;
         if (bodged)
             s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + rng.Range(5, 30), Source = "order", CustomerId = cust.Id, Text = p.BodgeDefect });

@@ -3438,6 +3438,128 @@
     "dp4"
    ],
    "status": "box"
+  },
+  {
+   "id": "house.bent-aerial",
+   "name": "A TV aerial the wind has bent (the house is exposed)",
+   "what": "A roof aerial on a galvanised mast bracketed to the front corner of a house (IN1): the boom and its five elements knocked over by the gales, hanging off the mast at an angle, the mast leaning with it. Tells the installer this house is in the wind: more clips on the lead-in.",
+   "size": [
+    0.9,
+    2.8,
+    0.9
+   ],
+   "pivot": "foot of the mast, on the bracket",
+   "tris": 120,
+   "colours": [
+    "galvanised",
+    "aerial-grey"
+   ],
+   "charm": "A kite's tail is still wrapped round the top element.",
+   "states": [
+    "bent (always: it's the house's look)"
+   ],
+   "takes": {
+    "plain": "Boom snapped down at forty degrees.",
+    "old": "Rusted, one element missing.",
+    "bodge": "Tied back to the mast with orange baling twine."
+   },
+   "replaces": "InstallSite's tell (code-built)",
+   "usedBy": [
+    "in1"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "house.gutter-stain",
+   "name": "A damp stain under a leaking gutter (the house is wet)",
+   "what": "A damp grey-green streak down the front wall from a leaking gutter joint, ragged at the edges, widening as it runs, moss pooling at the foot of the wall; the gutter's open end above it (IN1). Tells the installer rain runs down this wall: a drip loop in the lead-in and a sealed box.",
+   "size": [
+    0.5,
+    2.6,
+    0.14
+   ],
+   "pivot": "top centre, at the gutter",
+   "tris": 60,
+   "colours": [
+    "damp-green",
+    "moss",
+    "gutter-grey"
+   ],
+   "charm": "A bucket under it, half full, with a frog in it.",
+   "states": [
+    "stained"
+   ],
+   "takes": {
+    "plain": "A streak and a patch of moss.",
+    "old": "Black with years of it, paint peeling either side.",
+    "bodge": "A bit of hose taped to the gutter, leading nowhere."
+   },
+   "replaces": "InstallSite's tell (code-built)",
+   "usedBy": [
+    "in1"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "house.cracked-render",
+   "name": "Cracked render by the window (the house's wall is soft)",
+   "what": "A zig-zag crack in the render running down from a window corner, and a patch lower down where the render has come away to bare brick (IN1). Tells the installer screws won't hold in this wall: wall plugs for the junction box.",
+   "size": [
+    0.5,
+    1.4,
+    0.01
+   ],
+   "pivot": "top of the crack, on the wall's face",
+   "tris": 40,
+   "colours": [
+    "crack-dark",
+    "brick-red"
+   ],
+   "charm": "Someone has pencilled the date beside the crack, twice, a year apart.",
+   "states": [
+    "cracked"
+   ],
+   "takes": {
+    "plain": "One crack, one bare patch.",
+    "old": "A web of cracks, a bulge.",
+    "bodge": "Filled with something white that doesn't match."
+   },
+   "replaces": "InstallSite's tell (code-built)",
+   "usedBy": [
+    "in1"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "house.trike",
+   "name": "A child's trike left by the front step (the house is busy)",
+   "what": "A small red tricycle left by the front step (IN1): two back wheels, one big front one, white handlebars, a black seat. Tells the installer there are children in this house: the socket's second screw and staples every foot along the skirting.",
+   "size": [
+    0.45,
+    0.65,
+    0.6
+   ],
+   "pivot": "on the ground, centre between the wheels",
+   "tris": 150,
+   "colours": [
+    "trike-red",
+    "tyre-black",
+    "handlebar-white"
+   ],
+   "charm": "A bell on the handlebar and a sticker of a dinosaur on the mudguard.",
+   "states": [
+    "parked"
+   ],
+   "takes": {
+    "plain": "Red, a bit scuffed.",
+    "old": "Faded to pink, one tyre flat.",
+    "bodge": "A back wheel off a pram, cable-tied on."
+   },
+   "replaces": "InstallSite's tell (code-built)",
+   "usedBy": [
+    "in1"
+   ],
+   "status": "box"
   }
  ]
 }

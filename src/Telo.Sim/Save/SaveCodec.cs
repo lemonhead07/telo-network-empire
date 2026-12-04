@@ -82,6 +82,8 @@ public static class SaveCodec
                 foreach (var p in content.Projects.Where(p => p.Reward.Region > 0 && s.RegionSigned.GetValueOrDefault(p.Id) >= p.Reward.Region)) s.RegionFull.Add(p.Id);
         }
         if (s.Version < 29) s.Campaign ??= new();   // DP4: NezTel's moves begin with the next act's first morning
+        if (s.Version < 30)   // IN1: old defects stay the weather's (Kind's default); a half-done install has none of the standard done
+            foreach (var p in s.Installs.Values) p.Standard ??= Array.Empty<bool>();
         s.Version = GameState.CurrentVersion;
         return s;
     }

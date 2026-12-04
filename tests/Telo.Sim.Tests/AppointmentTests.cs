@@ -94,10 +94,11 @@ public class AppointmentTests
         }
         Assert.Single(ends.Distinct());
 
-        // a bodge: the job still takes its time, but no tip
+        // a slip: the job still takes its time, but no tip
         var (sim2, job2, _, _) = BookedInstall();
         long cash = sim2.State.Cash;
-        while (job2.NextStep is { } st) { if (!job2.Rush(st)) job2.Do(st); sim2.RecordInstall(job2); }
+        while (job2.NextStep is { } st) { job2.Do(st); sim2.RecordInstall(job2); }
+        job2.Slip(Telo.Sim.Minigames.Install.InstallStep.DropWire);
         job2.Test(); sim2.RecordInstall(job2);
         Assert.True(sim2.ApplyInstallOutcome(job2.Evaluate()));
         Assert.Equal(cash, sim2.State.Cash);

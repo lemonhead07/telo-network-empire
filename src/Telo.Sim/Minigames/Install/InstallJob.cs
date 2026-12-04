@@ -8,8 +8,30 @@ public enum InstallStep { DropWire, JunctionBox, Socket, Cable, Modem, Test }
 
 /// <summary>One stage of a house install. A stage is several small actions ("clicks"), each costing minutes.</summary>
 public sealed record InstallStepDef(
-    InstallStep Step, string Title, string Verb, int Clicks, int MinutesPerClick, bool Outside, bool CanRush, Tools Needs,
-    string RushDefect, string FaultDefect);
+    InstallStep Step, string Title, string Verb, int Clicks, int MinutesPerClick, bool Outside, Tools Needs,
+    string SlipDefect, string FaultDefect);
+
+/// <summary>What a house is like, so what the standard is for here (IN1, D76): 0-2 of these per house, from the seed, each with a tell on the house.</summary>
+[Flags]
+public enum HouseNeed
+{
+    None = 0,
+    /// <summary>On the weather side: a bent TV aerial. The lead-in wants its extra clips.</summary>
+    Exposed = 1,
+    /// <summary>A leaky gutter, a stain down the wall by the entry. A drip loop and the box's seal.</summary>
+    Wet = 2,
+    /// <summary>Crumbling render: the box wants wall plugs.</summary>
+    Render = 4,
+    /// <summary>A trike or a dog's bowl inside: staples every foot and the socket's second screw.</summary>
+    Busy = 8,
+}
+
+/// <summary>
+/// A point the standard asks for beyond what the stage must have (IN1). Optional: done, it costs <see cref="Minutes"/>; skipped
+/// where the house <see cref="Need"/>s it, it leaves <see cref="Defect"/> (of its <see cref="Kind"/>); skipped where it
+/// doesn't, the time is saved. The spare pair needs no house: skipped, the next extension or second line starts at the box.
+/// </summary>
+public sealed record StandardPoint(string Id, InstallStep Stage, string Verb, int Minutes, Tools Needs, HouseNeed Need, DefectKind Kind, string Defect);
 
 public sealed record InstallTestResult(bool DialTone, InstallStep? FaultAt);
 
@@ -20,37 +42,75 @@ public sealed record InstallTestResult(bool DialTone, InstallStep? FaultAt);
 public sealed record InstallTwist(string Id, InstallStep Stage, string Title, string Verb, int Minutes, Tools Needs, string Defect);
 
 public sealed record InstallOutcome(
-    string CustomerId, bool Complete, bool Tested, int ElapsedMinutes, int OvertimeMinutes, bool Delegated, IReadOnlyList<string> Defects)
+    string CustomerId, bool Complete, bool Tested, int ElapsedMinutes, int OvertimeMinutes, bool Delegated, IReadOnlyList<string> Defects,
+    IReadOnlyList<DefectKind>? Kinds = null, bool OnePairOnly = false)
 {
     public bool Perfect => Complete && Defects.Count == 0;
+    /// <summary>What kind each defect is (a storm brings out only the weather's).</summary>
+    public DefectKind KindOf(int i) => Kinds is { } k && i < k.Count ? k[i] : DefectKind.Hidden;
 }
 
 /// <summary>
 /// THE INSTALL (customer's house, Act 0–1). Bring the line from the eave to the main socket, by hand, in order:
 /// clip the lead-in down the wall, fit the junction box, mount the socket, staple the cable along the skirting,
 /// plug in the modem, then listen for dial tone.
-///  • chaos: bodge a stage — done in a minute, works today, latent defect weeks later
+///  • the standard (IN1, D76): each stage has points it must have and points the standard asks for (more clips, a drip
+///    loop, the box's seal and wall plugs, the socket's second screw, staples along the skirting). The house shows which
+///    it really needs (a bent aerial, a stained gutter, crumbling render, a trike in the hall): skip a needed one and it
+///    breaks later; skip one it doesn't need and the time is saved. There is no rush key.
 ///  • some houses hide a fault (a clip that didn't bite, a damp terminal). Only the dial-tone test finds it;
 ///    skipping the test leaves it in the wall.
 /// Soft clock: going over never fails, it only costs that customer's patience.
 /// </summary>
 public sealed class InstallJob
 {
-    public const int SoftClockMinutes = 90, RushMinutes = 1, TestMinutes = 4;
+    public const int SoftClockMinutes = 90, TestMinutes = 4;
 
     public static readonly IReadOnlyList<InstallStepDef> Steps = new[]
     {
-        new InstallStepDef(InstallStep.DropWire, "Lead-in", "Clip the lead-in", 3, 8, true, true, Tools.CableDrum,
+        new InstallStepDef(InstallStep.DropWire, "Lead-in", "Clip the lead-in", 3, 8, true, Tools.CableDrum,
             "a lead-in held up by one clip and optimism", "a wall clip that never bit into the brick"),
-        new InstallStepDef(InstallStep.JunctionBox, "Junction box", "Fit the junction box", 2, 6, true, true, Tools.Toolbox,
+        new InstallStepDef(InstallStep.JunctionBox, "Junction box", "Fit the junction box", 2, 6, true, Tools.Toolbox,
             "a junction box with no lid, in the rain", "a damp terminal in the junction box"),
-        new InstallStepDef(InstallStep.Socket, "Main socket", "Screw on the main socket", 2, 5, false, true, Tools.Toolbox,
+        new InstallStepDef(InstallStep.Socket, "Main socket", "Screw on the main socket", 2, 5, false, Tools.Toolbox,
             "a main socket hanging by one screw", ""),
-        new InstallStepDef(InstallStep.Cable, "Skirting cable", "Staple the cable to the skirting", 3, 5, false, true, Tools.CableDrum | Tools.Toolbox,
+        new InstallStepDef(InstallStep.Cable, "Skirting cable", "Staple the cable to the skirting", 3, 5, false, Tools.CableDrum | Tools.Toolbox,
             "a cable left loose across the carpet, found by the vacuum cleaner", "a staple driven straight through the cable"),
-        new InstallStepDef(InstallStep.Modem, "Modem", "Plug in the modem", 1, 3, false, false, Tools.ModemBox, "", ""),
-        new InstallStepDef(InstallStep.Test, "Dial tone", "Listen for dial tone", 1, TestMinutes, false, false, Tools.None, "", ""),
+        new InstallStepDef(InstallStep.Modem, "Modem", "Plug in the modem", 1, 3, false, Tools.ModemBox, "", ""),
+        new InstallStepDef(InstallStep.Test, "Dial tone", "Listen for dial tone", 1, TestMinutes, false, Tools.None, "", ""),
     };
+
+    /// <summary>The standard, in the order a careful installer does it. Ids are saved: never rename one.</summary>
+    public static readonly IReadOnlyList<StandardPoint> Standard = new[]
+    {
+        new StandardPoint("clips", InstallStep.DropWire, "Two more clips down the wall", 4, Tools.Toolbox, HouseNeed.Exposed, DefectKind.Weather,
+            "a lead-in the wind worked loose between its clips"),
+        new StandardPoint("drip", InstallStep.DropWire, "A drip loop in the lead-in", 3, Tools.CableDrum, HouseNeed.Wet, DefectKind.Weather,
+            "rain running down the lead-in into the junction box"),
+        new StandardPoint("seal", InstallStep.JunctionBox, "Seal the junction box", 3, Tools.Toolbox, HouseNeed.Wet, DefectKind.Weather,
+            "a junction box with a tide mark inside"),
+        new StandardPoint("plugs", InstallStep.JunctionBox, "Wall plugs for the box", 4, Tools.Toolbox, HouseNeed.Render, DefectKind.Wear,
+            "a junction box pulling out of the crumbling render"),
+        new StandardPoint("spare", InstallStep.JunctionBox, "Wire the spare pair too", 3, Tools.Toolbox, HouseNeed.None, DefectKind.Wear, ""),
+        new StandardPoint("screw", InstallStep.Socket, "The socket's second screw", 2, Tools.Toolbox, HouseNeed.Busy, DefectKind.Wear,
+            "a main socket hanging by one screw (the trike found it)"),
+        new StandardPoint("staples", InstallStep.Cable, "Staples every foot along the skirting", 4, Tools.Toolbox, HouseNeed.Busy, DefectKind.Wear,
+            "a cable along the skirting pulled loose and chewed"),
+    };
+
+    /// <summary>
+    /// What a house needs, from the seed and its lot (0-2 of the four, about a third with none): the same house always needs
+    /// the same, whoever installs it and whenever.
+    /// </summary>
+    public static HouseNeed HouseNeeds(ulong seed, string lotId)
+    {
+        var rng = new DetRng(DetRng.Derive(seed, $"house:{lotId}"));
+        int n = rng.Range(0, 100) switch { < 30 => 0, < 75 => 1, _ => 2 };
+        var all = new List<HouseNeed> { HouseNeed.Exposed, HouseNeed.Wet, HouseNeed.Render, HouseNeed.Busy };
+        var needs = HouseNeed.None;
+        for (int i = 0; i < n; i++) { int k = rng.Range(0, all.Count); needs |= all[k]; all.RemoveAt(k); }
+        return needs;
+    }
 
     private static readonly InstallStep[] FaultCandidates = { InstallStep.DropWire, InstallStep.JunctionBox, InstallStep.Cable };
 
@@ -71,8 +131,10 @@ public sealed class InstallJob
     public InstallTwist? Twist { get; }
     private readonly int[] _progress = new int[Steps.Count];
     private readonly bool[] _rushed = new bool[Steps.Count];
+    private readonly bool[] _standard = new bool[Standard.Count];
     private InstallStep? _fault;
-    private bool _twistSkipped;
+    /// <summary>What this house needs of the standard (its tells show it).</summary>
+    public HouseNeed House { get; }
 
     public int ElapsedMinutes { get; private set; }
     /// <summary>The last dial-tone test passed and nothing has been touched since.</summary>
@@ -80,19 +142,19 @@ public sealed class InstallJob
     /// <summary>A stage the test showed to be bad and that still needs redoing.</summary>
     public InstallStep? KnownFault { get; private set; }
 
-    private InstallJob(string customerId, string customerName, InstallStep? fault, InstallTwist? twist = null)
+    private InstallJob(string customerId, string customerName, InstallStep? fault, InstallTwist? twist = null, HouseNeed house = HouseNeed.None)
     {
-        CustomerId = customerId; CustomerName = customerName; _fault = fault; Twist = twist;
+        CustomerId = customerId; CustomerName = customerName; _fault = fault; Twist = twist; House = house;
     }
 
     /// <summary>Same seed, same job: the same hidden fault and the same twist. <paramref name="twists"/> is off for a new player's first install.</summary>
-    public static InstallJob Generate(ulong seed, string customerId, string customerName, int faultPermille = 350, bool twists = false)
+    public static InstallJob Generate(ulong seed, string customerId, string customerName, int faultPermille = 350, bool twists = false, HouseNeed house = HouseNeed.None)
     {
         var rng = new DetRng(seed);
         InstallStep? fault = rng.ChancePermille(faultPermille) ? FaultCandidates[rng.Next(FaultCandidates.Length)] : null;
         var trng = new DetRng(DetRng.Derive(seed, "twist"));   // its own stream, so twists never change which jobs have faults
         InstallTwist? twist = twists && trng.ChancePermille(TwistPermille) ? Twists[trng.Next(Twists.Count)] : null;
-        return new InstallJob(customerId, customerName, fault, twist);
+        return new InstallJob(customerId, customerName, fault, twist, house);
     }
 
     /// <summary>Clicks this stage takes here: one more where the twist is.</summary>
@@ -107,7 +169,7 @@ public sealed class InstallJob
     // ---- saving a job in the middle --------------------------------------------------------------
     public InstallProgress Snapshot() => new()
     {
-        Progress = (int[])_progress.Clone(), Rushed = (bool[])_rushed.Clone(), ElapsedMinutes = ElapsedMinutes, Tested = Tested,
+        Progress = (int[])_progress.Clone(), Rushed = (bool[])_rushed.Clone(), Standard = (bool[])_standard.Clone(), ElapsedMinutes = ElapsedMinutes, Tested = Tested,
         FaultFixed = _fault is null, KnownFault = KnownFault is { } k ? (int)k : -1,
     };
 
@@ -116,6 +178,7 @@ public sealed class InstallJob
     {
         if (p.Progress.Length != _progress.Length || p.Rushed.Length != _rushed.Length) return this;
         p.Progress.CopyTo(_progress, 0); p.Rushed.CopyTo(_rushed, 0);
+        if (p.Standard.Length == _standard.Length) p.Standard.CopyTo(_standard, 0);   // a job saved before the standard (v29) has none done
         ElapsedMinutes = p.ElapsedMinutes; Tested = p.Tested;
         if (p.FaultFixed) _fault = null;
         KnownFault = p.KnownFault >= 0 && p.KnownFault < Steps.Count ? (InstallStep)p.KnownFault : null;
@@ -126,10 +189,29 @@ public sealed class InstallJob
     public static InstallStepDef Def(InstallStep step) => Steps[(int)step];
     public int Progress(InstallStep step) => _progress[(int)step];
     public bool IsDone(InstallStep step) => step == InstallStep.Test ? Tested : _progress[(int)step] >= Clicks(step);
+    /// <summary>The stage went in wrong (a tired slip): it hangs crooked, and it will fail.</summary>
     public bool IsRushed(InstallStep step) => _rushed[(int)step];
+
+    // ---- the standard (IN1) ----------------------------------------------------------------------
+    public static int StandardIndex(string id) => Standard.ToList().FindIndex(p => p.Id == id);
+    public bool StandardDone(int i) => _standard[i];
+    /// <summary>Does this house need the point (the spare pair is never needed, only wise)?</summary>
+    public bool Needs(StandardPoint p) => p.Need != HouseNeed.None && (House & p.Need) != 0;
+    /// <summary>A point can be done once its stage is begun, until the job is signed off.</summary>
+    public bool StandardOpen(int i) => !_standard[i] && Progress(Standard[i].Stage) > 0;
+    public bool DoStandard(int i, Tools onSite = Tools.All)
+    {
+        if (i < 0 || i >= Standard.Count || !StandardOpen(i) || (Standard[i].Needs & ~onSite) != Tools.None) return false;
+        ElapsedMinutes += Standard[i].Minutes;
+        _standard[i] = true;
+        return true;
+    }
+    /// <summary>Only the pair in use was wired at the box.</summary>
+    public bool OnePairOnly => !_standard[StandardIndex("spare")];
     public bool OverClock => ElapsedMinutes > SoftClockMinutes;
     /// <summary>The job's own minutes, done properly (the clock follows these, Town/DayClock): every click, the twist, the test.</summary>
-    public int PlannedMinutes => Steps.Where(d => d.Step != InstallStep.Test).Sum(d => d.Clicks * d.MinutesPerClick) + (Twist?.Minutes ?? 0) + TestMinutes;
+    public int PlannedMinutes => Steps.Where(d => d.Step != InstallStep.Test).Sum(d => d.Clicks * d.MinutesPerClick) + (Twist?.Minutes ?? 0) + TestMinutes
+        + Standard.Where(p => Needs(p)).Sum(p => p.Minutes);
     /// <summary>Steps (clicks) done of <see cref="StepsTotal"/>: every click on every stage, then the test.</summary>
     public int StepsDone => Steps.Where(d => d.Step != InstallStep.Test).Sum(d => Math.Min(_progress[(int)d.Step], Clicks(d.Step))) + (Tested ? 1 : 0);
     public int StepsTotal => Steps.Where(d => d.Step != InstallStep.Test).Sum(d => Clicks(d.Step)) + 1;
@@ -142,12 +224,12 @@ public sealed class InstallJob
     public bool CanDo(InstallStep step) => step == InstallStep.Test ? CanFinish : NextStep == step;
 
     // ---- verbs --------------------------------------------------------------------------------
-    /// <summary>What has to be on site for the next action on this stage. The top clip of the lead-in is up a ladder; a bodge skips the ladder.</summary>
-    public Tools Needs(InstallStep step, bool rush = false) =>
-        !rush && TwistNext(step) ? Twist!.Needs
-        : Def(step).Needs | (step == InstallStep.DropWire && Progress(step) == TwistOffset(step) && !rush ? Tools.Ladder : Tools.None);
+    /// <summary>What has to be on site for the next action on this stage. The top clip of the lead-in is up a ladder.</summary>
+    public Tools Needs(InstallStep step) =>
+        TwistNext(step) ? Twist!.Needs
+        : Def(step).Needs | (step == InstallStep.DropWire && Progress(step) == TwistOffset(step) ? Tools.Ladder : Tools.None);
 
-    public Tools Missing(InstallStep step, Tools onSite, bool rush = false) => Needs(step, rush) & ~onSite;
+    public Tools Missing(InstallStep step, Tools onSite) => Needs(step) & ~onSite;
 
     /// <summary>One careful action on a stage. Returns false if it isn't this stage's turn or the kit isn't there.</summary>
     public bool Do(InstallStep step, Tools onSite = Tools.All)
@@ -165,19 +247,6 @@ public sealed class InstallJob
     public void Slip(InstallStep step)
     {
         if (step != InstallStep.Test && IsDone(step)) _rushed[(int)step] = true;
-    }
-
-    /// <summary>Chaos option: call the stage finished. Fast now; persists in the world.</summary>
-    public bool Rush(InstallStep step, Tools onSite = Tools.All)
-    {
-        if (!CanDo(step) || !Def(step).CanRush || Missing(step, onSite, rush: true) != Tools.None) return false;
-        ElapsedMinutes += RushMinutes;
-        if (TwistNext(step)) _twistSkipped = true;
-        _progress[(int)step] = Clicks(step);
-        _rushed[(int)step] = true;
-        Tested = false;
-        if (KnownFault == step) { KnownFault = null; _fault = null; } // the bodge replaces the fault with its own defect
-        return true;
     }
 
     /// <summary>Lift the handset. Finds a hidden fault (that stage then needs one more careful action). Never finds a bodge.</summary>
@@ -200,10 +269,14 @@ public sealed class InstallJob
     // ---- result -------------------------------------------------------------------------------
     public InstallOutcome Evaluate()
     {
-        var defects = Steps.Where(d => _rushed[(int)d.Step]).Select(d => d.RushDefect).ToList();
-        if (_fault is { } f) defects.Add(Def(f).FaultDefect);
-        if (_twistSkipped && Twist is { } t) defects.Add(t.Defect);   // the twist was bodged past, not dealt with
-        return new InstallOutcome(CustomerId, CanFinish, Tested, ElapsedMinutes, Math.Max(0, ElapsedMinutes - SoftClockMinutes), false, defects);
+        // a slip and a fault left in the wall are hidden (a storm doesn't find them); a needed point skipped is the weather's or wear's
+        var defects = new List<(string Text, DefectKind Kind)>();
+        defects.AddRange(Steps.Where(d => _rushed[(int)d.Step]).Select(d => (d.SlipDefect, DefectKind.Hidden)));
+        if (_fault is { } f) defects.Add((Def(f).FaultDefect, DefectKind.Hidden));
+        for (int i = 0; i < Standard.Count; i++)
+            if (!_standard[i] && Needs(Standard[i])) defects.Add((Standard[i].Defect, Standard[i].Kind));
+        return new InstallOutcome(CustomerId, CanFinish, Tested, ElapsedMinutes, Math.Max(0, ElapsedMinutes - SoftClockMinutes), false,
+            defects.Select(d => d.Text).ToList(), defects.Select(d => d.Kind).ToList(), OnePairOnly);
     }
 
     /// <summary>A technician does it instead (80–90% right). Mistakes look fine today and surface later.</summary>

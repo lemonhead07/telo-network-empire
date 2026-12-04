@@ -8,6 +8,8 @@ public enum PromiseStatus { Unserved, Promised, Served, Broken }
 public sealed class Customer
 {
     public required string Id { get; set; }
+    /// <summary>v30 (IN1): only the pair in use was wired at the junction box, so an extension or second line starts with a visit to the box.</summary>
+    public bool OnePairOnly { get; set; }
     public required string Name { get; set; }
     public required string Archetype { get; set; }
     public long MonthlyFee { get; set; }
@@ -54,9 +56,14 @@ public sealed class OddJob
     public int ExpiresDay { get; set; }
 }
 
+/// <summary>What brings a latent defect out (IN1, D76): a storm finds the weather's, never wear or a hidden fault.</summary>
+public enum DefectKind { Weather, Wear, Hidden }
+
 public sealed class LatentDefect
 {
     public required string Id { get; set; }
+    /// <summary>v30 (IN1). Older defects are the weather's, as every defect was to a storm before.</summary>
+    public DefectKind Kind { get; set; }
     public int SurfaceDay { get; set; }
     public required string Source { get; set; }
     public string? CustomerId { get; set; }
@@ -178,6 +185,8 @@ public sealed class InstallProgress
 {
     public int[] Progress { get; set; } = Array.Empty<int>();
     public bool[] Rushed { get; set; } = Array.Empty<bool>();
+    /// <summary>v30 (IN1): which of the standard's points are done.</summary>
+    public bool[] Standard { get; set; } = Array.Empty<bool>();
     public int ElapsedMinutes { get; set; }
     public bool Tested { get; set; }
     public bool FaultFixed { get; set; }
@@ -272,7 +281,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 29;
+    public const int CurrentVersion = 30;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }

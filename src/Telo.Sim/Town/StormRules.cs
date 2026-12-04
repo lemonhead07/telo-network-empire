@@ -96,8 +96,8 @@ public static class StormRules
         var broke = new List<string>();
         int night = s.Day - 1;
         if (!StormOn(s, c, night)) return broke;
-        // the weak things first: every hidden mistake on a live line comes out tonight
-        foreach (var d in s.Defects.Where(d => d.SurfaceDay > s.Day && s.Customers.Any(x => x.Id == d.CustomerId && x.Live && x.Installed)))
+        // the weak things first: every mistake the weather finds on a live line comes out tonight (IN1: not wear, not a hidden fault)
+        foreach (var d in s.Defects.Where(d => d.Kind == DefectKind.Weather && d.SurfaceDay > s.Day && s.Customers.Any(x => x.Id == d.CustomerId && x.Live && x.Installed)))
         {
             d.SurfaceDay = s.Day;
             broke.Add(d.CustomerId!);

@@ -357,15 +357,21 @@ public static class Actions
 
     private static void InstallSteps(Simulation sim, InstallJob job, List<GameAction> list, Tools onSite)
     {
+        // the standard's points (IN1): open once their stage is begun, until sign-off; listed first, as a careful hand does them
+        for (int i = 0; i < InstallJob.Standard.Count; i++)
+        {
+            if (!job.StandardOpen(i)) continue;
+            var p = InstallJob.Standard[i];
+            int at = i;
+            var lack = p.Needs & ~onSite;
+            list.Add(new($"install:std:{p.Id}", p.Verb, p.Minutes, lack == Tools.None ? null : $"you need the {Names(lack)} here",
+                () => { job.DoStandard(at, onSite); sim.RecordInstall(job); }, Pace: Pace.Step));
+        }
         if (job.NextStep is { } step)
         {
-            var d = InstallJob.Def(step);
             var missing = job.Missing(step, onSite);
             list.Add(new($"install:do:{step}", $"{job.VerbFor(step)} ({job.Progress(step) + 1} of {job.Clicks(step)})", job.MinutesFor(step),
                 missing == Tools.None ? null : $"you need the {Names(missing)} here", () => { if (job.Do(step, onSite) && sim.TiredSlip()) job.Slip(step); sim.RecordInstall(job); }, Pace: Pace.Step));
-            if (d.CanRush)
-                list.Add(new($"install:bodge:{step}", $"Bodge the {d.Title.ToLowerInvariant()}", InstallJob.RushMinutes,
-                    job.Missing(step, onSite, rush: true) == Tools.None ? null : "nothing to bodge it with", () => { job.Rush(step, onSite); sim.RecordInstall(job); }, Pace: Pace.Step));
             return;
         }
         if (!job.Tested || job.KnownFault is not null)

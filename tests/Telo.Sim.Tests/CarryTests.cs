@@ -89,11 +89,14 @@ public class CarryTests
         var sim = TestContent.NewGame();
         var cust = sim.TakeEnquiry()!;
         var job = sim.NewInstallJob(cust.Id)!;
-        job.Do(InstallStep.DropWire); job.Rush(InstallStep.DropWire);
+        while (!job.IsDone(InstallStep.DropWire)) job.Do(InstallStep.DropWire);
+        job.Slip(InstallStep.DropWire);
+        Assert.True(job.DoStandard(InstallJob.StandardIndex("drip")));
         sim.RecordInstall(job);
         var reloaded = new Simulation(sim.Content, SaveCodec.FromJson(SaveCodec.ToJson(sim.State)));
         var again = reloaded.NewInstallJob(cust.Id)!;
         Assert.True(again.IsDone(InstallStep.DropWire) && again.IsRushed(InstallStep.DropWire));
+        Assert.True(again.StandardDone(InstallJob.StandardIndex("drip")));
         Assert.Equal(job.ElapsedMinutes, again.ElapsedMinutes);
         while (again.NextStep is { } step) again.Do(step);
         Assert.True(reloaded.ApplyInstallOutcome(again.Evaluate()));

@@ -110,8 +110,8 @@ public class AutomationTests
         var sim = TestContent.NewGame();
         var cust = sim.TakeEnquiry()!;
         var job = sim.NewInstallJob(cust.Id)!;
-        job.Rush(InstallStep.DropWire);
         while (job.NextStep is { } step) job.Do(step);
+        job.Slip(InstallStep.DropWire);
         sim.ApplyInstallOutcome(job.Evaluate());
         for (int i = 0; i < 50 && sim.State.Faults.Count == 0; i++) sim.AdvanceDay();
         var fault = TownRules.FaultAt(sim.State, cust.LotId!);

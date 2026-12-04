@@ -550,9 +550,17 @@ public sealed class Simulation
         if (cust is null || cust.SocketFitted || State.Modems <= 0) return null;
         // twists (ivy, wasps, an old box...) once the first-hour installs are behind you: the first one you ever do is plain
         bool twists = Onboarding.Reached(State, Content, OnboardingStep.Free);
-        var job = InstallJob.Generate(DetRng.Derive(State.Seed, $"install:{cust.Id}"), cust.Id, cust.Name, twists: twists);
+        var house = cust.LotId is { } lot ? HouseOf(lot) : HouseNeed.None;
+        var job = InstallJob.Generate(DetRng.Derive(State.Seed, $"install:{cust.Id}"), cust.Id, cust.Name, twists: twists, house: house);
         return State.Installs.TryGetValue(cust.Id, out var saved) ? job.Restore(saved) : job;
     }
+
+    /// <summary>
+    /// What this house needs of the standard (IN1), shown by its tells (a bent aerial, a stained wall, cracked render, a trike):
+    /// nothing in the first hour, when every house is a plain one, then what the seed says.
+    /// </summary>
+    public HouseNeed HouseOf(string lotId) =>
+        Onboarding.Reached(State, Content, OnboardingStep.Free) ? InstallJob.HouseNeeds(State.Seed, lotId) : HouseNeed.None;
 
     /// <summary>Remember how far a house install has got, so a save in the middle of it comes back to the same step.</summary>
     public void RecordInstall(InstallJob job)
@@ -567,8 +575,9 @@ public sealed class Simulation
         var s = State;
         if (!o.Complete || !TownRules.FitSocket(s, o.CustomerId, Content)) return false;
         // mistakes compound: every extra bodge on the same line brings all of them to the surface sooner
-        foreach (var text in o.Defects)
-            s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + Math.Max(3, _rng.Range(10, 45) / o.Defects.Count), Source = "install", CustomerId = o.CustomerId, Text = text });
+        for (int i = 0; i < o.Defects.Count; i++)
+            s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + Math.Max(3, _rng.Range(10, 45) / o.Defects.Count), Source = "install", CustomerId = o.CustomerId, Text = o.Defects[i], Kind = o.KindOf(i) });
+        if (s.Customers.FirstOrDefault(c => c.Id == o.CustomerId) is { } wired) wired.OnePairOnly = o.OnePairOnly;   // IN1: the spare pair, or not
         if (o.OvertimeMinutes > 0 && s.Customers.FirstOrDefault(c => c.Id == o.CustomerId) is { } cust)
             cust.Satisfaction = Math.Clamp(cust.Satisfaction - Math.Min(5, 1 + o.OvertimeMinutes / 30), 0, 100);
         if (s.Customers.FirstOrDefault(c => c.Id == o.CustomerId) is { } signed) ServiceRules.InstallSignedOff(s, Content, signed, o.Tested, o.Defects.Count);

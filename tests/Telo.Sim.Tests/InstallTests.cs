@@ -37,11 +37,11 @@ public class InstallTests
     }
 
     [Fact]
-    public void BodgingIsFastAndLeavesALatentDefectTheTestCannotSee()
+    public void ATiredSlipLeavesALatentDefectTheTestCannotSee()
     {
         var j = Make(5, faultPermille: 0);
-        Assert.True(j.Rush(InstallStep.DropWire));
         while (j.NextStep is { } step) j.Do(step);
+        j.Slip(InstallStep.DropWire);
         Assert.True(j.Test().DialTone);
         var o = j.Evaluate();
         Assert.True(o.Complete);
@@ -70,8 +70,8 @@ public class InstallTests
         var sim = TestContent.NewGame();
         var cust = sim.TakeEnquiry()!;
         var job = sim.NewInstallJob(cust.Id)!;
-        job.Rush(InstallStep.DropWire);
         while (job.NextStep is { } step) job.Do(step);
+        job.Slip(InstallStep.DropWire);
         int modems = sim.State.Modems, defects = sim.State.Defects.Count;
         Assert.True(sim.ApplyInstallOutcome(job.Evaluate()));
         Assert.True(cust.SocketFitted);

@@ -7,13 +7,27 @@ namespace Telo.Game.World;
 
 /// <summary>
 /// The physical side of a house install: the places on and in a house where you clip, screw, staple and plug.
-/// It only shows the sim's <see cref="InstallJob"/> and passes clicks to it; what counts as done, bodged or faulty is decided there.
+/// It only shows the sim's <see cref="InstallJob"/> and passes clicks to it; what counts as done, slipped or faulty is decided there.
 /// Lives in the house's local space (front door faces +Z). All placeholder boxes.
+/// <para>
+/// IN1, the standard and the house: beside the job's yellow marks, pale ones for the standard (two more clips, a drip loop, a
+/// sealed box, wall plugs, the spare pair, the socket's second screw, staples every foot), each open once its stage is begun.
+/// What this house needs of them shows on the house itself, its tells (<see cref="ShowHouse"/>): a bent aerial (wind), a green
+/// stain down the wall (rain), cracked render, a trike by the door (children). Read the house; do what it needs.
+/// </para>
 /// </summary>
 public partial class InstallSite : Node3D
 {
     private sealed record Piece(InstallStep Step, int Index, Node3D Node);
     private sealed record Spot(InstallStep Step, int First, int Last, Interactable Hotspot, Node3D Ghost, bool Twist = false);
+    /// <summary>One point of the standard: its pale mark, and the pieces it adds (shown once it's done).</summary>
+    private sealed record StdSpot(int Index, Interactable Hotspot, Node3D Ghost, Node3D Piece);
+    private readonly List<StdSpot> _std = new();
+    private readonly HashSet<int> _stdKept = new();
+    private StdSpot? _stdHold;
+    private float _stdHoldT;
+    private Action<int>? _doStandard;
+    private readonly Dictionary<HouseNeed, Node3D> _tells = new();
 
     /// <summary>Where a twist on each stage shows up (and is dealt with): beside the stage's first point.</summary>
     private readonly Dictionary<InstallStep, Vector3> _twistAt = new();
@@ -31,7 +45,7 @@ public partial class InstallSite : Node3D
     private Interactable _phone = null!, _sheet = null!;
     private Node3D _sheetMesh = null!;
     private InstallJob? _job;
-    private Action<InstallStep, bool>? _act;
+    private Action<InstallStep>? _act;
     private Action? _signOff;
     private Func<Tools> _onSite = () => Tools.All;
     private Func<Tools, string> _kitNames = t => t.ToString();
@@ -59,6 +73,8 @@ public partial class InstallSite : Node3D
     /// <summary>The install here is finished: wire, socket and modem are part of the house now.</summary>
     public bool Fitted { get; private set; }
     public bool Active => _job is not null;
+    /// <summary>The standard's point with this id (for automated checks), or null.</summary>
+    public Interactable? StandardSpot(string id) => _std.FirstOrDefault(x => InstallJob.Standard[x.Index].Id == id)?.Hotspot;
     /// <summary>Work points in the order a careful installer uses them (for automated checks).</summary>
     public IEnumerable<Interactable> WorkOrder => _spots.SelectMany(s => Enumerable.Repeat(s.Hotspot, s.Last - s.First + 1)).Append(_phone).Append(_sheet);
 
@@ -97,6 +113,30 @@ public partial class InstallSite : Node3D
         _twistAt[InstallStep.Socket] = socket + new Vector3(0.35f, 0.25f, 0);          // the kettle
         _twistAt[InstallStep.Cable] = s1 + new Vector3(0.3f, 0.35f, 0);                // the new wallpaper
 
+        // ---- the standard (IN1): each point's pieces, and its pale mark a hand's width from the job's own ----
+        var clipA = new Vector3(x, (p1.Y + p2.Y) / 2, z); var clipB = new Vector3(x, (p2.Y + p3.Y) / 2, z);
+        Std("clips", clipB + new Vector3(0.0f, 0, 0.04f),
+            P("install.wall-clip", clipA, new Vector3(0.07f, 0.045f, 0.045f), Steel), P("install.wall-clip", clipB, new Vector3(0.07f, 0.045f, 0.045f), Steel));
+        // the drip loop: the lead-in dips below the box and comes up into it, so rain drips off the bottom of the loop
+        Vector3 d0 = p3 + new Vector3(0.0f, -0.05f, 0.02f), d1 = new(x + 0.16f, 0.98f, z + 0.03f), d2 = new(x + 0.2f, 0.62f, z + 0.03f), d3 = new(x + 0.06f, 0.6f, z + 0.03f), d4 = jb + new Vector3(0.04f, -0.13f, 0.02f);
+        Std("drip", new Vector3(x + 0.32f, 1.2f, z + 0.05f), Wire(d0, d1), Wire(d1, d2), Wire(d2, d3), Wire(d3, d4));
+        var silicone = new Color(0.93f, 0.93f, 0.9f);
+        Std("seal", jb + new Vector3(0, -0.3f, 0.03f),
+            Box(jb + new Vector3(0, 0.145f, 0.005f), new Vector3(0.23f, 0.018f, 0.075f), silicone), Box(jb + new Vector3(0, -0.145f, 0.005f), new Vector3(0.23f, 0.018f, 0.075f), silicone),
+            Box(jb + new Vector3(-0.112f, 0, 0.005f), new Vector3(0.018f, 0.29f, 0.075f), silicone), Box(jb + new Vector3(0.112f, 0, 0.005f), new Vector3(0.018f, 0.29f, 0.075f), silicone));
+        var plugRim = new Color(0.85f, 0.7f, 0.2f);
+        Std("plugs", jb + new Vector3(-0.32f, 0.1f, 0.03f), new[] { (-1, -1), (-1, 1), (1, -1), (1, 1) }
+            .Select(c => (Node3D)Box(jb + new Vector3(c.Item1 * 0.085f, c.Item2 * 0.115f, 0.06f), new Vector3(0.018f, 0.018f, 0.012f), plugRim)).ToArray());
+        Std("spare", jb + new Vector3(0.32f, -0.05f, 0.03f),
+            Box(jb + new Vector3(0.05f, -0.175f, 0.03f), new Vector3(0.01f, 0.07f, 0.01f), new Color(0.95f, 0.55f, 0.1f)),
+            Box(jb + new Vector3(0.066f, -0.175f, 0.03f), new Vector3(0.01f, 0.07f, 0.01f), new Color(0.95f, 0.95f, 0.95f)),
+            Box(jb + new Vector3(0.058f, -0.22f, 0.03f), new Vector3(0.04f, 0.025f, 0.004f), new Color(0.98f, 0.85f, 0.2f)));   // a tag: SPARE
+        Std("screw", socket + new Vector3(0.05f, 0.3f, 0),
+            Box(socket + new Vector3(0.033f, -0.042f, 0), new Vector3(0.006f, 0.014f, 0.014f), Steel));
+        Std("staples", new Vector3(wx + 0.04f, sk, 2.05f),
+            Staple(new Vector3(wx, sk, 2.9f)), Staple(new Vector3(wx, sk, 2.05f)), Staple(new Vector3(wx, sk, 1.2f)), Staple(new Vector3(wx, sk, 0.5f)));
+        BuildTells(wallH);
+
         // the customer's own telephone: always there; during a job it is how you test
         var phoneProp = Props.Make("install.telephone", () => new LowPoly().Box(Vector3.Zero, new Vector3(0.2f, 0.1f, 0.22f), new Color(0.5f, 0.12f, 0.1f))
             .Box(new Vector3(0, 0.07f, 0), new Vector3(0.24f, 0.05f, 0.07f), new Color(0.42f, 0.1f, 0.08f)).Instance());
@@ -106,7 +146,7 @@ public partial class InstallSite : Node3D
         _phone = Hotspot(phone, new Vector3(0.34f, 0.3f, 0.34f));
         _phone.Prompt = PhonePrompt;
         _phone.CanUse = () => _job is { CanFinish: true };
-        _phone.OnUse = () => { if (_job is { CanFinish: true }) _act?.Invoke(InstallStep.Test, false); };
+        _phone.OnUse = () => { if (_job is { CanFinish: true }) _act?.Invoke(InstallStep.Test); };
         _phone.HoldSeconds = () => _job is { CanFinish: true } ? HoldFor(InstallJob.TestMinutes) : 0f;
         _phone.StartSound = () => "line.hook";   // lift the handset, listen (quiet), and what you hear is the test's result (NoteTest)
         _phone.HoldSound = () => null;
@@ -133,9 +173,11 @@ public partial class InstallSite : Node3D
 
     // ---- driven by GameRoot ------------------------------------------------------------------
     /// <param name="onSite">Kit the player has with them right now.</param>
-    public void Begin(InstallJob job, Action<InstallStep, bool> act, Action signOff, Func<Tools> onSite, Func<Tools, string> kitNames)
+    /// <param name="standard">Do the standard's point with this index (<see cref="InstallJob.Standard"/>).</param>
+    public void Begin(InstallJob job, Action<InstallStep> act, Action<int> standard, Action signOff, Func<Tools> onSite, Func<Tools, string> kitNames)
     {
-        _job = job; _act = act; _signOff = signOff; _onSite = onSite; _kitNames = kitNames; _testNote = "";
+        _job = job; _act = act; _doStandard = standard; _signOff = signOff; _onSite = onSite; _kitNames = kitNames; _testNote = "";
+        _stdKept.Clear();
         ClearTwist();
         if (job.Twist is { } t && _twistAt.TryGetValue(t.Stage, out var at))
         {
@@ -159,7 +201,11 @@ public partial class InstallSite : Node3D
     /// <summary>Job signed off (or the house already had its line when the game loaded).</summary>
     public void ShowFitted()
     {
-        if (_job is { } done) foreach (var d in InstallJob.Steps.Where(d => done.IsRushed(d.Step))) _crooked.Add(d.Step);   // a bodge stays visible
+        if (_job is { } done)
+        {
+            foreach (var d in InstallJob.Steps.Where(d => done.IsRushed(d.Step))) _crooked.Add(d.Step);   // a slip stays visible
+            foreach (var p in _std.Where(p => done.StandardDone(p.Index))) _stdKept.Add(p.Index);         // and so does the standard
+        }
         _job = null; Fitted = true;
         ClearTwist();
         Sync();
@@ -204,7 +250,7 @@ public partial class InstallSite : Node3D
         foreach (var p in _pieces)
         {
             p.Node.Visible = Fitted || (_job is not null && _job.Progress(p.Step) - _job.TwistOffset(p.Step) > p.Index);
-            // mistakes show: a bodged stage hangs crooked
+            // mistakes show: a stage that slipped hangs crooked
             bool crooked = _job?.IsRushed(p.Step) ?? _crooked.Contains(p.Step);
             foreach (var child in p.Node.GetChildren().OfType<Node3D>())
                 if (_square.TryGetValue(child, out var square))
@@ -215,7 +261,14 @@ public partial class InstallSite : Node3D
             s.Ghost.Visible = _job is not null && Done(s) <= s.Last;
             s.Hotspot.CollisionLayer = _job is not null ? 2u : 0u;
         }
-        // the twist goes once it's been dealt with (or bodged past)
+        foreach (var p in _std)
+        {
+            bool open = _job is { } j && j.StandardOpen(p.Index);
+            p.Piece.Visible = _job is { } jd ? jd.StandardDone(p.Index) || (p == _stdHold && _stdHoldT > 0) : Fitted && _stdKept.Contains(p.Index);
+            p.Ghost.Visible = open && p != _stdHold;
+            p.Hotspot.CollisionLayer = open ? 2u : 0u;
+        }
+        // the twist goes once it's been dealt with
         if (_twistProp is not null && _job?.Twist is { } t) _twistProp.Visible = _job.Progress(t.Stage) == 0;
         _phone.CollisionLayer = _sheet.CollisionLayer = _job is not null ? 2u : 0u;
         _sheetMesh.Visible = _job is not null;
@@ -229,6 +282,7 @@ public partial class InstallSite : Node3D
         foreach (var s in _spots)
             s.Ghost.Scale = Vector3.One * (s == _holdSpot ? Mathf.Lerp(1.1f, 0.15f, _holdT)
                 : SpotTurn(s) ? 1.25f + 0.3f * (float)Math.Sin(_t * 6) : 0.55f);
+        foreach (var p in _std) p.Ghost.Scale = Vector3.One * (0.9f + 0.12f * (float)Math.Sin(_t * 2.2 + p.Index));   // the standard breathes; the job pulses
     }
 
     /// <summary>
@@ -260,7 +314,7 @@ public partial class InstallSite : Node3D
         if (_job is not { } j) return "";
         var d = InstallJob.Def(s.Step);
         int done = Done(s);
-        if (done > s.Last) return s.Twist ? $"{j.Twist!.Title}: dealt with" : $"{d.Title}: done{(j.IsRushed(s.Step) ? " (bodged)" : "")}";
+        if (done > s.Last) return s.Twist ? $"{j.Twist!.Title}: dealt with" : $"{d.Title}: done";
         if (j.CanDo(s.Step) && done >= s.First && j.Missing(s.Step, _onSite()) is var missing && missing != Tools.None)
             return $"{j.VerbFor(s.Step)}: you need {_kitNames(missing)} here (from the van)";
         if (j.CanDo(s.Step) && done >= s.First)
@@ -271,7 +325,157 @@ public partial class InstallSite : Node3D
 
     private bool SpotTurn(Spot s) => _job is { } j && j.CanDo(s.Step) && Done(s) >= s.First && Done(s) <= s.Last;
     private bool SpotReady(Spot s) => SpotTurn(s) && _job!.Missing(s.Step, _onSite()) == Tools.None;
-    private bool SpotRushable(Spot s) => SpotTurn(s) && InstallJob.Def(s.Step).CanRush && _job!.Missing(s.Step, _onSite(), rush: true) == Tools.None;
+
+    /// <summary>What each point of the standard is for: the house it matters on, in the trade's words.</summary>
+    private static string StdWhy(StandardPoint p) => p.Id switch
+    {
+        "clips" => "where the wind gets at a lead-in",
+        "drip" => "so the rain drips off the loop, not into the box",
+        "seal" => "where the rain runs down the wall",
+        "plugs" => "where the render is soft and a screw won't hold",
+        "spare" => "for the extension they'll want one day",
+        "screw" => "where little hands pull at things",
+        "staples" => "where little hands, and dogs, pull at things",
+        _ => "",
+    };
+
+    private string StdPrompt(StdSpot p)
+    {
+        if (_job is not { } j) return "";
+        var def = InstallJob.Standard[p.Index];
+        if (j.StandardDone(p.Index)) return $"{def.Verb}: done";
+        if ((def.Needs & ~_onSite()) is var missing && missing != Tools.None) return $"{def.Verb}: you need {_kitNames(missing)} here (from the van)";
+        return $"The standard: {def.Verb.ToLowerInvariant()}, {StdWhy(def)} ({def.Minutes} min)";
+    }
+
+    private bool StdReady(StdSpot p) => _job is { } j && j.StandardOpen(p.Index) && (InstallJob.Standard[p.Index].Needs & ~_onSite()) == Tools.None;
+
+    /// <summary>A point of the standard: its pieces (hidden until it's done) and its pale mark, which takes E like the job's own.</summary>
+    private void Std(string id, Vector3 at, params Node3D[] parts)
+    {
+        int index = InstallJob.StandardIndex(id);
+        var piece = new Node3D { Name = $"Std-{id}", Visible = false };
+        foreach (var part in parts) piece.AddChild(part);
+        AddChild(piece);
+        var ghost = new MeshInstance3D
+        {
+            Position = at, Mesh = new BoxMesh { Size = Vector3.One * 0.06f }, Visible = false,
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.7f, 0.88f, 1f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        };
+        AddChild(ghost);
+        var hot = Hotspot(at, Vector3.One * 0.18f);
+        var spot = new StdSpot(index, hot, ghost, piece);
+        hot.Prompt = () => StdPrompt(spot);
+        hot.CanUse = () => StdReady(spot);
+        hot.OnUse = () => { if (StdReady(spot)) _doStandard?.Invoke(index); };
+        hot.HoldSeconds = () => StdReady(spot) ? HoldFor(InstallJob.Standard[index].Minutes) : 0f;
+        // while E is held the pieces are on the wall (no bar: HO1); the tool is heard
+        hot.OnHold = t =>
+        {
+            _stdHold = t > 0 ? spot : null; _stdHoldT = t;
+            if (t > 0) { piece.Visible = true; ghost.Visible = false; }   // the pieces sit where they go while you work; let go and they go back
+            else Sync();
+        };
+        hot.HoldSound = () => id switch { "drip" => "tool.cable", "staples" => "tool.staple", "plugs" => "tool.drill", "screw" or "spare" => "tool.screw", _ => "tool.clip" };
+        hot.DoneSound = () => "work.done";
+        _std.Add(spot);
+    }
+
+    // ---- the house's tells (IN1): what this house needs, on the house -----------------------------------
+    private void BuildTells(float wallH)
+    {
+        var mast = new Color(0.55f, 0.57f, 0.6f);
+        // wind: a TV aerial on a pole bracketed to the corner, its elements bent over by the gales
+        var aerial = new Node3D { Name = "Tell-aerial" };
+        var aerialModel = Props.Make("house.bent-aerial", () =>
+        {
+            var lp = new LowPoly().Box(new Vector3(0, 0.9f, 0), new Vector3(0.04f, 2.6f, 0.04f), mast)
+                .Box(new Vector3(0, -0.2f, -0.06f), new Vector3(0.06f, 0.06f, 0.14f), mast).Box(new Vector3(0, 0.5f, -0.06f), new Vector3(0.06f, 0.06f, 0.14f), mast);
+            return lp.Instance();
+        });
+        aerial.AddChild(aerialModel);
+        if (!Props.HasModel("house.bent-aerial"))
+        {
+            // the boom and its elements, knocked askew: built separately so they can lean
+            var boom = new LowPoly().Box(new Vector3(0, 0, 0.35f), new Vector3(0.03f, 0.03f, 0.9f), mast);
+            for (int i = 0; i < 5; i++) boom.Box(new Vector3(0, 0, 0.05f + i * 0.17f), new Vector3(0.5f - i * 0.05f, 0.02f, 0.02f), mast);
+            var head = boom.Instance();
+            head.Position = new Vector3(0, 2.15f, 0);
+            head.Rotation = new Vector3(0.75f, 0.6f, 0.9f);   // knocked over by the gales, hanging off the mast
+            head.Scale = Vector3.One * 1.3f;
+            aerial.AddChild(head);
+        }
+        aerial.Position = new Vector3(3.72f, wallH - 0.9f, 3.68f);
+        aerial.Rotation = new Vector3(0.12f, 0, -0.1f);   // and the mast leaning with it
+        Tell(HouseNeed.Exposed, aerial);
+
+        // rain: a broken gutter end and the green-black stain it has run down the wall
+        var stain = Props.Make("house.gutter-stain", () =>
+        {
+            var lp = new LowPoly();
+            var green = new Color(0.6f, 0.62f, 0.5f); var dark = new Color(0.5f, 0.53f, 0.42f);   // a damp grey-green, not paint
+            // runs of damp from the gutter's open end, ragged at the edges, pooling green at the foot of the wall
+            (float X, float W, float Top, float Len, Color C)[] runs =
+            {
+                (0f, 0.22f, 0f, wallH * 0.5f, green), (0.1f, 0.08f, -0.1f, wallH * 0.85f, green), (-0.1f, 0.07f, -0.2f, wallH * 0.45f, green),
+                (0.02f, 0.34f, -wallH * 0.45f, wallH * 0.55f, green), (-0.02f, 0.06f, -0.05f, wallH * 0.75f, dark), (0.06f, 0.04f, -0.3f, wallH * 0.6f, dark),
+            };
+            foreach (var r in runs) lp.Box(new Vector3(r.X, r.Top - r.Len / 2, 0), new Vector3(r.W, r.Len, 0.006f), r.C);
+            lp.Box(new Vector3(0.02f, -wallH + 0.2f, 0.002f), new Vector3(0.5f, 0.4f, 0.006f), new Color(0.42f, 0.52f, 0.3f));   // moss where it pools
+            lp.Box(new Vector3(0, 0.12f, 0.12f), new Vector3(0.36f, 0.1f, 0.14f), new Color(0.75f, 0.76f, 0.74f));                 // the gutter's open end
+            return lp.Instance();
+        });
+        stain.Position = new Vector3(-1.12f, wallH - 0.05f, 3.585f);   // a leaking gutter joint between the window and the door
+        Tell(HouseNeed.Wet, stain);
+
+        // soft render: cracks spreading from the window corner, and a patch where it has come away
+        var crack = new Color(0.22f, 0.2f, 0.18f);
+        var cracks = Props.Make("house.cracked-render", () =>
+        {
+            var lp = new LowPoly();
+            Vector3[] path = { new(0, 0, 0), new(0.12f, -0.22f, 0), new(0.05f, -0.45f, 0), new(0.18f, -0.7f, 0), new(0.1f, -1.0f, 0) };
+            for (int i = 0; i + 1 < path.Length; i++)
+            {
+                var a = path[i]; var b = path[i + 1]; var mid = (a + b) / 2; float len = (b - a).Length();
+                lp.Box(mid, new Vector3(0.024f, len, 0.006f), crack);   // a crack segment (leaned by the instance below)
+            }
+            lp.Box(new Vector3(0.3f, -1.3f, 0), new Vector3(0.34f, 0.24f, 0.008f), new Color(0.58f, 0.3f, 0.24f));   // the bare brick behind
+            return lp.Instance();
+        });
+        cracks.Position = new Vector3(1.2f, 2.3f, 3.585f);
+        cracks.Rotation = new Vector3(0, 0, 0.08f);
+        Tell(HouseNeed.Render, cracks);
+
+        // children: a trike left by the front step
+        var red = new Color(0.8f, 0.15f, 0.12f); var tyre = new Color(0.08f, 0.08f, 0.09f);
+        var trike = Props.Make("house.trike", () => new LowPoly()
+            .Box(new Vector3(0, 0.28f, 0), new Vector3(0.05f, 0.05f, 0.5f), red)
+            .Box(new Vector3(0, 0.42f, 0.05f), new Vector3(0.16f, 0.04f, 0.18f), new Color(0.15f, 0.15f, 0.15f))
+            .Box(new Vector3(0, 0.45f, 0.26f), new Vector3(0.04f, 0.32f, 0.04f), red)
+            .Box(new Vector3(0, 0.6f, 0.26f), new Vector3(0.36f, 0.03f, 0.03f), new Color(0.85f, 0.85f, 0.88f))
+            .Box(new Vector3(0, 0.15f, 0.3f), new Vector3(0.05f, 0.3f, 0.3f), tyre)
+            .Box(new Vector3(-0.2f, 0.1f, -0.2f), new Vector3(0.04f, 0.2f, 0.2f), tyre)
+            .Box(new Vector3(0.2f, 0.1f, -0.2f), new Vector3(0.04f, 0.2f, 0.2f), tyre)
+            .Box(new Vector3(0, 0.1f, -0.2f), new Vector3(0.4f, 0.03f, 0.03f), red)
+            .Instance());
+        trike.Position = new Vector3(1.25f, 0.02f, 4.5f);
+        trike.Rotation = new Vector3(0, 0.6f, 0);
+        Tell(HouseNeed.Busy, trike);
+    }
+
+    private void Tell(HouseNeed need, Node3D node)
+    {
+        node.Visible = false;
+        AddChild(node);
+        _tells[need] = node;
+    }
+
+    /// <summary>Show what this house needs of the standard, on the house (none in the first hour: <c>Simulation.HouseOf</c>).</summary>
+    public void ShowHouse(HouseNeed need)
+    {
+        foreach (var (n, node) in _tells) node.Visible = (need & n) != 0;
+    }
 
     private string PhonePrompt()
     {
@@ -309,22 +513,13 @@ public partial class InstallSite : Node3D
         var spot = new Spot(step, first, last, hot, ghost, twist);
         hot.Prompt = () => SpotPrompt(spot);
         hot.CanUse = () => SpotReady(spot);
-        hot.OnUse = () => { if (SpotReady(spot)) _act?.Invoke(step, false); };
+        hot.OnUse = () => { if (SpotReady(spot)) _act?.Invoke(step); };
         hot.HoldSeconds = () => SpotReady(spot) ? HoldFor(_job!.MinutesFor(step)) : 0f;
         hot.OnHold = t => HoldPiece(spot, t);
         // the top clip of the lead-in is up the ladder: it rattles against the wall as you start
         hot.StartSound = () => !twist && step == InstallStep.DropWire && _job is { } j && j.Progress(step) == j.TwistOffset(step) ? "kit.ladder" : null;
         hot.HoldSound = () => ToolFor(spot);
         hot.DoneSound = () => DoneFor(spot);
-        hot.AltPrompt = () => SpotRushable(spot) ? "Bodge it" : null;
-        hot.OnAlt = () =>
-        {
-            if (!SpotRushable(spot)) return;
-            // the bodge: a thump, and the same tool, rougher
-            Sfx.Play("tool.thump", hot.GlobalPosition);
-            Sfx.PlayAfter(0.12, ToolFor(spot), hot.GlobalPosition, db: 2, pitch: 0.78f);
-            _act?.Invoke(step, true);
-        };
         _spots.Add(spot);
     }
 

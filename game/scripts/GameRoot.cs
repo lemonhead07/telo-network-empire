@@ -617,11 +617,11 @@ public partial class GameRoot : Node3D
         Sim.StartJob(view.Lot.Id, job);   // _installs is Sim.Installs: the clock follows the job from now (D63)
         OpenDoor(view, true);
         _pip.Once("install");
+        if (Onboarding.Reached(Sim.State, _content, OnboardingStep.Free)) _pip.Once("standard");   // the first install past the first hour
         view.Install!.Begin(job,
-            (step, rush) =>
+            step =>
             {
                 if (step == InstallStep.Test) { var r = job.Test(); view.Install.NoteTest(r); _pip.Once(r.DialTone ? "dial" : "nodial"); }
-                else if (rush) { if (job.Rush(step, KitOnSite())) _pip.Once("bodge"); }
                 else if (job.Do(step, KitOnSite()))
                 {
                     _pip.Once(step == InstallStep.Modem ? "modem" : "step");
@@ -631,6 +631,12 @@ public partial class GameRoot : Node3D
                 // the modem is out of its box and on their table: the empty box goes back on the van
                 if (job.IsDone(InstallStep.Modem) && _cargo.Items.FirstOrDefault(i => i.Tool == Tools.ModemBox && i.Where != Carryable.Place.Van) is { } boxed) _cargo.Stow(boxed);
                 _cargo.Refresh();
+                view.Install.Sync();
+            },
+            std =>
+            {
+                // the standard (IN1): a point this house needs, or one done anyway (the spare pair, a careful habit)
+                if (job.DoStandard(std, KitOnSite())) { Sim.RecordInstall(job); _pip.Once("standard-done"); }
                 view.Install.Sync();
             },
             () =>
@@ -1082,6 +1088,7 @@ public partial class GameRoot : Node3D
             WatchStorms();   // the radio's forecast, PIP on storms, the sites a storm cut off (Storms.cs)
             WatchOldTowns(); // the leaflet on the floor, PIP on old towns (OldTownsView.cs)
             WatchNezMoves(); // the council notice, NezTel's van on its street, PIP on NezTel's moves (NezMovesView.cs)
+            WatchHouseTells(); // what each house needs of the standard, on the house (HouseTellsView.cs, IN1)
             SyncQuays();
             if (SleepRules.PastBedtime(Sim.State)) _pip.Once("bedtime");
             if (Sim.State.Appointments.Count > 0) _pip.Once("booked");
