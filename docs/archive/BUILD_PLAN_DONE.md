@@ -208,3 +208,9 @@ Acts 3–4 → 1.0. Office designer, crime/evidence, Acts 5–7, Steam Workshop 
 
 - Save slots and autosave on quit.
 - ~~CI~~ done: `.github/workflows/check.yml`, manual trigger only (free).
+
+## Moved 2026-12-04 (idea session on the late game)
+
+### In the world (D51; spec, screen review and the owner's questions Q1–Q4 in `docs/IN_WORLD.md`)
+
+*The owner answered Q1–Q4 on 2026-11-26: Q1c paper is picked up and read in your hands, Q2a crosshair hand, Q3a words on PIP's phone and state on the object, Q4a IW1 before the playtest. IW1, IW2 and EV1 are done (2026-11-30, archived).*

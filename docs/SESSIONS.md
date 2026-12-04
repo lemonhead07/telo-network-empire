@@ -52,7 +52,7 @@ Every session is **one** of these two. A dev session also names its **lane**, ge
 Claude Code's `/goal <condition>` keeps a session going turn after turn until a small model, reading only the conversation, judges the condition met. It can't see pictures or files, so the condition must end on something printed: `DONE OK`. Use auto mode, so tool calls don't wait for a click. One item or a few at a time, not the whole launch path: the owner's eye between items (the switchboard's "abacus", D71) is the check no script makes. Paste one of these, then `/dev` if nothing starts by itself (`/goal clear` stops it):
 
 - One item: `/goal Build the next gameplay item on the launch path in docs/BUILD_PLAN.md as /dev and docs/SESSIONS.md describe, to the bar in POLISH.md and DEPTH.md. Done when tools/done.sh has printed DONE OK for that item after its last change. Or stop after 15 turns.`
-- A run: `/goal Build MAP1, then DP1, then DP2, one at a time as /dev describes, each to the bar in POLISH.md and DEPTH.md. Done when tools/done.sh has printed DONE OK for each of the three, in that order, after its last change. A question only the owner can answer goes in OWNER_QUESTIONS.md with a default; carry on. Or stop after 40 turns.`
+- A run: `/goal Build OJ1, then DP2, then DP3, one at a time as /dev describes, each to the bar in POLISH.md and DEPTH.md. Done when tools/done.sh has printed DONE OK for each of the three, in that order, after its last change. A question only the owner can answer goes in OWNER_QUESTIONS.md with a default; carry on. Or stop after 40 turns.`
 
 ### Definition of Ready (an item a dev session can take)
 

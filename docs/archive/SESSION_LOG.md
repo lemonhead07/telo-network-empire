@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-04: the late game, an idea session (docs only)
+
+- **Asked:** the owner: "How are we currently feeling about the gameplay loop?", then "yes, run the idea session".
+- **Measured:** a throwaway harness over the bot (`Bot.Choose`, `Actions.Perform`), seeds 1983, 7, 42: 32–35 h; from Act 3 only the build is left (towns sign up by themselves, nothing breaks, nothing to decide); Acts 4–5 are 75–83% $20 odd jobs, which the "what next" line sends you to; without them 18–23 h, Act 4 under an hour; early access spans about thirteen months of game time, so DP3 by the year would barely show. `DEPTH.md` §5.
+- **Decided:** D74, the owner chose "keep it running first" (over contracts and the founder's desk) and an hour of Act 3 in the playtest. Items OJ1 + DP2 (now), DP3 re-keyed to progress (14 Dec), DP5 storms + PT1 (21 Dec), DP6 old towns + DP4 (4 Jan); DP1 moved to `AFTER_LAUNCH.md`. Q22 answered, Q23 added. `DEPTH.md` §3 no longer claims the sky draws weather (it doesn't).
+- **Left:** contracts, hurry a crew, messages away from home and the founder's desk are shaped in `IDEAS.md` as the next levers.
+
 ## 2026-12-03: MAP1, the line plan (gameplay lane)
 
 - **Built:** `Net/NetPlan.cs` works out your network as a plan from the game (never saved): each cable a row of its homes in pair order, a terminal every four pairs, a lead-in to each home that is yours (pencil while waiting, ink once wired), the farm's pole line, places from each project's new `plan` hint (`projects.json`; cables carry `plan` and `via` in `cables.json`, `ContentDb.Validate` checks them), struck through when given up for another, faults ringed in red. `World/LinePlan.cs` hangs it as an A0 sheet over the desk beside the line rack, drawn by `UI/LinePlanView.cs` in a `SubViewport`, larger while the network is small; the crosshair's point on it names the nearest mark on PIP's phone (`NetPlan.Line`: whose line, number, pair, terminal, since when, any fault), a real red pin on a fault. `--shots=plan`.
