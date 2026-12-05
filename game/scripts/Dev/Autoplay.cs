@@ -146,6 +146,12 @@ public partial class GameRoot
         for (int i = 0; i < (fast ? 400000 : 4000); i++)
         {
             if (Done(until) || Time.GetTicksMsec() - started > minutes * 60000 || FilmFull) break;
+            // many turns inside one frame (rules-speed paths that don't yield): let a frame pass now and then, and say so once
+            if (Engine.GetProcessFrames() is var frameNow && frameNow == _spinFrame)
+            {
+                if (++_spin >= 200) { if (++_spinYields is 1 or 10 or 100 or 1000) Note($"   (200 turns in one frame x{_spinYields}, last {last}, {Sim.State.Date} {Clock.Text(Sim.State)}: letting a frame pass)"); await Physics(1); }
+            }
+            else { _spinFrame = frameNow; _spin = 0; }
             bool live = !fast || LiveJobOpen();
             if (live) SyncActor();
             // what's in reach: the world's answer while a job is shown live, the rules' own record at rules speed
@@ -248,6 +254,7 @@ public partial class GameRoot
     }
 
     private bool _teleport, _allProjects;
+    private ulong _spinFrame; private int _spin, _spinYields;
     private int _actLogged = -1;
     private int _sample = 1, _jobsSeen;
     private readonly HashSet<string> _played = new();
