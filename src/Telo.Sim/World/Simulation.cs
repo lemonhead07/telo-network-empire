@@ -511,7 +511,7 @@ public sealed class Simulation
         {
             var c = State.Customers.FirstOrDefault(x => x.Id == f.CustomerId);
             if (c is null || !c.Live) { State.Faults.Remove(f); continue; }
-            c.Satisfaction = Math.Max(0, c.Satisfaction - 2); // every day on a bad line is remembered
+            c.Satisfaction = Math.Max(0, c.Satisfaction - Work.WorkRules.FaultDayCost(State, Content, f)); // every day on a bad line is remembered (less, once someone answers: support)
         }
         foreach (var c in State.Customers.Where(c => c.Live))
         {

@@ -34,7 +34,7 @@
         "monthlyUpkeep": 60,
         "requiresAct": 2,
         "requiresEntry": "alm-monitoring",
-        "description": "Job tickets live in a database; the tech can see which pairs are already faulty.",
+        "description": "Job tickets live in a database; the tech can see which pairs are already faulty, and gets 92 jobs in 100 right instead of 85.",
         "newProblem": "When the database is wrong, everyone is wrong together."
       },
       {
@@ -45,7 +45,7 @@
         "monthlyUpkeep": 800,
         "requiresAct": 4,
         "requiresEntry": "alm-adsl",
-        "description": "Remote provisioning. Customers are switched on from a screen.",
+        "description": "Remote provisioning. Customers are switched on from a screen, and 99 jobs in 100 come out right.",
         "newProblem": "When provisioning breaks, it breaks for every new customer at once."
       }
     ]
@@ -106,7 +106,7 @@
         "accuracyPermille": 850,
         "cost": 250,
         "requiresAct": 1,
-        "description": "A receptionist with a notebook of common faults.",
+        "description": "A receptionist with a notebook of common faults. Someone answers: a customer with a fault minds half as much each day.",
         "newProblem": "Calls you used to hear now arrive as summaries."
       },
       {
@@ -116,7 +116,7 @@
         "cost": 2500,
         "monthlyUpkeep": 100,
         "requiresAct": 2,
-        "description": "A ticket system. Every complaint has a number.",
+        "description": "A ticket system. Every complaint has a number, and for its first three days a number is enough.",
         "newProblem": "Tickets can be closed without being solved."
       },
       {
@@ -126,7 +126,7 @@
         "cost": 40000,
         "monthlyUpkeep": 2000,
         "requiresAct": 5,
-        "description": "Self-service portal and phone tree.",
+        "description": "Self-service portal and phone tree. Nobody minds a fault for a week; after that, twice as much.",
         "newProblem": "People who need a human can no longer find one."
       }
     ]
