@@ -59,6 +59,9 @@ public class QuestTests
 
             WorkPart(sim, Ghost, answer);
             Assert.Equal(1, s.Quests[Ghost].Part);
+            // the one asked at the churchyard waits there for you, and isn't off to Sol's as well; Mrs. Feeney is free again
+            Assert.True(QuestRules.Keeping(s, c, "lot-cl-n1"));
+            Assert.False(QuestRules.Keeping(s, c, "lot-cl-s2"));
             // saved at the churchyard, before the question: it loads back to the same part, still asking
             var back = new Simulation(c, SaveCodec.FromJson(SaveCodec.ToJson(s), c));
             Assert.Equal(1, back.State.Quests[Ghost].Part);

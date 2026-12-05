@@ -39,6 +39,20 @@ public static class QuestRules
 
     // ---- who and where ----------------------------------------------------------------------------------
 
+    /// <summary>
+    /// Is someone in this house waiting on a strange job's part under way (the one who tells it at the site, the one asked,
+    /// or the house whose rug it is done on)? They stay home for it, as for a booking (QU1's IDEAS line: the figure at the
+    /// site and a walk to Sol's at the same time).
+    /// </summary>
+    public static bool Keeping(GameState s, ContentDb c, string lotId)
+    {
+        foreach (var q in c.Quests)
+            if (Part(s, q) is { } part
+                && ((part.Person ?? part.Choice?.Who) is { } role && Lot(s, q, role) == lotId
+                    || part.Indoors && part.At is { } at && Lot(s, q, at) == lotId)) return true;
+        return false;
+    }
+
     public static string Lot(QuestDef q, int cast, string role) => q.Cast[Math.Clamp(cast, 0, q.Cast.Count - 1)].GetValueOrDefault(role, "");
     public static string Lot(GameState s, QuestDef q, string role) => Lot(q, StateOf(s, q.Id)?.Cast ?? 0, role);
 

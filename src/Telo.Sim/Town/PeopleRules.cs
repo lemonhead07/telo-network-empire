@@ -118,12 +118,13 @@ public static class PeopleRules
     /// <summary>
     /// Routines only run once the first hour is learned (like the rest of <see cref="HomeRules"/>). Never on a day they've
     /// booked you in (they stay in for you, before the window as well as during it), and not while an install is half done
-    /// in their house (they let you in; they're waiting for you to finish).
+    /// in their house (they let you in; they're waiting for you to finish), nor while a strange job's part waits on them.
     /// </summary>
     private static bool Active(GameState s, ContentDb c, LotDef lot)
     {
         if (!Onboarding.Reached(s, c, OnboardingStep.Free)) return false;
         foreach (var a in s.Appointments) if (a.LotId == lot.Id && a.Day == s.Day) return false;
+        if (s.Quests.Count > 0 && QuestRules.Keeping(s, c, lot.Id)) return false;   // a strange job's person waits for you
         return TownRules.CustomerAt(s, lot.Id) is not { } cust || !s.Installs.ContainsKey(cust.Id);
     }
 
