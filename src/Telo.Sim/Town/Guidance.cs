@@ -77,7 +77,7 @@ public static class Guidance
             && s.StaffMembers.FirstOrDefault(m => m.Does.Contains(TicketKind.Repair)) is { } lm
             && open.Select(f => (f, t: StaffRules.Tickets(s, c).FirstOrDefault(t => t.Key == $"repair:{f.Id}")))
                 .FirstOrDefault(x => x.t is not null && StaffRules.CanTake(s, c, lm, x.t) && s.Customers.FirstOrDefault(y => y.Id == x.f.CustomerId) is { } h && StormRules.Rank(c, h) >= 4) is { t: { } give })
-            return ($"Take the ticket \"{give.Title}\" from the rail in your room and hand it to {lm.Name.Split(' ')[0]}.", null);
+            return ($"Take the ticket \"{give.Title}\" from the rail in your room and {HandTo(s, c, lm)}.", null);
         if (open.FirstOrDefault() is { } fault && s.Customers.FirstOrDefault(x => x.Id == fault.CustomerId) is { } faulty)
             return ($"Fault on {OfLot(c, faulty.LotId, faulty.Name)} line. Drive out and fix it (take the toolbox).", faulty.LotId);
         // a job sheet with a complaint (IN3): put it right before it breaks
@@ -133,7 +133,7 @@ public static class Guidance
         // paper and people: a technician only works on tickets they have been handed (until there is a depot)
         if (!s.HasDepot && Clock.IsWorkingDay(s.Day) && Clock.Hour(s) < Clock.WorkEndsHour
             && s.StaffMembers.FirstOrDefault(m => StaffRules.Tickets(s, c).Any(t => StaffRules.CanTake(s, c, m, t))) is { } idle)
-            return ($"Take a job ticket from the rail in your room and hand it to {idle.Name.Split(' ')[0]}.", null);
+            return ($"Take a job ticket from the rail in your room and {HandTo(s, c, idle)}.", null);
         if (tech && s.PendingInstalls > 0 && s.Modems == 0)
             return s.Cash >= TownRules.ModemPrice
                 ? ("Your technician is out of modems. Buy some at the electronics shop.", c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop)?.Id)
@@ -254,6 +254,12 @@ public static class Guidance
     private static OddJob? BestJob(GameState s, ContentDb c) => TownRules.SolTakesRepairs(s) ? null : s.Jobs.OrderByDescending(j => j.Pay).FirstOrDefault();
     /// <summary>Where an odd job is: "Hilde Moss's", "Sol's Electronics".</summary>
     private static string Who(ContentDb c, OddJob j) => c.Lots.TryGetValue(j.LotId, out var l) ? PeopleRules.At(l) : "a neighbour's";
+    /// <summary>"hand it to Jory", or, while they are out on a job (where the world shows them), "take it to Jory at the Achterbergs' house".</summary>
+    private static string HandTo(GameState s, ContentDb c, StaffMember m) =>
+        StaffRules.Tickets(s, c).FirstOrDefault(t => t.AssignedTo == m.Id && t.LotId is not null) is { } job
+            ? $"take it to {m.Name.Split(' ')[0]} at {AtLot(c, job.LotId, m.Name, " house")}"
+            : $"hand it to {m.Name.Split(' ')[0]}";
+
     private static string AtLot(ContentDb c, string? lotId, string name, string home = "") =>
         lotId is not null && c.Lots.TryGetValue(lotId, out var l) ? PeopleRules.At(l) + (l.Kind == LotKind.House && !l.Business ? home : "") : name + "'s" + home;
     private static string OfLot(ContentDb c, string? lotId, string name) => lotId is not null && c.Lots.TryGetValue(lotId, out var l) ? PeopleRules.Possessive(l) : name + "'s";

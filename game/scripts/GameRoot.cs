@@ -871,7 +871,8 @@ public partial class GameRoot : Node3D
                     SyncPaper();
                 };
             }
-            bool here = Clock.WorkingHours(s) || _ignoreHours;
+            // from first light on a working day (the sim lets a ticket be handed over before eight, so they are there to take it)
+            bool here = (Clock.IsWorkingDay(s.Day) && Clock.Hour(s) >= Clock.DayStartsAtHour && Clock.Hour(s) < Clock.WorkEndsHour) || _ignoreHours;
             fig.Visible = here;
             fig.Hot.CollisionLayer = here ? 2u : 0u;
             // at the job they are on; otherwise waiting where they collect tickets: your door, or the depot once there is one
