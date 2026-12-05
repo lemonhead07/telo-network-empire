@@ -234,6 +234,22 @@ public static class PeopleRules
     /// vet's surgery"), never "Sol's Electronics's" (the "what next" line, found 2026-11-23).</summary>
     public static string At(LotDef l) => IsShop(l) ? Called(l) : Possessive(l);
 
+    /// <summary>
+    /// The name a customer goes by in messages: the lot's resident without the note that says what the place is ("The Plough
+    /// (pub)" → "The Plough"), unless the rest is only a description ("Vet's surgery (Mr. Dunmore)" keeps its note).
+    /// </summary>
+    public static string NameOf(LotDef l)
+    {
+        string n = l.Resident;
+        int paren = n.IndexOf(" (", StringComparison.Ordinal);
+        if (paren <= 0) return n;
+        string rest = n[..paren];
+        return rest.Split(' ').Skip(1).Any(w => w.Length > 0 && char.IsLower(w[0])) ? n : rest;
+    }
+
+    /// <summary>Where the install is: "at their house", or "on their premises" for a shop, a pub, a business.</summary>
+    public static string TheirPlace(LotDef l) => IsShop(l) ? "on their premises" : "at their house";
+
     /// <summary>A customer's possessive, from their house where they have one: "Hilde Moss's line", "the Lindqvists' line",
     /// "Wrenfold Stores' line" (never "The Achterbergs's", found in the text sweep 2026-12-05).</summary>
     public static string Whose(ContentDb? c, Customer cust) =>

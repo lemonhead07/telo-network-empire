@@ -61,7 +61,7 @@ public static class ServiceRules
             var h = TownRules.HouseholdOf(s, lot);
             h.Status = HouseholdStatus.Unknown; h.RetryDay = s.Day;
             s.MessagesWaiting = Math.Min(9, s.MessagesWaiting + 1);
-            string who = c.Lots.TryGetValue(lot, out var l) ? l.Resident : "Someone";
+            string who = c.Lots.TryGetValue(lot, out var l) ? Telo.Sim.Town.PeopleRules.NameOf(l) : "Someone";
             s.Emit(EventKind.Milestone, $"{who} is fed up with NezTel's {Percent(NezTelPpm)} and rang you. Your lines are up {Percent(ppm)} of the time.", lot);
         }
         // a VIP booking: someone waiting for a line who needs it by a set day

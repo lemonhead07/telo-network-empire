@@ -70,7 +70,7 @@ public static class TownRules
         {
             h.Status = HouseholdStatus.Declined;
             h.RetryDay = s.Day + 14;
-            s.Emit(EventKind.Info, $"{lot.Resident}: {Rejection.GetValueOrDefault(lot.Archetype, "\"Not today.\"")}", lotId);
+            s.Emit(EventKind.Info, $"{Telo.Sim.Town.PeopleRules.NameOf(lot)}: {Rejection.GetValueOrDefault(lot.Archetype, "\"Not today.\"")}", lotId);
             return KnockResult.NotInterested;
         }
         SignUp(s, lot);
@@ -83,11 +83,11 @@ public static class TownRules
         HouseholdOf(s, lot.Id).Status = HouseholdStatus.Signed;
         var cust = new Customer
         {
-            Id = s.NewId("cust"), Name = lot.Resident, Archetype = lot.Archetype, MonthlyFee = lot.Fee, JoinedDay = s.Day,
+            Id = s.NewId("cust"), Name = PeopleRules.NameOf(lot), Archetype = lot.Archetype, MonthlyFee = lot.Fee, JoinedDay = s.Day,
             Installed = false, SocketFitted = false, LotId = lot.Id,
         };
         s.Customers.Add(cust);
-        s.Emit(EventKind.Info, $"{lot.Resident} signs up for a line at ${lot.Fee}/month{(via is null ? "" : $" ({via} told them about you)")}. Next: do the install at their house.", lot.Id);
+        s.Emit(EventKind.Info, $"{cust.Name} signs up for a line at ${lot.Fee}/month{(via is null ? "" : $" ({via} told them about you)")}. Next: do the install {PeopleRules.TheirPlace(lot)}.", lot.Id);
         return cust;
     }
 
@@ -167,7 +167,7 @@ public static class TownRules
         s.Cash += job.Pay; s.JobsDone++;
         var home = HouseholdOf(s, job.LotId);
         home.Goodwill = bodged ? Math.Max(-300, home.Goodwill - 150) : Math.Min(300, home.Goodwill + 150);
-        string who = c.Lots.TryGetValue(job.LotId, out var lot) ? lot.Resident : "the customer";
+        string who = c.Lots.TryGetValue(job.LotId, out var lot) ? Telo.Sim.Town.PeopleRules.NameOf(lot) : "the customer";
         s.Emit(EventKind.Money, bodged ? $"{job.Title}: \"done\". {who} pays ${job.Pay}. It rattles." : $"{job.Title}: done. {who} pays ${job.Pay} and puts the kettle on.", job.LotId);
         return job;
     }
@@ -231,7 +231,7 @@ public static class TownRules
         foreach (var j in s.Jobs.Where(j => j.ExpiresDay < s.Day).ToList())
         {
             s.Jobs.Remove(j);
-            if (c.Lots.TryGetValue(j.LotId, out var lot)) s.Emit(EventKind.Info, $"{lot.Resident} got someone else in for \"{j.Title}\".", j.LotId);
+            if (c.Lots.TryGetValue(j.LotId, out var lot)) s.Emit(EventKind.Info, $"{Telo.Sim.Town.PeopleRules.NameOf(lot)} got someone else in for \"{j.Title}\".", j.LotId);
         }
         if (c.Lots.Count > 0 && s.Jobs.Count < Onboarding.JobLimit(s, c) && !SolTakesRepairs(s) && rng.ChancePermille(600)) OfferJob(s, c, rng);
         SolComeback(s, c);

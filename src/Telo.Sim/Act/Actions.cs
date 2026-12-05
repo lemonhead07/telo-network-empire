@@ -408,7 +408,7 @@ public static class Actions
             list.Add(new("bench:thump", "Give it a thump and call it done", OddJobTask.BodgeMinutes, null, () => { t.Bodge(); sim.JobStep(lot.Id); }, Pace: Pace.Step));
             return;
         }
-        list.Add(new("bench:handback", $"Hand it back to {lot.Resident}", 2, null, () =>
+        list.Add(new("bench:handback", $"Hand it back to {Telo.Sim.Town.PeopleRules.NameOf(lot)}", 2, null, () =>
         {
             if (bench.Kind == "order") sim.CompleteOrder(bench.RefId, t.Bodged);
             else sim.CompleteJob(bench.RefId, t.Bodged);
