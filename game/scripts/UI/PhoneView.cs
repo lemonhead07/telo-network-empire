@@ -27,7 +27,37 @@ public partial class PhoneView : ModalView
     public string? Saying => _saying;
 
     /// <summary>PIP says something now (a tip, a pager beep). Shown on the phone for its reading time, with its sound as it comes up.</summary>
-    public void Say(string text, string sound = "pip.text") => _live.Enqueue((text, sound));
+    public void Say(string text, string sound = "pip.text")
+    {
+        // A long saying comes in parts, a sentence or two each, one sound for the lot: one block of eight rows pushed the
+        // counters off the phone (the junction box tip). Each part stays up for its own reading time.
+        foreach (var part in Parts(text)) { _live.Enqueue((part, sound)); sound = ""; }
+    }
+
+    internal const int PartMax = 150;
+
+    /// <summary>The saying cut at sentence ends into parts of at most <see cref="PartMax"/> characters (a sentence longer than
+    /// that stays whole).</summary>
+    internal static List<string> Parts(string text)
+    {
+        var parts = new List<string>();
+        if (text.Length <= PartMax) { parts.Add(text); return parts; }
+        var cur = new System.Text.StringBuilder();
+        int start = 0;
+        for (int i = 0; i < text.Length; i++)
+        {
+            bool end = (text[i] is '.' or '!' or '?') && (i + 1 == text.Length || text[i + 1] == ' ');
+            if (!end && i + 1 < text.Length) continue;
+            var sentence = text[start..(i + 1)].Trim();
+            start = i + 1;
+            if (sentence.Length == 0) continue;
+            if (cur.Length > 0 && cur.Length + 1 + sentence.Length > PartMax) { parts.Add(cur.ToString()); cur.Clear(); }
+            if (cur.Length > 0) cur.Append(' ');
+            cur.Append(sentence);
+        }
+        if (cur.Length > 0) parts.Add(cur.ToString());
+        return parts;
+    }
 
     /// <param name="here">What the crosshair is on and what E does ("E  Pick up the company notebook"), or empty.</param>
     public void Tick(float delta, float hour, string next, string where, string here = "")
@@ -42,7 +72,7 @@ public partial class PhoneView : ModalView
         if (_sayLeft <= 0)
         {
             _saying = null;
-            if (_live.Count > 0) { var (text, sound) = _live.Dequeue(); _saying = text; Telo.Game.Audio.Sfx.Play(sound); }
+            if (_live.Count > 0) { var (text, sound) = _live.Dequeue(); _saying = text; if (sound.Length > 0) Telo.Game.Audio.Sfx.Play(sound); }
             _sayLeft = _saying is null ? 0 : Mathf.Clamp(_saying.Length * 0.07f, 4.5f, 9f);
         }
         // a text from someone (the morning's): one blip however many came in while you slept
