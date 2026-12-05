@@ -37,6 +37,8 @@ public partial class FirstPersonController : SphereBody
     public bool Active { get; private set; } = true;
     /// <summary>Walking speed multiplier (carrying something heavy slows you down).</summary>
     public float Pace { get; set; } = 1f;
+    /// <summary>Physics steps the body has taken (developer tools: a stalled walk asks whether it is being stepped at all).</summary>
+    public ulong Steps { get; private set; }
 
     /// <summary>What the player is looking at right now (null if nothing interactable).</summary>
     public Interactable? Focus { get => _focus is not null && IsInstanceValid(_focus) ? _focus : null; private set => _focus = value; }
@@ -114,6 +116,7 @@ public partial class FirstPersonController : SphereBody
     public override void _PhysicsProcess(double delta)
     {
         if (!Active) return;
+        Steps++;
         var input = FeetHeld() || _headLift > 0.01f ? Vector2.Zero : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
         if (Flying)
         {

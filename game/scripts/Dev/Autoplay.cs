@@ -106,6 +106,15 @@ public partial class GameRoot
                 ulong t0 = Time.GetTicksMsec();
                 bool ok;
                 float off;
+                if (dest.StartsWith("at:"))
+                {
+                    // put down there as a fast run's LineUpWorld does (40 cm up), to see whether the body walks off from it
+                    var at = dest == "at:van" ? _van.GlobalPosition - _van.GlobalBasis.X * 2.4f : WorldOf(dest[3..]);
+                    _player.PlaceAt(at + at.Normalized() * 0.4f, _player.Forward);
+                    await Physics(10);
+                    GD.Print($"AUTOPLAY PUT {dest}: floor={_player.IsOnFloor()} {Bumped()}");
+                    continue;
+                }
                 if (dest.StartsWith("in:") && _town.Lots.FirstOrDefault(v => v.Lot.Id == dest[3..]) is { Install: not null } house)
                 {
                     _devDoorsOpen.Add(house.Lot.Id);   // as if a job were on there, so the door stays open while the body walks in
@@ -807,6 +816,7 @@ public partial class GameRoot
 
     /// <summary>What the body last slid against (the walking stops in the engineering backlog): its name, its parent and how it faces.</summary>
     private string _lastStall = "";
+    private ulong _stepsSeen;
     private string Bumped()
     {
         var parts = new List<string>();
@@ -814,7 +824,16 @@ public partial class GameRoot
             if (_player.GetSlideCollision(k) is { } col && col.GetCollider() is Node n)
                 parts.Add($"{n.GetParent()?.Name}/{n.Name} n·up {col.GetNormal().Dot(_player.Up):0.00}");
         var input = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
-        return $"floor={_player.IsOnFloor()} v={_player.Velocity.Length():0.00} active={_player.Active} driven={_van.Driven} input={input.Length():0.00} strength={Input.GetActionStrength("move_forward"):0.00} pace={_player.Pace:0.00} lift={_player.HeadLift:0.00} water={_player.InWater} van={_van.GlobalPosition.DistanceTo(_player.GlobalPosition):0.0} m [{string.Join(", ", parts.Distinct())}]";
+        // what a step forward would hit (testOnly: nothing moves), and whether the body is being stepped at all
+        var up = _player.Up;
+        var fwd = _player.Forward - up * _player.Forward.Dot(up);
+        string probe = _player.MoveAndCollide(fwd.Normalized() * 0.05f, testOnly: true) is { } hit
+            ? $"probe hits {(hit.GetCollider() as Node)?.Name} n·up {hit.GetNormal().Dot(up):0.00} travel {hit.GetTravel().Length():0.000} depth {hit.GetDepth():0.000}"
+            : "probe clear";
+        string lifted = _player.TestMove(_player.GlobalTransform.Translated(up * 0.05f), fwd.Normalized() * 0.05f) ? "blocked lifted too" : "clear lifted";
+        ulong steps = _player.Steps; 
+        string since = $"{steps - _stepsSeen}"; _stepsSeen = steps;
+        return $"steps={since} {probe}, {lifted} paused={GetTree().Paused} floor={_player.IsOnFloor()} v={_player.Velocity.Length():0.00} active={_player.Active} driven={_van.Driven} input={input.Length():0.00} strength={Input.GetActionStrength("move_forward"):0.00} pace={_player.Pace:0.00} lift={_player.HeadLift:0.00} water={_player.InWater} van={_van.GlobalPosition.DistanceTo(_player.GlobalPosition):0.0} m [{string.Join(", ", parts.Distinct())}]";
     }
 
     /// <summary>A position for the log: in your room's frame when near it, else in metres from the town's centre.</summary>
@@ -884,7 +903,7 @@ public partial class GameRoot
             if (stuckClock > 1.4f)
             {
                 if (dist > best - 0.3f) { _lastStall = $"dist {dist:0.00} facing {facing:0.00} {Bumped()}"; ok = false; break; }
-                best = Mathf.Min(best, dist); stuckClock = 0;
+                best = Mathf.Min(best, dist); stuckClock = 0; _stepsSeen = _player.Steps;
             }
             if (total > 120) { ok = false; break; }
         }
