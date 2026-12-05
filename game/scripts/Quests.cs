@@ -298,10 +298,11 @@ public partial class GameRoot
         },
         "site.chewed-pole" => ChewedPole,
         "site.gum-tree" => () => new LowPoly()
-            .Box(new Vector3(0, 2.2f, 0), new Vector3(0.45f, 4.4f, 0.45f), new Color(0.78f, 0.74f, 0.66f))
-            .Box(new Vector3(0.9f, 4.6f, 0), new Vector3(1.9f, 0.22f, 0.22f), new Color(0.74f, 0.7f, 0.62f))
-            .Box(new Vector3(0, 6.2f, 0), new Vector3(3.2f, 3.2f, 3.0f), new Color(0.32f, 0.46f, 0.3f))
-            .Box(new Vector3(1.6f, 4.8f, 0.4f), new Vector3(1.6f, 1.4f, 1.6f), new Color(0.4f, 0.55f, 0.34f))
+            .Cylinder(new Vector3(0, 0, 0), 0.26f, 0.16f, 5.2f, 6, new Color(0.78f, 0.74f, 0.66f))   // pale gum bark
+            .Box(new Vector3(0.8f, 4.3f, 0), new Vector3(1.7f, 0.16f, 0.16f), new Color(0.74f, 0.7f, 0.62f))
+            .Gem(new Vector3(0, 6.3f, 0), 2.0f, 1.6f, 1.2f, 7, new Color(0.34f, 0.47f, 0.32f))
+            .Gem(new Vector3(1.5f, 4.9f, 0.3f), 1.2f, 0.9f, 0.7f, 6, new Color(0.42f, 0.56f, 0.36f))   // the new leaves, into the beam
+            .Gem(new Vector3(-1.1f, 5.4f, -0.4f), 1.1f, 0.8f, 0.7f, 6, new Color(0.3f, 0.43f, 0.29f))
             .Box(new Vector3(-0.6f, 1.6f, 0.6f), new Vector3(0.5f, 0.05f, 0.18f), new Color(0.45f, 0.32f, 0.2f)).Instance("site.gum-tree"),   // and the swing
         "site.phone-box" => () => new LowPoly()
             .Box(new Vector3(0, 1.2f, 0), new Vector3(0.95f, 2.4f, 0.95f), new Color(0.72f, 0.16f, 0.14f))
