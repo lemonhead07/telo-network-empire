@@ -106,7 +106,7 @@ public partial class InstallSite
     private string CheckPrompt(CheckSpot c)
     {
         if (_repair is not { } r) return "";
-        var title = InstallJob.Def(c.Step).Title.ToLowerInvariant();
+        var title = Telo.Sim.Core.Words.Mid(InstallJob.Def(c.Step).Title);
         if (!r.Heard) return $"The {title}. Listen at their handset first: is the line dead?";
         if ((_onSite() & RepairJob.Needs) != RepairJob.Needs) return $"Check the {title}: you need {_kitNames(RepairJob.Needs & ~_onSite())} here (from the van)";
         if (!r.Checked(c.Step)) return $"Check the {title}: open it up and meter it ({RepairJob.CheckMinutes} min)";
@@ -117,7 +117,7 @@ public partial class InstallSite
 
     private string? RepairPhonePrompt() => _repair is not { } r ? null
         : r.Fixed ? "Dial tone. The line's mended"
-        : !r.Heard ? $"Lift {r.CustomerName}'s handset and listen"
+        : !r.Heard ? $"Lift {Telo.Sim.Town.PeopleRules.Whose(r.CustomerName)} handset and listen"
         : r.Redone ? "Lift the handset and listen for dial tone"
         : _testNote.Length > 0 ? _testNote : "Dead. Follow the line out from the socket";
 

@@ -557,15 +557,15 @@ public partial class GameRoot : Node3D
         if (TownRules.FaultAt(s, lot.Id) is { } fault && TownRules.CustomerAt(s, lot.Id) is { } broken)
         {
             var missing = TownRules.RepairNeeds & ~KitOnSite();
-            if (capped) return ($"{broken.Name}'s line: {fault.Text}. {BookingRules.CapReason}", null);
+            if (capped) return ($"{Telo.Sim.Town.PeopleRules.Cap(Telo.Sim.Town.PeopleRules.Whose(_content, broken))} line: {fault.Text}. {BookingRules.CapReason}", null);
             // HO4: at a house you go in and follow the line; a business's counter is still a hold at the door
             if (_town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } broke)
                 return Sim.Repairs.TryGetValue(lot.Id, out var under) && under.FaultId == fault.Id
-                    ? ($"{broken.Name}'s line: {fault.Text}. You're mending it: their handset, then the line", null)
-                    : ($"{broken.Name}'s line: {fault.Text}. Go in and find it", Job(() => StartRepairAt(broke, fault, broken)));
+                    ? ($"{Telo.Sim.Town.PeopleRules.Cap(Telo.Sim.Town.PeopleRules.Whose(_content, broken))} line: {fault.Text}. You're mending it: their handset, then the line", null)
+                    : ($"{Telo.Sim.Town.PeopleRules.Cap(Telo.Sim.Town.PeopleRules.Whose(_content, broken))} line: {fault.Text}. Go in and find it", Job(() => StartRepairAt(broke, fault, broken)));
             var at = Telo.Sim.Minigames.Install.RepairJob.StageOf(fault);
             return missing == Tools.None
-                ? ($"Fix {broken.Name}'s line: {fault.Text}", Job(() => { if (Sim.RepairByTheBook(lot.Id, fault.Id, KitOnSite())) Worked(Telo.Sim.Minigames.Install.RepairJob.PlannedMinutes(at)); }))
+                ? ($"Fix {Telo.Sim.Town.PeopleRules.Whose(_content, broken)} line: {fault.Text}", Job(() => { if (Sim.RepairByTheBook(lot.Id, fault.Id, KitOnSite())) Worked(Telo.Sim.Minigames.Install.RepairJob.PlannedMinutes(at)); }))
                 : ($"{broken.Name} has a fault: {fault.Text}. You need {Cargo.Names(missing)} from the van", null);
         }
         // a job sheet's complaint (IN3): back to put it right before it breaks
@@ -575,10 +575,10 @@ public partial class GameRoot : Node3D
             string what = JobSheets.SpotOf(sheet.Callback!);
             if (capped) return ($"{moaned.Name} wrote \"{sheet.Line}\" on the job sheet. {BookingRules.CapReason}", null);
             if (_town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } home)   // HO4: at the spot
-                return _callingBack.Contains(lot.Id) ? ($"Callback at {moaned.Name}'s: {what}, the pale mark", null)
+                return _callingBack.Contains(lot.Id) ? ($"Callback at {Telo.Sim.Town.PeopleRules.WhereAt(_content, moaned)}: {what}, the pale mark", null)
                     : ($"Callback: {moaned.Name} wrote \"{sheet.Line}\". Go in and put right {what}", Job(() => StartCallbackAt(home, sheet, moaned)));
             if (missing == Tools.None)
-                return ($"Callback: put right {what} at {moaned.Name}'s", Job(() => { if (Sim.CallBack(sheet.Id, KitOnSite())) Worked(sheet.CallbackMinutes); }));
+                return ($"Callback: put right {what} at {Telo.Sim.Town.PeopleRules.WhereAt(_content, moaned)}", Job(() => { if (Sim.CallBack(sheet.Id, KitOnSite())) Worked(sheet.CallbackMinutes); }));
             return ($"{moaned.Name} wrote \"{sheet.Line}\" on the job sheet. You need {Cargo.Names(missing)} from the van", null);
         }
         if (QuestAtDoor(lot) is { } quest) return quest;   // a strange job: the giver waiting to tell you, or a part on their rug (QU1)
@@ -586,36 +586,36 @@ public partial class GameRoot : Node3D
             && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } orderHome)
         {
             if (_oddJobs.TryGetValue(lot.Id, out var fitting))
-                return ($"{fitting.Task.Title}: {(fitting.Task.Next is { } n ? n.Verb.ToLowerInvariant() : "show them how it works")} (indoors, on the rug)", null);
-            if (capped) return ($"{lot.Resident} ordered: {product.Name.ToLowerInvariant()}. {BookingRules.CapReason}", null);
-            return ($"{lot.Resident} ordered: {product.Name.ToLowerInvariant()} (+${product.Price}). They let you in", Job(() => StartOrder(orderHome, order, product)));
+                return ($"{fitting.Task.Title}: {(fitting.Task.Next is { } n ? Telo.Sim.Core.Words.Mid(n.Verb) : "show them how it works")} (indoors, on the rug)", null);
+            if (capped) return ($"{Telo.Sim.Town.PeopleRules.NameOf(lot)} ordered: {Telo.Sim.Core.Words.Mid(product.Name)}. {BookingRules.CapReason}", null);
+            return ($"{Telo.Sim.Town.PeopleRules.NameOf(lot)} ordered: {Telo.Sim.Core.Words.Mid(product.Name)} (+${product.Price}). They let you in", Job(() => StartOrder(orderHome, order, product)));
         }
         if (TownRules.JobAt(s, lot.Id) is { } job && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } jobHome)
         {
             // houses: the job is done by hand indoors
             if (_oddJobs.TryGetValue(lot.Id, out var doing))
-                return ($"{doing.Task.Title}: {(doing.Task.Next is { } nx ? nx.Verb.ToLowerInvariant() : "hand it back")} (indoors, on the rug)", null);
-            if (capped) return ($"{job.Title} for {lot.Resident}. {BookingRules.CapReason}", null);
-            return ($"{job.Title} for {lot.Resident} (+${job.Pay}): they let you in. Bring the toolbox", Job(() => StartOddJob(jobHome, job)));
+                return ($"{doing.Task.Title}: {(doing.Task.Next is { } nx ? Telo.Sim.Core.Words.Mid(nx.Verb) : "hand it back")} (indoors, on the rug)", null);
+            if (capped) return ($"{job.Title} for {Telo.Sim.Town.PeopleRules.NameOf(lot)}. {BookingRules.CapReason}", null);
+            return ($"{job.Title} for {Telo.Sim.Town.PeopleRules.NameOf(lot)} (+${job.Pay}): they let you in. Bring the toolbox", Job(() => StartOddJob(jobHome, job)));
         }
         if (TownRules.JobAt(s, lot.Id) is { } quick)
         {
-            if (capped) return ($"{quick.Title} for {lot.Resident}. {BookingRules.CapReason}", null);
+            if (capped) return ($"{quick.Title} for {Telo.Sim.Town.PeopleRules.NameOf(lot)}. {BookingRules.CapReason}", null);
             // HO4: on Sol's counter or in the farmyard, worked like a job on a house's rug
             if (_town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { } there && BenchAt(there) is not null)
                 return _oddJobs.ContainsKey(lot.Id) ? ($"{quick.Title}: it's out {(lot.Kind == LotKind.Shop ? "on the counter" : "in the yard")}", null)
-                    : ($"{quick.Title} for {lot.Resident} (+${quick.Pay}): {(lot.Kind == LotKind.Shop ? "they set it on the counter" : "it's out in the yard")}. Bring the toolbox", Job(() => StartOddJob(there, quick)));
-            return ($"{quick.Title} for {lot.Resident} (+${quick.Pay})", Job(() => { if (Sim.CompleteJob(quick.Id) is not null) Worked(quick.Hours * 60); SoundCue.Coins(DoorAt(lot)); }));
+                    : ($"{quick.Title} for {Telo.Sim.Town.PeopleRules.NameOf(lot)} (+${quick.Pay}): {(lot.Kind == LotKind.Shop ? "they set it on the counter" : "it's out in the yard")}. Bring the toolbox", Job(() => StartOddJob(there, quick)));
+            return ($"{quick.Title} for {Telo.Sim.Town.PeopleRules.NameOf(lot)} (+${quick.Pay})", Job(() => { if (Sim.CompleteJob(quick.Id) is not null) Worked(quick.Hours * 60); SoundCue.Coins(DoorAt(lot)); }));
         }
         var cust = TownRules.CustomerAt(s, lot.Id);
         if (cust is { SocketFitted: false } && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } view)
         {
             if (_installs.TryGetValue(lot.Id, out var running))
-                return ($"{cust.Name}'s install: {(running.NextStep is { } n ? running.VerbFor(n).ToLowerInvariant() +(InstallJob.Def(n).Outside ? " (outside wall, left of the window)" : " (indoors)") : "test the line, then sign the job sheet indoors")}", null);
+                return ($"{Telo.Sim.Town.PeopleRules.Cap(Telo.Sim.Town.PeopleRules.Whose(_content, cust))} install: {(running.NextStep is { } n ? Telo.Sim.Core.Words.Mid(running.VerbFor(n)) +(InstallJob.Def(n).Outside ? " (outside wall, left of the window)" : " (indoors)") : "test the line, then sign the job sheet indoors")}", null);
             return s.Modems > 0
                 ? (WorkRules.Current(s, _content, "install").Mode != WorkMode.Manual
                     ? $"{cust.Name} is booked in with your technician. Or do the install yourself now"
-                    : $"Start {cust.Name}'s install: they let you in (about an hour; bring the kit from the van)", capped ? null : Job(() => StartInstall(view, cust)))
+                    : $"Start {Telo.Sim.Town.PeopleRules.Whose(_content, cust)} install: they let you in (about an hour; bring the kit from the van)", capped ? null : Job(() => StartInstall(view, cust)))
                 : ($"{cust.Name} is waiting for their line. You have no modems (Sol's Electronics sells them)", null);
         }
         if (cust is { SocketFitted: false })
@@ -629,12 +629,12 @@ public partial class GameRoot : Node3D
             return ($"{lot.Resident}: \"A line out here? I've asked twice.\" (Promise Ledger, in your notebook)", null);
 
         // a new player isn't asked to sell door to door until they have seen one customer through
-        if (!Onboarding.CanKnock(s, _content)) return (lot.Kind == LotKind.House ? $"{lot.Resident}'s house" : lot.Resident, null);
+        if (!Onboarding.CanKnock(s, _content)) return (lot.Kind == LotKind.House ? $"{Telo.Sim.Town.PeopleRules.Cap(Telo.Sim.Town.PeopleRules.Possessive(lot))} house" : lot.Resident, null);
         var h = TownRules.HouseholdOf(s, lot.Id);
         if (s.Day < h.RetryDay)
             return (h.Status == HouseholdStatus.Declined ? $"{lot.Resident} said no. Try again in {h.RetryDay - s.Day} days" : $"Nobody home at {lot.Resident}'s. Try tomorrow", null);
         if (s.NezLots.Contains(lot.Id)) return ($"{lot.Resident} signed with the national phone monopoly. There's a plaque by the door", null);
-        return ($"Knock on {lot.Resident}'s door", () => { Sfx.Play("door.knock", DoorAt(lot)); Sim.Knock(lot.Id); });
+        return ($"Knock on {Telo.Sim.Town.PeopleRules.Possessive(lot)} door", () => { Sfx.Play("door.knock", DoorAt(lot)); Sim.Knock(lot.Id); });
     }
 
     // ---- the install at a customer's house: the sim owns the job, the house shows it -------------

@@ -211,7 +211,7 @@ public sealed class Simulation
     {
         Benches[lotId] = bench;
         var t = bench.Task;
-        OnTheClock(bench.Kind == "order" ? $"order:{bench.RefId}" : $"job:{bench.RefId}", lotId, t.Title.ToLowerInvariant(), t.PlannedMinutes, t.StepsDone, t.StepsTotal);
+        OnTheClock(bench.Kind == "order" ? $"order:{bench.RefId}" : $"job:{bench.RefId}", lotId, Telo.Sim.Core.Words.Mid(t.Title), t.PlannedMinutes, t.StepsDone, t.StepsTotal);
     }
 
     private void OnTheClock(string key, string lotId, string title, int planned, int done, int total)

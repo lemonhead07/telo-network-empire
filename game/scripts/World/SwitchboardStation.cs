@@ -891,8 +891,8 @@ public partial class SwitchboardStation : Node3D
                 if (Front is not { } f) return "The job clip: no cards waiting";
                 var fa = SwitchRules.PairOf(Sim.State, C, SwitchRules.Who(s, f));
                 return f.TagRead && fa is { } fp
-                    ? $"{SwitchRules.Who(s, f)?.Name}'s card: {fp.Cable.Name} pair {fp.Pair} to No. {PortName(f.AssignedPort)}"
-                    : $"{SwitchRules.Who(s, f)?.Name}'s card: somewhere on the {fa?.Cable.Name ?? "street's"} strip (nobody wrote the pair down) to No. {PortName(f.AssignedPort)}";
+                    ? $"{Telo.Sim.Town.PeopleRules.Whose(SwitchRules.Who(s, f)?.Name ?? "Someone")} card: {fp.Cable.Name} pair {fp.Pair} to No. {PortName(f.AssignedPort)}"
+                    : $"{Telo.Sim.Town.PeopleRules.Whose(SwitchRules.Who(s, f)?.Name ?? "Someone")} card: somewhere on the {fa?.Cable.Name ?? "street's"} strip (nobody wrote the pair down) to No. {PortName(f.AssignedPort)}";
             case Spot.Pair:
                 var cab = C.Cable(hot.Cable);
                 string name = $"{cab?.Code} {hot.Index}";

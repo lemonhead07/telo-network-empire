@@ -123,7 +123,7 @@ public partial class GameRoot
     {
         var s = Sim.State;
         if (QuestRules.AtDoor(s, _content, lot.Id) is { } offered)
-            return ($"{lot.Resident} wants a word: a strange job ({offered.Name}). Hear them out", () =>
+            return ($"{Telo.Sim.Town.PeopleRules.NameOf(lot)} wants a word: a strange job ({offered.Name}). Hear them out", () =>
             {
                 Sfx.Play("door.knock", DoorAt(lot));
                 if (!Sim.TakeQuest(offered.Id)) return;
@@ -133,9 +133,9 @@ public partial class GameRoot
             });
         if (QuestRules.Open(s, _content) is not { } q || QuestRules.Part(s, q) is not { Indoors: true } part || QuestRules.Lot(s, q, part.At!) != lot.Id) return null;
         if (_oddJobs.TryGetValue(lot.Id, out var doing))
-            return ($"{q.Name}: {(doing.Task.Next is { } n ? n.Verb.ToLowerInvariant() : "hand it back")} (indoors, on the rug)", null);
+            return ($"{q.Name}: {(doing.Task.Next is { } n ? Telo.Sim.Core.Words.Mid(n.Verb) : "hand it back")} (indoors, on the rug)", null);
         if (_town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is not { Install: not null } home) return null;
-        return ($"{q.Name}: {lot.Resident} lets you in. Bring the toolbox", () => StartQuestBench(home, q, part));
+        return ($"{q.Name}: {Telo.Sim.Town.PeopleRules.NameOf(lot)} lets you in. Bring the toolbox", () => StartQuestBench(home, q, part));
     }
 
     /// <summary>An indoors part: its steps on the rug in their front room (the odd-job bench), handed back to finish the part.</summary>

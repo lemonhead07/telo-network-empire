@@ -254,7 +254,7 @@ public partial class InstallSite : Node3D
 
     public void NoteTest(InstallTestResult r)
     {
-        _testNote = r.DialTone ? "Dial tone. Clear as a bell." : r.FaultAt is { } s ? $"No dial tone. Something is wrong at the {InstallJob.Def(s).Title.ToLowerInvariant()}: redo it." : "";
+        _testNote = r.DialTone ? "Dial tone. Clear as a bell." : r.FaultAt is { } s ? $"No dial tone. Something is wrong at the {Telo.Sim.Core.Words.Mid(InstallJob.Def(s).Title)}: redo it." : "";
         // what the handset says: dial tone, and the modem on the table answering down the line; or a click and nothing
         if (r.DialTone)
         {
@@ -427,7 +427,7 @@ public partial class InstallSite : Node3D
         if (j.CanDo(s.Step) && done >= s.First)
             return $"{(j.KnownFault == s.Step ? "Redo: " : "")}{j.VerbFor(s.Step)} ({j.Progress(s.Step) + 1} of {j.Clicks(s.Step)})";
         var first = j.NextStep is { } n ? InstallJob.Def(n) : d;
-        return first.Step == s.Step ? $"{d.Title}: do the one before this first" : $"First: {first.Verb.ToLowerInvariant()} ({(first.Outside ? "outside" : "inside")})";
+        return first.Step == s.Step ? $"{d.Title}: do the one before this first" : $"First: {Telo.Sim.Core.Words.Mid(first.Verb)} ({(first.Outside ? "outside" : "inside")})";
     }
 
     private bool SpotTurn(Spot s) => _job is { } j && j.CanDo(s.Step) && Done(s) >= s.First && Done(s) <= s.Last;
@@ -451,14 +451,14 @@ public partial class InstallSite : Node3D
         if (_callbackIndex == p.Index)
         {
             var cb = InstallJob.Standard[p.Index];
-            return (RepairJob.Needs & ~_onSite()) is var lack && lack != Tools.None ? $"Callback: {cb.Verb.ToLowerInvariant()}: you need {_kitNames(lack)} here (from the van)"
-                : $"Callback: {cb.Verb.ToLowerInvariant()}, as the job sheet asked ({_callbackMinutes} min)";
+            return (RepairJob.Needs & ~_onSite()) is var lack && lack != Tools.None ? $"Callback: {Telo.Sim.Core.Words.Mid(cb.Verb)}: you need {_kitNames(lack)} here (from the van)"
+                : $"Callback: {Telo.Sim.Core.Words.Mid(cb.Verb)}, as the job sheet asked ({_callbackMinutes} min)";
         }
         if (_job is not { } j) return "";
         var def = InstallJob.Standard[p.Index];
         if (j.StandardDone(p.Index)) return $"{def.Verb}: done";
         if ((def.Needs & ~_onSite()) is var missing && missing != Tools.None) return $"{def.Verb}: you need {_kitNames(missing)} here (from the van)";
-        return $"The standard: {def.Verb.ToLowerInvariant()}, {StdWhy(def)} ({def.Minutes} min)";
+        return $"The standard: {Telo.Sim.Core.Words.Mid(def.Verb)}, {StdWhy(def)} ({def.Minutes} min)";
     }
 
     private bool StdReady(StdSpot p) => _callbackIndex == p.Index ? (RepairJob.Needs & ~_onSite()) == Tools.None
@@ -626,8 +626,8 @@ public partial class InstallSite : Node3D
     {
         if (_job is null && _signed is { } signed) return $"{signed.Name} signed your job sheet: {signed.Stars} of 5 stars. Take it for the spike";
         if (_job is not { } j) return "";
-        if (!j.CanFinish) return $"Job sheet for {j.CustomerName}. Next: {(j.NextStep is { } n ? InstallJob.Def(n).Verb.ToLowerInvariant() : "test")}";
-        return j.Tested ? $"Sign off {j.CustomerName}'s install (tested)" : $"Sign off {j.CustomerName}'s install WITHOUT testing (or use their telephone first)";
+        if (!j.CanFinish) return $"Job sheet for {j.CustomerName}. Next: {(j.NextStep is { } n ? Telo.Sim.Core.Words.Mid(InstallJob.Def(n).Verb) : "test")}";
+        return j.Tested ? $"Sign off {Telo.Sim.Town.PeopleRules.Whose(j.CustomerName)} install (tested)" : $"Sign off {Telo.Sim.Town.PeopleRules.Whose(j.CustomerName)} install WITHOUT testing (or use their telephone first)";
     }
 
     // ---- building blocks ---------------------------------------------------------------------

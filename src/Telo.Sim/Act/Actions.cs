@@ -334,7 +334,7 @@ public static class Actions
                 away ?? capped ?? ((onSite & JobSheets.Needs) == JobSheets.Needs ? null : "bring the toolbox from the van"),
                 () => { if (sim.CallBack(sheet.Id, onSite)) BookingRules.CountJob(s); }, Pace: Pace.Work));
         if (house && OrderRules.OrderAt(s, lot.Id) is { } order && c.Products.TryGetValue(order.ProductId, out var product))
-            list.Add(new($"order:{order.Id}", $"Fit the {product.Name.ToLowerInvariant()} they ordered", 1, away ?? capped,
+            list.Add(new($"order:{order.Id}", $"Fit the {Telo.Sim.Core.Words.Mid(product.Name)} they ordered", 1, away ?? capped,
                 () => { sim.StartJob(lot.Id, new Bench(OrderRules.NewTask(c, order, s), "order", order.Id)); BookingRules.CountJob(s); }, Pace: Pace.Job));
         if (TownRules.JobAt(s, lot.Id) is { } odd)
             list.Add(house || lot.Kind is LotKind.Shop or LotKind.Farm   // HO4: on Sol's counter or in the farmyard, like a house's rug

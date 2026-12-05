@@ -37,7 +37,7 @@ public static class Guidance
                 return ("Wire the new line at the switchboard in your room, then throw the test switch.", null);
             case OnboardingStep.OddJob:
                 return BestJob(s, c) is { } firstJob
-                    ? ($"Odd job: {firstJob.Title.ToLowerInvariant()} at {Who(c, firstJob)} (${firstJob.Pay}).", firstJob.LotId)
+                    ? ($"Odd job: {Telo.Sim.Core.Words.Mid(firstJob.Title)} at {Who(c, firstJob)} (${firstJob.Pay}).", firstJob.LotId)
                     : ("Sleep until morning: someone will ring with an odd job.", null);
             case OnboardingStep.Knock when TownRules.Prospects(s, c).FirstOrDefault(l => s.Day >= TownRules.HouseholdOf(s, l.Id).RetryDay) is { } firstDoor:
                 return ($"Knock on a door to find a customer. Try {PeopleRules.At(firstDoor)}.", firstDoor.Id);
@@ -101,7 +101,7 @@ public static class Guidance
         if (s.MessagesWaiting > 0 && s.Calls.Count > 0) return ($"Play the answering machine in your room ({s.MessagesWaiting} waiting).", null);
         // someone is waiting for something they ordered
         if (s.Orders.FirstOrDefault() is { } order && s.Customers.FirstOrDefault(x => x.Id == order.CustomerId) is { } buyer && c.Products.TryGetValue(order.ProductId, out var wanted))
-            return ($"Order: fit {wanted.Name.ToLowerInvariant()} at {AtLot(c, buyer.LotId, buyer.Name)} (${wanted.Price}).", buyer.LotId);
+            return ($"Order: fit {Telo.Sim.Core.Words.Mid(wanted.Name)} at {AtLot(c, buyer.LotId, buyer.Name)} (${wanted.Price}).", buyer.LotId);
 
         // the sysop's terminal: callers to let in, uploads to look through, tonight's mail
         if (BoardService.TerminalOpen(s) && !BoardService.Delegated(s, c))
@@ -145,7 +145,7 @@ public static class Guidance
                 ? ($"Install the line at {AtLot(c, needSocket.LotId, needSocket.Name, " house")}.", needSocket.LotId)
                 : s.Cash >= TownRules.ModemPrice
                     ? ($"Buy a modem at the electronics shop (${TownRules.ModemPrice}).", c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop)?.Id)
-                    : BestJob(s, c) is { } pj ? ($"You can't afford a modem. Earn cash: {pj.Title.ToLowerInvariant()} at {Who(c, pj)} (${pj.Pay}).", pj.LotId)
+                    : BestJob(s, c) is { } pj ? ($"You can't afford a modem. Earn cash: {Telo.Sim.Core.Words.Mid(pj.Title)} at {Who(c, pj)} (${pj.Pay}).", pj.LotId)
                     : TownRules.SolTakesRepairs(s) ? ($"You can't afford a modem until the 1st, when about ${Math.Max(0, World.Simulation.MonthBilled(s, c) - World.Simulation.MonthBills(s, c))} comes in.", (string?)null)
                     : ("You can't afford a modem. Sleep and check for odd jobs tomorrow.", (string?)null);
 
@@ -177,7 +177,7 @@ public static class Guidance
                 ? ($"The Board can't take a fifth line: recall \"{hunt.Title}\" in PIP's Almanac ({hunt.ArchiveCost} Archive).", null)
                 : ("The Board can't take a fifth line. PIP's Almanac has a page on hunt groups.", null);
         if (BestJob(s, c) is { } job && (s.Cash < 150 || !TownRules.Prospects(s, c).Any(l => s.Day >= TownRules.HouseholdOf(s, l.Id).RetryDay)))
-            return ($"Odd job: {job.Title.ToLowerInvariant()} at {Who(c, job)} (${job.Pay}).", job.LotId);
+            return ($"Odd job: {Telo.Sim.Core.Words.Mid(job.Title)} at {Who(c, job)} (${job.Pay}).", job.LotId);
         // this chapter's work is done and the world hasn't caught up: remember the next one early
         if (ActRules.EarlyStartEntry(s, c) is { } page && s.Archive >= page.ArchiveCost)
             return ($"Get ahead: recall \"{page.Title}\" in PIP's Almanac ({page.ArchiveCost} Archive).", null);
@@ -186,7 +186,7 @@ public static class Guidance
             return ($"Bookings are thin. Put up an ad: {BookingRules.Ads[s.AdLevel + 1].Name} (${BookingRules.Ads[s.AdLevel + 1].WeeklyCost} a week), on the board in your room.", null);
         var prospect = TownRules.Prospects(s, c).FirstOrDefault(l => s.Day >= TownRules.HouseholdOf(s, l.Id).RetryDay);
         if (prospect is not null) return ($"Knock on doors to find customers. Try {PeopleRules.At(prospect)}.", prospect.Id);
-        if (BestJob(s, c) is { } any) return ($"Odd job: {any.Title.ToLowerInvariant()} at {Who(c, any)} (${any.Pay}).", any.LotId);
+        if (BestJob(s, c) is { } any) return ($"Odd job: {Telo.Sim.Core.Words.Mid(any.Title)} at {Who(c, any)} (${any.Pay}).", any.LotId);
         return (Quiet(s, c), null);
     }
 
@@ -240,9 +240,9 @@ public static class Guidance
         if (Build.ProjectRules.Step(s, proj) is not { } pst) return null;
         var site = Act.Places.Project(proj.Id);
         if (Build.ProjectRules.Started(s, proj.Id))
-            return Build.ProjectRules.ProgressOf(s, proj.Id).WaitUntil <= s.Day ? ($"Project: {proj.Name}: {pst.Verb.ToLowerInvariant()}.", site) : null;
+            return Build.ProjectRules.ProgressOf(s, proj.Id).WaitUntil <= s.Day ? ($"Project: {proj.Name}: {Telo.Sim.Core.Words.Mid(pst.Verb)}.", site) : null;
         if (!Build.YardRules.NeedsParts(proj))
-            return Build.ProjectRules.CanAffordStart(s, c, proj) ? ($"Project: {proj.Name}: {pst.Verb.ToLowerInvariant()} (${proj.Cost} to start).", site) : null;
+            return Build.ProjectRules.CanAffordStart(s, c, proj) ? ($"Project: {proj.Name}: {Telo.Sim.Core.Words.Mid(pst.Verb)} (${proj.Cost} to start).", site) : null;
         if (s.Parts.TryGetValue(proj.Id, out var order))
             return !order.Lorry ? ($"Project: {proj.Name}: take the parts crate from the van to the site.", site)
                 : order.ArrivesDay <= s.Day ? ($"Project: {proj.Name}: the Yard's lorry has left the parts on site. Check them and start.", site) : null;
@@ -254,10 +254,10 @@ public static class Guidance
     private static OddJob? BestJob(GameState s, ContentDb c) => TownRules.SolTakesRepairs(s) ? null : s.Jobs.OrderByDescending(j => j.Pay).FirstOrDefault();
     /// <summary>Where an odd job is: "Hilde Moss's", "Sol's Electronics".</summary>
     private static string Who(ContentDb c, OddJob j) => c.Lots.TryGetValue(j.LotId, out var l) ? PeopleRules.At(l) : "a neighbour's";
-    /// <summary>"hand it to Jory", or, while they are out on a job (where the world shows them), "take it to Jory at the Achterbergs' house".</summary>
+    /// <summary>"hand it to Jory", or, while they are out on a job (where the world shows them), "bring it to Jory at the Achterbergs' house".</summary>
     private static string HandTo(GameState s, ContentDb c, StaffMember m) =>
         StaffRules.Tickets(s, c).FirstOrDefault(t => t.AssignedTo == m.Id && t.LotId is not null) is { } job
-            ? $"take it to {m.Name.Split(' ')[0]} at {AtLot(c, job.LotId, m.Name, " house")}"
+            ? $"bring it to {m.Name.Split(' ')[0]} at {AtLot(c, job.LotId, m.Name, " house")}"
             : $"hand it to {m.Name.Split(' ')[0]}";
 
     private static string AtLot(ContentDb c, string? lotId, string name, string home = "") =>

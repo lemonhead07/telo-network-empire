@@ -119,8 +119,8 @@ public static class OrderRules
             cust.Satisfaction = Math.Max(0, cust.Satisfaction - 3);
             var p = c.Products[o.ProductId];
             s.Emit(EventKind.Info, Upgrades.OnLadder(p)
-                ? $"{cust.Name} gave up waiting for their {p.Name.ToLowerInvariant()}. They'll ring again, and they won't be pleased."
-                : $"{cust.Name} stopped waiting and got their {p.Name.ToLowerInvariant()} from the national phone monopoly.", cust.LotId);
+                ? $"{cust.Name} gave up waiting for their {Telo.Sim.Core.Words.Mid(p.Name)}. They'll ring again, and they won't be pleased."
+                : $"{cust.Name} stopped waiting and got their {Telo.Sim.Core.Words.Mid(p.Name)} from the national phone monopoly.", cust.LotId);
         }
     }
 }

@@ -129,7 +129,7 @@ public static class Upgrades
     public static string KitName(ContentDb c, Customer cust) => Kit(c, cust) is { } p ? ShortOf(p) : "the first modem";
 
     /// <summary>"a 2400", "broadband".</summary>
-    public static string ShortOf(ProductDef p) => p.Short.Length > 0 ? p.Short : p.Name.ToLowerInvariant();
+    public static string ShortOf(ProductDef p) => p.Short.Length > 0 ? p.Short : Telo.Sim.Core.Words.Mid(p.Name);
 
     /// <summary>How the household stands on the ladder, for the walker's line: "on a 2400, two behind". Empty before the 2400 arrives.</summary>
     public static string Standing(GameState s, ContentDb c, Customer cust)

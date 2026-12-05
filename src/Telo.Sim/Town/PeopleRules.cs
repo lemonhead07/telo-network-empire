@@ -253,7 +253,10 @@ public static class PeopleRules
     /// <summary>A customer's possessive, from their house where they have one: "Hilde Moss's line", "the Lindqvists' line",
     /// "Wrenfold Stores' line" (never "The Achterbergs's", found in the text sweep 2026-12-05).</summary>
     public static string Whose(ContentDb? c, Customer cust) =>
-        cust.LotId is { } id && c is not null && c.Lots.TryGetValue(id, out var l) ? Possessive(l) : cust.Name.EndsWith('s') && cust.Name.StartsWith("The ", StringComparison.Ordinal) ? "the " + cust.Name[4..] + "'" : cust.Name + "'s";
+        cust.LotId is { } id && c is not null && c.Lots.TryGetValue(id, out var l) ? Possessive(l) : Whose(cust.Name);
+
+    /// <summary>From a name alone: "Hilde Moss's", "the Lindqvists'".</summary>
+    public static string Whose(string name) => name.EndsWith('s') && name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] + "'" : name + "'s";
 
     /// <summary>Where a customer is: "at Hilde Moss's", "at the Lindqvists'", "at Wrenfold Stores".</summary>
     public static string WhereAt(ContentDb? c, Customer cust) =>
