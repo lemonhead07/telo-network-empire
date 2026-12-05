@@ -81,6 +81,11 @@ public static class Fingerposts
             .Box(new Vector3(0, 2.0f, 1.3f), new Vector3(0.05f, 0.9f, 2.8f), Paint)
             .Box(new Vector3(0.012f, 2.0f, 1.3f), new Vector3(0.05f, 0.96f, 2.86f), Cap);   // a dark rim, behind the face
         node.AddChild(lp.Instance("Board"));
+        // the two posts are solid (the van stops at them); the board above is out of reach
+        var body = new StaticBody3D { Name = "Posts", CollisionLayer = 1, CollisionMask = 0 };
+        foreach (float z in new[] { 0.1f, 2.5f })
+            body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.12f, 2.0f, 0.12f) }, Position = new Vector3(0, 1.0f, z) });
+        node.AddChild(body);
         node.AddChild(new Label3D
         {
             Text = $"{name}\n{km:0.0} km", FontSize = 64, PixelSize = 0.0056f, Modulate = Ink, OutlineSize = 0, DoubleSided = false,
