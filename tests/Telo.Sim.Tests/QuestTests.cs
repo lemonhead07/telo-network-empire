@@ -85,6 +85,21 @@ public class QuestTests
     }
 
     [Fact]
+    public void An_offer_nobody_takes_goes_back_in_the_pool_and_doesn_t_block_the_others()
+    {
+        var sim = FeeneyOnTheLine();
+        var s = sim.State; var c = sim.Content;
+        for (int d = 0; d < 30 && QuestRules.Open(s, c) is null; d++) sim.Sleep();
+        var first = QuestRules.Open(s, c)!;
+        int offered = s.Quests[first.Id].OfferedDay;
+        for (int d = 0; d < 40 && QuestRules.StateOf(s, first.Id) is { } st && st.OfferedDay == offered; d++) sim.Sleep();
+        Assert.True(QuestRules.StateOf(s, first.Id) is null || s.Quests[first.Id].OfferedDay > offered);
+        Assert.True(s.Day - offered >= QuestRules.LapseDays);
+        for (int d = 0; d < 60 && (QuestRules.Open(s, c)?.Id ?? first.Id) == first.Id; d++) sim.Sleep();
+        Assert.NotEqual(first.Id, QuestRules.Open(s, c)?.Id);   // another one gets its turn
+    }
+
+    [Fact]
     public void The_party_line_goes_to_the_pair_across_the_street_when_the_first_pair_is_yours_and_ends_with_two_new_customers()
     {
         var sim = TestContent.NewGame(9);

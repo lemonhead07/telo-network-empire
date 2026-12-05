@@ -18,6 +18,8 @@ public static class QuestRules
 {
     /// <summary>Roughly one day in this many, once its conditions hold, a waiting strange job is offered.</summary>
     public const int OfferEvery = 3;
+    /// <summary>Days an offer waits on the machine or at the door before it goes back in the pool.</summary>
+    public const int LapseDays = 7;
 
     public static QuestState? StateOf(GameState s, string id) => s.Quests.TryGetValue(id, out var q) ? q : null;
     public static bool Done(GameState s, string id) => StateOf(s, id)?.Stage == QuestStage.Done;
@@ -102,14 +104,20 @@ public static class QuestRules
     }
 
     /// <summary>
-    /// Each morning: while nothing is on offer or under way, the first strange job that fits is offered on a seeded day (one day in
-    /// <see cref="OfferEvery"/>, from the seed, not the game's dice). Done jobs' people come back as the ending said.
+    /// Each morning: while nothing is on offer or under way, the first strange job that fits (the latest act's first) is offered on a
+    /// seeded day (one day in <see cref="OfferEvery"/>, from the seed, not the game's dice); one not taken in <see cref="LapseDays"/>
+    /// goes back in the pool. Done jobs' people come back as the ending said.
     /// </summary>
     public static void Day(GameState s, ContentDb c)
     {
         foreach (var q in c.Quests) FollowUp(s, c, q);
-        if (Open(s, c) is not null) return;
+        // an offer nobody took goes back in the pool after a week (it blocked every other strange job for good: a player who
+        // never played the message heard no other for the rest of the game)
         foreach (var q in c.Quests)
+            if (StateOf(s, q.Id) is { Stage: QuestStage.Offered } st && s.Day - st.OfferedDay >= LapseDays) s.Quests.Remove(q.Id);
+        if (Open(s, c) is not null) return;
+        // the act you're in first (its own story), then file order (QU1's IDEAS line: the party line always came first)
+        foreach (var q in c.Quests.OrderByDescending(q => q.Act))
         {
             if (StateOf(s, q.Id) is not null) continue;
             int cast = Fits(s, c, q);
