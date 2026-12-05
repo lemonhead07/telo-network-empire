@@ -537,6 +537,14 @@ public partial class GameRoot
         SyncProjects(); RefreshViews();
     }
 
+    /// <summary>", 4 m from the road sign Fingerpost-…" when a sign's posts stand within 10 m (they are solid: did the van meet one?).</summary>
+    private string NearestSign(Vector3 at)
+    {
+        var sign = _town.Root.GetChildren().OfType<Node3D>().Where(n => n.Name.ToString().StartsWith("Fingerpost-", StringComparison.Ordinal))
+            .OrderBy(n => n.GlobalPosition.DistanceTo(at)).FirstOrDefault();
+        return sign is not null && sign.GlobalPosition.DistanceTo(at) < 10 ? $", {sign.GlobalPosition.DistanceTo(at):0.0} m from the road sign {sign.Name}" : "";
+    }
+
     /// <summary>A line for the run's log that is also printed (headless runs keep no log file).</summary>
     private void Note(string line) { _autoLog.Add(line); GD.Print("AUTO ", line); }
 
@@ -1046,7 +1054,8 @@ public partial class GameRoot
         foreach (var a in new[] { "move_forward", "move_back", "move_left", "move_right" }) Input.ActionRelease(a);
         if (OS.GetCmdlineUserArgs().Contains("--walkmap-debug") && t < limit)
             Note($"   (drove {length:0} m in {t:0.0} s; --measure-travel's replay of the same route says {DriveSeconds(new List<Vector3> { start }.Concat(route).ToList()):0.0} s)");
-        if (t >= limit) { _van.PlaceAt(target, _van.Forward); _assists++; Note($"   (assist: van placed at the destination; stuck at route point {i + 1} of {route.Count}{(reversing ? ", reversing" : "")})"); }
+        var stuckAt = _van.GlobalPosition;
+        if (t >= limit) { _van.PlaceAt(target, _van.Forward); _assists++; Note($"   (assist: van placed at the destination; stuck at route point {i + 1} of {route.Count}{(reversing ? ", reversing" : "")} at {Where(stuckAt)}{NearestSign(stuckAt)})"); }
         for (int k = 0; k < 60 && Mathf.Abs(_van.Speed) > 0.3f; k++) await Physics(1); // let it roll to a stop
         await Seconds(0.5f);
         ExitVan();
