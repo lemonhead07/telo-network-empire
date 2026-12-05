@@ -138,7 +138,7 @@ public partial class GameRoot
 
         ulong started = Time.GetTicksMsec();
         string last = ""; int same = 0;
-        string Sig() => $"{Sim.State.Day}:{Sim.State.Minute / 20}:{Me.Place}:{Me.Holding}:{string.Join(",", Me.Kit)}:{Sim.State.Cash}:{string.Join(",", Sim.Installs.Values.Select(j => j.ElapsedMinutes))}:{string.Join(",", Sim.Benches.Values.Select(b => b.Task.ElapsedMinutes))}:{Sim.State.Customers.Count}:{Sim.State.Switch.Positions.Sum(p => p.Jumper + (p.TagRead ? 1 : 0))}:{Sim.State.ProjectsDone.Count}:{Sim.State.Projects.Values.Sum(p => p.Step * 100 + p.Click)}";
+        string Sig() => $"{Sim.State.Day}:{Sim.State.Minute / 20}:{Me.Place}:{Me.Holding}:{string.Join(",", Me.Kit)}:{Sim.State.Cash}:{string.Join(",", Sim.Installs.Values.Select(j => j.ElapsedMinutes))}:{string.Join(",", Sim.Benches.Values.Select(b => b.Task.ElapsedMinutes))}:{Sim.State.Customers.Count}:{Sim.State.Switch.Positions.Sum(p => p.Jumper + (p.TagRead ? 1 : 0))}:{Sim.State.ProjectsDone.Count}:{Sim.State.Projects.Values.Sum(p => p.Step * 100 + p.Click)}:{Sim.State.MessagesWaiting}:{Sim.State.Orders.Count}:{Sim.State.Down.Values.Sum(d => d.Prog.Step * 100 + d.Prog.Click)}";
         string before = "";
         // --autoplay-fast (development, with --autoplay-sample): everything but the jobs shown in full runs at the rules' speed,
         // like the script player, so a run sweeps through the acts; a job picked to show is played live in the world
