@@ -250,7 +250,7 @@ public partial class GameRoot
     }
 
     /// <summary>An answer as the phone's top line offers it: with its price, and why not when you can't pay it.</summary>
-    private string Offer(QuestOptionDef o) => o.Cost == 0 ? o.Text : Sim.State.Cash >= o.Cost ? $"{o.Text} (${o.Cost})" : $"{o.Text} (${o.Cost}: you haven't got it)";
+    private string Offer(QuestOptionDef o) => o.Cost <= 0 ? o.Text : Sim.State.Cash >= o.Cost ? $"{o.Text} (${o.Cost})" : $"{o.Text} (${o.Cost}: you haven't got it)";
 
     private void Answer(QuestDef q, QuestPartDef part, int option)
     {

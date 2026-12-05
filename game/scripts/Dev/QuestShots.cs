@@ -144,10 +144,10 @@ public partial class GameRoot
         PapersHome();
 
         // ---- the other seven (QU2): each job taken, each place worked through, every test's reading ----
-        s.Cash = Math.Max(s.Cash, 5000);   // the answers that cost (a steel guard, a line card, a mast section)
         foreach (var q in c.Quests.Where(q => q.Id is not ("quest-ghost-church-lane" or "quest-party-line")))
         {
             string tag = q.Id["quest-".Length..];
+            s.Cash = Math.Max(s.Cash, 5000);   // the decrees below cost: keep the answers that cost payable
             foreach (var b in q.Opens.Built) if (c.Project(b) is { } pb && !ProjectRules.Done(s, b)) ProjectRules.GodBuild(s, c, pb);
             s.ActIndex = Math.Max(s.ActIndex, q.Act);
             QuestRules.Offer(s, c, q, 0);

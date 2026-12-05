@@ -113,13 +113,24 @@ public class QuestTests
         Assert.True(sim.TakeQuest(q.Id));
         WorkPart(sim, q.Id, "guard");   // the pole: heard out, climbed, joined, tested
         Assert.True(QuestRules.Asking(s, q));
+        s.Cash = -50;
+        Assert.False(sim.QuestChoose(q.Id, "guard"));   // $120: not in debt
         s.Cash = 100;
-        Assert.False(sim.QuestChoose(q.Id, "guard"));   // $120: not with $100
+        Assert.False(sim.QuestChoose(q.Id, "guard"));   // nor with $100
         Assert.Equal(100, s.Cash);
         s.Cash = 500;
         Assert.True(sim.QuestChoose(q.Id, "guard"));
         Assert.Equal(380, s.Cash);
         WorkPart(sim, q.Id, "guard");
         Assert.Contains("guard holds", sim.QuestWriteUp(q.Id)!.Text);
+
+        // a free answer goes even in debt (the box nobody owns, with the books in the red)
+        var box = c.Quest("quest-box")!;
+        QuestRules.Offer(s, c, box, 0);
+        Assert.True(sim.TakeQuest(box.Id));
+        Assert.True(sim.QuestHear(box.Id));
+        s.Cash = -5000;
+        Assert.True(sim.QuestChoose(box.Id, "keep"));
+        Assert.Equal(-5000, s.Cash);
     }
 }

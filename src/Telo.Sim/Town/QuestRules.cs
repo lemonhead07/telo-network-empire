@@ -169,7 +169,7 @@ public static class QuestRules
     public static bool Choose(GameState s, ContentDb c, string id, string option)
     {
         if (c.Quest(id) is not { } q || !Asking(s, q) || Part(s, q)!.Choice!.Options.FirstOrDefault(o => o.Id == option) is not { } o) return false;
-        if (s.Cash < o.Cost) return false;
+        if (o.Cost > 0 && s.Cash < o.Cost) return false;   // only an answer that costs needs the money (in debt, a free one still goes)
         var st = StateOf(s, id)!;
         st.Choice = o.Id;
         s.Cash -= o.Cost;
