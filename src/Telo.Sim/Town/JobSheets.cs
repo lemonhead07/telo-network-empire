@@ -116,7 +116,7 @@ public static class JobSheets
         if (s.Customers.FirstOrDefault(c => c.Id == sheet.CustomerId) is { } cust)
         {
             cust.Satisfaction = Math.Min(100, cust.Satisfaction + 4);
-            s.Emit(EventKind.Info, $"Back at {cust.Name}'s to put right {SpotOf(sheet.Callback!)}. \"Didn't expect you back.\" Another star on the sheet.", cust.LotId);
+            s.Emit(EventKind.Info, $"Back at {PeopleRules.WhereAt(null, cust)} to put right {SpotOf(sheet.Callback!)}. \"Didn't expect you back.\" Another star on the sheet.", cust.LotId);
         }
         return true;
     }

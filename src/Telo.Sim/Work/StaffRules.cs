@@ -28,12 +28,12 @@ public static class StaffRules
         string? Who(string key) => s.Assigned.GetValueOrDefault(key);
         foreach (var f in s.Faults)
             if (s.Customers.FirstOrDefault(x => x.Id == f.CustomerId) is { } cust)
-                list.Add(new Ticket($"repair:{f.Id}", TicketKind.Repair, $"Fault at {cust.Name}'s", cust.LotId, s.Day - f.OpenedDay, Who($"repair:{f.Id}")));
+                list.Add(new Ticket($"repair:{f.Id}", TicketKind.Repair, $"Fault at {Town.PeopleRules.WhereAt(c, cust)}", cust.LotId, s.Day - f.OpenedDay, Who($"repair:{f.Id}")));
         foreach (var cust in s.Customers.Where(x => x.Live && !x.Installed))
-            list.Add(new Ticket($"install:{cust.Id}", TicketKind.Install, $"Connect {cust.Name}", cust.LotId, s.Day - cust.JoinedDay, Who($"install:{cust.Id}")));
+            list.Add(new Ticket($"install:{cust.Id}", TicketKind.Install, $"Connect {Town.PeopleRules.Named(c, cust)}", cust.LotId, s.Day - cust.JoinedDay, Who($"install:{cust.Id}")));
         foreach (var o in s.Orders)
             if (s.Customers.FirstOrDefault(x => x.Id == o.CustomerId) is { } buyer && c.Products.TryGetValue(o.ProductId, out var p))
-                list.Add(new Ticket($"order:{o.Id}", TicketKind.Order, $"{p.Name} for {buyer.Name}", buyer.LotId, s.Day - o.PlacedDay, Who($"order:{o.Id}")));
+                list.Add(new Ticket($"order:{o.Id}", TicketKind.Order, $"{p.Name} for {Town.PeopleRules.Named(c, buyer)}", buyer.LotId, s.Day - o.PlacedDay, Who($"order:{o.Id}")));
         foreach (var j in s.Jobs)
             list.Add(new Ticket($"job:{j.Id}", TicketKind.OddJob, $"{j.Title} (${j.Pay})", j.LotId, 0, Who($"job:{j.Id}")));
         return list;
@@ -117,7 +117,7 @@ public static class StaffRules
         // cables in SB5): it goes back on the rail, and they get on with the next one in their hand
         if (Waits(s, c, t) is { } why)
         {
-            if (s.Day % 7 == 0 && m.JobsToday == 0) s.Emit(EventKind.Defect, $"{m.Name} cannot connect {cust.Name}: {why}.");
+            if (s.Day % 7 == 0 && m.JobsToday == 0) s.Emit(EventKind.Defect, $"{m.Name} cannot connect {Town.PeopleRules.Named(c, cust)}: {why}.");
             s.Assigned.Remove(t.Key);
             return false;
         }
@@ -128,7 +128,7 @@ public static class StaffRules
         if (sloppy)
             s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + rng.Range(7, 41), Source = "technician", CustomerId = cust.Id, Text = $"an install {m.Name.Split(' ')[0]} swore was tested" });
         JobSheets.SignStaff(s, c, cust, m);   // IN3: their sheet goes on the spike too
-        if (s.TechInstalls == 1) s.Emit(EventKind.Milestone, $"{m.Name} connected {cust.Name} while you were doing something else. Nobody needed you. It is a strange feeling.", cust.Id);
+        if (s.TechInstalls == 1) s.Emit(EventKind.Milestone, $"{m.Name} connected {Town.PeopleRules.Named(c, cust)} while you were doing something else. Nobody needed you. It is a strange feeling.", cust.Id);
         return true;
     }
 

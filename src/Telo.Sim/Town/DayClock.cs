@@ -141,7 +141,7 @@ public static class DayClock
         s.OnJob = null;
         s.Appointments.RemoveAll(a => a.TicketKey == j.Key);
         AppointmentRules.LetDown(s, c, j.LotId);
-        var who = c.Lots.TryGetValue(j.LotId, out var lot) ? lot.Resident : "The customer";
+        var who = c.Lots.TryGetValue(j.LotId, out var lot) ? Telo.Sim.Town.PeopleRules.NameOf(lot) : "The customer";
         s.Emit(EventKind.Defect, $"{who} gave up on today's visit: you left the job half done ({j.Title}). The work you did is still there.", j.LotId);
         return j;
     }

@@ -27,6 +27,8 @@ public partial class InstallSite : Node3D
     private readonly HashSet<int> _stdKept = new();
     private StdSpot? _stdHold;
     private float _stdHoldT;
+    private Node3D? _leadIn;        // the straight drop into the box: the drip loop takes its place once it is in (IN1)
+    private Node3D? _drip;
     private Action<int>? _doStandard;
     private readonly Dictionary<HouseNeed, Node3D> _tells = new();
 
@@ -45,6 +47,7 @@ public partial class InstallSite : Node3D
     private readonly List<Spot> _spots = new();
     private Interactable _phone = null!, _sheet = null!;
     private Node3D _sheetMesh = null!;
+    private static readonly Vector3 EmptyLabel = new(0, 0.075f, -0.03f);   // above the printed lines on the blank sheet
     private Label3D _sheetText = null!;
     private Node3D? _signedStars;
     private Vector3 _sheetPos;
@@ -106,7 +109,7 @@ public partial class InstallSite : Node3D
         Vector3 pole = new(x, 6.5f, poleDist), p1 = new(x, Mathf.Min(wallH - 0.35f, 2.7f), z), p2 = new(x, 2.0f, z), p3 = new(x, 1.35f, z), jb = new(x, 0.85f, z + 0.03f);
         AddPiece(InstallStep.DropWire, 0, P("install.wall-clip", p1, new Vector3(0.08f, 0.08f, 0.06f), Steel), Wire(pole, p1));
         AddPiece(InstallStep.DropWire, 1, P("install.wall-clip", p2, new Vector3(0.08f, 0.05f, 0.05f), Steel), Wire(p1, p2));
-        AddPiece(InstallStep.DropWire, 2, P("install.wall-clip", p3, new Vector3(0.08f, 0.05f, 0.05f), Steel), Wire(p2, p3), Wire(p3, jb));
+        AddPiece(InstallStep.DropWire, 2, P("install.wall-clip", p3, new Vector3(0.08f, 0.05f, 0.05f), Steel), Wire(p2, p3), _leadIn = Wire(p3, jb));
         Point(InstallStep.DropWire, 0, 0, p1); Point(InstallStep.DropWire, 1, 1, p2); Point(InstallStep.DropWire, 2, 2, p3);
         AddPiece(InstallStep.JunctionBox, 0, P("install.junction-box", jb, new Vector3(0.2f, 0.26f, 0.06f), Grey));
         AddPiece(InstallStep.JunctionBox, 1, P("install.junction-cover", jb + new Vector3(0, 0, 0.04f), new Vector3(0.22f, 0.28f, 0.03f), Cream));
@@ -192,7 +195,7 @@ public partial class InstallSite : Node3D
         board.Position = sheetPos;
         _sheetMesh.AddChild(board);
         _sheetPos = sheetPos;
-        _sheetText = new Label3D { Text = "JOB\nSHEET", Position = sheetPos + new Vector3(0, 0, -0.03f), RotationDegrees = new Vector3(0, 180, 0), FontSize = 48, PixelSize = 0.0012f, Modulate = Black, OutlineSize = 0,
+        _sheetText = new Label3D { Text = "JOB\nSHEET", Position = sheetPos + EmptyLabel, RotationDegrees = new Vector3(0, 180, 0), FontSize = 48, PixelSize = 0.0012f, Modulate = Black, OutlineSize = 0,
             Width = 200, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _sheetMesh.AddChild(_sheetText);
         AddChild(_sheetMesh);
@@ -251,7 +254,7 @@ public partial class InstallSite : Node3D
 
     public void NoteTest(InstallTestResult r)
     {
-        _testNote = r.DialTone ? "Dial tone. Clear as a bell." : r.FaultAt is { } s ? $"No dial tone. Something is wrong at the {InstallJob.Def(s).Title.ToLowerInvariant()}: redo it." : "";
+        _testNote = r.DialTone ? "Dial tone. Clear as a bell." : r.FaultAt is { } s ? $"No dial tone. Something is wrong at the {Telo.Sim.Core.Words.Mid(InstallJob.Def(s).Title)}: redo it." : "";
         // what the handset says: dial tone, and the modem on the table answering down the line; or a click and nothing
         if (r.DialTone)
         {
@@ -313,6 +316,7 @@ public partial class InstallSite : Node3D
             p.Ghost.Visible = open && p != _stdHold;
             p.Hotspot.CollisionLayer = open ? 2u : 0u;
         }
+        if (_leadIn is not null) _leadIn.Visible = _drip is not { Visible: true };
         // the twist goes once it's been dealt with
         if (_twistProp is not null && _job?.Twist is { } t) _twistProp.Visible = _job.Progress(t.Stage) == 0;
         _phone.CollisionLayer = _job is not null || _repair is not null ? 2u : 0u;
@@ -423,7 +427,7 @@ public partial class InstallSite : Node3D
         if (j.CanDo(s.Step) && done >= s.First)
             return $"{(j.KnownFault == s.Step ? "Redo: " : "")}{j.VerbFor(s.Step)} ({j.Progress(s.Step) + 1} of {j.Clicks(s.Step)})";
         var first = j.NextStep is { } n ? InstallJob.Def(n) : d;
-        return first.Step == s.Step ? $"{d.Title}: do the one before this first" : $"First: {first.Verb.ToLowerInvariant()} ({(first.Outside ? "outside" : "inside")})";
+        return first.Step == s.Step ? $"{d.Title}: do the one before this first" : $"First: {Telo.Sim.Core.Words.Mid(first.Verb)} ({(first.Outside ? "outside" : "inside")})";
     }
 
     private bool SpotTurn(Spot s) => _job is { } j && j.CanDo(s.Step) && Done(s) >= s.First && Done(s) <= s.Last;
@@ -447,14 +451,14 @@ public partial class InstallSite : Node3D
         if (_callbackIndex == p.Index)
         {
             var cb = InstallJob.Standard[p.Index];
-            return (RepairJob.Needs & ~_onSite()) is var lack && lack != Tools.None ? $"Callback: {cb.Verb.ToLowerInvariant()}: you need {_kitNames(lack)} here (from the van)"
-                : $"Callback: {cb.Verb.ToLowerInvariant()}, as the job sheet asked ({_callbackMinutes} min)";
+            return (RepairJob.Needs & ~_onSite()) is var lack && lack != Tools.None ? $"Callback: {Telo.Sim.Core.Words.Mid(cb.Verb)}: you need {_kitNames(lack)} here (from the van)"
+                : $"Callback: {Telo.Sim.Core.Words.Mid(cb.Verb)}, as the job sheet asked ({_callbackMinutes} min)";
         }
         if (_job is not { } j) return "";
         var def = InstallJob.Standard[p.Index];
         if (j.StandardDone(p.Index)) return $"{def.Verb}: done";
         if ((def.Needs & ~_onSite()) is var missing && missing != Tools.None) return $"{def.Verb}: you need {_kitNames(missing)} here (from the van)";
-        return $"The standard: {def.Verb.ToLowerInvariant()}, {StdWhy(def)} ({def.Minutes} min)";
+        return $"The standard: {Telo.Sim.Core.Words.Mid(def.Verb)}, {StdWhy(def)} ({def.Minutes} min)";
     }
 
     private bool StdReady(StdSpot p) => _callbackIndex == p.Index ? (RepairJob.Needs & ~_onSite()) == Tools.None
@@ -465,6 +469,7 @@ public partial class InstallSite : Node3D
     {
         int index = InstallJob.StandardIndex(id);
         var piece = new Node3D { Name = $"Std-{id}", Visible = false };
+        if (id == "drip") _drip = piece;
         foreach (var part in parts) piece.AddChild(part);
         AddChild(piece);
         var ghost = new MeshInstance3D
@@ -484,7 +489,7 @@ public partial class InstallSite : Node3D
         hot.OnHold = t =>
         {
             _stdHold = t > 0 ? spot : null; _stdHoldT = t;
-            if (t > 0) { piece.Visible = true; ghost.Visible = false; }   // the pieces sit where they go while you work; let go and they go back
+            if (t > 0) { piece.Visible = true; ghost.Visible = false; if (piece == _drip && _leadIn is not null) _leadIn.Visible = false; }   // the pieces sit where they go while you work; let go and they go back
             else Sync();
         };
         hot.HoldSound = () => id switch { "drip" => "tool.cable", "staples" => "tool.staple", "plugs" => "tool.drill", "screw" or "spare" => "tool.screw", _ => "tool.clip" };
@@ -601,7 +606,7 @@ public partial class InstallSite : Node3D
         _signed = (name, sheet.Stars);
         _sheetText.Text = JobSheetLook.Words(sheet, name);
         _sheetText.FontSize = 19;
-        _sheetText.Position = _sheetPos + new Vector3(0, -0.01f, -0.03f);
+        _sheetText.Position = _sheetPos + new Vector3(0, 0.012f, -0.03f);
         _signedStars = JobSheetLook.Stars(sheet.Stars, _sheetPos + new Vector3(0, 0.09f, -0.031f), Vector3.Left, Vector3.Up, 0.014f);
         _sheetMesh.AddChild(_signedStars);
         Sync();
@@ -613,7 +618,7 @@ public partial class InstallSite : Node3D
         if (_signed is null) return;
         _signed = null;
         _signedStars?.QueueFree(); _signedStars = null;
-        _sheetText.Text = "JOB\nSHEET"; _sheetText.FontSize = 48; _sheetText.Position = _sheetPos + new Vector3(0, 0, -0.03f);
+        _sheetText.Text = "JOB\nSHEET"; _sheetText.FontSize = 48; _sheetText.Position = _sheetPos + EmptyLabel;
         Sync();
     }
 
@@ -621,8 +626,8 @@ public partial class InstallSite : Node3D
     {
         if (_job is null && _signed is { } signed) return $"{signed.Name} signed your job sheet: {signed.Stars} of 5 stars. Take it for the spike";
         if (_job is not { } j) return "";
-        if (!j.CanFinish) return $"Job sheet for {j.CustomerName}. Next: {(j.NextStep is { } n ? InstallJob.Def(n).Verb.ToLowerInvariant() : "test")}";
-        return j.Tested ? $"Sign off {j.CustomerName}'s install (tested)" : $"Sign off {j.CustomerName}'s install WITHOUT testing (or use their telephone first)";
+        if (!j.CanFinish) return $"Job sheet for {j.CustomerName}. Next: {(j.NextStep is { } n ? Telo.Sim.Core.Words.Mid(InstallJob.Def(n).Verb) : "test")}";
+        return j.Tested ? $"Sign off {Telo.Sim.Town.PeopleRules.Whose(j.CustomerName)} install (tested)" : $"Sign off {Telo.Sim.Town.PeopleRules.Whose(j.CustomerName)} install WITHOUT testing (or use their telephone first)";
     }
 
     // ---- building blocks ---------------------------------------------------------------------

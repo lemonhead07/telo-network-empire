@@ -106,7 +106,7 @@ public static class OrderRules
             s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + rng.Range(5, 30), Source = "order", CustomerId = cust.Id, Text = p.BodgeDefect });
         else cust.Satisfaction = Math.Min(100, Math.Max(cust.Satisfaction + 5, restless ? Upgrades.RestoredTo : 0));
         long margin = p.Price - cost;
-        s.Emit(EventKind.Money, $"{p.Name} fitted at {cust.Name}'s: {(margin >= 0 ? $"${margin} after Sol's bill" : $"${-margin} out of pocket after Sol's bill")}{(more > 0 ? $", and ${more} more a month" : "")}.", cust.LotId);
+        s.Emit(EventKind.Money, $"{p.Name} fitted at {PeopleRules.WhereAt(c, cust)}: {(margin >= 0 ? $"${margin} after Sol's bill" : $"${-margin} out of pocket after Sol's bill")}{(more > 0 ? $", and ${more} more a month" : "")}.", cust.LotId);
         return true;
     }
 
@@ -119,8 +119,8 @@ public static class OrderRules
             cust.Satisfaction = Math.Max(0, cust.Satisfaction - 3);
             var p = c.Products[o.ProductId];
             s.Emit(EventKind.Info, Upgrades.OnLadder(p)
-                ? $"{cust.Name} gave up waiting for their {p.Name.ToLowerInvariant()}. They'll ring again, and they won't be pleased."
-                : $"{cust.Name} stopped waiting and got their {p.Name.ToLowerInvariant()} from the national phone monopoly.", cust.LotId);
+                ? $"{cust.Name} gave up waiting for their {Telo.Sim.Core.Words.Mid(p.Name)}. They'll ring again, and they won't be pleased."
+                : $"{cust.Name} stopped waiting and got their {Telo.Sim.Core.Words.Mid(p.Name)} from the national phone monopoly.", cust.LotId);
         }
     }
 }

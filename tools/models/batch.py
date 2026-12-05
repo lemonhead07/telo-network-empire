@@ -196,9 +196,9 @@ def install_job_sheet():
     box("board", (0, 0, 0), (0.3, 0.03, 0.4), M("clip-brown"), bevel=0.006)
     box("paper", (0, 0.02, -0.02), (0.26, 0.01, 0.33), M("paper"))
     box("clip", (0, 0.025, 0.18), (0.1, 0.02, 0.04), M("steel"), bevel=0.005)
-    for i in range(6):
-        box(f"line{i}", (0, 0.0255, -0.08 - i * 0.025), (0.21, 0.002, 0.004), M("line"))
-    box("tick", (-0.09, 0.0256, -0.08), (0.015, 0.002, 0.015), M("led-green"))
+    for i in range(5):   # the printed lines, all on the paper (it ends 0.185 below the middle)
+        box(f"line{i}", (0, 0.0255, -0.07 - i * 0.024), (0.21, 0.002, 0.004), M("line"))
+    box("tick", (-0.09, 0.0256, -0.07), (0.015, 0.002, 0.015), M("led-green"))
 
 
 # ======================================================================== the network in the world

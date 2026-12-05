@@ -278,7 +278,7 @@ public static class SwitchRules
         if (Who(s, p) is not { Live: true, Installed: true } cust) return null;
         cust.Installed = false;
         cust.Satisfaction = Math.Max(0, cust.Satisfaction - 15);
-        s.Emit(EventKind.Defect, $"You pulled {cust.Name}'s jumper. They have no dial tone and know exactly who did it.", cust.Id);
+        s.Emit(EventKind.Defect, $"You pulled {Town.PeopleRules.Whose(null, cust)} jumper. They have no dial tone and know exactly who did it.", cust.Id);
         return cust.Id;
     }
 
@@ -344,7 +344,7 @@ public static class SwitchRules
                 {
                     r = ThrowResult.Dead;
                     MarkWet(s, aw.Cable, aw.Pair);
-                    s.Emit(EventKind.Defect, $"{cust.Name}'s line is dead at TEST: {aw.Cable.Code} {aw.Pair} is wet. Move them to a spare pair, or punch it anyway.", cust.Id);
+                    s.Emit(EventKind.Defect, $"{Town.PeopleRules.Cap(Town.PeopleRules.Whose(c, cust))} line is dead at TEST: {aw.Cable.Code} {aw.Pair} is wet. Move them to a spare pair, or punch it anyway.", cust.Id);
                 }
             }
             results.Add((cust.Id, r));

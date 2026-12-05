@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-05: things that did nothing, and the words (gameplay lane)
+
+- **Built:** the notebook's support stages and later install stages now do something (`WorkRules.FaultDayCost`; a later stage raises the hired hand's accuracy, on load too) and say so; possessives from the customer's house (`PeopleRules.Whose`, `WhereAt`: never "The Achterbergs's"), names without "(pub)" (`NameOf`), a business's install "on their premises", titles mid-sentence keep their capitals (`Core/Words.Mid`: "TV"); Jory at the door from six (the sim took tickets before eight) and the line says which house he's at; the drip loop hides the straight lead-in; JOB SHEET above the printed lines (and the clipboard's last line back on the paper); a set-down ladder lies flat (it stood on its feet leaning on nothing). Q29: English only at early access.
+- **Checked:** `tools/check.sh` (153 sim tests; `A_later_stage_does_something`); the first hour at speed 3 with 0 assists; `--shots=house`, `--shots=sheets` (`-sheet-blank`), the default `--shot`; a text sweep of two whole runs (`TextSweep.cs`, opt-in).
+- **Bar:** serves `POLISH.md` §1 (doing something is doing something: nothing in the notebook takes money for nothing) and DEPTH R1 (support is now a real choice); risks none: the script player never buys these, its pace is unchanged.
+- **Left:** billing's stages are only the notebook's look.
+
 ## 2026-12-05: the inbox by the standing rule (gameplay lane)
 
 - **Built:** PIP's long sayings in parts (`PhoneView.Parts`); a cord left in overnight named in the morning text (`EveningBoard.Forgotten`); the timesheet books odd jobs and orders at their own minutes (`OddJobTask.For`); a strange job's person stays home while their part waits (`QuestRules.Keeping`); an untaken strange job lapses after a week and the latest act's comes first (it blocked the rest for good); the notebook's street pages say who is "not yours yet"; *Bring the valley home* moved off the Yard's wall (its points were inside it: Act 5's four assists) and Eastgate's trunk cabinet off the cold store's front.

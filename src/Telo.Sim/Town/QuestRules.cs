@@ -59,7 +59,7 @@ public static class QuestRules
     public static string Lot(GameState s, QuestDef q, string role) => Lot(q, StateOf(s, q.Id)?.Cast ?? 0, role);
 
     /// <summary>The person a role is (the resident of their house).</summary>
-    public static string Who(GameState s, ContentDb c, QuestDef q, string role) => c.Lots.TryGetValue(Lot(s, q, role), out var l) ? l.Resident : role;
+    public static string Who(GameState s, ContentDb c, QuestDef q, string role) => c.Lots.TryGetValue(Lot(s, q, role), out var l) ? Telo.Sim.Town.PeopleRules.NameOf(l) : role;
 
     /// <summary>A line with {role} put in as names ("{giver}" → "Gus Pike").</summary>
     public static string Words(GameState s, ContentDb c, QuestDef q, string text)

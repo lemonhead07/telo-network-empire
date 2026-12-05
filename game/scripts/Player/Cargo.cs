@@ -63,7 +63,8 @@ public sealed class Cargo
         Add(Tools.Ladder, true, ladder, new Vector3(0.6f, 3f, 0.3f), new Vector3(0, 1.5f, 0),
             van: new Transform3D(new Basis(Vector3.Right, -Mathf.Pi / 2), new Vector3(-0.3f, 2.1f, 1.8f)),
             held: new Transform3D(new Basis(Vector3.Right, -0.25f), new Vector3(0.55f, 0.15f, -0.35f)),
-            ground: new Transform3D(new Basis(Vector3.Right, -0.2f), Vector3.Zero));
+            // set down it lies flat across in front of you (it used to stand on its feet, leaning on nothing)
+            ground: new Transform3D(new Basis(Vector3.Up, -Mathf.Pi / 2) * new Basis(Vector3.Right, -Mathf.Pi / 2), new Vector3(-1.5f, 0.03f, 0)));
 
         // a line pole: there are plenty on the van; planting one puts the next on the rack
         var pole = new LowPoly().Cylinder(Vector3.Zero, 0.12f, 0.09f, 6f, 6, new Color(0.33f, 0.24f, 0.16f));

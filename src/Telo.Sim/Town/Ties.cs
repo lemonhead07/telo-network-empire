@@ -58,7 +58,7 @@ public static class Ties
     public static string? HeardFrom(GameState s, ContentDb c, string lotId)
     {
         foreach (var t in Of(s, c, lotId))
-            if (TownRules.CustomerAt(s, t) is { Installed: true, Satisfaction: >= 60 }) return c.Lots[t].Resident;
+            if (TownRules.CustomerAt(s, t) is { Installed: true, Satisfaction: >= 60 }) return PeopleRules.NameOf(c.Lots[t]);
         return null;
     }
 

@@ -223,10 +223,51 @@ public static class PeopleRules
         return n;
     }
 
-    /// <summary>"Hilde Moss's", "the Lindqvists'".</summary>
-    private static string Possessive(LotDef l)
+    /// <summary>"Hilde Moss's", "the Lindqvists'", "Sol's Electronics'", "the vet's surgery's".</summary>
+    public static string Possessive(LotDef l)
     {
         string n = Called(l);
-        return n.StartsWith("the ", StringComparison.Ordinal) && n.EndsWith('s') ? n + "'" : n + "'s";
+        return n.EndsWith('s') && (n.StartsWith("the ", StringComparison.Ordinal) || IsShop(l)) ? n + "'" : n + "'s";
     }
+
+    /// <summary>Where you go: "Hilde Moss's", "the Lindqvists'", but a shop or business by its name ("Sol's Electronics", "the
+    /// vet's surgery"), never "Sol's Electronics's" (the "what next" line, found 2026-11-23).</summary>
+    public static string At(LotDef l) => IsShop(l) ? Called(l) : Possessive(l);
+
+    /// <summary>
+    /// The name a customer goes by in messages: the lot's resident without the note that says what the place is ("The Plough
+    /// (pub)" → "The Plough"), unless the rest is only a description ("Vet's surgery (Mr. Dunmore)" keeps its note).
+    /// </summary>
+    public static string NameOf(LotDef l)
+    {
+        string n = l.Resident;
+        int paren = n.IndexOf(" (", StringComparison.Ordinal);
+        if (paren <= 0) return n;
+        string rest = n[..paren];
+        return rest.Split(' ').Skip(1).Any(w => w.Length > 0 && char.IsLower(w[0])) ? n : rest;
+    }
+
+    /// <summary>Where the install is: "at their house", or "on their premises" for a shop, a pub, a business.</summary>
+    public static string TheirPlace(LotDef l) => IsShop(l) ? "on their premises" : "at their house";
+
+    /// <summary>A customer's possessive, from their house where they have one: "Hilde Moss's line", "the Lindqvists' line",
+    /// "Wrenfold Stores' line" (never "The Achterbergs's", found in the text sweep 2026-12-05).</summary>
+    public static string Whose(ContentDb? c, Customer cust) =>
+        cust.LotId is { } id && c is not null && c.Lots.TryGetValue(id, out var l) ? Possessive(l) : Whose(cust.Name);
+
+    /// <summary>A customer's name inside a sentence: a family is "the Haddads" ("Broadband for the Haddads"); a pub keeps its
+    /// capital ("The Plough") and a person their name.</summary>
+    public static string Named(ContentDb? c, Customer cust) =>
+        cust.Name.StartsWith("The ", StringComparison.Ordinal) && cust.Name.EndsWith('s')
+        && !(cust.LotId is { } id && c is not null && c.Lots.TryGetValue(id, out var l) && IsShop(l)) ? "the " + cust.Name[4..] : cust.Name;
+
+    /// <summary>From a name alone: "Hilde Moss's", "the Lindqvists'".</summary>
+    public static string Whose(string name) => name.EndsWith('s') && name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] + "'" : name + "'s";
+
+    /// <summary>Where a customer is: "at Hilde Moss's", "at the Lindqvists'", "at Wrenfold Stores".</summary>
+    public static string WhereAt(ContentDb? c, Customer cust) =>
+        cust.LotId is { } id && c is not null && c.Lots.TryGetValue(id, out var l) ? At(l) : Whose(c, cust);
+
+    /// <summary>The first letter up, for a name that starts a sentence ("the Lindqvists' line is live" → "The …").</summary>
+    public static string Cap(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
 }
