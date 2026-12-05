@@ -1097,7 +1097,8 @@ public partial class GameRoot
                 string before = it.Prompt();
                 await Tap("interact");
                 // (and a verb's single press, taking a cable end, a part or a card off the signpost, HO2: the same first miss)
-                for (int again = 0; again < 2 && (it.Pieces is not null || it.GetParent() is Verb) && IsInstanceValid(it) && it.CanUse() && it.Prompt() == before && _player.Focus == it; again++)
+                // (and the answering machine, whose count stood still once in the HO3 Act 5 run)
+                for (int again = 0; again < 2 && (it.Pieces is not null || it.GetParent() is Verb || it.Name == "AnsweringMachine") && IsInstanceValid(it) && it.CanUse() && it.Prompt() == before && _player.Focus == it; again++)
                 {
                     await Physics(6);
                     await Tap("interact");
