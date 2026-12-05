@@ -32,12 +32,12 @@ public static class Guidance
             case OnboardingStep.Enquiry when s.MessagesWaiting > 0:
                 return ("Play the answering machine in your room.", null);
             case OnboardingStep.Install when s.Modems > 0 && s.Customers.FirstOrDefault(x => x.Live && !x.SocketFitted) is { } firstCust:
-                return ($"Install the line at {firstCust.Name}'s house.", firstCust.LotId);
+                return ($"Install the line at {AtLot(c, firstCust.LotId, firstCust.Name, " house")}.", firstCust.LotId);
             case OnboardingStep.Frame:
                 return ("Wire the new line at the switchboard in your room, then throw the test switch.", null);
             case OnboardingStep.OddJob:
                 return BestJob(s, c) is { } firstJob
-                    ? ($"Odd job: {firstJob.Title.ToLowerInvariant()} at {Who(c, firstJob)}'s (${firstJob.Pay}).", firstJob.LotId)
+                    ? ($"Odd job: {firstJob.Title.ToLowerInvariant()} at {Who(c, firstJob)} (${firstJob.Pay}).", firstJob.LotId)
                     : ("Sleep until morning: someone will ring with an odd job.", null);
             case OnboardingStep.Knock when TownRules.Prospects(s, c).FirstOrDefault(l => s.Day >= TownRules.HouseholdOf(s, l.Id).RetryDay) is { } firstDoor:
                 return ($"Knock on a door to find a customer. Try {firstDoor.Resident}'s.", firstDoor.Id);
@@ -79,7 +79,7 @@ public static class Guidance
                 .FirstOrDefault(x => x.t is not null && StaffRules.CanTake(s, c, lm, x.t) && s.Customers.FirstOrDefault(y => y.Id == x.f.CustomerId) is { } h && StormRules.Rank(c, h) >= 4) is { t: { } give })
             return ($"Take the ticket \"{give.Title}\" from the rail in your room and hand it to {lm.Name.Split(' ')[0]}.", null);
         if (open.FirstOrDefault() is { } fault && s.Customers.FirstOrDefault(x => x.Id == fault.CustomerId) is { } faulty)
-            return ($"Fault on {faulty.Name}'s line. Drive out and fix it (take the toolbox).", faulty.LotId);
+            return ($"Fault on {OfLot(c, faulty.LotId, faulty.Name)} line. Drive out and fix it (take the toolbox).", faulty.LotId);
         // a job sheet with a complaint (IN3): put it right before it breaks
         if (s.Sheets.FirstOrDefault(x => JobSheets.Open(s, x)) is { } sheet && s.Customers.FirstOrDefault(x => x.Id == sheet.CustomerId) is { Live: true } moaned)
             return ($"Callback at {moaned.Name}'s: put right {JobSheets.SpotOf(sheet.Callback!)} before it breaks (take the toolbox).", moaned.LotId);
@@ -101,7 +101,7 @@ public static class Guidance
         if (s.MessagesWaiting > 0 && s.Calls.Count > 0) return ($"Play the answering machine in your room ({s.MessagesWaiting} waiting).", null);
         // someone is waiting for something they ordered
         if (s.Orders.FirstOrDefault() is { } order && s.Customers.FirstOrDefault(x => x.Id == order.CustomerId) is { } buyer && c.Products.TryGetValue(order.ProductId, out var wanted))
-            return ($"Order: fit {wanted.Name.ToLowerInvariant()} at {buyer.Name}'s (${wanted.Price}).", buyer.LotId);
+            return ($"Order: fit {wanted.Name.ToLowerInvariant()} at {AtLot(c, buyer.LotId, buyer.Name)} (${wanted.Price}).", buyer.LotId);
 
         // the sysop's terminal: callers to let in, uploads to look through, tonight's mail
         if (BoardService.TerminalOpen(s) && !BoardService.Delegated(s, c))
@@ -142,10 +142,10 @@ public static class Guidance
         var needSocket = tech ? null : s.Customers.FirstOrDefault(x => x.Live && !x.Installed && !x.SocketFitted);
         if (needSocket is not null)
             return s.Modems > 0
-                ? ($"Install the line at {needSocket.Name}'s house.", needSocket.LotId)
+                ? ($"Install the line at {AtLot(c, needSocket.LotId, needSocket.Name, " house")}.", needSocket.LotId)
                 : s.Cash >= TownRules.ModemPrice
                     ? ($"Buy a modem at the electronics shop (${TownRules.ModemPrice}).", c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop)?.Id)
-                    : BestJob(s, c) is { } pj ? ($"You can't afford a modem. Earn cash: {pj.Title.ToLowerInvariant()} at {Who(c, pj)}'s (${pj.Pay}).", pj.LotId)
+                    : BestJob(s, c) is { } pj ? ($"You can't afford a modem. Earn cash: {pj.Title.ToLowerInvariant()} at {Who(c, pj)} (${pj.Pay}).", pj.LotId)
                     : TownRules.SolTakesRepairs(s) ? ($"You can't afford a modem until the 1st, when about ${Math.Max(0, World.Simulation.MonthBilled(s, c) - World.Simulation.MonthBills(s, c))} comes in.", (string?)null)
                     : ("You can't afford a modem. Sleep and check for odd jobs tomorrow.", (string?)null);
 
@@ -177,7 +177,7 @@ public static class Guidance
                 ? ($"The Board can't take a fifth line: recall \"{hunt.Title}\" in PIP's Almanac ({hunt.ArchiveCost} Archive).", null)
                 : ("The Board can't take a fifth line. PIP's Almanac has a page on hunt groups.", null);
         if (BestJob(s, c) is { } job && (s.Cash < 150 || !TownRules.Prospects(s, c).Any(l => s.Day >= TownRules.HouseholdOf(s, l.Id).RetryDay)))
-            return ($"Odd job: {job.Title.ToLowerInvariant()} at {Who(c, job)}'s (${job.Pay}).", job.LotId);
+            return ($"Odd job: {job.Title.ToLowerInvariant()} at {Who(c, job)} (${job.Pay}).", job.LotId);
         // this chapter's work is done and the world hasn't caught up: remember the next one early
         if (ActRules.EarlyStartEntry(s, c) is { } page && s.Archive >= page.ArchiveCost)
             return ($"Get ahead: recall \"{page.Title}\" in PIP's Almanac ({page.ArchiveCost} Archive).", null);
@@ -186,7 +186,7 @@ public static class Guidance
             return ($"Bookings are thin. Put up an ad: {BookingRules.Ads[s.AdLevel + 1].Name} (${BookingRules.Ads[s.AdLevel + 1].WeeklyCost} a week), on the board in your room.", null);
         var prospect = TownRules.Prospects(s, c).FirstOrDefault(l => s.Day >= TownRules.HouseholdOf(s, l.Id).RetryDay);
         if (prospect is not null) return ($"Knock on doors to find customers. Try {prospect.Resident}'s.", prospect.Id);
-        if (BestJob(s, c) is { } any) return ($"Odd job: {any.Title.ToLowerInvariant()} at {Who(c, any)}'s (${any.Pay}).", any.LotId);
+        if (BestJob(s, c) is { } any) return ($"Odd job: {any.Title.ToLowerInvariant()} at {Who(c, any)} (${any.Pay}).", any.LotId);
         return (Quiet(s, c), null);
     }
 
@@ -252,5 +252,9 @@ public static class Guidance
 
     /// <summary>The best-paid odd job on offer; none from Act 3, when the town takes them to Sol's counter (OJ1).</summary>
     private static OddJob? BestJob(GameState s, ContentDb c) => TownRules.SolTakesRepairs(s) ? null : s.Jobs.OrderByDescending(j => j.Pay).FirstOrDefault();
-    private static string Who(ContentDb c, OddJob j) => c.Lots.TryGetValue(j.LotId, out var l) ? l.Resident : "a neighbour";
+    /// <summary>Where an odd job is: "Hilde Moss's", "Sol's Electronics".</summary>
+    private static string Who(ContentDb c, OddJob j) => c.Lots.TryGetValue(j.LotId, out var l) ? PeopleRules.At(l) : "a neighbour's";
+    private static string AtLot(ContentDb c, string? lotId, string name, string home = "") =>
+        lotId is not null && c.Lots.TryGetValue(lotId, out var l) ? PeopleRules.At(l) + (l.Kind == LotKind.House && !l.Business ? home : "") : name + "'s" + home;
+    private static string OfLot(ContentDb c, string? lotId, string name) => lotId is not null && c.Lots.TryGetValue(lotId, out var l) ? PeopleRules.Possessive(l) : name + "'s";
 }

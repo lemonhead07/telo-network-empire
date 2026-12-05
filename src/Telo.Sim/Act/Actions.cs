@@ -463,7 +463,7 @@ public static class Actions
     };
 
     public static string Name(ContentDb c, string place) =>
-        place == Places.Room ? "your room" : c.Lots.TryGetValue(place, out var l) ? $"{l.Resident}'s" : Places.IsPole(place, out var pid, out int k) ? $"pole site {k + 1}"
+        place == Places.Room ? "your room" : c.Lots.TryGetValue(place, out var l) ? PeopleRules.At(l) : Places.IsPole(place, out var pid, out int k) ? $"pole site {k + 1}"
         : Places.IsProject(place, out var proj) && c.Project(proj) is { } pd ? pd.Name : place;
 
     public static string Cargo(Tools t) => t switch

@@ -223,10 +223,14 @@ public static class PeopleRules
         return n;
     }
 
-    /// <summary>"Hilde Moss's", "the Lindqvists'".</summary>
-    private static string Possessive(LotDef l)
+    /// <summary>"Hilde Moss's", "the Lindqvists'", "Sol's Electronics'", "the vet's surgery's".</summary>
+    public static string Possessive(LotDef l)
     {
         string n = Called(l);
-        return n.StartsWith("the ", StringComparison.Ordinal) && n.EndsWith('s') ? n + "'" : n + "'s";
+        return n.EndsWith('s') && (n.StartsWith("the ", StringComparison.Ordinal) || IsShop(l)) ? n + "'" : n + "'s";
     }
+
+    /// <summary>Where you go: "Hilde Moss's", "the Lindqvists'", but a shop or business by its name ("Sol's Electronics", "the
+    /// vet's surgery"), never "Sol's Electronics's" (the "what next" line, found 2026-11-23).</summary>
+    public static string At(LotDef l) => IsShop(l) ? Called(l) : Possessive(l);
 }
