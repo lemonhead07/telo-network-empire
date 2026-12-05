@@ -576,6 +576,7 @@
         "at": "giver",
         "east": 3.0,
         "south": 6.5,
+        "model": "site.buoy",
         "person": "giver",
         "story": "Old Tom takes you out to 3.2 km by his own reckoning, which agrees with the OTDR's to the metre. You drop a buoy on the spot. The cable ship can come when the weather turns.",
         "steps": [

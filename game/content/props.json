@@ -3946,6 +3946,28 @@
     "quest-box"
    ],
    "status": "box"
+  },
+  {
+   "id": "site.buoy",
+   "name": "Brine & Sons' marker buoy",
+   "what": "The Bite: a red marker buoy with a white band and a coil of line, waiting on Brine & Sons' path to go out on the boat.",
+   "size": [
+    0.7,
+    1.0,
+    0.7
+   ],
+   "pivot": "bottom centre",
+   "charm": "BRINE painted on it, upside down.",
+   "states": [
+    "standing"
+   ],
+   "takes": {
+    "plain": "A red marker buoy with a white band."
+   },
+   "usedBy": [
+    "quest-bite"
+   ],
+   "status": "box"
   }
  ]
 }

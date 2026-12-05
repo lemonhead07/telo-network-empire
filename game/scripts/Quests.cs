@@ -309,6 +309,11 @@ public partial class GameRoot
             .Box(new Vector3(0, 1.4f, 0.48f), new Vector3(0.7f, 1.3f, 0.02f), new Color(0.75f, 0.85f, 0.9f))
             .Box(new Vector3(0, 2.3f, 0.49f), new Vector3(0.6f, 0.12f, 0.02f), new Color(0.95f, 0.95f, 0.9f))
             .Box(new Vector3(0.2f, 1.1f, 0.5f), new Vector3(0.16f, 0.1f, 0.01f), new Color(0.98f, 0.92f, 0.5f)).Instance("site.phone-box"),   // the DIAL-A-STORY card
+        "site.buoy" => () => new LowPoly()
+            .Cylinder(new Vector3(0, 0, 0), 0.32f, 0.32f, 0.5f, 8, new Color(0.8f, 0.18f, 0.14f))
+            .Cylinder(new Vector3(0, 0.5f, 0), 0.32f, 0.3f, 0.14f, 8, new Color(0.95f, 0.95f, 0.92f))
+            .Cylinder(new Vector3(0, 0.64f, 0), 0.3f, 0.08f, 0.3f, 8, new Color(0.8f, 0.18f, 0.14f))
+            .Cylinder(new Vector3(0.55f, 0, 0.1f), 0.22f, 0.22f, 0.08f, 8, new Color(0.75f, 0.66f, 0.45f)).Instance("site.buoy"),   // its line, coiled
         "site.pit-lid" => () =>
         {
             var n = new Node3D { Name = "PitLid" };
