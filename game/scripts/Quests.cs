@@ -315,9 +315,10 @@ public partial class GameRoot
             .Cylinder(new Vector3(0, 0.64f, 0), 0.3f, 0.08f, 0.3f, 8, new Color(0.8f, 0.18f, 0.14f))
             .Cylinder(new Vector3(0.55f, 0, 0.1f), 0.22f, 0.22f, 0.08f, 8, new Color(0.75f, 0.66f, 0.45f)).Instance("site.buoy"),   // its line, coiled
         "site.beige-box" => () => new LowPoly()
-            .Box(new Vector3(0, 0.45f, -0.05f), new Vector3(0.05f, 0.9f, 0.05f), new Color(0.36f, 0.27f, 0.18f))
+            .Box(new Vector3(-0.36f, 0.68f, -0.2f), new Vector3(0.05f, 1.36f, 0.05f), new Color(0.36f, 0.27f, 0.18f))   // two posts at the back
+            .Box(new Vector3(0.36f, 0.68f, -0.2f), new Vector3(0.05f, 1.36f, 0.05f), new Color(0.36f, 0.27f, 0.18f))
             .Box(new Vector3(0, 0.9f, 0), new Vector3(0.8f, 0.04f, 0.4f), new Color(0.45f, 0.34f, 0.22f))   // its shelf
-            .Box(new Vector3(0, 1.55f, -0.02f), new Vector3(0.9f, 0.04f, 0.5f), new Color(0.6f, 0.62f, 0.62f))   // the tin roof
+            .Box(new Vector3(0, 1.36f, 0), new Vector3(0.95f, 0.05f, 0.6f), new Color(0.6f, 0.62f, 0.62f))   // the tin roof, below the eye so you see it
             .Box(new Vector3(0, 1.02f, 0), new Vector3(0.42f, 0.2f, 0.34f), new Color(0.82f, 0.77f, 0.64f))   // the box
             .Box(new Vector3(0.12f, 1.0f, 0.172f), new Vector3(0.03f, 0.03f, 0.01f), new Color(0.2f, 0.9f, 0.3f))   // its lamp, on since 1987
             .Box(new Vector3(-0.06f, 1.06f, 0.172f), new Vector3(0.2f, 0.05f, 0.006f), new Color(0.95f, 0.95f, 0.9f))   // DO NOT TURN OFF, T.O.
