@@ -195,6 +195,7 @@ public partial class GameRoot
         // --shots=house (IN1): a house for each tell, and an install with the standard open and done (HouseTellsView.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=house")) { await HouseShots(Shot); GetTree().Quit(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--shots=roads")) { await RoadShots(Shot); GetTree().Quit(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--shots=signs")) { await SignShots(Shot); GetTree().Quit(); return; }
         // --shots=surfaces (LOOK2): things up close, and every model material with no surface (SurfaceShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=surfaces")) { await SurfaceShots(Shot); GetTree().Quit(); return; }
         // --shots=sol (OJ1, DP3): Sol's shop front, the repairs card (from Act 3) and the modem prices (from the 2400): use --from=act5

@@ -232,6 +232,7 @@ public partial class GameRoot : Node3D
     {
         for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
         TownBuilder.BuildRoads(_town.Root, _planet, GetWorld3D().DirectSpaceState);
+        Fingerposts.Build(_town.Root, _planet, GetWorld3D().DirectSpaceState);   // the way to each place, on a post by the road
         BuildQuays(GetWorld3D().DirectSpaceState);   // EA3b: the Farland ferry's slipways (Ferry.cs)
         TownDressing.Fields(_town.Root, _planet, GetWorld3D().DirectSpaceState);
         foreach (var p in _content.Premises.Values) BuildPoleLine(p);
