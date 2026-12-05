@@ -169,6 +169,15 @@ public class AutomationTests
         Assert.Equal(0, WorkRules.FaultDayCost(s, c, f));
         f.OpenedDay = s.Day - 8;
         Assert.Equal(2, WorkRules.FaultDayCost(s, c, f));
+
+        // billing: by hand 3 bills in 100 never come in; the bookkeeper chases half; the platform collects them all
+        long fees = s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee);
+        Assert.True(fees > 0);
+        Assert.Equal(fees * 30 / 1000, Simulation.MonthUnpaid(s, c));
+        s.WorkStage[WorkRules.BillingWork] = 1;
+        Assert.Equal(fees * 15 / 1000, Simulation.MonthUnpaid(s, c));
+        s.WorkStage[WorkRules.BillingWork] = 3;
+        Assert.Equal(0, Simulation.MonthUnpaid(s, c));
     }
 }
 

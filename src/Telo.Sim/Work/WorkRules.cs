@@ -91,6 +91,19 @@ public static class WorkRules
         };
     }
 
+    public const string BillingWork = "billing";
+
+    /// <summary>
+    /// What share of the month's customer bills never comes in, in permille, by how billing is done: 30 when it's you
+    /// with carbon copies at the kitchen table (nobody chases the late payers); 15 with the bookkeeper (she chases them);
+    /// 5 with billing software; nothing on the platform. Projects' income is paid by firms, so always in full.
+    /// </summary>
+    public static int UnpaidPermille(GameState s, ContentDb c)
+    {
+        int stage = c.Work.ContainsKey(BillingWork) ? Math.Min(s.WorkStage.GetValueOrDefault(BillingWork), c.Work[BillingWork].Stages.Count - 1) : 0;
+        return stage switch { 0 => 30, 1 => 15, 2 => 5, _ => 0 };
+    }
+
     /// <summary>The interface tier the presentation layer should draw for a work kind.</summary>
     public static InterfaceTier InterfaceFor(GameState s, ContentDb c, string workId) => Current(s, c, workId).Interface;
 

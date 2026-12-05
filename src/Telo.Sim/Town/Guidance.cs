@@ -146,7 +146,7 @@ public static class Guidance
                 : s.Cash >= TownRules.ModemPrice
                     ? ($"Buy a modem at the electronics shop (${TownRules.ModemPrice}).", c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop)?.Id)
                     : BestJob(s, c) is { } pj ? ($"You can't afford a modem. Earn cash: {Telo.Sim.Core.Words.Mid(pj.Title)} at {Who(c, pj)} (${pj.Pay}).", pj.LotId)
-                    : TownRules.SolTakesRepairs(s) ? ($"You can't afford a modem until the 1st, when about ${Math.Max(0, World.Simulation.MonthBilled(s, c) - World.Simulation.MonthBills(s, c))} comes in.", (string?)null)
+                    : TownRules.SolTakesRepairs(s) ? ($"You can't afford a modem until the 1st, when about ${Math.Max(0, World.Simulation.MonthBilled(s, c) - World.Simulation.MonthUnpaid(s, c) - World.Simulation.MonthBills(s, c))} comes in.", (string?)null)
                     : ("You can't afford a modem. Sleep and check for odd jobs tomorrow.", (string?)null);
 
         if (!tech && s.ReadyForFrame > 0) return ($"Wire {s.ReadyForFrame} new line(s) at the switchboard in your room.", null);
@@ -197,7 +197,7 @@ public static class Guidance
     public static string Quiet(GameState s, ContentDb c)
     {
         string When(int day) => day - s.Day <= 1 ? "tomorrow" : day - s.Day < 7 ? Clock.Weekday(day).ToString() : new Core.GameDate(day).ToString();
-        long net = World.Simulation.MonthBilled(s, c) - World.Simulation.MonthBills(s, c);
+        long net = World.Simulation.MonthBilled(s, c) - World.Simulation.MonthUnpaid(s, c) - World.Simulation.MonthBills(s, c);
         string money = net > 0 ? $"about ${net} comes in on the 1st" : "the month's bills take all that comes in";
         if (Build.ProjectRules.Next(s, c) is { } p)
         {

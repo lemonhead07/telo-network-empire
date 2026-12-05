@@ -57,7 +57,7 @@
       {
         "mode": "manual",
         "interface": "paper",
-        "description": "Carbon-copy invoices at the kitchen table."
+        "description": "Carbon-copy invoices at the kitchen table. Nobody chases the late payers: 3 bills in 100 never come in."
       },
       {
         "mode": "delegated",
@@ -65,7 +65,7 @@
         "accuracyPermille": 900,
         "cost": 200,
         "requiresAct": 1,
-        "description": "A part-time bookkeeper and a shoebox of receipts.",
+        "description": "A part-time bookkeeper and a shoebox of receipts. She chases the late payers: half of what went missing comes in.",
         "newProblem": "The bookkeeper notices things. All of the things."
       },
       {
@@ -76,7 +76,7 @@
         "monthlyUpkeep": 40,
         "requiresAct": 1,
         "requiresEntry": "alm-billing",
-        "description": "Billing software on a green-screen terminal.",
+        "description": "Billing software on a green-screen terminal. Reminders go out on their own: 1 bill in 200 never comes in.",
         "newProblem": "One bug bills everyone twice."
       },
       {
@@ -86,7 +86,7 @@
         "cost": 6000,
         "monthlyUpkeep": 300,
         "requiresAct": 3,
-        "description": "A billing platform with revenue graphs.",
+        "description": "A billing platform with revenue graphs. Direct debits: every bill comes in.",
         "newProblem": "Vendor lock-in. The vendor knows it."
       }
     ]

@@ -108,6 +108,10 @@ public sealed class Simulation
     public static long MonthBilled(GameState s, ContentDb c) =>
         s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee) + Build.ProjectRules.MonthlyRevenue(s, c);
 
+    /// <summary>The late payers: the share of the customers' bills that never comes in, by how billing is done (<see cref="WorkRules.UnpaidPermille"/>).</summary>
+    public static long MonthUnpaid(GameState s, ContentDb c) =>
+        s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee) * WorkRules.UnpaidPermille(s, c) / 1000;
+
     /// <summary>The month's bills, but for the Board's mail bill (it adds up a few pence at a time as the month goes).</summary>
     public static long MonthBills(GameState s, ContentDb c) =>
         Build.ProjectRules.MonthlyCost(s, c) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0) + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s) + Nez.NezMoves.Bills(s);
@@ -117,11 +121,14 @@ public sealed class Simulation
         var s = State;
         long revenue = MonthBilled(s, Content);
         long costs = MonthBills(s, Content) + BoardService.TakeMonthlyBill(s);
+        long unpaid = MonthUnpaid(s, Content);
         s.RevenueLastMonth = revenue;
         s.DownDays.Clear();   // DP5: billed, so the days cut off are counted
         s.RevenueThisMonth = 0;
-        s.Cash += revenue - costs;
-        s.Emit(EventKind.Money, $"Month closed: billed ${revenue}, paid ${costs}. Cash ${s.Cash}.");
+        s.Cash += revenue - unpaid - costs;
+        s.Emit(EventKind.Money, unpaid > 0
+            ? $"Month closed: billed ${revenue}, ${unpaid} of it never came in, paid ${costs}. Cash ${s.Cash}."
+            : $"Month closed: billed ${revenue}, paid ${costs}. Cash ${s.Cash}.");
         if (s.EngagedThisMonth > 0) s.Emit(EventKind.Defect, $"The tally sheet for the month: {s.EngagedThisMonth} engaged tones on {BoardRules.Home(s).LinesIn} lines.");
         s.EngagedThisMonth = 0;
         Nez.NezMoves.Month(s, Content);   // DP4: the pole fee comes off once you beat NezTel by a nine
