@@ -634,6 +634,7 @@
     ],
     "opens": {
       "built": [
+        "proj-highmoor-poles",
         "proj-dslam"
       ]
     },
