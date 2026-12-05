@@ -27,6 +27,19 @@ public static class Fingerposts
         _ => siteId.ToUpperInvariant(),
     };
 
+    /// <summary>A place as said in a sentence: "Kettle Cross", "town" for the town.</summary>
+    public static string Said(string siteId) => siteId == "town-start" ? "town"
+        : string.Join(' ', NameOf(siteId).Split(' ').Select(w => w.Length == 0 ? w : w[0] + w[1..].ToLowerInvariant()));
+
+    /// <summary>The place a point stands in (within its levelled ground and a little more), or null out on the open road.</summary>
+    public static string? SiteAt(PlanetGen gen, Vector3 p)
+    {
+        float R = (float)gen.RadiusM;
+        foreach (var s in gen.Sites)
+            if ((PlanetBuilder.ToGodot(s.Dir) * R - p).Length() < s.RadiusM * 1.3f) return s.Id;
+        return null;
+    }
+
     private static readonly Color Paint = new(0.93f, 0.92f, 0.88f), Ink = new(0.08f, 0.08f, 0.09f), Cap = new(0.12f, 0.12f, 0.13f);
 
     /// <summary>A post at each end of every road. Call once physics has the terrain (it finds the ground by ray).</summary>

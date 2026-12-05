@@ -1195,7 +1195,11 @@ public partial class GameRoot : Node3D
         }
 
         if (targetLot is not null && _town.Lots.FirstOrDefault(l => l.Lot.Id == targetLot) is { } t)
-            next += $"  ({(t.Position - who.GlobalPosition).Length():0} m)";
+        {
+            // in another place than where you stand: name it, as the road signs do (Fingerposts)
+            string other = t.Lot.Site != Fingerposts.SiteAt(_planet, who.GlobalPosition) && _planet.SiteById(t.Lot.Site) is not null ? Fingerposts.Said(t.Lot.Site) + ", " : "";
+            next += $"  ({other}{(t.Position - who.GlobalPosition).Length():0} m)";
+        }
 
         var biome = _planet.BiomeAt(PlanetBuilder.ToSim(who.GlobalPosition));
         string where = $"{biome}  alt {who.Altitude:0} m" + (_van.Driven ? $"  {Mathf.Abs(_van.Speed) * 3.6f:0} km/h{(_van.OnRoad ? "" : " (off-road)")}" : _player.Flying ? "  SURVEY FLIGHT" : "");
