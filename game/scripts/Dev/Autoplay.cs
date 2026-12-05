@@ -411,7 +411,14 @@ public partial class GameRoot
             case "put":
                 // hands are for carrying; the work area is for working. Put it down where the next step that needs it is done,
                 // so it is in reach there, and the hands are free to fetch the next piece
-                if (WorkArea(lot) is { } area) await WalkTo(area, 1.2f);
+                if (WorkArea(lot) is { } area)
+                {
+                    await WalkTo(area, 1.2f);
+                    // set it down to one side, as a person would, not in front of the work (it hid the points it was fetched for)
+                    var toWork = area - _player.GlobalPosition;
+                    var aside = _player.Up.Cross(toWork);
+                    if (aside.LengthSquared() > 0.01f) { _player.FaceTowards(aside); await Physics(2); }
+                }
                 _cargo.Drop();
                 break;
             case "stow": await Use(_van.Door); break;
