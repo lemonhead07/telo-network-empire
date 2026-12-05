@@ -27,6 +27,8 @@ public partial class InstallSite : Node3D
     private readonly HashSet<int> _stdKept = new();
     private StdSpot? _stdHold;
     private float _stdHoldT;
+    private Node3D? _leadIn;        // the straight drop into the box: the drip loop takes its place once it is in (IN1)
+    private Node3D? _drip;
     private Action<int>? _doStandard;
     private readonly Dictionary<HouseNeed, Node3D> _tells = new();
 
@@ -106,7 +108,7 @@ public partial class InstallSite : Node3D
         Vector3 pole = new(x, 6.5f, poleDist), p1 = new(x, Mathf.Min(wallH - 0.35f, 2.7f), z), p2 = new(x, 2.0f, z), p3 = new(x, 1.35f, z), jb = new(x, 0.85f, z + 0.03f);
         AddPiece(InstallStep.DropWire, 0, P("install.wall-clip", p1, new Vector3(0.08f, 0.08f, 0.06f), Steel), Wire(pole, p1));
         AddPiece(InstallStep.DropWire, 1, P("install.wall-clip", p2, new Vector3(0.08f, 0.05f, 0.05f), Steel), Wire(p1, p2));
-        AddPiece(InstallStep.DropWire, 2, P("install.wall-clip", p3, new Vector3(0.08f, 0.05f, 0.05f), Steel), Wire(p2, p3), Wire(p3, jb));
+        AddPiece(InstallStep.DropWire, 2, P("install.wall-clip", p3, new Vector3(0.08f, 0.05f, 0.05f), Steel), Wire(p2, p3), _leadIn = Wire(p3, jb));
         Point(InstallStep.DropWire, 0, 0, p1); Point(InstallStep.DropWire, 1, 1, p2); Point(InstallStep.DropWire, 2, 2, p3);
         AddPiece(InstallStep.JunctionBox, 0, P("install.junction-box", jb, new Vector3(0.2f, 0.26f, 0.06f), Grey));
         AddPiece(InstallStep.JunctionBox, 1, P("install.junction-cover", jb + new Vector3(0, 0, 0.04f), new Vector3(0.22f, 0.28f, 0.03f), Cream));
@@ -313,6 +315,7 @@ public partial class InstallSite : Node3D
             p.Ghost.Visible = open && p != _stdHold;
             p.Hotspot.CollisionLayer = open ? 2u : 0u;
         }
+        if (_leadIn is not null) _leadIn.Visible = _drip is not { Visible: true };
         // the twist goes once it's been dealt with
         if (_twistProp is not null && _job?.Twist is { } t) _twistProp.Visible = _job.Progress(t.Stage) == 0;
         _phone.CollisionLayer = _job is not null || _repair is not null ? 2u : 0u;
@@ -465,6 +468,7 @@ public partial class InstallSite : Node3D
     {
         int index = InstallJob.StandardIndex(id);
         var piece = new Node3D { Name = $"Std-{id}", Visible = false };
+        if (id == "drip") _drip = piece;
         foreach (var part in parts) piece.AddChild(part);
         AddChild(piece);
         var ghost = new MeshInstance3D
@@ -484,7 +488,7 @@ public partial class InstallSite : Node3D
         hot.OnHold = t =>
         {
             _stdHold = t > 0 ? spot : null; _stdHoldT = t;
-            if (t > 0) { piece.Visible = true; ghost.Visible = false; }   // the pieces sit where they go while you work; let go and they go back
+            if (t > 0) { piece.Visible = true; ghost.Visible = false; if (piece == _drip && _leadIn is not null) _leadIn.Visible = false; }   // the pieces sit where they go while you work; let go and they go back
             else Sync();
         };
         hot.HoldSound = () => id switch { "drip" => "tool.cable", "staples" => "tool.staple", "plugs" => "tool.drill", "screw" or "spare" => "tool.screw", _ => "tool.clip" };
