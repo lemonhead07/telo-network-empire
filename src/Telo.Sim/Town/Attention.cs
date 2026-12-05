@@ -21,7 +21,7 @@ public static class Attention
         var needs = new List<Need>();
         foreach (var f in s.Faults)
             if (s.Customers.FirstOrDefault(x => x.Id == f.CustomerId) is { } cust)
-                needs.Add(new Need($"fault:{f.Id}", $"Fault at {cust.Name}'s: {f.Text}.", cust.LotId));
+                needs.Add(new Need($"fault:{f.Id}", $"Fault at {PeopleRules.WhereAt(c, cust)}: {f.Text}.", cust.LotId));
         foreach (var o in s.Orders)
             if (s.Customers.FirstOrDefault(x => x.Id == o.CustomerId) is { } buyer && c.Products.TryGetValue(o.ProductId, out var p))
                 needs.Add(new Need($"order:{o.Id}", $"{buyer.Name} has ordered: {p.Name.ToLowerInvariant()}.", buyer.LotId));

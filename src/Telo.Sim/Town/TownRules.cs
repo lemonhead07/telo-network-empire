@@ -117,7 +117,7 @@ public static class TownRules
         s.Installs.Remove(cust.Id);
         if (c is not null && Net.SwitchRules.OffBoard(c, cust)) { Net.SwitchRules.AutoWire(s, c, cust, sloppy: false); return true; }
         Net.SwitchRules.Seat(s, cust);   // their pair arrives at a terminal on your switchboard (if there is room)
-        s.Emit(EventKind.Work, $"Socket and modem fitted at {cust.Name}'s. Now wire their pair at the switchboard.", cust.Id);
+        s.Emit(EventKind.Work, $"Socket and modem fitted at {PeopleRules.WhereAt(c, cust)}. Now wire their pair at the switchboard.", cust.Id);
         return true;
     }
 
@@ -222,7 +222,7 @@ public static class TownRules
         cust.Satisfaction = Math.Max(0, cust.Satisfaction - 5);
         var fault = new Fault { Id = s.NewId("fault"), CustomerId = cust.Id, Text = text, Source = SolSource, OpenedDay = s.Day };
         s.Faults.Add(fault);
-        s.Emit(EventKind.Defect, $"Fault on {cust.Name}'s line — {text}. \"Sol says it's the phone company.\"", cust.LotId);
+        s.Emit(EventKind.Defect, $"Fault on {PeopleRules.Whose(c, cust)} line — {text}. \"Sol says it's the phone company.\"", cust.LotId);
         return fault;
     }
 

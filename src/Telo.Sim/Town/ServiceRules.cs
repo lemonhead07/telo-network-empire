@@ -87,7 +87,7 @@ public static class ServiceRules
         s.Cash += VipBonus;
         cust.Satisfaction = 100;
         foreach (var x in s.Customers.Where(x => x.Live && x.Installed)) x.Satisfaction = Math.Min(100, x.Satisfaction + 2);   // word gets round
-        s.Emit(EventKind.Milestone, $"VIP job done right: {cust.Name}'s line, on the day, tested, not a wire out of place. ${VipBonus}, and the town noticed.", cust.LotId);
+        s.Emit(EventKind.Milestone, $"VIP job done right: {PeopleRules.Whose(c, cust)} line, on the day, tested, not a wire out of place. ${VipBonus}, and the town noticed.", cust.LotId);
     }
 
     private static void VipLost(GameState s, Content.ContentDb c, Customer cust, string why)

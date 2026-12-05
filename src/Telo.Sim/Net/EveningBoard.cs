@@ -329,12 +329,13 @@ public static class EveningBoard
         var (line, id) = s.Evening.Cords.OrderBy(kv => kv.Key).First();
         string who = Who(s, c) == Minder.Grace ? "Grace left" : "You left";
         return s.Evening.Cords.Count == 1
-            ? $"{who} line {line + 1}'s cord in {Name(s, id)}'s port last night: that line's busy till it's pulled."
+            ? $"{who} line {line + 1}'s cord in {Whose(s, id)} port last night: that line's busy till it's pulled."
             : $"{who} {s.Evening.Cords.Count} cords in last night: those lines are busy till they're pulled.";
     }
 
-    public static string RingingText(GameState s, string customerId) => $"{Name(s, customerId)}'s ringing the Board.";
+    public static string RingingText(GameState s, string customerId) => $"Ringing the Board: {Name(s, customerId)}.";
     public static string GaveUpText(GameState s, EveningCall call) =>
         call.Missed ? $"{Name(s, call.CustomerId)} gave up on the Board. Nobody answered." : $"{Name(s, call.CustomerId)} gave up on the Board: every line was busy.";
     private static string Name(GameState s, string id) => s.Customers.FirstOrDefault(x => x.Id == id)?.Name ?? "Someone";
+    private static string Whose(GameState s, string id) => s.Customers.FirstOrDefault(x => x.Id == id) is { } c ? Town.PeopleRules.Whose(null, c) : "someone's";
 }

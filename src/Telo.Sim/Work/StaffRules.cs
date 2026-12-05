@@ -28,7 +28,7 @@ public static class StaffRules
         string? Who(string key) => s.Assigned.GetValueOrDefault(key);
         foreach (var f in s.Faults)
             if (s.Customers.FirstOrDefault(x => x.Id == f.CustomerId) is { } cust)
-                list.Add(new Ticket($"repair:{f.Id}", TicketKind.Repair, $"Fault at {cust.Name}'s", cust.LotId, s.Day - f.OpenedDay, Who($"repair:{f.Id}")));
+                list.Add(new Ticket($"repair:{f.Id}", TicketKind.Repair, $"Fault at {Town.PeopleRules.WhereAt(c, cust)}", cust.LotId, s.Day - f.OpenedDay, Who($"repair:{f.Id}")));
         foreach (var cust in s.Customers.Where(x => x.Live && !x.Installed))
             list.Add(new Ticket($"install:{cust.Id}", TicketKind.Install, $"Connect {cust.Name}", cust.LotId, s.Day - cust.JoinedDay, Who($"install:{cust.Id}")));
         foreach (var o in s.Orders)

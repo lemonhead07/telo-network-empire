@@ -40,7 +40,7 @@ public static class Guidance
                     ? ($"Odd job: {firstJob.Title.ToLowerInvariant()} at {Who(c, firstJob)} (${firstJob.Pay}).", firstJob.LotId)
                     : ("Sleep until morning: someone will ring with an odd job.", null);
             case OnboardingStep.Knock when TownRules.Prospects(s, c).FirstOrDefault(l => s.Day >= TownRules.HouseholdOf(s, l.Id).RetryDay) is { } firstDoor:
-                return ($"Knock on a door to find a customer. Try {firstDoor.Resident}'s.", firstDoor.Id);
+                return ($"Knock on a door to find a customer. Try {PeopleRules.At(firstDoor)}.", firstDoor.Id);
         }
 
         // a booked window, starting soon or on now: they're staying in for you
@@ -82,7 +82,7 @@ public static class Guidance
             return ($"Fault on {OfLot(c, faulty.LotId, faulty.Name)} line. Drive out and fix it (take the toolbox).", faulty.LotId);
         // a job sheet with a complaint (IN3): put it right before it breaks
         if (s.Sheets.FirstOrDefault(x => JobSheets.Open(s, x)) is { } sheet && s.Customers.FirstOrDefault(x => x.Id == sheet.CustomerId) is { Live: true } moaned)
-            return ($"Callback at {moaned.Name}'s: put right {JobSheets.SpotOf(sheet.Callback!)} before it breaks (take the toolbox).", moaned.LotId);
+            return ($"Callback at {PeopleRules.WhereAt(c, moaned)}: put right {JobSheets.SpotOf(sheet.Callback!)} before it breaks (take the toolbox).", moaned.LotId);
 
         // a cable a project brought in (SB2): its tail lies coiled by the frame until it's landed, then its pairs want testing
         if (SwitchRules.ToLand(s, c).FirstOrDefault() is { } tail)
@@ -185,7 +185,7 @@ public static class Guidance
         if (s.AdLevel < BookingRules.MaxAdLevel(s, c) && s.Cash >= 200 && BookingRules.Booked(s, c) * 3 < BookingRules.WeeklyCapacity(s))
             return ($"Bookings are thin. Put up an ad: {BookingRules.Ads[s.AdLevel + 1].Name} (${BookingRules.Ads[s.AdLevel + 1].WeeklyCost} a week), on the board in your room.", null);
         var prospect = TownRules.Prospects(s, c).FirstOrDefault(l => s.Day >= TownRules.HouseholdOf(s, l.Id).RetryDay);
-        if (prospect is not null) return ($"Knock on doors to find customers. Try {prospect.Resident}'s.", prospect.Id);
+        if (prospect is not null) return ($"Knock on doors to find customers. Try {PeopleRules.At(prospect)}.", prospect.Id);
         if (BestJob(s, c) is { } any) return ($"Odd job: {any.Title.ToLowerInvariant()} at {Who(c, any)} (${any.Pay}).", any.LotId);
         return (Quiet(s, c), null);
     }

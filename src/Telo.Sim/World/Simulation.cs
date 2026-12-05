@@ -140,11 +140,11 @@ public sealed class Simulation
                 // A fault at a real address stays broken until someone drives out and fixes it.
                 cust.Satisfaction = Math.Max(0, cust.Satisfaction - 10);
                 s.Faults.Add(new Fault { Id = s.NewId("fault"), CustomerId = cust.Id, Text = d.Text, Source = d.Source, OpenedDay = s.Day, Stage = d.Stage });
-                s.Emit(EventKind.Defect, $"Fault on {cust.Name}'s line — {d.Text}. It stays broken until you go and fix it.", d.Id);
+                s.Emit(EventKind.Defect, $"Fault on {PeopleRules.Whose(Content, cust)} line — {d.Text}. It stays broken until you go and fix it.", d.Id);
                 continue;
             }
             if (cust is not null) cust.Satisfaction = Math.Max(0, cust.Satisfaction - 25);
-            s.Emit(EventKind.Defect, cust is null ? $"Fault: {d.Text}" : $"Fault on {cust.Name}'s line — {d.Text}", d.Id);
+            s.Emit(EventKind.Defect, cust is null ? $"Fault: {d.Text}" : $"Fault on {PeopleRules.Whose(Content, cust)} line — {d.Text}", d.Id);
         }
     }
 
@@ -254,7 +254,7 @@ public sealed class Simulation
         if (State.Faults.FirstOrDefault(f => f.Id == faultId) is not { } fault || State.Customers.FirstOrDefault(c => c.Id == fault.CustomerId) is not { } cust) return null;
         if (!Repairs.TryGetValue(lotId, out var job) || job.FaultId != faultId)
             Repairs[lotId] = job = new RepairJob(fault.Id, cust.Id, cust.Name, RepairJob.StageOf(fault));
-        if (clock) OnTheClock($"repair:{faultId}", lotId, $"mending {cust.Name}'s line", RepairJob.PlannedMinutes(job.At), 0, 1);
+        if (clock) OnTheClock($"repair:{faultId}", lotId, $"mending {PeopleRules.Whose(Content, cust)} line", RepairJob.PlannedMinutes(job.At), 0, 1);
         return job;
     }
 
@@ -369,7 +369,7 @@ public sealed class Simulation
         long fee = ConnectionFee(c);
         s.Cash += fee;
         if (s.LiveSubscribers == 1) s.Emit(EventKind.Milestone, $"First customer: {c.Name}. A dial tone, a modem shriek, a thank-you, and ${fee} for the connection.", c.Id);
-        else s.Emit(EventKind.Money, $"{c.Name}'s line is live. ${fee} connection fee, then ${c.MonthlyFee} a month.", c.Id);
+        else s.Emit(EventKind.Money, $"{PeopleRules.Cap(PeopleRules.Whose(content, c))} line is live. ${fee} connection fee, then ${c.MonthlyFee} a month.", c.Id);
     }
 
     /// <summary>Sleep through the quiet: days pass until something needs the player (a message, a fault, a job, the monthly bill). Returns days slept.</summary>

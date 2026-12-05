@@ -233,4 +233,16 @@ public static class PeopleRules
     /// <summary>Where you go: "Hilde Moss's", "the Lindqvists'", but a shop or business by its name ("Sol's Electronics", "the
     /// vet's surgery"), never "Sol's Electronics's" (the "what next" line, found 2026-11-23).</summary>
     public static string At(LotDef l) => IsShop(l) ? Called(l) : Possessive(l);
+
+    /// <summary>A customer's possessive, from their house where they have one: "Hilde Moss's line", "the Lindqvists' line",
+    /// "Wrenfold Stores' line" (never "The Achterbergs's", found in the text sweep 2026-12-05).</summary>
+    public static string Whose(ContentDb? c, Customer cust) =>
+        cust.LotId is { } id && c is not null && c.Lots.TryGetValue(id, out var l) ? Possessive(l) : cust.Name.EndsWith('s') && cust.Name.StartsWith("The ", StringComparison.Ordinal) ? "the " + cust.Name[4..] + "'" : cust.Name + "'s";
+
+    /// <summary>Where a customer is: "at Hilde Moss's", "at the Lindqvists'", "at Wrenfold Stores".</summary>
+    public static string WhereAt(ContentDb? c, Customer cust) =>
+        cust.LotId is { } id && c is not null && c.Lots.TryGetValue(id, out var l) ? At(l) : Whose(c, cust);
+
+    /// <summary>The first letter up, for a name that starts a sentence ("the Lindqvists' line is live" → "The …").</summary>
+    public static string Cap(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
 }

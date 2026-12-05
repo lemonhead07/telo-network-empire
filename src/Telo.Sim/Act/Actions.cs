@@ -194,7 +194,7 @@ public static class Actions
             var at = SwitchRules.PairOf(s, c, cust);
             string pair = at is { } pa ? $"{pa.Cable.Code} {pa.Pair}" : "their pair";
             string? notLanded = SwitchRules.CableLanded(s, c, cust) ? null : $"the {at?.Cable.Name} cable isn't landed on the frame yet";
-            if (!p.TagRead) list.Add(new($"switch:read:{p.CustomerId}", $"Sweep the {at?.Cable.Name ?? "cable"} strip with the tone probe for {cust.Name}'s pair", 3, notLanded, () => SwitchRules.FindPair(s, p.CustomerId)));
+            if (!p.TagRead) list.Add(new($"switch:read:{p.CustomerId}", $"Sweep the {at?.Cable.Name ?? "cable"} strip with the tone probe for {Town.PeopleRules.Whose(c, cust)} pair", 3, notLanded, () => SwitchRules.FindPair(s, p.CustomerId)));
             if (at is { } wet && SwitchRules.KnownWet(s, wet.Cable, wet.Pair) && SwitchRules.SparePair(s, c, wet.Cable) >= 0)
                 list.Add(new($"switch:pairchange:{p.CustomerId}", $"Move {cust.Name} off wet {pair} to a spare pair", SwitchRules.PairChangeMinutes, null,
                     () => SwitchRules.PairChange(s, c, p.CustomerId), Pace: Pace.Work));
@@ -213,7 +213,7 @@ public static class Actions
                 list.Add(new($"switch:jumper:{p.CustomerId}", $"Jumper {cust.Name}: {pair} to No. {(port < 0 ? "?" : SwitchRules.NumberName(port))}", 3, why, () => SwitchRules.Jumper(s, p.CustomerId, port)));
             }
             else if (p.JumperPair >= 0 && at is { } off && p.JumperPair != off.Pair)
-                list.Add(new($"switch:pull:{p.CustomerId}", $"Pull {cust.Name}'s hurried jumper off {off.Cable.Code} {p.JumperPair}", 1, null, () => SwitchRules.Pull(s, p.CustomerId)));
+                list.Add(new($"switch:pull:{p.CustomerId}", $"Pull {Town.PeopleRules.Whose(c, cust)} hurried jumper off {off.Cable.Code} {p.JumperPair}", 1, null, () => SwitchRules.Pull(s, p.CustomerId)));
         }
         if (SwitchRules.Pending(s).Any(p => p.Jumper >= 0))
             list.Add(new("switch:throw", "Throw the test switch", 1, null, () => sim.ThrowSwitch()));
@@ -346,7 +346,7 @@ public static class Actions
         if (cust is { SocketFitted: false })
         {
             string? why = away ?? capped ?? (s.Modems <= 0 ? "you have no modems (Sol's Electronics sells them)" : null);
-            if (house) list.Add(new($"install:{cust.Id}", $"Start {cust.Name}'s install", 1, why,
+            if (house) list.Add(new($"install:{cust.Id}", $"Start {Town.PeopleRules.Whose(c, cust)} install", 1, why,
                 () => { if (sim.NewInstallJob(cust.Id) is { } j) { sim.StartJob(lot.Id, j); BookingRules.CountJob(s); } }, Pace: Pace.Job));
             else list.Add(new($"socket:{cust.Id}", $"Fit the main socket for {cust.Name}", TownRules.SocketMinutes, why, () => { if (TownRules.FitSocket(s, cust.Id, c)) BookingRules.CountJob(s); }, Pace: Pace.Work));
         }
@@ -356,7 +356,7 @@ public static class Actions
             string? why = s.NezLots.Contains(lot.Id) ? "they signed with the national phone monopoly"
                 : !Onboarding.CanKnock(s, c) ? "not yet: see one customer through first"
                 : s.Day < h.RetryDay ? (h.Status == HouseholdStatus.Declined ? "they said no; try again later" : "nobody home; try tomorrow") : away;
-            list.Add(new($"knock:{lot.Id}", $"Knock on {lot.Resident}'s door", 5, why, () => sim.Knock(lot.Id)));
+            list.Add(new($"knock:{lot.Id}", $"Knock on {Town.PeopleRules.Possessive(lot)} door", 5, why, () => sim.Knock(lot.Id)));
         }
     }
 

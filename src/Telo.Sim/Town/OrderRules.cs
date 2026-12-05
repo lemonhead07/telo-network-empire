@@ -106,7 +106,7 @@ public static class OrderRules
             s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + rng.Range(5, 30), Source = "order", CustomerId = cust.Id, Text = p.BodgeDefect });
         else cust.Satisfaction = Math.Min(100, Math.Max(cust.Satisfaction + 5, restless ? Upgrades.RestoredTo : 0));
         long margin = p.Price - cost;
-        s.Emit(EventKind.Money, $"{p.Name} fitted at {cust.Name}'s: {(margin >= 0 ? $"${margin} after Sol's bill" : $"${-margin} out of pocket after Sol's bill")}{(more > 0 ? $", and ${more} more a month" : "")}.", cust.LotId);
+        s.Emit(EventKind.Money, $"{p.Name} fitted at {PeopleRules.WhereAt(c, cust)}: {(margin >= 0 ? $"${margin} after Sol's bill" : $"${-margin} out of pocket after Sol's bill")}{(more > 0 ? $", and ${more} more a month" : "")}.", cust.LotId);
         return true;
     }
 
