@@ -35,6 +35,14 @@ public partial class GameRoot
                 if (skip > 0) for (int i = 0; i < InstallJob.Standard.Count; i++) job.DoStandard(i);
             }
             if (skip != 2) job.Test();
+            if (skip == 0 && home.Install is { } blank)
+            {
+                // the sheet before it is signed: JOB SHEET above the printed lines
+                var bat = blank.Sheet.GlobalPosition; var bb = blank.GlobalBasis;
+                _player.PlaceAt(bat + bb * new Vector3(-1.2f, -1.2f, -1.6f), bb.Z);
+                await Frames(3);
+                await shot("-sheet-blank", bat + bb * new Vector3(0.12f, 0.02f, -0.62f), bat, null);
+            }
             home.Install!.Sheet.OnUse!();   // sign off, as E on the board does
             if (home.Install.Fitted && Sim.LastSheet is { } sheet) GD.Print($"SHEET {cust.Name}: {sheet.Stars} stars, \"{sheet.Line}\" callback={sheet.Callback ?? "-"} (house {job.House})");
             first ??= home;

@@ -860,11 +860,11 @@
    "what": "Clipboard by the door with the job's ticked steps.",
    "size": [
     0.3,
-    0.407,
+    0.4,
     0.05
    ],
    "pivot": "centre",
-   "tris": 184,
+   "tris": 172,
    "status": "modelled"
   },
   {

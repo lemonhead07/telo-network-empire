@@ -47,6 +47,7 @@ public partial class InstallSite : Node3D
     private readonly List<Spot> _spots = new();
     private Interactable _phone = null!, _sheet = null!;
     private Node3D _sheetMesh = null!;
+    private static readonly Vector3 EmptyLabel = new(0, 0.075f, -0.03f);   // above the printed lines on the blank sheet
     private Label3D _sheetText = null!;
     private Node3D? _signedStars;
     private Vector3 _sheetPos;
@@ -194,7 +195,7 @@ public partial class InstallSite : Node3D
         board.Position = sheetPos;
         _sheetMesh.AddChild(board);
         _sheetPos = sheetPos;
-        _sheetText = new Label3D { Text = "JOB\nSHEET", Position = sheetPos + new Vector3(0, 0, -0.03f), RotationDegrees = new Vector3(0, 180, 0), FontSize = 48, PixelSize = 0.0012f, Modulate = Black, OutlineSize = 0,
+        _sheetText = new Label3D { Text = "JOB\nSHEET", Position = sheetPos + EmptyLabel, RotationDegrees = new Vector3(0, 180, 0), FontSize = 48, PixelSize = 0.0012f, Modulate = Black, OutlineSize = 0,
             Width = 200, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _sheetMesh.AddChild(_sheetText);
         AddChild(_sheetMesh);
@@ -605,7 +606,7 @@ public partial class InstallSite : Node3D
         _signed = (name, sheet.Stars);
         _sheetText.Text = JobSheetLook.Words(sheet, name);
         _sheetText.FontSize = 19;
-        _sheetText.Position = _sheetPos + new Vector3(0, -0.01f, -0.03f);
+        _sheetText.Position = _sheetPos + new Vector3(0, 0.012f, -0.03f);
         _signedStars = JobSheetLook.Stars(sheet.Stars, _sheetPos + new Vector3(0, 0.09f, -0.031f), Vector3.Left, Vector3.Up, 0.014f);
         _sheetMesh.AddChild(_signedStars);
         Sync();
@@ -617,7 +618,7 @@ public partial class InstallSite : Node3D
         if (_signed is null) return;
         _signed = null;
         _signedStars?.QueueFree(); _signedStars = null;
-        _sheetText.Text = "JOB\nSHEET"; _sheetText.FontSize = 48; _sheetText.Position = _sheetPos + new Vector3(0, 0, -0.03f);
+        _sheetText.Text = "JOB\nSHEET"; _sheetText.FontSize = 48; _sheetText.Position = _sheetPos + EmptyLabel;
         Sync();
     }
 
