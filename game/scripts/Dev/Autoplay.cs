@@ -764,7 +764,7 @@ public partial class GameRoot
             if (_player.GetSlideCollision(k) is { } col && col.GetCollider() is Node n)
                 parts.Add($"{n.GetParent()?.Name}/{n.Name} n·up {col.GetNormal().Dot(_player.Up):0.00}");
         var input = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
-        return $"floor={_player.IsOnFloor()} v={_player.Velocity.Length():0.00} active={_player.Active} driven={_van.Driven} input={input.Length():0.00} strength={Input.GetActionStrength("move_forward"):0.00} pace={_player.Pace:0.00} lift={_player.HeadLift:0.00} water={_player.InWater} [{string.Join(", ", parts.Distinct())}]";
+        return $"floor={_player.IsOnFloor()} v={_player.Velocity.Length():0.00} active={_player.Active} driven={_van.Driven} input={input.Length():0.00} strength={Input.GetActionStrength("move_forward"):0.00} pace={_player.Pace:0.00} lift={_player.HeadLift:0.00} water={_player.InWater} van={_van.GlobalPosition.DistanceTo(_player.GlobalPosition):0.0} m [{string.Join(", ", parts.Distinct())}]";
     }
 
     /// <summary>A position for the log: in your room's frame when near it, else in metres from the town's centre.</summary>

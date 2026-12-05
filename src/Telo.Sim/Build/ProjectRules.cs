@@ -106,6 +106,35 @@ public static class ProjectRules
         return hurry && CanHurry(s, p) ? Math.Max(1, (st.Minutes + 1) / 2) : st.Minutes;
     }
 
+    /// <summary>
+    /// A street box's two sides (HO3, THE_FRAME.md §6.5 option B): the main cable's pairs (the exchange side) and the street's.
+    /// <see cref="To"/>[k − 1] is the exchange pair street pair k is jumpered to: the next free, dry one, because some of the
+    /// main cable's pairs already serve other streets (<see cref="Taken"/>) and some test wet (<see cref="Wet"/>, red-tagged).
+    /// </summary>
+    public sealed record BoxPlan(int Pairs, IReadOnlyList<int> To, IReadOnlyList<int> Taken, IReadOnlyList<int> Wet);
+
+    /// <summary>The project's connect steps are cross-connects in a street box (the pillar's and cabinets' models).</summary>
+    public static bool InBox(ProjectDef p) =>
+        p.Model is "site.street-cabinet" or "site.dslam-cabinet" && p.Steps.Any(x => x.Kind == StepKind.Connect);
+
+    /// <summary>
+    /// Which exchange pair each street pair goes to in this project's box: the same for a seed and a project every time
+    /// (derived, never saved). Null for a project that isn't wired in a box.
+    /// </summary>
+    public static BoxPlan? Box(GameState s, ProjectDef p)
+    {
+        if (!InBox(p)) return null;
+        int street = p.Steps.Where(x => x.Kind == StepKind.Connect).Max(x => x.Clicks);
+        var rng = new DetRng(DetRng.Derive(s.Seed, "box:" + p.Id));
+        int pairs = Math.Max(10, street + 5);
+        var order = Enumerable.Range(1, pairs).ToList();
+        rng.Shuffle(order);
+        var taken = order.Take(2 + rng.Next(2)).OrderBy(x => x).ToList();
+        var wet = order.Skip(taken.Count).Take(1 + rng.Next(2)).OrderBy(x => x).ToList();
+        var to = Enumerable.Range(1, pairs).Where(x => !taken.Contains(x) && !wet.Contains(x)).Take(street).ToList();
+        return new BoxPlan(pairs, to, taken, wet);
+    }
+
     /// <summary>Putting a crossed pair right: back at the connect step after a test found it, before the test again.</summary>
     public static bool Revisiting(GameState s, ProjectDef p) => Started(s, p.Id) && ProgressOf(s, p.Id).Back is not null;
 
