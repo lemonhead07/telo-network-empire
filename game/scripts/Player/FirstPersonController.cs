@@ -59,7 +59,7 @@ public partial class FirstPersonController : SphereBody
         Camera.AddChild(_ray);
         _look = new RayCast3D { TargetPosition = new Vector3(0, 0, -LookReach), CollisionMask = 1 | LookLayer };
         Camera.AddChild(_look);
-        FloorMaxAngle = Mathf.DegToRad(46);
+        FloorMaxAngle = Mathf.DegToRad(58); // 58°, not 46°: the lips of kerbs, steps and plot edges meet the body at 48–57° (DEMO1)
         FloorSnapLength = 0.4f;
         Input.MouseMode = Input.MouseModeEnum.Captured;
     }

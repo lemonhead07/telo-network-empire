@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-05: DEMO1, the demo (gameplay lane)
+
+- **Built:** an act cap (`GameState.ActCap`, never saved): a build exported with the `demo` feature, or run with `--demo`, stops at the end of Act 0, and nothing offers Act 1 early; the quiet line says so. A card turns up propped on the answering machine (`DemoView.cs`, `CardView` with its own sides): that's the demo, the save carries on in the full game, wishlist it on Steam; PIP's phone says where. The title letter says DEMO. Presets *Linux Demo* and *Windows Demo*; `release.yml` zips them beside the full game.
+- **Checked:** `tools/check.sh` (146 sim tests: `DemoTests`); `--demo --shots=demo` (the card on the desk and both sides in your hands); `--demo --autoplay --autoplay-until=demo` RESULT.
+- **Bar:** serves `LAUNCH.md` §2 (the Next Fest demo) and `POLISH.md` §1 (the demo ends on a thing in the room, not a screen); no DEPTH rule. Nothing floats: the card is paper read in your hands. No new trade words.
+- **Left:** the walking stops (engineering backlog, now with what the body bumps into); the export presets untried until the first release run; the Steamworks upload (the owner's).
+
 ## 2026-12-04: LK1, the launch kit (gameplay lane)
 
 - **Built:** the game's files in a plain `TELO` folder (`use_custom_user_dir`: `%APPDATA%/TELO`, `~/.local/share/TELO`); a player's saves and settings come across from the engine's old folder once, never over a game (`SaveSlots.MoveFromOldFolder`). Settings' last line, *Saves and logs*, shows the path, opens it and says what to send with a report (the newest save and `logs/godot.log`). The title letter's **The directory**: the credits as a 1983 phone-book page (`directory.json`, `UI/DirectoryView.cs`), the engine's licence and its parts' notices overleaf. `LAUNCH.md` §5 names the Auto-Cloud roots. `--autoplay-until=fixed` (with `--autoplay-fault`) plays a planted repair to the end.

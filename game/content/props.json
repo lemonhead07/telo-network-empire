@@ -3623,6 +3623,36 @@
     "in3"
    ],
    "status": "box"
+  },
+  {
+   "id": "room.demo-card",
+   "name": "The demo's card on your desk",
+   "what": "A handwritten A5 card (DEMO1), on its side, propped against the front of the answering machine once the demo is played out: that's the demo, the save carries on, where to find the full game. Placeholder: a cream box, the words on a screen over it.",
+   "size": [
+    0.21,
+    0.15,
+    0.003
+   ],
+   "pivot": "centre of the card",
+   "tris": 12,
+   "colours": [
+    "card-cream"
+   ],
+   "charm": "A coffee ring in one corner, half over the last word.",
+   "states": [
+    "hidden",
+    "propped"
+   ],
+   "takes": {
+    "plain": "Typed on a postcard.",
+    "old": "Handwritten in biro, a word crossed out.",
+    "bodge": "On the back of a line-card box, torn to size."
+   },
+   "replaces": "DemoView's placeholder (code-built)",
+   "usedBy": [
+    "demo1"
+   ],
+   "status": "box"
   }
  ]
 }

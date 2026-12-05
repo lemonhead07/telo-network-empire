@@ -14,6 +14,8 @@ public static class Guidance
     public const string QuietText = "Quiet day. Sleep until something needs you, or read PIP's Almanac.";
     /// <summary>Every quiet line starts so (OJ1: it goes on to name what the day is waiting for).</summary>
     public const string QuietPrefix = "Quiet day.";
+    /// <summary>DEMO1: the quiet line once the demo's act is done.</summary>
+    public const string DemoDoneText = QuietPrefix + " That's the demo: the card on your desk says what comes next.";
     public const string RingingText = "The Board's ringing: put the callers through at the switchboard.";
     /// <summary>Nothing needs the player right now.</summary>
     /// <summary>The repair work (work.json): its first hire is the lineman (DP5).</summary>
@@ -220,6 +222,7 @@ public static class Guidance
             return $"{QuietPrefix} {next.Name} {why}.";
         if (c.Projects.FirstOrDefault(x => x.Reward.Region > 0 && Build.ProjectRules.Done(s, x.Id) && s.RegionSigned.GetValueOrDefault(x.Id) < x.Reward.Region) is { } town && town.Reward.RegionName.Length > 0)
             return $"{QuietPrefix} {town.Reward.RegionName} is signing up: {s.RegionSigned.GetValueOrDefault(town.Id)} of {town.Reward.Region} so far.";
+        if (s.AtActCap(c)) return DemoDoneText;   // DEMO1: the demo is played out; Act 0 goes on as long as you like
         if (ActRules.EarlyStartEntry(s, c) is { } page)
             return $"{QuietPrefix} \"{page.Title}\" in PIP's Almanac opens what's next: {page.ArchiveCost} Archive, and you have {s.Archive}.";
         return QuietText;

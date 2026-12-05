@@ -315,6 +315,13 @@ public sealed class GameState
     /// <summary>How long last night was, in minutes.</summary>
     public int LastSleep { get; set; } = Town.SleepRules.Need;
     public int ActIndex { get; set; }
+    /// <summary>
+    /// DEMO1: the last act this copy of the game may reach (the demo: 0), or null for the full game. Set by the game at every
+    /// start, never saved, so a demo save loaded into the full game carries straight on into the next act.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore] public int? ActCap { get; set; }
+    /// <summary>DEMO1: the demo is played out: its last act's work is done and the cap holds the next one back.</summary>
+    public bool AtActCap(Content.ContentDb c) => ActCap is { } cap && ActIndex >= cap && c.Acts[ActIndex].ExitMilestone.All(m => ActRules.Met(this, m));
 
     /// <summary>Everyone who acts in the world, by id: where they are, what they hold, where their kit and van are (v8).</summary>
     public Dictionary<string, Act.ActorState> Actors { get; set; } = new();

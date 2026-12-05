@@ -205,7 +205,8 @@ public partial class GameRoot
         items.Add(new("The directory", OpenDirectory));   // LK1: the credits, as a page of the phone book
         items.Add(new("Quit", () => GetTree().Quit()));
         return new MenuView.Page("TELO: Network Empire",
-            $"A telephone company, from one rented room. 1983 to 2035.{(Version.Length > 0 ? $"      {Version}" : "")}", items);
+            (IsDemo ? "DEMO. A telephone company, from one rented room: the first two years." : "A telephone company, from one rented room. 1983 to 2035.")
+            + (Version.Length > 0 ? $"      {Version}" : ""), items);
     }
 
     /// <summary>New game: the world behind the letter is already a fresh one. Put the letter away and the opening begins.</summary>

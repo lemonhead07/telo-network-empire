@@ -6,7 +6,7 @@ namespace Telo.Game.World;
 /// Where a body can walk (AP1): a grid of half-metre squares laid on the ground around a walk, filled in only as the search
 /// reaches each square and remembered afterwards. Each square is tested the way the player's own body meets it: a ray down
 /// from just above the neighbouring square's ground finds this square's ground (indoors that's the floor, never the roof);
-/// the rise must be one a body can take (the slope's, plus a little step) and the slope within the body's 46°; then a capsule
+/// the rise must be one a body can take (the slope's, plus a little step) and the slope within the body's 58°; then a capsule
 /// the body's size must touch nothing solid there. A* finds the shortest way over standable squares (a little dearer beside a
 /// wall), and the path is straightened to its corners. Navigation only: it never decides what happens at the end.
 /// Squares sit on a flat frame laid at the start of a walk, but every ray runs along that square's own "down", so the curve of
@@ -20,7 +20,7 @@ public sealed class WalkMap
     /// <summary>Clear by this much, a straight line may cross the square (when straightening the path).</summary>
     private const float Roomy = 0.55f;
     private const float BodyHeight = 1.75f, Lift = 0.22f, StepUp = 0.12f;
-    private static readonly float MaxSlope = Mathf.DegToRad(46);
+    private static readonly float MaxSlope = Mathf.DegToRad(58);
     private const float ProbeAbove = 1.0f, ProbeBelow = 2.5f;
     private const int MaxExpand = 16000;
     /// <summary>How far round the start and the goal the search may go.</summary>

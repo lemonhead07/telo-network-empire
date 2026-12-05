@@ -42,7 +42,7 @@ public static class ActRules
     /// <summary>The page to recall to begin the next act now: only when this act's work is done and the world hasn't caught up.</summary>
     public static AlmanacEntryDef? EarlyStartEntry(GameState s, ContentDb c)
     {
-        if (s.ActIndex + 1 >= c.Acts.Count || !c.Acts[s.ActIndex].ExitMilestone.All(m => Met(s, m))) return null;
+        if (s.ActIndex + 1 >= c.Acts.Count || s.ActIndex >= s.ActCap || !c.Acts[s.ActIndex].ExitMilestone.All(m => Met(s, m))) return null;
         if (c.Acts[s.ActIndex + 1].GateAnnouncement is not { } g || GateOpen(s, c, g)) return null;
         return GateEntry(s, c, g) is { } e && s.Entries.GetValueOrDefault(e.Id) == EntryStatus.Readable ? e : null;
     }
@@ -51,7 +51,7 @@ public static class ActRules
 
     public static bool TryAdvance(GameState s, ContentDb c)
     {
-        if (s.ActIndex + 1 >= c.Acts.Count) return false;
+        if (s.ActIndex + 1 >= c.Acts.Count || s.ActIndex >= s.ActCap) return false;   // the demo stops at its act (DEMO1)
         var cur = c.Acts[s.ActIndex];
         var next = c.Acts[s.ActIndex + 1];
         if (!cur.ExitMilestone.All(m => Met(s, m))) return false;

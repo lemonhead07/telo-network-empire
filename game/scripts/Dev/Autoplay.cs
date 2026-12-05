@@ -18,7 +18,7 @@ namespace Telo.Game;
 /// walking, driving, carrying kit off the van, and holding E on the actual things. It decides nothing itself.
 ///   godot --path game -- --autoplay                    watch it play the first hour
 ///   godot --path game -- --autoplay=/abs/dir           ...and save photos and a log there
-///   extra: --autoplay-until=fixed (with --autoplay-fault)   --autoplay-until=farm   --autoplay-speed=3   --autoplay-minutes=30
+///   extra: --autoplay-until=demo (with --demo)   --autoplay-until=fixed (with --autoplay-fault)   --autoplay-until=farm   --autoplay-speed=3   --autoplay-minutes=30
 /// </summary>
 public partial class GameRoot
 {
@@ -158,6 +158,16 @@ public partial class GameRoot
                 GD.Print("AUTO ", _autoLog[^1]);
                 if (fast) await LineUpWorld();
                 await Snap($"act{act.Index}", force: true);
+            }
+            // --autoplay-until=demo (DEMO1, with --demo): once the demo is played out, home to read its card on the desk
+            if (until == "demo" && _demoCard is { Visible: true } && !_demoRead)
+            {
+                _autoLog.Add($"{Sim.State.Date} {Clock.Text(Sim.State)}  demo:card  — that's the demo: read the card on the desk");
+                GD.Print("AUTO ", _autoLog[^1]);
+                if (Me.Place != Places.Room) await GoTo(Places.Room);
+                await Use(_demoCard);
+                await Snap("demo-card", force: true);
+                continue;
             }
             var (id, why) = Bot.Choose(Sim, Me, _planet);
             Meter(id, why);
@@ -327,6 +337,8 @@ public partial class GameRoot
         "farm" => Sim.Content.Premises.Values.Where(p => p.PoleLine is not null).All(p => LedgerRules.StatusOf(Sim.State, p.Id) == PromiseStatus.Served),
         // TIME2: the first hour, then a day planned the evening before, played through to the next morning
         "planned" => _plannedDay >= 0 && Sim.State.Day > _plannedDay,
+        // --autoplay-until=demo (DEMO1): the demo's card on the desk has been picked up and read
+        "demo" => _demoRead,
         // --autoplay-until=fixed (HO4): the fault --autoplay-fault planted is mended
         "fixed" => _planted is not null && Sim.State.Faults.All(f => f.Id != _planted),
         _ => Onboarding.Current(Sim.State, _content) == OnboardingStep.Free && Sim.State.LiveSubscribers >= 2 && Sim.Installs.Count == 0 && Sim.Benches.Count == 0,
@@ -708,7 +720,7 @@ public partial class GameRoot
         if (world != _walkWorld) { await Physics(2); _walkMap.Forget(); _walkWorld = world; }   // a door's collision switches at the next physics step
         for (int plan = 0; plan < 4; plan++)
         {
-            if (_van.GlobalPosition.DistanceTo(target) > 4f) BlockVan();   // not when the van is where it's going (kit in, kit out)
+            BlockVan(target, within);   // the van's body, all but the part by where it's going (kit in, kit out at its back)
             var route = _walkMap.Route(_player.GlobalPosition, target, within);
             if (route is null) { _walkMap.Forget(); route = _walkMap.Route(_player.GlobalPosition, target, within); }   // stale memory? once more, fresh
             if (route is null)
@@ -731,14 +743,27 @@ public partial class GameRoot
             // something in the way: mark the square ahead and plan again from here
             var up = _player.Up;
             var ahead = _player.Forward - up * _player.Forward.Dot(up);
-            _walkMap.Block(_player.GlobalPosition + ahead.Normalized() * 0.7f);
-            Note($"   (stopped by something at {Where(_player.GlobalPosition)}, heading for {Where(target)}; planning again, {plan + 1})");
+            var blocked = _player.GlobalPosition + ahead.Normalized() * 0.7f;
+            _walkMap.Block(blocked);
+            Note($"   (stopped by something at {Where(_player.GlobalPosition)}, heading for {Where(target)}; planning again, {plan + 1}: {_walkMap.Explain(blocked, _player.GlobalPosition.Length())}; body {_lastStall})");
         }
         var u = target.Normalized();
         var d = target - _player.GlobalPosition;
         _player.PlaceAt(target + u * 0.3f, d - u * d.Dot(u));
         _assists++; Note($"   (assist: stepped past an obstacle near {Where(target)})");
         await Physics(2);
+    }
+
+    /// <summary>What the body last slid against (the walking stops in the engineering backlog): its name, its parent and how it faces.</summary>
+    private string _lastStall = "";
+    private string Bumped()
+    {
+        var parts = new List<string>();
+        for (int k = 0; k < _player.GetSlideCollisionCount(); k++)
+            if (_player.GetSlideCollision(k) is { } col && col.GetCollider() is Node n)
+                parts.Add($"{n.GetParent()?.Name}/{n.Name} n·up {col.GetNormal().Dot(_player.Up):0.00}");
+        var input = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
+        return $"floor={_player.IsOnFloor()} v={_player.Velocity.Length():0.00} active={_player.Active} driven={_van.Driven} input={input.Length():0.00} strength={Input.GetActionStrength("move_forward"):0.00} [{string.Join(", ", parts.Distinct())}]";
     }
 
     /// <summary>A position for the log: in your room's frame when near it, else in metres from the town's centre.</summary>
@@ -749,10 +774,19 @@ public partial class GameRoot
     }
 
     /// <summary>The van moves, so it isn't remembered: where it stands now is kept clear of, for the next few seconds' plans.</summary>
-    private void BlockVan()
+    /// <summary>
+    /// The van is left out of the walk map's probe (it moves), so its footprint is marked blocked before each plan. Points by the
+    /// target stay open, so the back of the van can still be reached for kit; before DEMO1 the whole van was left open whenever
+    /// the target was within 4 m of it, and routes went through its side (most of the first hour's walking assists).
+    /// </summary>
+    private void BlockVan(Vector3 target, float within)
     {
         if (_walkMap is null || _van.Driven || _van.GlobalPosition.DistanceTo(_player.GlobalPosition) > 400) return;
-        foreach (var (x, z) in VanFootprint) _walkMap.Block(_van.ToGlobal(new Vector3(x, 0, z)), 6f);
+        foreach (var (x, z) in VanFootprint)
+        {
+            var p = _van.ToGlobal(new Vector3(x, 0, z));
+            if (p.DistanceTo(target) > within + 0.5f) _walkMap.Block(p, 6f);
+        }
     }
 
     /// <summary>Points over the van's footprint, its body and a body's width round it (the van is a 1.05 m sphere to walk into).</summary>
@@ -781,7 +815,7 @@ public partial class GameRoot
             if (total > 1.5f && Time.GetTicksMsec() - _lastShot > 9000 / Engine.TimeScale) await Snap("walk", force: true);
             if (stuckClock > 1.4f)
             {
-                if (dist > best - 0.3f) { ok = false; break; }
+                if (dist > best - 0.3f) { _lastStall = $"dist {dist:0.00} facing {facing:0.00} {Bumped()}"; ok = false; break; }
                 best = Mathf.Min(best, dist); stuckClock = 0;
             }
             if (total > 120) { ok = false; break; }

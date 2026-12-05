@@ -121,6 +121,7 @@ public partial class GameRoot : Node3D
         bool loaded = _pendingState is not null;
         Sim = _pendingState is { } saved ? new Simulation(_content, saved) : Simulation.NewGame(_content, seed);
         _pendingState = null;
+        SetUpDemo(args);   // DEMO1: the demo stops at Act 0 (never saved: the full game carries the same save on)
         _frontDoor = !_devRun && !loaded;   // the title comes up once the world behind it is built (FrontDoor.cs)
         Sim.Morning += WakeInBed;
         Sim.CalledOff += text => _phoneView?.Say(text, "pip.beep");   // walked off, slept on, or left for another job (D63)
@@ -410,6 +411,7 @@ public partial class GameRoot : Node3D
         _notebookScreen = Screen(room, _notebook, 0.48f, new Vector3(1.85f, 0.758f, back + 0.5f), new Vector3(-90, 0, 0), glows: false);
         _notebookPaper = Paper(notebook, _notebookScreen, "the company notebook", () => WorkRules.InterfaceFor(Sim.State, Sim.Content, "billing"), new Color(0.42f, 0.1f, 0.08f), 0.02f);
         BuildSpike(room, back);   // the job spike (IN3, JobSheetsView.cs)
+        BuildDemoCard(room, back);   // the demo's card, propped on the answering machine (DEMO1, DemoView.cs)
 
         // The Board's terminal, on a side table stood on two tea chests so its screen is read from standing (IW1). It turns up
         // with your first hire. Worked where it stands: look at a line and click, or type its number (Hands.cs).
@@ -1139,6 +1141,7 @@ public partial class GameRoot : Node3D
             WatchHouseTells(); // what each house needs of the standard, on the house (HouseTellsView.cs, IN1)
             WatchSheets();     // the job spike on the desk, PIP on callbacks (JobSheetsView.cs, IN3)
             WatchRepairs();    // a repair or callback that went another way is put away (RepairsView.cs, HO4)
+            WatchDemo();       // the demo played out: its card on the desk (DemoView.cs, DEMO1)
             SyncQuays();
             if (SleepRules.PastBedtime(Sim.State)) _pip.Once("bedtime");
             if (Sim.State.Appointments.Count > 0) _pip.Once("booked");
