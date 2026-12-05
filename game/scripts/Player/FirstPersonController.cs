@@ -22,6 +22,15 @@ public partial class FirstPersonController : SphereBody
 
     /// <summary>Feet held, head free: the title letter, where you look round the room before the game begins.</summary>
     public Func<bool> FeetHeld { get; set; } = () => false;
+    /// <summary>
+    /// How far up a ladder the head is (HO3's climb, metres): the camera rises from the body, which stays at the ladder's
+    /// foot and doesn't walk while it's up.
+    /// </summary>
+    public float HeadLift { get => _headLift; set { _headLift = Mathf.Max(0, value); if (Camera is not null) Camera.Position = new Vector3(0, EyeHeight + _headLift, -_headLift * Mathf.Tan(HeadLean)); } }
+    private float _headLift;
+    /// <summary>The ladder's lean (radians): the head goes up it, so it comes forward as it rises.</summary>
+    public float HeadLean { get; set; }
+    private const float EyeHeight = 1.62f;
     /// <summary>Something was just done (E, a finished hold, or R), in the words its prompt said: PIP spots the trade's words in it (WD1).</summary>
     public Action<string>? Did { get; set; }
     public bool Flying { get; private set; }
@@ -53,7 +62,7 @@ public partial class FirstPersonController : SphereBody
     {
         _shape = new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.3f, Height = 1.75f }, Position = new Vector3(0, 0.875f, 0) };
         AddChild(_shape);
-        Camera = new Camera3D { Position = new Vector3(0, 1.62f, 0), Fov = 72, Current = true, Near = 0.08f, Far = 60000 };
+        Camera = new Camera3D { Position = new Vector3(0, EyeHeight, 0), Fov = 72, Current = true, Near = 0.08f, Far = 60000 };
         AddChild(Camera);
         _ray = new RayCast3D { TargetPosition = new Vector3(0, 0, -2.6f), CollisionMask = 3 };
         Camera.AddChild(_ray);
@@ -105,7 +114,7 @@ public partial class FirstPersonController : SphereBody
     public override void _PhysicsProcess(double delta)
     {
         if (!Active) return;
-        var input = FeetHeld() ? Vector2.Zero : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
+        var input = FeetHeld() || _headLift > 0.01f ? Vector2.Zero : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
         if (Flying)
         {
             // Survey mode: fly where you look. Still collides with the world.
@@ -118,7 +127,7 @@ public partial class FirstPersonController : SphereBody
         }
         else
         {
-            if (Input.IsActionJustPressed("jump") && (IsOnFloor() || InWater) && !FeetHeld()) VerticalSpeed = JumpVelocity;
+            if (Input.IsActionJustPressed("jump") && (IsOnFloor() || InWater) && !FeetHeld() && _headLift <= 0.01f) VerticalSpeed = JumpVelocity;
             var dir = (GlobalBasis * new Vector3(input.X, 0, input.Y)).Normalized();
             float speed = InWater ? SwimSpeed : Input.IsActionPressed("sprint") ? SprintSpeed : WalkSpeed;
             MoveOnPlanet(dir * speed * Pace, delta);

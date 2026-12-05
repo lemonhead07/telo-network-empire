@@ -58,6 +58,7 @@ public partial class GameRoot
         Pole = () => _cargo.Items.FirstOrDefault(i => i.Tool == Tools.Pole),
         Feet = () => _player.GlobalPosition,
         KitEverywhere = () => _kitEverywhere,
+        Body = () => _player,
     };
 
     private void BuildProjects()

@@ -15,7 +15,8 @@ namespace Telo.Game;
 /// out behind you), x-verb-run-back (the same, looking back at the clip), x-verb-run-verge (the second main cable along Eastgate's verge, stakes ahead), x-verb-connect (pair 2's
 /// end held to the strip, pair 1 already on), x-verb-test (the test set clipped on, needle swinging) and x-verb-test-bad (the
 /// red lamp: a pair crossed in a hurry), x-verb-handover (the instructions in hand, the Thursday club waiting) and
-/// x-verb-wait (the letter pinned to the signboard once the wait is over). Each project is put at that point by decree, as
+/// x-verb-wait (the letter pinned to the signboard once the wait is over), x-verb-climb (the ladder against the microwave mast)
+/// and x-verb-climb-top (up it, the dish going on; HO3). Each project is put at that point by decree, as
 /// the god keys do, and put back after.
 /// </summary>
 public partial class GameRoot
@@ -97,6 +98,18 @@ public partial class GameRoot
         await Shot("handover", "proj-wrenfold-room", 3, 1, Take, v => (new Vector3(-2.2f, 0, v.View.Front + 4.2f), new Vector3(0.5f, 1.4f, v.View.Front + 2.4f)));
         // wait: the council's letter pinned to the signboard, the wait over
         await Shot("wait", "proj-wrenfold-poles", 2, 0, _ => Task.CompletedTask, v => (v.View.SignAt with { Y = 0 } + new Vector3(0.6f, 0, 1.6f), v.View.SignAt), waitUntil: s.Day);
+        // climb (HO3): the ladder against the microwave mast; then halfway through the hold, up at the dish, bolting it on
+        Vector3 LadderAt(VerbSite v) => v.Next() is { } l ? v.View.ToLocal(l.GlobalPosition) : new Vector3(0, 2, v.View.Front);
+        if (_projects.ContainsKey("proj-microwave"))
+        {
+            await Shot("climb", "proj-microwave", 1, 0, _ => Task.CompletedTask, v => (LadderAt(v) with { Y = 0 } + new Vector3(2.6f, 0, 5.5f), LadderAt(v)));
+            await Shot("climb-top", "proj-microwave", 1, 0, v =>
+            {
+                if (v.Next() is { } ladder) ladder.OnHold?.Invoke(0.6f);
+                return Task.CompletedTask;
+            }, v => (LadderAt(v) with { Y = 0 } + new Vector3(0, 0, 1.5f), (v.View.StageBounds(v.View.StageOf(1))?.GetCenter() ?? LadderAt(v) + new Vector3(0, 2, 0))));
+            _player.HeadLift = 0;
+        }
         GD.Print($"VERBSHOTS OK {shots}");
     }
 }

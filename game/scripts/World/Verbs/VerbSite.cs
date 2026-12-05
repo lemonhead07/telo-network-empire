@@ -28,6 +28,8 @@ public sealed class VerbWorld
     public required Func<Vector3> Feet { get; init; }
     /// <summary>Screenshots and the smoke test: every piece of kit counts as in your hands.</summary>
     public required Func<bool> KitEverywhere { get; init; }
+    /// <summary>The player's body (a climb stands it at a ladder's foot and lifts its head).</summary>
+    public Func<Player.FirstPersonController>? Body { get; init; }
 
     // ---- whose progress the verbs play: a project's (the default), or a strange job's part (QU1, Quests.cs) ----
     /// <summary>The progress of the work the verbs play (null: not started). Unset: the project's own, in the state.</summary>
@@ -109,8 +111,8 @@ public partial class VerbSite : Node3D
     private readonly List<Verb> _verbs = new();
     public Verb? Live { get; private set; }
 
-    /// <summary>The kinds a verb plays; the rest are worked at points (fasten, remove) as before.</summary>
-    public static bool Plays(StepKind k) => k is StepKind.Carry or StepKind.Run or StepKind.Connect or StepKind.Test or StepKind.HandOver or StepKind.Wait;
+    /// <summary>The kinds a verb plays (climb since HO3); the rest are worked at points (fasten, remove) as before.</summary>
+    public static bool Plays(StepKind k) => k is StepKind.Carry or StepKind.Run or StepKind.Connect or StepKind.Test or StepKind.HandOver or StepKind.Wait or StepKind.Climb;
 
     /// <summary>The step under way is played by a verb right now: started, not built, and not still waiting on someone.</summary>
     public static bool IsLive(GameState s, ProjectDef def) =>
@@ -132,7 +134,7 @@ public partial class VerbSite : Node3D
             Verb v = k switch
             {
                 StepKind.Carry => new CarryVerb(this), StepKind.Run => new RunVerb(this), StepKind.Connect => new ConnectVerb(this),
-                StepKind.Test => new TestVerb(this), StepKind.HandOver => new HandOverVerb(this), _ => new WaitVerb(this),
+                StepKind.Test => new TestVerb(this), StepKind.HandOver => new HandOverVerb(this), StepKind.Climb => new ClimbVerb(this), _ => new WaitVerb(this),
             };
             _verbs.Add(v);
             AddChild(v);
