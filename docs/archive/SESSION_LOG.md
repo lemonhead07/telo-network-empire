@@ -5,7 +5,7 @@
 ## 2026-12-05: DEMO1, the demo (gameplay lane)
 
 - **Built:** an act cap (`GameState.ActCap`, never saved): a build exported with the `demo` feature, or run with `--demo`, stops at the end of Act 0, and nothing offers Act 1 early; the quiet line says so. A card turns up propped on the answering machine (`DemoView.cs`, `CardView` with its own sides): that's the demo, the save carries on in the full game, wishlist it on Steam; PIP's phone says where. The title letter says DEMO. Presets *Linux Demo* and *Windows Demo*; `release.yml` zips them beside the full game.
-- **Checked:** `tools/check.sh` (146 sim tests: `DemoTests`); `--demo --shots=demo` (the card on the desk and both sides in your hands); `--demo --autoplay --autoplay-until=demo` RESULT.
+- **Checked:** `tools/check.sh` (146 sim tests: `DemoTests`); `--demo --shots=demo` (the card on the desk and both sides in your hands); `--demo --autoplay --autoplay-until=demo` played to the end at normal speed: the card on 7 Jan 12:48 (`demo:card`), 2 assists, both stalls about 3 m short with nothing in the way (backlog); the first hour alone plays with 0 assists; sped up (speed 3) it still hits the 7 Jan message-queue crash (backlog).
 - **Bar:** serves `LAUNCH.md` §2 (the Next Fest demo) and `POLISH.md` §1 (the demo ends on a thing in the room, not a screen); no DEPTH rule. Nothing floats: the card is paper read in your hands. No new trade words.
 - **Left:** the walking stops (engineering backlog, now with what the body bumps into); the export presets untried until the first release run; the Steamworks upload (the owner's).
 
