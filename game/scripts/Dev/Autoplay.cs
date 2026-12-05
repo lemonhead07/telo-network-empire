@@ -123,7 +123,18 @@ public partial class GameRoot
                     GD.Print($"AUTOPLAY PUT {dest}: floor={_player.IsOnFloor()} {Bumped()}");
                     continue;
                 }
-                if (dest.StartsWith("in:") && _town.Lots.FirstOrDefault(v => v.Lot.Id == dest[3..]) is { Install: not null } house)
+                if (dest.StartsWith("walk:"))
+                {
+                    // on foot whatever the distance, the van left where it is (the script player's walk home from a far village)
+                    var to = WorldOf(dest[5..]);
+                    if (_roadNet is null) _roadNet = new RoadNet(_planet, _town, GetWorld3D().DirectSpaceState, new Godot.Collections.Array<Rid> { _van.GetRid(), _player.GetRid() });
+                    var road = _roadNet.Route(_player.GlobalPosition, to);
+                    GD.Print($"AUTOPLAY ROAD {road.Count} points, first {(road.Count > 0 ? road[0].DistanceTo(_player.GlobalPosition) : -1):0} m away, {_player.GlobalPosition.DistanceTo(to):0} m in all");
+                    await WalkTo(to, 1.0f);
+                    off = (BodyPos() - to).Length();
+                    ok = off < 2.5f;
+                }
+                else if (dest.StartsWith("in:") && _town.Lots.FirstOrDefault(v => v.Lot.Id == dest[3..]) is { Install: not null } house)
                 {
                     _devDoorsOpen.Add(house.Lot.Id);   // as if a job were on there, so the door stays open while the body walks in
                     OpenDoor(house, true);
