@@ -46,9 +46,34 @@ public abstract partial class SphereBody : CharacterBody3D
         else if (IsOnFloor() && VerticalSpeed <= 0) VerticalSpeed = -0.5f;
         else VerticalSpeed -= Gravity * (float)delta;
 
+        var before = GlobalPosition;
         Velocity = tangential + up * VerticalSpeed;
         MoveAndSlide();
+        Unsnag(tangential, before, up, (float)delta);
         AlignToPlanet();
+    }
+
+    /// <summary>Times a body caught on the ground's own mesh was lifted free (developer tools count them).</summary>
+    public int Snags { get; private set; }
+
+    /// <summary>
+    /// Pushing along flat ground and going nowhere, touching nothing but floor: the capsule has caught on the terrain mesh
+    /// itself (a seam between triangles; every move "hits" the ground with no travel, while 5 cm higher is clear). Seen as the
+    /// walking stops in long autoplay runs, the body frozen until lifted; a player would have to jump. Lift it 3 cm and let it
+    /// carry on. A wall, a kerb or a person in the way is a contact that isn't floor, and is left alone.
+    /// </summary>
+    private void Unsnag(Vector3 tangential, Vector3 before, Vector3 up, float delta)
+    {
+        float want = tangential.Length();
+        if (want < 0.5f || !IsOnFloor() || GetSlideCollisionCount() == 0) return;
+        var moved = GlobalPosition - before;
+        moved -= up * moved.Dot(up);
+        if (moved.Length() > want * delta * 0.1f) return;
+        float floorCos = Mathf.Cos(FloorMaxAngle);
+        for (int i = 0; i < GetSlideCollisionCount(); i++)
+            if (GetSlideCollision(i).GetNormal().Dot(up) < floorCos) return;
+        GlobalPosition += up * 0.03f;
+        Snags++;
     }
 
     /// <summary>Turn on the spot towards a world direction, at most <paramref name="maxRadians"/>. Used by the walking player.</summary>

@@ -240,6 +240,7 @@ public partial class GameRoot
         string summary = $"AUTOPLAY {(Done(until) ? "OK" : "STOPPED")}: until={until} {Sim.State.Date} step={Onboarding.Current(Sim.State, _content)} act={Sim.State.ActIndex} subs={Sim.State.TotalSubscribers} cash={Sim.State.Cash} farm={farm} photos={_shotN} assists={_assists}";
         _autoLog.Add(summary);
         GD.Print(summary);
+        Note($"SNAGS {_player.Snags} (the body caught on the ground's mesh and lifted free: SphereBody.Unsnag)");
         // HO1: work is done at points on things; any hold that still showed a bar is listed (talking and travelling may)
         GD.Print($"HOLD BARS {HoldBars.Count}{(HoldBars.Count > 0 ? ": " + string.Join(" | ", HoldBars) : "")}");
         // TIME2: every job on the clock, and every one-hold job, against its planned minutes (short = the clock covered less)
@@ -416,6 +417,11 @@ public partial class GameRoot
             case "take":
                 var item = _cargo.Items.First(i => i.Tool.ToString() == parts[1]);
                 await Use(item);
+                if (_cargo.Held != item)
+                {
+                    Note($"   (took no {item.Name}: held {_cargo.Held?.Name ?? "nothing"}, it is {item.Where}, focus {_player.Focus?.Name ?? "none"}, {(item.GlobalPosition - _player.Camera.GlobalPosition).Length():0.00} m from the eye, van {(_van.ToLocal(_player.GlobalPosition)):0.0})");
+                    await Snap("take-miss", force: true);
+                }
                 break;
             case "put":
                 // hands are for carrying; the work area is for working. Put it down where the next step that needs it is done,
@@ -1073,16 +1079,29 @@ public partial class GameRoot
             return;
         }
         var p = it.GlobalPosition;
+        await IntoTheHouseOf(p);
         await WalkTo(p, 1.4f);
         await Aim(p);
         // something across the middle of it (a ladder's rungs behind a frame column): look along it, lower then higher, as a person would
-        string blocked = _player.Focus == it ? "" : _player.Focus?.Name ?? "nothing";
+        string blocked = _player.Focus == it ? "" : _player.Focus == _van.Door ? "the van's door" : _player.Focus?.Name ?? "nothing";
         foreach (float along in new[] { -0.35f, 0.35f, -0.7f })
         {
             if (_player.Focus == it) break;
             var shape = it.GetChildOrNull<CollisionShape3D>(0)?.Shape as BoxShape3D;
             if (shape is null) break;
             await Aim(it.GlobalTransform * new Vector3(0, shape.Size.Y * along, 0));
+        }
+        // still not on it: kit on the van's tailboard seen past the van's door shell from its side, or a thing just out of reach
+        // (the bed, the timesheet): step round behind the van, or a step closer, and look again, as a person would
+        if (_player.Focus != it && !_van.Driven && _van.ToLocal(p) is var vl && vl.Z > 1.8f && Mathf.Abs(vl.X) < 1.4f && vl.Z < 3.4f)
+        {
+            await WalkStraight(_van.ToGlobal(new Vector3(Mathf.Clamp(vl.X, -0.6f, 0.6f), 0.1f, 3.3f)), 0.3f);
+            await Aim(p);
+        }
+        else if (_player.Focus != it && Flat(p - _player.GlobalPosition).Length() > 1.2f)
+        {
+            await WalkTo(p, 0.9f);
+            await Aim(p);
         }
         float hold = alt ? 0 : it.HoldSeconds();
         if (_player.Focus == it)
@@ -1138,13 +1157,43 @@ public partial class GameRoot
         else
         {
             // couldn't line the crosshair up (something in the way): do what the press would have done
+            await Snap("miss");
             await Seconds(hold);
             if (alt) it.OnAlt?.Invoke(); else if (it.CanUse()) it.OnUse?.Invoke();
-            Note($"   (pressed {it.Name} without the crosshair on it: {blocked} in the way)");
+            Note($"   (pressed {it.Name} without the crosshair on it: {blocked} in the way; the eye's ray {RayHit(it)})");
         }
         _player.Camera.Rotation = Vector3.Zero;
         await Physics(4);
     }
+
+    /// <summary>
+    /// A thing inside a house whose door is open (an install's socket and skirting, a repair's checks) while the body is outside:
+    /// in at the door first, as a person goes. Walking at it straight stopped outside, its wall between, and the press went by
+    /// decree (every socket of the first hour's install did, unseen until the misses were photographed).
+    /// </summary>
+    private async Task IntoTheHouseOf(Vector3 p)
+    {
+        // the outer walls' faces are at x ±4 and z ±3.5 (the install's clips sit just outside, at z 3.53; its skirting and
+        // socket just inside, at x −3.77): a thing counts as in from 15 cm inside the face, the body from 40 cm
+        if (_town.Lots.FirstOrDefault(v => Indoors(v, p, -0.15f)) is not { } house || Indoors(house, BodyPos(), -0.4f)) return;
+        if (!house.DoorOpen) { Note($"   (inside {house.Lot.Id}, its door shut: at it from outside)"); return; }
+        await WalkTo(house.Body.ToGlobal(new Vector3(0, TownBuilder.HouseFloor + 0.1f, 0.5f)), 0.8f);
+    }
+
+    /// <summary>What the crosshair's ray (2.6 m, layers 1 and 2) meets first, and how far the thing wanted is from the eye.</summary>
+    private string RayHit(Interactable want)
+    {
+        var cam = _player.Camera.GlobalTransform;
+        var q = PhysicsRayQueryParameters3D.Create(cam.Origin, cam.Origin + -cam.Basis.Z * 2.6f, 3, new Godot.Collections.Array<Rid> { _player.GetRid() });
+        q.CollideWithAreas = false;
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(q);
+        string what = hit.Count == 0 ? "meets nothing"
+            : $"meets {(hit["collider"].AsGodotObject() is Node n ? $"{n.GetParent()?.Name}/{n.Name}" : "?")} at {(hit["position"].AsVector3() - cam.Origin).Length():0.00} m";
+        return $"{what}; it is {(want.GlobalPosition - cam.Origin).Length():0.00} m off, layer {want.CollisionLayer}";
+    }
+
+    /// <summary>A world vector with its up-and-down part (where the body stands) taken out.</summary>
+    private Vector3 Flat(Vector3 v) { var up = _player.Up; return v - up * v.Dot(up); }
 
     private async Task Aim(Vector3 p)
     {
