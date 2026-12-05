@@ -288,6 +288,8 @@ public static class NetPlan
         if (cust is null)
         {
             string pair = on is { } b ? $" Pair {b.Cable.Code} {b.Pair} is waiting for them." : "";
+            // who they ring (DP1): a prospect who rings your customers is the next good knock
+            if (Town.Ties.Line(s, c, lot.Id) is { Length: > 0 } rings) pair += $" {char.ToUpperInvariant(rings[0])}{rings[1..]}.";
             return s.NezLots.Contains(lot.Id) ? $"{who}{where}: on NezTel's line.{pair}" : $"{who}{where}: no phone yet.{pair}";
         }
         var pos = SwitchRules.Pos(s, cust.Id);
