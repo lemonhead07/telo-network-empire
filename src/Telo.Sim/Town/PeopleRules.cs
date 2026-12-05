@@ -255,6 +255,12 @@ public static class PeopleRules
     public static string Whose(ContentDb? c, Customer cust) =>
         cust.LotId is { } id && c is not null && c.Lots.TryGetValue(id, out var l) ? Possessive(l) : Whose(cust.Name);
 
+    /// <summary>A customer's name inside a sentence: a family is "the Haddads" ("Broadband for the Haddads"); a pub keeps its
+    /// capital ("The Plough") and a person their name.</summary>
+    public static string Named(ContentDb? c, Customer cust) =>
+        cust.Name.StartsWith("The ", StringComparison.Ordinal) && cust.Name.EndsWith('s')
+        && !(cust.LotId is { } id && c is not null && c.Lots.TryGetValue(id, out var l) && IsShop(l)) ? "the " + cust.Name[4..] : cust.Name;
+
     /// <summary>From a name alone: "Hilde Moss's", "the Lindqvists'".</summary>
     public static string Whose(string name) => name.EndsWith('s') && name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] + "'" : name + "'s";
 

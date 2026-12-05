@@ -7,7 +7,7 @@
 - **Built:** the notebook's support stages and later install stages now do something (`WorkRules.FaultDayCost`; a later stage raises the hired hand's accuracy, on load too) and say so; possessives from the customer's house (`PeopleRules.Whose`, `WhereAt`: never "The Achterbergs's"), names without "(pub)" (`NameOf`), a business's install "on their premises", titles mid-sentence keep their capitals (`Core/Words.Mid`: "TV"); Jory at the door from six (the sim took tickets before eight) and the line says which house he's at; the drip loop hides the straight lead-in; JOB SHEET above the printed lines (and the clipboard's last line back on the paper); a set-down ladder lies flat (it stood on its feet leaning on nothing). Q29: English only at early access.
 - **Checked:** `tools/check.sh` (153 sim tests; `A_later_stage_does_something`); the first hour at speed 3 with 0 assists; `--shots=house`, `--shots=sheets` (`-sheet-blank`), the default `--shot`; a text sweep of two whole runs (`TextSweep.cs`, opt-in).
 - **Bar:** serves `POLISH.md` §1 (doing something is doing something: nothing in the notebook takes money for nothing) and DEPTH R1 (support is now a real choice); risks none: the script player never buys these, its pace is unchanged.
-- **Left:** a capital "The" mid-sentence (IDEAS); billing's stages are only the notebook's look.
+- **Left:** billing's stages are only the notebook's look.
 
 ## 2026-12-05: the inbox by the standing rule (gameplay lane)
 
