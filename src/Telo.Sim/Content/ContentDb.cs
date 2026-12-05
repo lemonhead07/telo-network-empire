@@ -287,10 +287,11 @@ public sealed class ContentDb
                 if (part.Choice is { } ch)
                 {
                     Role(ch.Who, $"{part.Id}.choice.who");
-                    if (ch.Options.Count is < 2 or > 3) e.Add($"{pw}: a choice has two or three answers");
+                    if (ch.Options.Count != 2) e.Add($"{pw}: a choice has two answers (E and R)");
                     foreach (var o in ch.Options)
                     {
                         answers.Add(o.Id);
+                        if (o.Cost < 0) e.Add($"{pw}: answer {o.Id} costs less than nothing");
                         foreach (var l in o.Lots) if (!Lots.ContainsKey(l)) e.Add($"{pw}: answer {o.Id} names unknown lot '{l}'");
                     }
                 }

@@ -14,6 +14,8 @@ namespace Telo.Game;
 /// Sets the town up by decree (the first hour, Church Lane's poles, Mrs. Feeney on the line), then for each job: the message on the
 /// machine (or the giver at the door), each part's site with its person or question, each step's points or verb with the test
 /// set's reading, the write-up in the notebook in your hands, and the keepsakes on the shelf. Saves x-quest-*.png.
+/// The other seven (QU2) go through one walk: their projects built by decree, the job taken, each place photographed as you
+/// arrive, its question (answered E), every test's reading, and the field note.
 /// </summary>
 public partial class GameRoot
 {
@@ -141,7 +143,68 @@ public partial class GameRoot
         await Save("party-field-note", $"stage {s.Quests[party.Id].Stage}");
         PapersHome();
 
-        // the shelf under the window, both keepsakes on it
+        // ---- the other seven (QU2): each job taken, each place worked through, every test's reading ----
+        s.Cash = Math.Max(s.Cash, 5000);   // the answers that cost (a steel guard, a line card, a mast section)
+        foreach (var q in c.Quests.Where(q => q.Id is not ("quest-ghost-church-lane" or "quest-party-line")))
+        {
+            string tag = q.Id["quest-".Length..];
+            foreach (var b in q.Opens.Built) if (c.Project(b) is { } pb && !ProjectRules.Done(s, b)) ProjectRules.GodBuild(s, c, pb);
+            s.ActIndex = Math.Max(s.ActIndex, q.Act);
+            QuestRules.Offer(s, c, q, 0);
+            SyncProjects(); Sync();
+            await Physics(3);
+            var giver = _town.Lots.FirstOrDefault(l => l.Lot.Id == QuestRules.Lot(q, 0, "giver"));
+            if (q.Delivery == QuestDelivery.Machine) PlayMessages();
+            else if (giver is not null && QuestAtDoor(giver.Lot) is { Use: { } hearIt }) hearIt();
+            Sync();
+            await Physics(3);
+            for (int i = 0; i < q.Parts.Count && s.Quests[q.Id].Stage == QuestStage.Under; i++)
+            {
+                var part = q.Parts[i];
+                if (part.Indoors)
+                {
+                    var house = _town.Lots.First(l => l.Lot.Id == QuestRules.Lot(q, 0, part.At!));
+                    if (QuestAtDoor(house.Lot) is { Use: { } goIn }) goIn();
+                    await Physics(4);
+                    await Look(house.Body, new Vector3(0.4f, 0.2f, 1.2f), new Vector3(1.5f, 0.3f, -0.9f));
+                    await Save($"{tag}-{part.Id}");
+                    if (_oddJobs.TryGetValue(house.Lot.Id, out var bench))
+                    {
+                        while (!bench.Task.Done) bench.Task.Do(Tools.All);
+                        bench.Bench.OnUse?.Invoke();
+                    }
+                    Sync();
+                    continue;
+                }
+                var site = Site(q.Id, part.Id);
+                float high = part.Model is "site.chewed-pole" or "site.gum-tree" ? 3.2f : part.Model is "site.pit-lid" ? 0.2f : 1.1f;
+                float away = part.Model is "site.gum-tree" ? 9f : part.Model is "site.chewed-pole" ? 6f : 3.4f;
+                await Look(site.View, new Vector3(1.4f, 0, site.View.Front + away), new Vector3(0, high, site.View.Front));
+                await Save($"{tag}-{part.Id}");
+                for (int guard = 0; guard < 60 && s.Quests[q.Id] is { Stage: QuestStage.Under } st && st.Part == i; guard++)
+                {
+                    if (QuestRules.Listening(s, q)) Hot(site, "Hear")?.OnUse?.Invoke();
+                    else if (QuestRules.Asking(s, q))
+                    {
+                        await Save($"{tag}-{part.Id}-question");
+                        Hot(site, "Hear")?.OnUse?.Invoke();   // E: the first answer
+                    }
+                    else if (st.Prog.WaitUntil > s.Day) Sim.Sleep();
+                    else if (QuestRules.Step(s, q) is { } step)
+                    {
+                        if (site.Verbs.Next() is { } hot) hot.OnUse?.Invoke(); else site.View.Spot.OnUse?.Invoke();
+                        if (step.Kind == StepKind.Test) { Sync(); await Save($"{tag}-{part.Id}-reads", step.Reads); }
+                    }
+                    Sync();
+                    await Physics(1);
+                }
+            }
+            UseNotebook();
+            await Save($"{tag}-field-note", $"stage {s.Quests[q.Id].Stage}");
+            PapersHome();
+        }
+
+        // the shelf under the window, every keepsake on it
         SyncShelf();
         await Look(room, new Vector3(1.9f, 0.1f, 0.8f), new Vector3(2.9f, 1.05f, 0.8f));
         await Save("shelf");

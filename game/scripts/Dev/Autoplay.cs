@@ -205,6 +205,8 @@ public partial class GameRoot
                 await Assist(id);
                 // the same assist over and over (a place the body is never counted at): stop, rather than loop for hours
                 _assistRun = id == _assistLast ? _assistRun + 1 : 1; _assistLast = id;
+                if (_assistRun >= 2 && id.StartsWith("go:proj:") && _projects.TryGetValue(id[8..], out var pv))
+                    Note($"   (after it: at {PlaceOf(BodyPos()) ?? "nowhere"}; {id[8..]} visible={pv.Visible} centre={(pv.GlobalPosition - BodyPos()).Length():0.0} m spot={(pv.Spot.GlobalPosition - BodyPos()).Length():0.0} m)");
                 if (_assistRun >= 5) { Note($"   (the same assist five times running: {id}; stopping)"); break; }
                 continue;
             }
@@ -1109,12 +1111,13 @@ public partial class GameRoot
     /// <summary>The named place nearest a world position, if it is close enough to count as being there.</summary>
     private string? PlaceOf(Vector3 p)
     {
-        // the nearest project, not the first (the cold store stands beside the second Eastgate trunk); a big building's work spot is out at its front
+        // the nearest project, not the first (the cold store stands 3.6 m from the second Eastgate trunk); a big building's work spot is out at its front
         string? near = null; float best = float.MaxValue;
         foreach (var (id, view) in _projects)
         {
             if (!view.Visible) continue;
-            float d = Mathf.Min((view.GlobalPosition - p).Length(), (view.Spot.GlobalPosition - p).Length() + 3);
+            float d = Mathf.Min((view.GlobalPosition - p).Length(), (view.Spot.GlobalPosition - p).Length() + 3)
+                + (Sim.State.ProjectsDone.Contains(id) ? 4 : 0);   // two sites side by side: the one still being built is where you mean
             if (d < 8 && d < best) (near, best) = (id, d);
         }
         if (near is not null) return Places.Project(near);

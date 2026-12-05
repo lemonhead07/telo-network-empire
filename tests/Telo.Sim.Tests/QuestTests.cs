@@ -101,4 +101,25 @@ public class QuestTests
         Assert.NotNull(TownRules.CustomerAt(s, "lot-s6"));
         Assert.True(st.FollowedUp);
     }
+
+    [Fact]
+    public void Gerald_s_steel_guard_is_paid_for_when_you_answer_and_can_t_be_chosen_without_the_money()
+    {
+        var sim = TestContent.NewGame(9);
+        var s = sim.State; var c = sim.Content;
+        while (!Onboarding.Reached(s, c, OnboardingStep.Free)) sim.GodNextStage(null);
+        var q = c.Quest("quest-gerald")!;
+        QuestRules.Offer(s, c, q, 0);
+        Assert.True(sim.TakeQuest(q.Id));
+        WorkPart(sim, q.Id, "guard");   // the pole: heard out, climbed, joined, tested
+        Assert.True(QuestRules.Asking(s, q));
+        s.Cash = 100;
+        Assert.False(sim.QuestChoose(q.Id, "guard"));   // $120: not with $100
+        Assert.Equal(100, s.Cash);
+        s.Cash = 500;
+        Assert.True(sim.QuestChoose(q.Id, "guard"));
+        Assert.Equal(380, s.Cash);
+        WorkPart(sim, q.Id, "guard");
+        Assert.Contains("guard holds", sim.QuestWriteUp(q.Id)!.Text);
+    }
 }

@@ -481,6 +481,8 @@ public sealed record QuestOptionDef
     public string Says { get; init; } = "";
     /// <summary>Days lost before the work can go on (a night for the blessing).</summary>
     public int WaitDays { get; init; }
+    /// <summary>What it costs, paid when you answer (a steel guard, a line card); not answerable without it (QU2).</summary>
+    public long Cost { get; init; }
     /// <summary>Goodwill (permille on a knock) in each of <see cref="Lots"/>.</summary>
     public int Goodwill { get; init; }
     public List<string> Lots { get; init; } = new();

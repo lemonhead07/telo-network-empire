@@ -3653,6 +3653,299 @@
     "demo1"
    ],
    "status": "box"
+  },
+  {
+   "id": "keep.crest-feather",
+   "name": "A yellow crest feather",
+   "what": "Gerald's keepsake: one of his yellow crest feathers, left on the pub sign as a receipt.",
+   "size": [
+    0.04,
+    0.16,
+    0.02
+   ],
+   "pivot": "bottom centre",
+   "charm": "Slightly chewed at the quill.",
+   "states": [
+    "on the shelf"
+   ],
+   "takes": {
+    "plain": "one of his yellow crest feathers, left on the pub sign as a receipt."
+   },
+   "usedBy": [
+    "quest-gerald",
+    "keepsake shelf"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "keep.child-drawing",
+   "name": "A child's drawing of the switchboard",
+   "what": "Dial-a-Story's keepsake: your switchboard in crayon, with a face, propped in a card frame.",
+   "size": [
+    0.16,
+    0.12,
+    0.03
+   ],
+   "pivot": "bottom centre",
+   "charm": "The jacks are drawn as eyes.",
+   "states": [
+    "on the shelf"
+   ],
+   "takes": {
+    "plain": "your switchboard in crayon, with a face, propped in a card frame."
+   },
+   "usedBy": [
+    "quest-dial-a-story",
+    "keepsake shelf"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "keep.logbook-page",
+   "name": "A page of the logbook",
+   "what": "The Man with the Logbook's keepsake: one carbon page, times and whistles, in a clip frame.",
+   "size": [
+    0.12,
+    0.16,
+    0.02
+   ],
+   "pivot": "bottom centre",
+   "charm": "The last line reads 'silence. Phone company attended.'",
+   "states": [
+    "on the shelf"
+   ],
+   "takes": {
+    "plain": "one carbon page, times and whistles, in a clip frame."
+   },
+   "usedBy": [
+    "quest-logbook",
+    "keepsake shelf"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "keep.branch-slice",
+   "name": "A slice of the gum branch",
+   "what": "The Tree in the Way's keepsake: a round slice of the branch, standing on its edge.",
+   "size": [
+    0.12,
+    0.12,
+    0.03
+   ],
+   "pivot": "bottom centre",
+   "charm": "Ma Pruitt has written the year on it.",
+   "states": [
+    "on the shelf"
+   ],
+   "takes": {
+    "plain": "a round slice of the branch, standing on its edge."
+   },
+   "usedBy": [
+    "quest-tree",
+    "keepsake shelf"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "keep.shark-tooth",
+   "name": "A tooth in a cable sheath",
+   "what": "The Bite's keepsake: a short length of black cable sheath with a white tooth stuck in it.",
+   "size": [
+    0.16,
+    0.04,
+    0.04
+   ],
+   "pivot": "bottom centre",
+   "charm": "Old Tom's initials scratched on the sheath.",
+   "states": [
+    "on the shelf"
+   ],
+   "takes": {
+    "plain": "a short length of black cable sheath with a white tooth stuck in it."
+   },
+   "usedBy": [
+    "quest-bite",
+    "keepsake shelf"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "keep.crew-thermos",
+   "name": "The 1961 crew's thermos",
+   "what": "The Coils of 1961's keepsake: a dented tartan thermos from the tin in the third pit.",
+   "size": [
+    0.08,
+    0.2,
+    0.08
+   ],
+   "pivot": "bottom centre",
+   "charm": "The cup is still on it.",
+   "states": [
+    "on the shelf"
+   ],
+   "takes": {
+    "plain": "a dented tartan thermos from the tin in the third pit."
+   },
+   "usedBy": [
+    "quest-coils",
+    "keepsake shelf"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "keep.name-plate",
+   "name": "The box's brass name plate",
+   "what": "The Box Nobody Owns' keepsake: the brass plate off its front, T.O. 1987.",
+   "size": [
+    0.12,
+    0.05,
+    0.02
+   ],
+   "pivot": "bottom centre",
+   "charm": "Polished at one corner by a thumb.",
+   "states": [
+    "on the shelf"
+   ],
+   "takes": {
+    "plain": "the brass plate off its front, T.O. 1987."
+   },
+   "usedBy": [
+    "quest-box",
+    "keepsake shelf"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "site.chewed-pole",
+   "name": "The pole outside the Drover's Arms",
+   "what": "Gerald: a phone pole with its crossarm, the aerial cable chewed through under it, and a white cockatoo on top.",
+   "size": [
+    0.9,
+    5.0,
+    0.4
+   ],
+   "pivot": "bottom centre",
+   "charm": "Gerald, on the crossarm.",
+   "states": [
+    "standing"
+   ],
+   "takes": {
+    "plain": "a phone pole with its crossarm, the aerial cable chewed through under it, and a white cockatoo on top."
+   },
+   "usedBy": [
+    "quest-gerald"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "site.phone-box",
+   "name": "Wrenfold's phone box",
+   "what": "Dial-a-Story: the phone box outside the village stores, where you ring the surgery at seven.",
+   "size": [
+    1.0,
+    2.5,
+    1.0
+   ],
+   "pivot": "bottom centre",
+   "charm": "A card in the window: DIAL-A-STORY, 7 PM.",
+   "states": [
+    "standing"
+   ],
+   "takes": {
+    "plain": "the phone box outside the village stores, where you ring the surgery at seven."
+   },
+   "usedBy": [
+    "quest-dial-a-story"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "site.modem-case",
+   "name": "The modem bank's case",
+   "what": "The Man with the Logbook: the modem bank's metal case, off and leaning on the depot wall.",
+   "size": [
+    0.7,
+    1.2,
+    0.3
+   ],
+   "pivot": "bottom centre",
+   "charm": "Someone's tea ring on top.",
+   "states": [
+    "standing"
+   ],
+   "takes": {
+    "plain": "the modem bank's metal case, off and leaning on the depot wall."
+   },
+   "usedBy": [
+    "quest-logbook"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "site.gum-tree",
+   "name": "Ma Pruitt's gum tree",
+   "what": "The Tree in the Way: a tall gum in Ma Pruitt's front garden, grown into the microwave beam.",
+   "size": [
+    3.0,
+    9.0,
+    3.0
+   ],
+   "pivot": "bottom centre",
+   "charm": "A swing on the low branch.",
+   "states": [
+    "standing"
+   ],
+   "takes": {
+    "plain": "a tall gum in Ma Pruitt's front garden, grown into the microwave beam."
+   },
+   "usedBy": [
+    "quest-tree"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "site.pit-lid",
+   "name": "A pit lid on the hill road",
+   "what": "The Coils of 1961: a cast-iron lid in the verge, a loading coil under it.",
+   "size": [
+    0.8,
+    0.15,
+    0.6
+   ],
+   "pivot": "bottom centre",
+   "charm": "NEZTEL 1961 cast in the iron.",
+   "states": [
+    "standing"
+   ],
+   "takes": {
+    "plain": "a cast-iron lid in the verge, a loading coil under it."
+   },
+   "usedBy": [
+    "quest-coils"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "site.beige-box",
+   "name": "The box nobody owns",
+   "what": "The Box Nobody Owns: a small beige computer on a shelf behind the cold store's servers, DO NOT TURN OFF, T.O.",
+   "size": [
+    0.8,
+    1.2,
+    0.5
+   ],
+   "pivot": "bottom centre",
+   "charm": "Its lamp has been on since 1987.",
+   "states": [
+    "standing"
+   ],
+   "takes": {
+    "plain": "a small beige computer on a shelf behind the cold store's servers, DO NOT TURN OFF, T.O."
+   },
+   "usedBy": [
+    "quest-box"
+   ],
+   "status": "box"
   }
  ]
 }
