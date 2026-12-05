@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-05: the walking stops, and the phone pass (gameplay lane)
+
+- **Built:** `SphereBody.Unsnag`: a body that hits only floor and moves nowhere with walk held is lifted 3 cm free (the capsule caught on the ground's own mesh; a player would have stood there until they jumped). The bot walks into a house for an install's socket and inside staples (it pressed them through the wall), steps behind the van for kit on its tailboard and off the van before a walk; `SNAGS` and `take-miss`/`miss` pictures in the autoplay. PIP's phone: seven lines at most, the extra line only while PIP is quiet; it no longer scrolls.
+- **Checked:** `tools/check.sh`; `--from=act2`, `act3` and `act4` one act on each with 0 assists (lifted 7, 1 and 84 times); the demo at speed 3 to its end with 2; `--from=act5` 4 assists, all the yard's path map (backlog); `--shots=hands` and the default `--shot` set.
+- **Bar:** serves `POLISH.md` §1 (a player never freezes mid-walk) and IN_WORLD (the phone is a glance, not a page); no DEPTH rule, risks none. Nothing floats. No new trade words.
+- **Left:** the bot-only misses (tailboard takes in filmed runs, the yard's path map, a timesheet aim): engineering backlog.
+
 ## 2026-12-05: HO3, every project hands-on, Acts 2–5 (gameplay lane)
 
 - **Built:** the climb (`ClimbVerb`: a ladder on the part, your head goes up it, the part turns solid; out from the spot where there's no model, as at Halden's frame); kinds and routes for Acts 2–5 (65 of 109 steps are verbs now: carry, run, connect, test, climb, remove, wait); street boxes as cross-connects from the job card (exchange side, street side, red-tagged wet pairs, from the seed); the data centre's kit ghosted while under way; storm damage mended at its site by the same verbs. The autoplay plays them all. A crash fixed: a screen's scrollbar coming and going flooded Godot's message queue in long runs (`ModalView`, `ScrollMode.Reserve`).

@@ -62,9 +62,13 @@ public partial class PhoneView : ModalView
             + (step >= OnboardingStep.OddJob ? $"   {s.TotalSubscribers} on the network" : "")
             + (step >= OnboardingStep.Install ? $"   {s.PendingInstalls} waiting   {s.Modems} modem{(s.Modems == 1 ? "" : "s")}" : "")
             + (s.Faults.Count > 0 ? $"   {s.Faults.Count} fault{(s.Faults.Count == 1 ? "" : "s")}" : "")
+            + (step >= OnboardingStep.Free && BookingRules.JobsToday(s) >= BookingRules.PlayerCap ? "   done for today" : "")
             + (Telo.Sim.Town.SleepRules.Describe(s) is { } tired ? $"   [{tired}]" : "");
-        // IW1: what the crosshair is on and what E does first, in the accent colour, so a glance down finds it; then what PIP
-        // is saying and what's next; the numbers last (the phone shows what fits, top first)
+        // A glance down, not a page (the phone pass, from IW1's IDEAS line): what the crosshair is on and what E does first, in
+        // the accent colour; what PIP is saying; what's next; the job the clock follows; the numbers; then ONE more line, the
+        // most pressing of the next appointment, the service figure and the chapter. Up to eleven lines overflowed the phone
+        // (it scrolled, the last lines at small type); bookings and capacity are on the ads board by the door. Bigger type
+        // was tried: the screen is a fixed size, so it only overflowed again.
         _hereLine = Text(Body, _here, 50);
         _hereLine.Visible = _here.Length > 0;
         if (Sheet.Theme is { } theme) _hereLine.AddThemeColorOverride("font_color", TierStyle.Accent(theme));
@@ -72,23 +76,29 @@ public partial class PhoneView : ModalView
         if (_saying is not null) Text(Body, $"» {_saying}", 46);
         else if (PhoneRules.Recent(s, 1).FirstOrDefault() is { } t) Text(Body, $"{(t.Out ? "you" : t.From)}: {t.Body}", 46);
         if (_next.Length > 0) Text(Body, _next, 50);
-        // the job the clock is following (D63): it moves as the steps get done, so there's no rush
+        // the job the clock is following (D63): it moves as the steps get done, so there's no rush; on an install, Nez's par beside it
         if (s.OnJob is { } onJob)
-            Text(Body, $"On the job: {onJob.Title}, {onJob.Done} of {onJob.Total} done, till {Telo.Sim.Plan.PlanRules.Clock(onJob.End)}", 46);
-        // working on an install: your time against Nez's by-the-book par
-        if (Sim.Installs.Values.FirstOrDefault(j => j.ElapsedMinutes > 0) is { } job)
-            Text(Body, $"You {job.ElapsedMinutes / 60}h{job.ElapsedMinutes % 60:00}   Nez's par {Telo.Sim.Nez.NezRules.InstallPar / 60}h{Telo.Sim.Nez.NezRules.InstallPar % 60:00}", 44);
+        {
+            string par = Sim.Installs.Values.FirstOrDefault(j => j.ElapsedMinutes > 0) is { } job
+                ? $"   (you {job.ElapsedMinutes / 60}h{job.ElapsedMinutes % 60:00}, Nez's par {Telo.Sim.Nez.NezRules.InstallPar / 60}h{Telo.Sim.Nez.NezRules.InstallPar % 60:00})" : "";
+            Text(Body, $"On the job: {onJob.Title}, {onJob.Done} of {onJob.Total} done, till {Telo.Sim.Plan.PlanRules.Clock(onJob.End)}{par}", 46);
+        }
         Text(Body, counters, 50);
-        foreach (var a in Telo.Sim.Plan.AppointmentRules.Today(s).Where(a => a.End > s.Minute).Take(2))
-            Text(Body, $"Booked {Telo.Sim.Plan.PlanRules.Clock(a.Start)}-{Telo.Sim.Plan.PlanRules.Clock(a.End)} {a.Title}", 40);
-        if (Telo.Sim.Plan.PlanRules.Next(s) is { } plan) Text(Body, $"Plan: {Telo.Sim.Plan.PlanRules.Clock(plan.Start)} {plan.Title}", 40);
-        if (step >= OnboardingStep.Free)
-            Text(Body, $"Booked {BookingRules.Booked(s, c)}   can do {BookingRules.WeeklyCapacity(s)}/wk   {(BookingRules.JobsToday(s) >= BookingRules.PlayerCap ? "done for today" : $"{BookingRules.PlayerCap - BookingRules.JobsToday(s)} jobs left today")}", 40);
+        // The extra line only while PIP is quiet: a saying wraps to three or four rows and pushed it off the screen.
+        if (_saying is null && OneMore(s, step) is { } more) Text(Body, more, 44);
+    }
+
+    /// <summary>The phone's last line: the next appointment or planned job, else how your service compares, else the chapter.</summary>
+    private string? OneMore(GameState s, OnboardingStep step)
+    {
+        if (Telo.Sim.Plan.AppointmentRules.Today(s).FirstOrDefault(a => a.End > s.Minute) is { } a)
+            return $"Booked {Telo.Sim.Plan.PlanRules.Clock(a.Start)}-{Telo.Sim.Plan.PlanRules.Clock(a.End)} {a.Title}";
+        if (Telo.Sim.Plan.PlanRules.Next(s) is { } plan) return $"Plan: {Telo.Sim.Plan.PlanRules.Clock(plan.Start)} {plan.Title}";
         if (step >= OnboardingStep.Free && s.Customers.Any(x => x.Installed))
         {
             int ppm = Telo.Sim.Town.ServiceRules.Ppm(s);
-            Text(Body, $"Service {Telo.Sim.Town.ServiceRules.Percent(ppm)}   NezTel {Telo.Sim.Town.ServiceRules.Percent(Telo.Sim.Town.ServiceRules.NezTelPpm)}{(ppm >= 999_000 ? "   (they're switching to you)" : "")}", 40);
+            return $"Service {Telo.Sim.Town.ServiceRules.Percent(ppm)}   NezTel {Telo.Sim.Town.ServiceRules.Percent(Telo.Sim.Town.ServiceRules.NezTelPpm)}{(ppm >= 999_000 ? "   (they're switching to you)" : "")}";
         }
-        if (Telo.Sim.Plan.PlanRules.Next(s) is null && c.Plot.Count > 0) Text(Body, $"Ch {Plot.Index(s, c) + 1}: {Plot.Current(s, c).Title}", 40);
+        return Sim.Content.Plot.Count > 0 ? $"Ch {Plot.Index(s, Sim.Content) + 1}: {Plot.Current(s, Sim.Content).Title}" : null;
     }
 }

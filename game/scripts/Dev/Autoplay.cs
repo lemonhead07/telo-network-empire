@@ -106,6 +106,14 @@ public partial class GameRoot
                 ulong t0 = Time.GetTicksMsec();
                 bool ok;
                 float off;
+                if (dest == "dump:hq")
+                {
+                    // every solid thing in your room, in the room's own frame (which one stands in front of the timesheet?)
+                    foreach (var b in _town.Hq.FindChildren("*", "StaticBody3D", true, false).OfType<StaticBody3D>())
+                        foreach (var cs in b.GetChildren().OfType<CollisionShape3D>())
+                            GD.Print($"HQ BODY {b.GetParent()?.Name}/{b.Name} layer {b.CollisionLayer} at {_town.Hq.ToLocal(cs.GlobalPosition):0.00} {(cs.Shape is BoxShape3D bx ? $"size {bx.Size:0.00}" : cs.Shape?.GetType().Name)}");
+                    continue;
+                }
                 if (dest.StartsWith("at:"))
                 {
                     // put down there as a fast run's LineUpWorld does (40 cm up), to see whether the body walks off from it
@@ -789,6 +797,14 @@ public partial class GameRoot
             if (route is null) { _walkMap.Forget(); route = _walkMap.Route(_player.GlobalPosition, target, within); }   // stale memory? once more, fresh
             // no way on to a spot inside the thing itself (a carry's ghost in its model): already within arm's reach (2.6 m) is close enough
             if (route is null && target.DistanceTo(_player.GlobalPosition) < 2.3f) return;
+            // starting beside the van, inside the footprint just blocked off (no square to start from): step off it, then plan
+            if (route is null && plan == 0 && !_van.Driven && _van.GlobalPosition.DistanceTo(_player.GlobalPosition) < 2.6f)
+            {
+                var off = _player.GlobalPosition - _van.GlobalPosition;
+                off -= _player.Up * off.Dot(_player.Up);
+                if (off.LengthSquared() > 0.01f) await WalkStraight(_van.GlobalPosition + off.Normalized() * 3.4f, 0.4f);
+                route = _walkMap.Route(_player.GlobalPosition, target, within);
+            }
             if (route is null)
             {
                 Note($"   (no way on foot to {target.DistanceTo(_player.GlobalPosition):0} m away; straight at it)");
