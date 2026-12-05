@@ -488,7 +488,9 @@ public partial class GameRoot
     private async Task PlayVerb(VerbSite verbs)
     {
         var def = verbs.Def;
-        (int, int, bool) Mark() { var p = Telo.Sim.Build.ProjectRules.ProgressOf(Sim.State, def.Id); return (p.Step, p.Click, Telo.Sim.Build.ProjectRules.Done(Sim.State, def.Id)); }
+        // the site's own progress (a storm repair keeps its in the town's Down record, not with the projects)
+        (int, int, bool) Mark() { var p = verbs.World.Prog(def); return (p.Step, p.Click, verbs.World.Built(def)); }
+        verbs.Sync();
         var before = Mark();
         for (int guard = 0; guard < 6 && Mark() == before; guard++)
         {
@@ -506,8 +508,10 @@ public partial class GameRoot
         _assists++;
         Note($"   (assist: the {verbs.Live?.Kind.ToString().ToLowerInvariant() ?? "verb"} at {def.Name} done by decree)");
         _verbHand.LetGo(quiet: true);
-        int minutes = Telo.Sim.Build.ProjectRules.Minutes(Sim.State, def);
-        if (Sim.ProjectStep(def, Tools.All)) Worked(minutes);   // its minutes pass, as a click by hand's do
+        int minutes = verbs.World.Minutes(def);
+        bool did = Telo.Sim.Town.StormRules.Of(_content, def.Id) is { } downTown ? Sim.StormStep(downTown.Id, Tools.All) : Sim.ProjectStep(def, Tools.All);
+        if (did) Worked(minutes);   // its minutes pass, as a click by hand's do
+        SyncStorms();
         SyncProjects(); RefreshViews();
     }
 
