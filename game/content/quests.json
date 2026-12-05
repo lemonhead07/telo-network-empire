@@ -757,6 +757,7 @@
     ],
     "opens": {
       "built": [
+        "proj-cold-store",
         "proj-dc-core"
       ]
     },
@@ -765,13 +766,14 @@
     "parts": [
       {
         "id": "behind-the-servers",
-        "where": "the old cold store, Eastgate: behind the servers",
+        "where": "the old cold store, Eastgate: round the back, where the servers' cables come out",
         "site": "eastgate",
-        "east": -68.5,
-        "south": 4.5,
+        "east": -64,
+        "south": -4.6,
+        "yaw": 180,
         "model": "site.beige-box",
         "person": "giver",
-        "story": "Behind the servers, on a shelf of its own, a small beige box hums: DO NOT TURN OFF, T.O. Its lamp has been on since 1987. {giver} is there, holding a printout of the forty players' names.",
+        "story": "Round the back of the cold store, where the servers' cables come out through the wall, a small beige box hums on a shelf of its own under a tin roof: DO NOT TURN OFF, T.O. Its lamp has been on since 1987. {giver} is there, holding a printout of the forty players' names.",
         "gives": "The players' list, as {giver} printed it:\nIggy Novak. Riya Kapoor. Dev Rattan. Sunny Okafor-Bell. Tamsin Wey.\n...and thirty-five more.\n\"They're mostly in their forties now. They still meet at the inn at the end of the second dungeon every Thursday.\"",
         "choice": {
           "who": "giver",

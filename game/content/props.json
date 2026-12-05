@@ -3928,10 +3928,10 @@
   {
    "id": "site.beige-box",
    "name": "The box nobody owns",
-   "what": "The Box Nobody Owns: a small beige computer on a shelf behind the cold store's servers, DO NOT TURN OFF, T.O.",
+   "what": "The Box Nobody Owns: a small beige computer on a shelf of its own under a tin roof, round the back of the cold store, DO NOT TURN OFF, T.O.",
    "size": [
-    0.8,
-    1.2,
+    0.9,
+    1.6,
     0.5
    ],
    "pivot": "bottom centre",
