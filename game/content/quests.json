@@ -368,8 +368,8 @@
         "id": "the-depot",
         "where": "your modem bank by the depot, Main Street",
         "site": "town-start",
-        "east": 52.5,
-        "south": 31.5,
+        "east": 55.4,
+        "south": 29.6,
         "model": "site.modem-case",
         "story": "Walk with the test set's radio held up: the whistle grows louder all the way to the depot. The modem bank's case is still off, leaning on the wall, where it was left to save time.",
         "steps": [
