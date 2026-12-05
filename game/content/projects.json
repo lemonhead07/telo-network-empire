@@ -68,7 +68,7 @@
       { "kind": "test", "stage": 4, "verb": "Send a night's records as a test", "clicks": 1, "minutes": 30 }
     ] },
 
-  { "id": "proj-eastgate-trunk", "model": "site.street-cabinet", "name": "A second main cable to Eastgate", "word": "trunk", "plan": {"on": "proj-eastgate-cabinet", "from": "frame", "label": "second main"}, "act": 1, "site": "eastgate", "east": -62, "south": 2, "route": [[7, 0.5], [14, 0.5], [21, 0.5], [28, 0.5]], "cost": 150,
+  { "id": "proj-eastgate-trunk", "model": "site.street-cabinet", "name": "A second main cable to Eastgate", "word": "trunk", "plan": {"on": "proj-eastgate-cabinet", "from": "frame", "label": "second main"}, "act": 1, "site": "eastgate", "east": -44.6, "south": 2, "route": [[7, 0.5], [14, 0.5], [21, 0.5], [28, 0.5]], "cost": 150,
     "requiresProjects": ["proj-kettle-surgery"], "requires": [ { "kind": "subscribers", "value": 46 } ],
     "story": "The main pairs back from the Eastgate pillar are all taken, and Kettle Cross and Wrenfold both ride through it. A second main cable down the road, in NezTel's old conduit if they'll let you, or on your own poles if they won't.",
     "doneText": "The second main cable is in. NezTel let you use the conduit in the end, and then invoiced you for the privilege of being let.",
@@ -310,7 +310,7 @@
       { "kind": "test", "verb": "Bring it up", "clicks": 1, "minutes": 15 }
     ] },
 
-  { "id": "proj-home-valley", "name": "Bring the valley home", "word": "valley", "plan": {"on": "proj-dc-slab", "from": "cable-ms", "medium": "fibre", "label": "the valley home"}, "act": 5, "site": "town-start", "east": 92, "south": 40, "cost": 1500,
+  { "id": "proj-home-valley", "name": "Bring the valley home", "word": "valley", "plan": {"on": "proj-dc-slab", "from": "cable-ms", "medium": "fibre", "label": "the valley home"}, "act": 5, "site": "town-start", "east": 53.5, "south": 27, "cost": 1500,
     "requiresProjects": ["proj-dc-core"],
     "story": "The valley still runs off the modem bank behind 1 Main Street, where you started. Dig fibre from the old exchange down to Halden and patch it in at both ends. Your first room becomes a remote site.",
     "doneText": "The valley's string is lit on the board. The modem bank behind 1 Main Street is a remote site now, which it finds hurtful.",

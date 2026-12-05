@@ -23,6 +23,24 @@ public class ProjectTests
         Assert.True(ProjectRules.Done(s, id));
     }
 
+    /// <summary>
+    /// No project stands inside a building (2026-12-05: Bring the valley home stood on the Yard's west wall, its work points inside
+    /// the wall). Half the building's width and a little more: a house is 8 m across, the Yard's shed 16 m, the depot 9.8 m, Sol's
+    /// and the farm about 8.
+    /// </summary>
+    [Fact]
+    public void No_project_stands_inside_a_building()
+    {
+        var c = TestContent.Db;
+        foreach (var p in c.Projects)
+            foreach (var lot in c.Lots.Values.Where(l => l.Site == p.Site))
+            {
+                double clear = lot.Kind switch { LotKind.Yard => 9.5, LotKind.Depot => 6.0, _ => 5.0 };
+                double d = Math.Sqrt((lot.East - p.East) * (lot.East - p.East) + (lot.South - p.South) * (lot.South - p.South));
+                Assert.True(d >= clear, $"{p.Id} at ({p.East}, {p.South}) is {d:0.0} m from {lot.Id}'s middle, inside it");
+            }
+    }
+
     [Fact]
     public void Each_project_opens_the_next_part_of_the_game_and_nothing_comes_before_what_it_needs()
     {
