@@ -18,7 +18,7 @@ namespace Telo.Game;
 /// walking, driving, carrying kit off the van, and holding E on the actual things. It decides nothing itself.
 ///   godot --path game -- --autoplay                    watch it play the first hour
 ///   godot --path game -- --autoplay=/abs/dir           ...and save photos and a log there
-///   extra: --autoplay-until=demo (with --demo)   --autoplay-until=fixed (with --autoplay-fault)   --autoplay-until=farm   --autoplay-speed=3   --autoplay-minutes=30
+///   extra: --autoplay-until=demo (with --demo)   --autoplay-until=fixed (with --autoplay-fault)   --autoplay-until=farm   --autoplay-minutes=30
 /// </summary>
 public partial class GameRoot
 {
@@ -59,17 +59,7 @@ public partial class GameRoot
         _autoDir = dir;
         if (dir is not null) DirAccess.MakeDirRecursiveAbsolute(dir);
         string until = args.FirstOrDefault(a => a.StartsWith("--autoplay-until="))?.Split('=')[1] ?? "hour";
-        float speed = args.FirstOrDefault(a => a.StartsWith("--autoplay-speed=")) is { } sp ? float.Parse(sp.Split('=')[1]) : 1f;
         float minutes = args.FirstOrDefault(a => a.StartsWith("--autoplay-minutes=")) is { } mn ? float.Parse(mn.Split('=')[1]) : 30f;
-        Engine.TimeScale = speed;
-        // sped up, the physics takes as many more steps a second, so each step is the normal size: at 3x with 60 steps a
-        // second every step moved bodies three times as far, and the bot caught on doorframes and kerbs it walks past at 1x
-        // (the speed-3 assists in the engineering backlog). Costs more CPU, which a desktop has to spare.
-        if (speed > 1)
-        {
-            Engine.PhysicsTicksPerSecond = Mathf.RoundToInt(60 * speed);
-            Engine.MaxPhysicsStepsPerFrame = Mathf.Max(8, Mathf.CeilToInt(8 * speed));
-        }
         Me.OnSiteOverride = KitInWorkArea;
         // --autoplay-teleport (development): the van jumps to where it's going instead of driving, so the run is all work
         _teleport = args.Contains("--autoplay-teleport");
@@ -159,7 +149,6 @@ public partial class GameRoot
             }
             if (_walkMap is not null) GD.Print($"WALKMAP queries={_walkMap.Queries}");
             if (_autoDir is not null) Godot.FileAccess.Open($"{_autoDir}/autoplay.txt", Godot.FileAccess.ModeFlags.Write)?.StoreString(string.Join("\n", _autoLog));
-            Engine.TimeScale = 1;
             GetTree().Quit(all ? 0 : 1);
             return;
         }
@@ -266,7 +255,6 @@ public partial class GameRoot
         Note($"JOB CLOCK jobs={_clockJobs} short={_clockShort}   WORK CLOCK holds={_workJobs} short={_workShort}");
         _autoLog.Add($"HOLD BARS: {string.Join(" | ", HoldBars)}");
         if (_autoDir is not null) Godot.FileAccess.Open($"{_autoDir}/autoplay.txt", Godot.FileAccess.ModeFlags.Write)?.StoreString(string.Join("\n", _autoLog));
-        Engine.TimeScale = 1;
         GetTree().Quit(Done(until) ? 0 : 1);
     }
 
@@ -932,7 +920,7 @@ public partial class GameRoot
             Input.ActionPress("move_forward", Mathf.Clamp(dist / 1.5f, 0.35f, 1f) * Mathf.Clamp(facing, 0.15f, 1f));
             await Physics(1);
             total += dt; stuckClock += dt;
-            if (total > 1.5f && Time.GetTicksMsec() - _lastShot > 9000 / Engine.TimeScale) await Snap("walk", force: true);
+            if (total > 1.5f && Time.GetTicksMsec() - _lastShot > 9000) await Snap("walk", force: true);
             if (stuckClock > 1.4f)
             {
                 if (dist > best - 0.3f) { _lastStall = $"dist {dist:0.00} facing {facing:0.00} {Bumped()}"; ok = false; break; }
@@ -1138,7 +1126,7 @@ public partial class GameRoot
             {
                 // a work point: hold E until the piece is done (the physics clock can fall behind the wall clock under load)
                 Input.ActionPress("interact");
-                ulong until = Time.GetTicksMsec() + (ulong)((hold * 4 + 3) * 1000 / Math.Max(Engine.TimeScale, 0.1));
+                ulong until = Time.GetTicksMsec() + (ulong)((hold * 4 + 3) * 1000);
                 bool snapped = false;
                 while (IsInstanceValid(it) && pw.Next == it && Time.GetTicksMsec() < until)
                 {
@@ -1315,7 +1303,7 @@ public partial class GameRoot
     private async Task Snap(string kind, bool force = false)
     {
         if (_autoDir is null || _shotN >= 400) return;
-        if (!force && !_shotKinds.Add(kind) && Time.GetTicksMsec() - _lastShot < 20000 / Engine.TimeScale) return;
+        if (!force && !_shotKinds.Add(kind) && Time.GetTicksMsec() - _lastShot < 20000) return;
         _shotKinds.Add(kind);
         await Frames(2);
         _shotN++; _lastShot = Time.GetTicksMsec();
