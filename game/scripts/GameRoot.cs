@@ -755,7 +755,13 @@ public partial class GameRoot : Node3D
         bench.AddChild(new LowPoly().Box(Vector3.Zero, new Vector3(0.42f, 0.26f, 0.3f), colour)
             .Box(new Vector3(0, 0.14f, 0), new Vector3(0.3f, 0.03f, 0.2f), new Color(0.8f, 0.72f, 0.5f))
             .Box(new Vector3(0.12f, 0.05f, 0.155f), new Vector3(0.08f, 0.08f, 0.02f), new Color(0.85f, 0.2f, 0.15f)).Instance());
-        bench.AddChild(new Label3D { Text = task.Title, Position = new Vector3(0, 0.36f, 0), FontSize = 40, PixelSize = 0.002f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Modulate = new Color(0.98f, 0.95f, 0.85f), OutlineSize = 10 });
+        // the job's name on a paper tag tied to its front, read up close (it floated over the rug as a title: IW3, nothing floats)
+        bench.AddChild(new LowPoly().Box(new Vector3(-0.07f, 0.03f, 0.153f), new Vector3(0.24f, 0.12f, 0.004f), new Color(0.94f, 0.91f, 0.82f)).Instance());
+        bench.AddChild(new Label3D
+        {
+            Text = task.Title, Position = new Vector3(-0.07f, 0.03f, 0.156f), FontSize = 28, PixelSize = 0.0007f, Width = 310,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(0.2f, 0.16f, 0.1f), OutlineSize = 0, DoubleSided = false,
+        });
         bench.Prompt = () =>
         {
             if (task.Done) return handBack;
