@@ -15,14 +15,15 @@ public partial class ClimbVerb : Verb
     public override StepKind Kind => StepKind.Climb;
 
     private const float Lean = 0.26f;      // radians off upright, about 15°
-    private const float UpShare = 0.35f;
-    private const float EyeTop = 1.8f;    // at the top the eye is just under the ladder's top (1.62 m eye less a little)   // the first third of the hold is the climb; the rest is the work at the top
+    private const float UpShare = 0.35f;  // the first third of the hold is the climb; the rest is the work at the top
+    private const float EyeTop = 1.8f;    // at the top the eye is just under the ladder's top (1.62 m eye less a little)
     private readonly Interactable _ladder;
     private Node3D? _model;
     private int _step;
     private bool _live, _up;
     private float _height = 3f, _lift;
     private Vector3 _foot, _face;
+    private Basis _flip = Basis.Identity;
 
     public ClimbVerb(VerbSite site) : base(site)
     {
@@ -48,17 +49,22 @@ public partial class ClimbVerb : Verb
 
     public override Interactable? Next() => _live ? _ladder : null;
 
-    /// <summary>Lean the ladder against the step's part: its foot out from the front, its top just under the part's top.</summary>
+    /// <summary>
+    /// Lean the ladder against the step's part: its foot out from the front, its top just under the part's top. A site with no
+    /// model (Halden: the hall is the data centre's own) has no part to lean on, so the ladder leans out from the work spot
+    /// onto whatever stands in front of it (the hall's frame), and you climb it facing that way, clear of the columns.
+    /// </summary>
     private void Lay()
     {
         var box = Site.View.StageBounds(Site.View.StageOf(_step));
+        _flip = box is null ? new Basis(Vector3.Up, Mathf.Pi) : Basis.Identity;
         var top = box is { } b ? new Vector3(b.GetCenter().X, Mathf.Clamp(b.End.Y - 0.4f, 2.4f, 14f), b.End.Z + 0.15f)
-            : new Vector3(0, 3.5f, Site.View.Front + 0.15f);
+            : new Vector3(0, 3.5f, Site.View.Front + 1.2f);
         _height = top.Y;
         float len = _height / Mathf.Cos(Lean);
-        _foot = new Vector3(top.X, 0, top.Z + _height * Mathf.Tan(Lean));
-        _face = new Vector3(0, 0, -1);   // looking at the thing
-        var basis = new Basis(Vector3.Right, -Lean);
+        _foot = new Vector3(top.X, 0, top.Z) + _flip * new Vector3(0, 0, _height * Mathf.Tan(Lean));
+        _face = _flip * new Vector3(0, 0, -1);   // looking at the thing
+        var basis = _flip * new Basis(Vector3.Right, -Lean);
         _ladder.Transform = new Transform3D(basis, _foot + basis * new Vector3(0, len / 2, 0));
         if (_ladder.GetChild<CollisionShape3D>(0).Shape is BoxShape3D shape) shape.Size = new Vector3(0.6f, len, 0.5f);
         if (_model is null || !Mathf.IsEqualApprox((float)_model.GetMeta("len", 0f), len))
@@ -82,7 +88,7 @@ public partial class ClimbVerb : Verb
         if (!_up && W.Body?.Invoke() is { } body)
         {
             _up = true;
-            body.PlaceAt(ToGlobal(_foot + new Vector3(0, 0.05f, 0.55f)), GlobalBasis * _face);
+            body.PlaceAt(ToGlobal(_foot + _flip * new Vector3(0, 0, 0.55f) + new Vector3(0, 0.05f, 0)), GlobalBasis * _face);
             body.Camera.Rotation = Vector3.Zero;
             body.HeadLean = Lean;
         }

@@ -16,7 +16,7 @@ namespace Telo.Game;
 /// end held to the strip, pair 1 already on), x-verb-test (the test set clipped on, needle swinging) and x-verb-test-bad (the
 /// red lamp: a pair crossed in a hurry), x-verb-handover (the instructions in hand, the Thursday club waiting) and
 /// x-verb-wait (the letter pinned to the signboard once the wait is over), x-verb-climb (the ladder against the microwave mast)
-/// and x-verb-climb-top (up it, the dish going on; HO3). Each project is put at that point by decree, as
+/// and x-verb-climb-top (up it, the dish going on; HO3), x-verb-climb-hall (the ladder onto Halden's frame). Each project is put at that point by decree, as
 /// the god keys do, and put back after.
 /// </summary>
 public partial class GameRoot
@@ -110,6 +110,9 @@ public partial class GameRoot
             }, v => (LadderAt(v) with { Y = 0 } + new Vector3(0, 0, 1.5f), (v.View.StageBounds(v.View.StageOf(1))?.GetCenter() ?? LadderAt(v) + new Vector3(0, 2, 0))));
             _player.HeadLift = 0;
         }
+        // the climb where there's no model to lean on (Halden's hall: the ladder leans out from the spot onto the frame)
+        if (_projects.ContainsKey("proj-dc-shell"))
+            await Shot("climb-hall", "proj-dc-shell", 0, 0, _ => Task.CompletedTask, v => (LadderAt(v) with { Y = 0 } + new Vector3(3.5f, 0, -4.5f), LadderAt(v)));
         GD.Print($"VERBSHOTS OK {shots}");
     }
 }
