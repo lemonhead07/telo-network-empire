@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-05: the inbox by the standing rule (gameplay lane)
+
+- **Built:** PIP's long sayings in parts (`PhoneView.Parts`); a cord left in overnight named in the morning text (`EveningBoard.Forgotten`); the timesheet books odd jobs and orders at their own minutes (`OddJobTask.For`); a strange job's person stays home while their part waits (`QuestRules.Keeping`); an untaken strange job lapses after a week and the latest act's comes first (it blocked the rest for good); the notebook's street pages say who is "not yours yet"; *Bring the valley home* moved off the Yard's wall (its points were inside it: Act 5's four assists) and Eastgate's trunk cabinet off the cold store's front.
+- **Checked:** `tools/check.sh` (150 sim tests: `No_project_stands_inside_a_building`, the lapse, the cord, `Keeping`); `--from=act5` builds the valley with no assist; `--shot-projects` and `--shots=hands`.
+- **Bar:** serves `POLISH.md` §1 (every point reachable, nothing hiding another) and R5 (ties you can read); risks none. Q28 asks about the floating marks before the demo.
+- **Left:** the bot's walk home on foot at bedtime when the van is far (`--from=act1`).
+
 ## 2026-12-05: the walking stops, and the phone pass (gameplay lane)
 
 - **Built:** `SphereBody.Unsnag`: a body that hits only floor and moves nowhere with walk held is lifted 3 cm free (the capsule caught on the ground's own mesh; a player would have stood there until they jumped). The bot walks into a house for an install's socket and inside staples (it pressed them through the wall), steps behind the van for kit on its tailboard and off the van before a walk; `SNAGS` and `take-miss`/`miss` pictures in the autoplay. PIP's phone: seven lines at most, the extra line only while PIP is quiet; it no longer scrolls.
