@@ -203,6 +203,9 @@ public partial class GameRoot
             {
                 // the body tried twice and nothing changed: do it directly in the world and carry on (counted, never hidden)
                 await Assist(id);
+                // the same assist over and over (a place the body is never counted at): stop, rather than loop for hours
+                _assistRun = id == _assistLast ? _assistRun + 1 : 1; _assistLast = id;
+                if (_assistRun >= 5) { Note($"   (the same assist five times running: {id}; stopping)"); break; }
                 continue;
             }
             if (SkipBySample(id)) continue;
@@ -347,6 +350,8 @@ public partial class GameRoot
     // ---- TIME2: the clock against the timesheet ------------------------------------------------------
     private int _plannedDay = -1;
     private string? _planted;
+    private string? _assistLast;
+    private int _assistRun;
     private string? _clockKey;
     private int _clockFrom, _clockPlanned, _clockJobs, _clockShort, _workJobs, _workShort;
     private int AbsMinute => Sim.State.Day * Clock.MinutesPerDay + Sim.State.Minute;
@@ -1105,7 +1110,7 @@ public partial class GameRoot
     private string? PlaceOf(Vector3 p)
     {
         foreach (var (id, view) in _projects)
-            if (view.Visible && (view.GlobalPosition - p).Length() < 8) return Places.Project(id);
+            if (view.Visible && ((view.GlobalPosition - p).Length() < 8 || (view.Spot.GlobalPosition - p).Length() < 5)) return Places.Project(id);   // a big building's work spot is out at its front
         if ((_town.Hq.GlobalPosition - p).Length() < 13) return Places.Room;
         var lot = _town.Lots.OrderBy(v => (v.Body.GlobalPosition - p).Length()).FirstOrDefault();
         if (lot is not null && (lot.Body.GlobalPosition - p).Length() < 13) return lot.Lot.Id;
