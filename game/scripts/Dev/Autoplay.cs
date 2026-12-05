@@ -752,6 +752,14 @@ public partial class GameRoot
             await WalkStraight(_town.Hq.ToGlobal(new Vector3(RoomBuilder.DoorX, 0.1f, RoomBuilder.D / 2 - 0.9f)), 0.3f);
         for (int plan = 0; plan < 4; plan++)
         {
+            // stopped once already, pressed against the van's side (the planner can't start from inside its footprint): step back
+            // off it, the way you came round it, before planning again
+            if (plan > 0 && !_van.Driven && _van.GlobalPosition.DistanceTo(_player.GlobalPosition) < 2.6f)
+            {
+                var away = _player.GlobalPosition - _van.GlobalPosition;
+                away -= _player.Up * away.Dot(_player.Up);
+                if (away.LengthSquared() > 0.01f) await WalkStraight(_van.GlobalPosition + away.Normalized() * 3.4f, 0.4f);
+            }
             BlockVan(target, within);   // the van's body, all but the part by where it's going (kit in, kit out at its back)
             var route = _walkMap.Route(_player.GlobalPosition, target, within);
             if (route is null) { _walkMap.Forget(); route = _walkMap.Route(_player.GlobalPosition, target, within); }   // stale memory? once more, fresh
