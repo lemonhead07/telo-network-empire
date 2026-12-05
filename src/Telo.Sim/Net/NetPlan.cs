@@ -28,7 +28,8 @@ public sealed record PlanNode(string Id, PlanKind Kind, double X, double Y, stri
 /// <summary>A line on the plan. <see cref="Colour"/> is a cable's band ("" for the medium's own); <see cref="Elbow"/>: down, then across (a feed along the duct).</summary>
 public sealed record PlanLink(string From, string To, LinkMedium Medium, PlanInk Ink, string Colour = "", bool Elbow = false, string? Owner = null);
 
-public sealed record PlanSheet(IReadOnlyList<PlanNode> Nodes, IReadOnlyList<PlanLink> Links)
+/// <param name="Ties">Who rings whom (DP1): pencil threads between two homes on the sheet, at least one of them yours.</param>
+public sealed record PlanSheet(IReadOnlyList<PlanNode> Nodes, IReadOnlyList<PlanLink> Links, IReadOnlyList<(string A, string B)>? Ties = null)
 {
     public PlanNode? Node(string id) => Nodes.FirstOrDefault(n => n.Id == id);
     /// <summary>The red pins: homes with a reported fault.</summary>
@@ -154,7 +155,14 @@ public static class NetPlan
             nodes.Add(new PlanNode(NoteId(pid), PlanKind.Note, 0.53, 0.80 + 0.03 * n++, prem.Name, PlanInk.Ink,
                 Fault: s.Customers.Any(cu => cu.PremiseId == pid && faultLots.Contains(cu.Id))));
         }
-        return new PlanSheet(nodes, links);
+        // who rings whom: a thread from each of your homes to everyone it rings, and from everyone who rings one of yours
+        var homes = nodes.Where(n => n.Kind == PlanKind.Home).ToDictionary(n => n.Id);
+        var ties = new SortedSet<(string, string)>();
+        foreach (var h in homes.Values)
+            foreach (var other in Town.Ties.Of(s, c, h.Id))
+                if (homes.TryGetValue(other, out var o) && (h.Ink == PlanInk.Ink || o.Ink == PlanInk.Ink))
+                    ties.Add(string.CompareOrdinal(h.Id, other) < 0 ? (h.Id, other) : (other, h.Id));
+        return new PlanSheet(nodes, links, ties.ToList());
     }
 
     /// <summary>A built project is ink, one under way pencil, one given up for another struck through; null: not drawn yet.</summary>
