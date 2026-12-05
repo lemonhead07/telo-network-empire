@@ -298,8 +298,11 @@ public sealed class WalkMap
         float slope = Mathf.RadToDeg(Mathf.Acos(Mathf.Clamp(hit["normal"].AsVector3().Dot(up), -1, 1)));
         Place(_body, at);
         var touch = _space.IntersectShape(_body, 4).Select(d => d["collider"].AsGodotObject() is Godot.Node n ? $"{n.GetParent()?.Name}/{n.Name}" : "?");
-        return $"ground {at.Length() - fromH:+0.00;-0.00} m, slope {slope:0}°, hit {((Godot.Node)hit["collider"].AsGodotObject()).Name}, touches [{string.Join(", ", touch)}]";
+        return $"ground {at.Length() - fromH:+0.00;-0.00} m, slope {slope:0}°, hit {Named((Godot.Node)hit["collider"].AsGodotObject())}, touches [{string.Join(", ", touch)}]";
     }
+
+    /// <summary>A collider's name, with its parent's when it has none of its own (unnamed bodies are "@StaticBody3D@1190").</summary>
+    private static string Named(Godot.Node n) => n.Name.ToString().StartsWith('@') && n.GetParent() is { } up ? $"{up.Name}/{n.Name}" : n.Name;
 
     // ---- frames: a flat grid laid on the planet at the start of a walk, kept for walks nearby ---------------------------
 

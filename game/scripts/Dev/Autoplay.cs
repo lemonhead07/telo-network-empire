@@ -439,6 +439,10 @@ public partial class GameRoot
                 await Use(parts[1] == "plant" ? view.PlantSpot : view.StringSpot);
                 break;
             case "card": await Use(_rack.Slot); break;
+            case "storm" when Places.IsProject(Me.Place, out var downId) && _stormSites.TryGetValue(downId, out var storm):   // DP5: at the storm pit, as a person would
+                if (StormVerbs().Live(storm.Repair)) await PlayVerb(storm.Verbs);
+                else await Use(storm.View.Spot);
+                break;
             case "project" when Places.IsProject(Me.Place, out var projId) && _projects.TryGetValue(projId, out var site):
                 if (_verbSites.TryGetValue(projId, out var verbs) && VerbSite.IsLive(Sim.State, site.Def)) await PlayVerb(verbs);
                 else await Use(site.Spot);
