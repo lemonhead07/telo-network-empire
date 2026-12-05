@@ -749,7 +749,12 @@ public partial class GameRoot
         var hqMe = _town.Hq.ToLocal(_player.GlobalPosition);
         if (Mathf.Abs(hqTarget.X) < RoomBuilder.W / 2 && Mathf.Abs(hqTarget.Z) < RoomBuilder.D / 2 - 0.6f
             && Mathf.Abs(hqMe.X - RoomBuilder.DoorX) < RoomBuilder.DoorW && hqMe.Z > RoomBuilder.D / 2 - 0.5f && hqMe.Z < RoomBuilder.D / 2 + 2f)
+        {
+            // square to the door first (off its middle, the body catches the jamb), then straight in
+            if (hqMe.Z > RoomBuilder.D / 2 - 0.1f && Mathf.Abs(hqMe.X - RoomBuilder.DoorX) > 0.12f)
+                await WalkStraight(_town.Hq.ToGlobal(new Vector3(RoomBuilder.DoorX, 0.1f, RoomBuilder.D / 2 + 0.8f)), 0.15f);
             await WalkStraight(_town.Hq.ToGlobal(new Vector3(RoomBuilder.DoorX, 0.1f, RoomBuilder.D / 2 - 0.9f)), 0.3f);
+        }
         for (int plan = 0; plan < 4; plan++)
         {
             // stopped once already, pressed against the van's side (the planner can't start from inside its footprint): step back
