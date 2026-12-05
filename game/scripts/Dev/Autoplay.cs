@@ -737,6 +737,12 @@ public partial class GameRoot
         string world = $"{string.Join(",", _town.Lots.Where(v => v.DoorOpen).Select(v => v.Lot.Id))}|{Sim.State.ProjectsDone.Count}|{Sim.State.Projects.Values.Sum(p => p.Step)}|{Sim.State.ActIndex}|{_planet.LandOf(PlanetBuilder.ToSim(_player.GlobalPosition))}";
         if (world != _walkWorld) { await Physics(2); _walkMap.Forget(); _walkWorld = world; }   // a door's collision switches at the next physics step
         (target, within) = OffTheVan(target, within);
+        // into your room from its doorway: a step straight in first, so the turn for the bed or the desk doesn't catch the jamb
+        var hqTarget = _town.Hq.ToLocal(target);
+        var hqMe = _town.Hq.ToLocal(_player.GlobalPosition);
+        if (Mathf.Abs(hqTarget.X) < RoomBuilder.W / 2 && Mathf.Abs(hqTarget.Z) < RoomBuilder.D / 2 - 0.6f
+            && Mathf.Abs(hqMe.X - RoomBuilder.DoorX) < RoomBuilder.DoorW && hqMe.Z > RoomBuilder.D / 2 - 0.5f && hqMe.Z < RoomBuilder.D / 2 + 2f)
+            await WalkStraight(_town.Hq.ToGlobal(new Vector3(RoomBuilder.DoorX, 0.1f, RoomBuilder.D / 2 - 0.9f)), 0.3f);
         for (int plan = 0; plan < 4; plan++)
         {
             BlockVan(target, within);   // the van's body, all but the part by where it's going (kit in, kit out at its back)
@@ -1024,6 +1030,15 @@ public partial class GameRoot
         var p = it.GlobalPosition;
         await WalkTo(p, 1.4f);
         await Aim(p);
+        // something across the middle of it (a ladder's rungs behind a frame column): look along it, lower then higher, as a person would
+        string blocked = _player.Focus == it ? "" : _player.Focus?.Name ?? "nothing";
+        foreach (float along in new[] { -0.35f, 0.35f, -0.7f })
+        {
+            if (_player.Focus == it) break;
+            var shape = it.GetChildOrNull<CollisionShape3D>(0)?.Shape as BoxShape3D;
+            if (shape is null) break;
+            await Aim(it.GlobalTransform * new Vector3(0, shape.Size.Y * along, 0));
+        }
         float hold = alt ? 0 : it.HoldSeconds();
         if (_player.Focus == it)
         {
@@ -1079,7 +1094,7 @@ public partial class GameRoot
             // couldn't line the crosshair up (something in the way): do what the press would have done
             await Seconds(hold);
             if (alt) it.OnAlt?.Invoke(); else if (it.CanUse()) it.OnUse?.Invoke();
-            Note($"   (pressed {it.Name} without the crosshair on it)");
+            Note($"   (pressed {it.Name} without the crosshair on it: {blocked} in the way)");
         }
         _player.Camera.Rotation = Vector3.Zero;
         await Physics(4);

@@ -302,7 +302,9 @@ public sealed class WalkMap
     }
 
     /// <summary>A collider's name, with its parent's when it has none of its own (unnamed bodies are "@StaticBody3D@1190").</summary>
-    private static string Named(Godot.Node n) => n.Name.ToString().StartsWith('@') && n.GetParent() is { } up ? $"{up.Name}/{n.Name}" : n.Name;
+    private static string Named(Godot.Node n) => n.Name.ToString().StartsWith('@') && n.GetParent() is { } up
+        ? $"{up.Name}/{n.Name}{(n is Node3D b ? $" at {b.Position:0.0}" : "")}{(n.GetChildOrNull<CollisionShape3D>(0)?.Shape is BoxShape3D box ? $" size {box.Size:0.0}" : "")}"
+        : n.Name;
 
     // ---- frames: a flat grid laid on the planet at the start of a walk, kept for walks nearby ---------------------------
 
