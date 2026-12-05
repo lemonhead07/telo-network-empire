@@ -772,6 +772,8 @@ public partial class GameRoot
             BlockVan(target, within);   // the van's body, all but the part by where it's going (kit in, kit out at its back)
             var route = _walkMap.Route(_player.GlobalPosition, target, within);
             if (route is null) { _walkMap.Forget(); route = _walkMap.Route(_player.GlobalPosition, target, within); }   // stale memory? once more, fresh
+            // no way on to a spot inside the thing itself (a carry's ghost in its model): already within arm's reach (2.6 m) is close enough
+            if (route is null && target.DistanceTo(_player.GlobalPosition) < 2.3f) return;
             if (route is null)
             {
                 Note($"   (no way on foot to {target.DistanceTo(_player.GlobalPosition):0} m away; straight at it)");
