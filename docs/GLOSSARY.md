@@ -68,6 +68,7 @@
 | short | The two legs touching. The exchange thinks the phone's off the hook. | 0 | Fix |
 | cross | Your pair touching someone else's. You hear their call. | 0 | Fix |
 | earth (a leg to earth) | One leg touching the ground. Hum, and rings that come out wrong. | 0 | Fix |
+| ferrite (ring) | A ring of magnetic ceramic clipped round a cable: it soaks up the radio noise the cable would otherwise send out. Marek's whistle stopped with these and a good earth (QU2). | 2 | Fix |
 | wet, low insulation | Water in a joint. Crackle, and bells that ring by themselves. | 0 | Fix |
 | noisy | Hum, clicks or crackle from something nearby: power, a fence, a motor. | 1 | Fix |
 | sectionalise | Test at points along the route to halve where the fault can be. | 1 | Fix |
