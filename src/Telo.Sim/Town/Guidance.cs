@@ -130,6 +130,10 @@ public static class Guidance
         bool tech = c.Work.ContainsKey("install") && WorkRules.Current(s, c, "install").Mode != WorkMode.Manual;
         if (!tech && c.Work.ContainsKey("install") && WorkRules.CanUpgrade(s, c, "install") == UpgradeResult.Ok)
             return ($"You can afford a technician (${WorkRules.Next(s, c, "install")!.Cost}). Hire them in the company notebook in your room.", null);
+        // the bookkeeper, once the late payers keep more than a little each month and there is money to spare
+        if (c.Work.ContainsKey(WorkRules.BillingWork) && s.WorkStage.GetValueOrDefault(WorkRules.BillingWork) == 0 && WorkRules.CanUpgrade(s, c, WorkRules.BillingWork) == UpgradeResult.Ok
+            && World.Simulation.MonthUnpaid(s, c) >= BookkeeperAt && WorkRules.Next(s, c, WorkRules.BillingWork) is { } books && s.Cash >= books.Cost + 300)
+            return ($"Take on a bookkeeper (${books.Cost}) in the company notebook in your room: she'd chase the ${World.Simulation.MonthUnpaid(s, c)} a month the late payers keep.", null);
         // paper and people: a technician only works on tickets they have been handed (until there is a depot)
         if (!s.HasDepot && Clock.IsWorkingDay(s.Day) && Clock.Hour(s) < Clock.WorkEndsHour
             && s.StaffMembers.FirstOrDefault(m => StaffRules.Tickets(s, c).Any(t => StaffRules.CanTake(s, c, m, t))) is { } idle)
@@ -255,6 +259,9 @@ public static class Guidance
     /// <summary>Where an odd job is: "Hilde Moss's", "Sol's Electronics".</summary>
     private static string Who(ContentDb c, OddJob j) => c.Lots.TryGetValue(j.LotId, out var l) ? PeopleRules.At(l) : "a neighbour's";
     /// <summary>"hand it to Jory", or, while they are out on a job (where the world shows them), "bring it to Jory at the Achterbergs' house".</summary>
+    /// <summary>The late payers' month, in dollars, at which the "what next" line suggests the bookkeeper.</summary>
+    public const long BookkeeperAt = 20;
+
     private static string HandTo(GameState s, ContentDb c, StaffMember m) =>
         StaffRules.Tickets(s, c).FirstOrDefault(t => t.AssignedTo == m.Id && t.LotId is not null) is { } job
             ? $"bring it to {m.Name.Split(' ')[0]} at {AtLot(c, job.LotId, m.Name, " house")}"

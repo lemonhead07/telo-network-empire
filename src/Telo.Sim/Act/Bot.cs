@@ -222,6 +222,7 @@ public static class Bot
             : text.Contains("switchboard") || text.Contains("Wire") ? new[] { "switch:pull:", "switch:pairchange:", "switch:read:", "switch:test:", "switch:mend:", "switch:jumper:", "switch:throw" }
             : text.Contains("ticket") ? new[] { "ticket:" }
             : text.Contains("co-sysop") ? new[] { "invest:board" }
+            : text.Contains("bookkeeper") ? new[] { $"invest:{Work.WorkRules.BillingWork}" }
             : text.Contains("lineman") && text.StartsWith("Hire") ? new[] { $"invest:{Guidance.RepairWork}" }
             : text.Contains("Hire") ? new[] { "invest:install" }
             : text.Contains("Put up an ad") ? new[] { "ads:up" }
