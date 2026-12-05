@@ -220,4 +220,17 @@ public class ProjectTests
         while (Clock.Weekday(s.Day) != DayOfWeek.Sunday) sim.Sleep();
         Assert.NotNull(HomeRules.WhyNot(s, c, yard));
     }
+
+    [Fact]
+    public void A_street_box_plan_is_the_same_for_the_same_seed_and_sends_every_street_pair_to_a_free_dry_one()
+    {
+        var c = TestContent.Db;
+        var p = c.Project("proj-eastgate-cabinet")!;
+        var a = ProjectRules.Box(Simulation.NewGame(c, 7).State, p)!;
+        var b = ProjectRules.Box(Simulation.NewGame(c, 7).State, p)!;
+        Assert.Equal(a.To, b.To); Assert.Equal(a.Taken, b.Taken); Assert.Equal(a.Wet, b.Wet);
+        Assert.Equal(a.To.Count, a.To.Distinct().Count());
+        Assert.All(a.To, m => { Assert.InRange(m, 1, a.Pairs); Assert.DoesNotContain(m, a.Taken); Assert.DoesNotContain(m, a.Wet); });
+        Assert.Null(ProjectRules.Box(Simulation.NewGame(c, 7).State, c.Project("proj-church-poles")!));   // a pole line has no box
+    }
 }

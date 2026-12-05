@@ -1109,8 +1109,15 @@ public partial class GameRoot
     /// <summary>The named place nearest a world position, if it is close enough to count as being there.</summary>
     private string? PlaceOf(Vector3 p)
     {
+        // the nearest project, not the first (the cold store stands beside the second Eastgate trunk); a big building's work spot is out at its front
+        string? near = null; float best = float.MaxValue;
         foreach (var (id, view) in _projects)
-            if (view.Visible && ((view.GlobalPosition - p).Length() < 8 || (view.Spot.GlobalPosition - p).Length() < 5)) return Places.Project(id);   // a big building's work spot is out at its front
+        {
+            if (!view.Visible) continue;
+            float d = Mathf.Min((view.GlobalPosition - p).Length(), (view.Spot.GlobalPosition - p).Length() + 3);
+            if (d < 8 && d < best) (near, best) = (id, d);
+        }
+        if (near is not null) return Places.Project(near);
         if ((_town.Hq.GlobalPosition - p).Length() < 13) return Places.Room;
         var lot = _town.Lots.OrderBy(v => (v.Body.GlobalPosition - p).Length()).FirstOrDefault();
         if (lot is not null && (lot.Body.GlobalPosition - p).Length() < 13) return lot.Lot.Id;
