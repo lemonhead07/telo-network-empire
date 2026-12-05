@@ -58,6 +58,10 @@ public sealed class WalkMap
     /// <summary>Drop everything remembered (a door opened or shut, a project's stage went up, the scene changed).</summary>
     public void Forget() { _frames.Clear(); _blocked.Clear(); }
 
+    /// <summary>Lay the frame a walk from <paramref name="from"/> to <paramref name="to"/> will use, so <see cref="Block"/> marks it
+    /// before the first <see cref="Route"/> (a block with no frame yet marks nothing).</summary>
+    public void Prepare(Vector3 from, Vector3 to) => FrameFor(from, to);
+
     /// <summary>Something is in the way here (a person, a parked van): don't plan through it for a few seconds.</summary>
     public void Block(Vector3 at, float seconds = 10f)
     {

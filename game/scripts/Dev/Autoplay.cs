@@ -873,6 +873,7 @@ public partial class GameRoot
     private void BlockVan(Vector3 target, float within)
     {
         if (_walkMap is null || _van.Driven || _van.GlobalPosition.DistanceTo(_player.GlobalPosition) > 400) return;
+        _walkMap.Prepare(_player.GlobalPosition, target);   // right after Forget there is no frame, and the van went unmarked
         foreach (var (x, z) in VanFootprint)
         {
             var p = _van.ToGlobal(new Vector3(x, 0, z));
@@ -897,9 +898,12 @@ public partial class GameRoot
         return (_van.ToGlobal(outside), Mathf.Min(within, 0.6f));
     }
 
-    /// <summary>Points over the van's footprint, its body and a body's width round it (the van is a 1.05 m sphere to walk into).</summary>
+    /// <summary>
+    /// Points over the van's footprint and a body's width round it (its door box is 2.2 by 4.2 m), closer together than the walk
+    /// map's half-metre squares: at 0.6 m apart a square could be missed, and a route went through the van there (2026-12-05).
+    /// </summary>
     private static readonly (float, float)[] VanFootprint =
-        (from x in new[] { -1.2f, -0.6f, 0f, 0.6f, 1.2f } from z in new[] { -2.4f, -1.8f, -1.2f, -0.6f, 0f, 0.6f, 1.2f, 1.8f, 2.4f } select (x, z)).ToArray();
+        (from i in Enumerable.Range(0, 13) from k in Enumerable.Range(0, 23) select (-1.5f + i * 0.25f, -2.75f + k * 0.25f)).ToArray();
 
     /// <summary>Walk straight at the target. False when the body stops getting closer (something in the way) or takes too long.</summary>
     private async Task<bool> WalkStraight(Vector3 target, float within)
