@@ -274,7 +274,15 @@ public partial class GameRoot
         Sim.AdvanceDays(700);
         var reloaded = new Simulation(_content, SaveCodec.FromJson(SaveCodec.ToJson(Sim.State)));
         bool ok = world && doors && paid && house && auto && lineBuilt && catalogue && board && sysop && clicked && perfect && paper && reloaded.State.Day == Sim.State.Day && Sim.State.ActIndex >= 1;
+        PrintFallbacks();
         GD.Print($"SMOKE {(ok ? "OK" : "FAIL")}: doors={doors} paid={paid} perfect={perfect} {Sim.State.Date} act={Sim.State.ActIndex} subs={Sim.State.LiveSubscribers} cash={Sim.State.Cash}");
         GetTree().Quit(ok ? 0 : 1);
+    }
+
+    /// <summary>ROOM2: every prop that was built without a model this run, with what stood in and the act it was made in.</summary>
+    private static void PrintFallbacks()
+    {
+        foreach (var (id, how) in Props.Fallbacks.OrderBy(f => f.Value).ThenBy(f => f.Key)) GD.Print($"FALLBACK {id}: {how}");
+        GD.Print($"FALLBACKS {Props.Fallbacks.Count} ({Props.Fallbacks.Count(f => f.Value.StartsWith("box"))} labelled boxes)");
     }
 }

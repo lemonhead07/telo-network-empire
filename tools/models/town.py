@@ -825,6 +825,8 @@ k.PALETTE.update({
     "shop-wall": (0.80, 0.74, 0.62), "shop-navy": (0.14, 0.18, 0.34), "awning-red": (0.78, 0.18, 0.15), "awning-cream": (0.95, 0.92, 0.82),
     "shop-floor": (0.55, 0.52, 0.48), "screen-blue": (0.35, 0.55, 0.75), "screen-green": (0.35, 0.75, 0.45), "screen-orange": (0.90, 0.60, 0.30),
     "poster-yellow": (0.98, 0.85, 0.25), "radio-wood": (0.52, 0.34, 0.20), "cardboard": (0.72, 0.57, 0.38), "pipe-grey": (0.45, 0.46, 0.48),
+    "lino-dark": (0.30, 0.30, 0.32), "counter-top": (0.36, 0.30, 0.24), "box-beige": (0.86, 0.82, 0.70), "card-green": (0.16, 0.45, 0.25),
+    "phone-cream": (0.90, 0.86, 0.74), "mat-brown": (0.36, 0.26, 0.18),
 })
 
 
@@ -870,25 +872,138 @@ def shop_sols():
     gbox("poster", (-3.9, 1.95, d / 2 - 0.06), (0.5, 0.65, 0.01), "poster-yellow")
     label("poster-text", "SALE", (-3.9, 2.05, d / 2 - 0.05), 0.14, "awning-red")
     label("poster-text2", "MODEMS\nIN STOCK", (-3.9, 1.8, d / 2 - 0.05), 0.07, "ink")
-    # the door: glazed, with a sign on it
-    gbox("door", (0, 1.05, d / 2 - 0.05), (1.06, 2.1, 0.06), "shop-navy")
-    gbox("door-glass", (0, 1.35, d / 2 - 0.015), (0.8, 1.2, 0.02), "glass")
-    gbox("open-sign", (0, 1.4, d / 2 + 0.0), (0.4, 0.16, 0.01), "label")
-    label("open-text", "OPEN", (0, 1.4, d / 2 + 0.008), 0.08, "awning-red")
-    gbox("door-handle", (0.4, 1.0, d / 2 + 0.02), (0.04, 0.3, 0.04), "steel")
+    # the door (ROOM2): glazed, with a sign on it; drawn twice, shut and standing open (swung in against the left pier).
+    # The game shows one or the other ("door-shut-*", "door-open-*") as the shop opens and closes.
+    gbox("door-shut-leaf", (0, 1.05, d / 2 - 0.05), (1.06, 2.1, 0.06), "shop-navy")
+    gbox("door-shut-glass", (0, 1.35, d / 2 - 0.015), (0.8, 1.2, 0.02), "glass")
+    gbox("door-shut-sign", (0, 1.4, d / 2 + 0.0), (0.4, 0.16, 0.01), "label")
+    label("door-shut-text", "CLOSED", (0, 1.4, d / 2 + 0.008), 0.065, "awning-red")
+    gbox("door-shut-handle", (0.4, 1.0, d / 2 + 0.02), (0.04, 0.3, 0.04), "steel")
+    hz = d / 2 - 0.2 - 0.53   # the open leaf: hinged at the left jamb, lying back along the inside of the pier
+    gbox("door-open-leaf", (-0.5, 1.05, hz), (0.06, 2.1, 1.06), "shop-navy")
+    gbox("door-open-glass", (-0.465, 1.35, hz), (0.02, 1.2, 0.8), "glass")
+    gbox("door-open-sign", (-0.45, 1.4, hz), (0.01, 0.16, 0.4), "label")
+    label("door-open-text", "OPEN", (-0.443, 1.4, hz), 0.08, "awning-red", face="+X")
+    gbox("door-open-handle", (-0.44, 1.0, hz - 0.4), (0.04, 0.3, 0.04), "steel")
     gbox("doorstep", (0, 0.05, d / 2 + 0.2), (1.4, 0.1, 0.4), "concrete")
-    # counter hatch: open window with a shelf and a bell, the counter inside
-    gbox("hatch-frame-t", (3.0, 2.27, d / 2 + 0.02), (2.8, 0.1, 0.1), "shop-navy")
-    for s in (-1, 1):
-        gbox(f"hatch-frame{s}", (3.0 + s * 1.35, 1.5, d / 2 + 0.02), (0.1, 1.5, 0.1), "shop-navy")
-    gbox("counter-shelf", (3.0, 0.72, d / 2 + 0.25), (2.8, 0.08, 0.5), "wood")
-    gcyl("bell-base", (3.7, 0.76, d / 2 + 0.3), 0.07, 0.02, "steel", sides=8)
-    gcyl("bell", (3.7, 0.78, d / 2 + 0.3), 0.06, 0.06, "brass", sides=8, r2=0.01)
-    gbox("counter", (3.0, 0.5, d / 2 - 0.6), (2.6, 1.0, 0.6), "wood")
-    gbox("till", (2.5, 1.1, d / 2 - 0.65), (0.4, 0.2, 0.35), "steel", bevel=0.02)
-    gbox("shelves", (3.0, 1.2, -d / 2 + 0.5), (4.0, 2.4, 0.6), "wood")
-    for i in range(10):
-        gbox(f"stock{i}", (1.3 + (i % 5) * 0.8, 0.6 + (i // 5) * 0.9, -d / 2 + 0.55), (0.5, 0.35, 0.4), "cardboard" if i % 3 else "tv")
+    gbox("door-mat", (0, 0.045, d / 2 - 0.75), (1.0, 0.01, 0.6), "mat-brown")
+    gcyl("door-bell", (0.35, 2.12, d / 2 - 0.3), 0.06, 0.08, "brass", sides=8, r2=0.02)   # rings when the door goes (Hearing.cs)
+    # the second window (where the counter hatch was): a little display of telephones on a shelf
+    framed_window("display2", 3.0, 1.5, d / 2, 2.6, 1.5, frame="shop-navy")
+    for n_, x in (("display", -3.0), ("display2", 3.0)):   # from inside, the windows are daylight
+        gbox(f"{n_}-inside", (x, 1.5, d / 2 - 0.215), (2.6, 1.5, 0.01), "glass-in")
+    gbox("display2-shelf", (3.0, 0.78, d / 2 - 0.4), (2.6, 0.06, 0.5), "wood")
+    for i, (x, col) in enumerate(((2.2, "phone-cream"), (2.85, "awning-red"), (3.5, "phone-cream"), (4.05, "shop-navy"))):
+        gbox(f"phone{i}-base", (x, 0.86, d / 2 - 0.4), (0.24, 0.1, 0.2), col, bevel=0.02)
+        gbox(f"phone{i}-handset", (x, 0.94, d / 2 - 0.42), (0.26, 0.05, 0.06), col)
+        gbox(f"phone{i}-tag", (x + 0.1, 0.82, d / 2 - 0.27), (0.08, 0.05, 0.005), "label")
+
+    # ---- inside (ROOM2): a shop you walk into. The counter across the back right, Sol behind it (TownBuilder: person.sol at
+    # (3, 0, -2), the counter's hotspot along its front edge); his kit on the shelves behind him; TVs and radios on the back
+    # wall left; the glass case of line cards on the west wall; a table of boxed modems in the middle. Walk in by the door at
+    # x 0: the floor from the door to the counter is clear.
+    gbox("lino-border", (0, 0.041, 0), (w - 0.6, 0.002, d - 0.6), "lino-dark")
+    gbox("lino", (0, 0.043, 0), (w - 1.2, 0.002, d - 1.2), "shop-floor")
+    for s_ in (-1, 1):
+        gbox(f"skirting-s{s_}", (s_ * (w / 2 - 0.21), 0.07, 0), (0.02, 0.14, d - 0.4), "wood")
+    gbox("skirting-b", (0, 0.07, -d / 2 + 0.21), (w - 0.4, 0.14, 0.02), "wood")
+    # the counter: wood front, a glass top over a tray of plugs and fuses, the till, the bell, a spike of receipts
+    cz = -1.0
+    gbox("counter", (2.9, 0.48, cz), (3.4, 0.96, 0.65), "wood")
+    gbox("counter-kick", (2.9, 0.06, cz + 0.3), (3.4, 0.12, 0.06), "ink")
+    gbox("counter-top", (2.9, 0.98, cz), (3.5, 0.04, 0.72), "counter-top")
+    gbox("counter-glass", (3.5, 1.005, cz + 0.05), (1.4, 0.01, 0.5), "glass")
+    for i in range(6):
+        gbox(f"counter-fuse{i}", (2.95 + i * 0.22, 0.99, cz + 0.05), (0.12, 0.02, 0.3), "screen-orange" if i % 2 else "label")
+    gbox("till", (1.75, 1.12, cz - 0.05), (0.42, 0.24, 0.38), "steel", bevel=0.02)
+    gbox("till-keys", (1.75, 1.25, cz + 0.08), (0.36, 0.02, 0.12), "ink")
+    gbox("till-flag", (1.75, 1.32, cz - 0.15), (0.2, 0.1, 0.02), "poster-yellow")
+    gcyl("bell-base", (2.45, 1.0, cz + 0.2), 0.07, 0.02, "steel", sides=8)
+    gcyl("bell", (2.45, 1.02, cz + 0.2), 0.06, 0.06, "brass", sides=8, r2=0.01)
+    gcyl("spike", (4.35, 1.0, cz + 0.15), 0.008, 0.18, "steel", sides=4)
+    gbox("spike-slips", (4.35, 1.06, cz + 0.15), (0.12, 0.05, 0.1), "label")
+    gbox("counter-card", (2.2, 1.09, cz + 0.28), (0.2, 0.14, 0.01), "label")
+    label("counter-card-text", "MODEMS\nASK SOL", (2.2, 1.09, cz + 0.286), 0.03, "ink")
+    gbox("counter-flap", (1.0, 0.98, cz), (0.4, 0.04, 0.72), "counter-top")   # the lift-up end Sol comes through
+    # behind Sol: shelves of the kit you buy from him
+    bz = -d / 2 + 0.45
+    gbox("kit-shelves-back", (2.7, 1.2, bz - 0.2), (3.6, 2.4, 0.04), "wood")
+    for s_ in (-1, 1):
+        gbox(f"kit-shelves-side{s_}", (2.7 + s_ * 1.8, 1.2, bz), (0.04, 2.4, 0.45), "wood")
+    for r in range(4):
+        gbox(f"kit-shelf{r}", (2.7, 0.15 + r * 0.6, bz), (3.6, 0.03, 0.45), "wood")
+    for i in range(6):   # boxed modems, the bottom two shelves
+        for r in range(2):
+            x = 1.2 + i * 0.5
+            gbox(f"modem-box{r}{i}", (x, 0.31 + r * 0.6, bz), (0.42, 0.3, 0.36), "box-beige")
+            gbox(f"modem-stripe{r}{i}", (x, 0.36 + r * 0.6, bz + 0.181), (0.42, 0.06, 0.005), "shop-navy")
+    for i in range(5):   # line cards in their sleeves, the third shelf
+        gbox(f"card-sleeve{i}", (1.25 + i * 0.32, 1.39, bz), (0.05, 0.44, 0.32), "card-green" if i % 2 == 0 else "cardboard")
+    for i in range(3):   # reels of jumper wire and cable on the top shelf
+        k.cylinder(f"reel{i}", G(3.3 + i * 0.42, 2.05, bz), 0.17, 0.12, M("radio-wood" if i != 1 else "awning-red"), axis="Y", sides=10)
+    gbox("module-boxes", (4.1, 1.33, bz), (0.6, 0.33, 0.36), "cardboard")
+    label("module-text", "MODULES", (4.1, 1.36, bz + 0.185), 0.05, "ink")
+    gbox("shelf-sign", (2.7, 2.6, bz - 0.15), (2.2, 0.3, 0.02), "shop-navy")
+    label("shelf-sign-text", "TELEPHONE & DATA", (2.7, 2.6, bz - 0.135), 0.12, "awning-cream")
+    # TVs and radios on the back wall, left of the counter
+    tz = -d / 2 + 0.5
+    gbox("tv-shelves-back", (-2.6, 1.1, tz - 0.25), (3.8, 2.2, 0.04), "wood")
+    for s_ in (-1, 1):
+        gbox(f"tv-shelves-side{s_}", (-2.6 + s_ * 1.9, 1.1, tz), (0.04, 2.2, 0.55), "wood")
+    for r in range(3):
+        gbox(f"tv-shelf{r}", (-2.6, 0.1 + r * 0.75, tz), (3.8, 0.04, 0.55), "wood")
+    crt("tv-a", -3.85, 0.12, tz, 0.6, "screen-blue")
+    crt("tv-b", -3.1, 0.12, tz, 0.5, "screen-green")
+    crt("tv-c", -2.35, 0.12, tz, 0.6, "screen-orange")
+    crt("tv-d", -1.6, 0.12, tz, 0.45, "screen-blue", case="radio-wood")
+    for i in range(4):
+        x = -3.9 + i * 0.85
+        gbox(f"radio{i}", (x, 1.01, tz + 0.05), (0.55, 0.3, 0.2), "radio-wood" if i % 2 == 0 else "phone-cream", bevel=0.02)
+        gbox(f"radio{i}-grille", (x - 0.1, 1.01, tz + 0.155), (0.22, 0.2, 0.01), "ink")
+        gbox(f"radio{i}-dial", (x + 0.15, 1.04, tz + 0.155), (0.14, 0.08, 0.01), "poster-yellow")
+    for i in range(5):
+        gbox(f"tape{i}", (-3.9 + i * 0.7, 1.68, tz + 0.05), (0.45, 0.28, 0.3), "cardboard" if i % 2 else "ink", bevel=0.01)
+    # the glass case of line cards on the west wall, facing into the shop (+X)
+    lx = -w / 2 + 0.5
+    gbox("case-base", (lx, 0.45, -0.4), (0.6, 0.9, 2.6), "wood")
+    gbox("case-top", (lx, 0.92, -0.4), (0.64, 0.04, 2.64), "counter-top")
+    gbox("case-back", (lx - 0.27, 1.45, -0.4), (0.04, 1.0, 2.6), "shop-navy")
+    for s_ in (-1, 1):
+        gbox(f"case-end{s_}", (lx, 1.45, -0.4 + s_ * 1.3), (0.6, 1.0, 0.03), "glass")
+    gbox("case-front", (lx + 0.29, 1.45, -0.4), (0.02, 1.0, 2.6), "glass")
+    gbox("case-lid", (lx, 1.96, -0.4), (0.62, 0.03, 2.62), "glass")
+    gbox("case-shelf", (lx, 1.45, -0.4), (0.55, 0.02, 2.55), "glass")
+    for row, y in enumerate((0.95, 1.46)):
+        for i in range(6):
+            z = -1.45 + i * 0.42
+            gbox(f"line-card{row}{i}", (lx - 0.05, y + 0.17, z), (0.03, 0.32, 0.26), "card-green")
+            gbox(f"line-card{row}{i}-edge", (lx - 0.05, y + 0.02, z), (0.035, 0.03, 0.24), "brass")
+            gbox(f"line-card{row}{i}-chip", (lx - 0.03, y + 0.2, z), (0.01, 0.06, 0.1), "ink")
+            gbox(f"line-card{row}{i}-tag", (lx + 0.05, y + 0.03, z), (0.12, 0.04, 0.005), "label")
+    gbox("case-header", (lx - 0.24, 2.2, -0.4), (0.02, 0.32, 1.6), "poster-yellow")
+    label("case-header-text", "LINE CARDS\nfor your exchange", (lx - 0.228, 2.2, -0.4), 0.09, "ink", face="+X")
+    # a table of boxed modems and leads in the middle (clear of the way from the door to the counter)
+    gbox("table-top", (-2.3, 0.78, 1.3), (1.4, 0.06, 0.9), "wood")
+    for sx in (-1, 1):
+        for sz_ in (-1, 1):
+            gbox(f"table-leg{sx}{sz_}", (-2.3 + sx * 0.62, 0.38, 1.3 + sz_ * 0.38), (0.06, 0.76, 0.06), "wood")
+    for i in range(3):
+        gbox(f"table-box{i}", (-2.75 + i * 0.45, 0.94, 1.15), (0.4, 0.26, 0.32), "box-beige")
+        gbox(f"table-box{i}-stripe", (-2.75 + i * 0.45, 0.98, 1.312), (0.4, 0.05, 0.005), "shop-navy")
+    for i in range(2):
+        k.cylinder(f"table-lead{i}", G(-2.6 + i * 0.5, 0.84, 1.55), 0.1, 0.05, M("ink"), axis="Z", sides=8)
+    gbox("table-sign", (-2.3, 1.05, 1.66), (0.5, 0.25, 0.01), "poster-yellow")
+    label("table-sign-text", "300 BAUD\nPLUG IN & GO", (-2.3, 1.05, 1.666), 0.045, "ink")
+    # posters, a clock, the lights
+    gbox("poster-in1", (w / 2 - 0.21, 1.8, 1.6), (0.01, 0.7, 0.5), "poster-yellow")
+    label("poster-in1-text", "AERIALS\nFITTED", (w / 2 - 0.218, 1.8, 1.6), 0.1, "awning-red", face="-X")
+    gbox("poster-in2", (w / 2 - 0.21, 1.75, 0.2), (0.01, 0.6, 0.45), "screen-blue")
+    label("poster-in2-text", "REPAIRS\nWHILE\nU WAIT*", (w / 2 - 0.218, 1.78, 0.2), 0.07, "awning-cream", face="-X")
+    k.cylinder("clock-face", G(0.0, 2.95, -d / 2 + 0.24), 0.18, 0.02, M("label"), axis="Y", sides=12)
+    gbox("clock-hand", (0.0, 3.0, -d / 2 + 0.255), (0.02, 0.12, 0.005), "ink")
+    for x in (-2.2, 2.2):
+        gbox(f"tube{x}", (x, h - 0.15, 0), (0.25, 0.08, 2.4), "steel")
+        gbox(f"tube{x}-glow", (x, h - 0.2, 0), (0.18, 0.03, 2.3), "lampshade")
     # behind and above: back door, drainpipe, a big roof aerial, a stack of empty boxes by the side wall
     gbox("back-door", (-3.0, 1.05, -d / 2 - 0.02), (0.95, 2.1, 0.05), "door-green")
     gbox("drainpipe", (w / 2 + 0.08, h / 2, d / 2 - 0.3), (0.1, h, 0.1), "pipe-grey")
@@ -969,6 +1084,245 @@ def depot_yard():
     gbox("pallet", (w / 2 + 1.0, 0.07, 1.5), (1.2, 0.14, 1.0), "wood-light")
     gcyl("oil-drum", (w / 2 + 0.9, 0, -1.5), 0.3, 0.9, "shutter-blue", sides=10)
     gcyl("reel-l", (w / 2 + 1.1, 0.6, 1.5), 0.45, 0.06, "wood-light", sides=10)
+
+
+# ======================================================================================== Gorse's Yard (ROOM2)
+# TownBuilder.YardMesh's layout, which keeps the collision: the shed 16 x 10 x 5.5 at the origin, a gable roof rising
+# 1.4 over it, front at z = +5 (the street). The counter hatch in the middle under its canopy (hotspot along z 6.2, the
+# counter's solid 2.8 x 1.1 x 0.5 at z 5.95, Gorse behind it at (-0.3, 5.35)); sliding doors at x -5.2 and 5.2; the stock
+# out at x 9.5 to 14 (with the lot's yaw of 180 that is west). The name and TRADE COUNTER are Label3Ds at (0, 4.75, 5.12)
+# and (0, 3.0, 6.42): the boards sit just behind them. The loading bay (yard.bay) is a separate model at (-13.5, 0, -0.5).
+k.PALETTE.update({
+    "yard-wall": (0.44, 0.52, 0.47), "yard-roof": (0.33, 0.35, 0.36), "yard-canopy": (0.72, 0.20, 0.16), "yard-counter": (0.62, 0.60, 0.55),
+    "yard-wood": (0.56, 0.42, 0.26), "cabinet-green": (0.20, 0.42, 0.28), "board-cream": (0.93, 0.90, 0.80), "rust": (0.48, 0.28, 0.16),
+    "wrap": (0.80, 0.84, 0.86), "dock-concrete": (0.60, 0.59, 0.56), "dock-edge": (0.85, 0.70, 0.20), "lorry-green": (0.22, 0.42, 0.30),
+    "lorry-cream": (0.90, 0.87, 0.76), "crate-wood": (0.72, 0.58, 0.36), "door-grey": (0.36, 0.42, 0.40), "pole-brown": (0.33, 0.24, 0.16),
+})
+
+
+def yard_counter():
+    w, d, h = 16.0, 10.0, 5.5
+    gbox("plinth", (0, 0.05, 0), (w + 0.2, 0.1, d + 0.2), "concrete")
+    # corrugated walls: the sheet, with its ribs drawn as thin battens, and a rust streak or two under the bolts
+    gbox("wall-back", (0, h / 2, -d / 2 + 0.05), (w, h, 0.1), "yard-wall")
+    for s_ in (-1, 1):
+        gbox(f"wall-side{s_}", (s_ * (w / 2 - 0.05), h / 2, 0), (0.1, h, d), "yard-wall")
+    gbox("wall-front", (0, h / 2, d / 2 - 0.05), (w, h, 0.1), "yard-wall")
+    for i in range(int(w / 0.5) + 1):
+        x = -w / 2 + i * 0.5
+        gbox(f"rib-f{i}", (x, h / 2, d / 2 + 0.01), (0.06, h, 0.03), "yard-wall")
+        gbox(f"rib-b{i}", (x, h / 2, -d / 2 - 0.01), (0.06, h, 0.03), "yard-wall")
+    for i in range(int(d / 0.5) + 1):
+        z = -d / 2 + i * 0.5
+        for s_ in (-1, 1):
+            gbox(f"rib-s{s_}{i}", (s_ * (w / 2 + 0.01), h / 2, z), (0.03, h, 0.06), "yard-wall")
+    for i, x in enumerate((-7.4, -2.1, 2.3, 7.1)):
+        gbox(f"rust{i}", (x, h - 0.6, d / 2 + 0.03), (0.08, 0.9, 0.01), "rust")
+    gbox("date", (0, h - 0.25, d / 2 + 0.03), (0.9, 0.22, 0.01), "board-cream")
+    label("date-text", "1931", (0, h - 0.25, d / 2 + 0.04), 0.14, "ink")
+    gable_roof("roof", 0, 0, h, w + 0.6, d + 0.6, 1.4, "yard-roof", end_colour="yard-wall", wall_w=w, wall_d=d)
+    gbox("gutter-f", (0, h - 0.05, d / 2 + 0.38), (w + 0.6, 0.12, 0.12), "gutter")
+    gbox("downpipe", (w / 2 + 0.1, h / 2, d / 2 + 0.38), (0.09, h, 0.09), "gutter")
+    # the name board (lettering drawn by the game) and the sliding doors either side, on their top rail
+    gbox("name-board", (0, 4.75, d / 2 + 0.06), (9.5, 1.0, 0.06), "board-cream")
+    gbox("name-trim", (0, 4.75, d / 2 + 0.04), (9.7, 1.15, 0.04), "ink")
+    for s_ in (-1, 1):
+        x = s_ * 5.2
+        gbox(f"rail{s_}", (x + s_ * 0.9, 4.35, d / 2 + 0.12), (5.6, 0.12, 0.1), "steel")
+        gbox(f"slider{s_}", (x, 2.1, d / 2 + 0.1), (3.6, 4.2, 0.06), "door-grey")
+        for j in range(7):
+            gbox(f"slider{s_}-rib{j}", (x - 1.5 + j * 0.5, 2.1, d / 2 + 0.14), (0.05, 4.2, 0.02), "door-grey")
+        gbox(f"slider{s_}-brace", (x, 2.1, d / 2 + 0.15), (3.4, 0.12, 0.02), "steel")
+        gbox(f"slider{s_}-handle", (x - s_ * 1.55, 1.2, d / 2 + 0.17), (0.06, 0.5, 0.06), "ink")
+        gbox(f"slider{s_}-gap", (x - s_ * 1.85, 2.1, d / 2 + 0.06), (0.1, 4.2, 0.02), "ink")   # left open a hand's width
+    # the counter hatch: dark inside, a worn counter top on a block front, the bell and its card, the canopy over
+    gbox("hatch", (0, 1.75, d / 2 + 0.02), (2.6, 1.3, 0.06), "ink")
+    gbox("hatch-frame-t", (0, 2.42, d / 2 + 0.06), (2.8, 0.08, 0.08), "yard-wood")
+    for s_ in (-1, 1):
+        gbox(f"hatch-frame{s_}", (s_ * 1.35, 1.75, d / 2 + 0.06), (0.08, 1.4, 0.08), "yard-wood")
+    gbox("shutter-rolled", (0, 2.52, d / 2 + 0.12), (2.7, 0.18, 0.18), "door-grey")
+    gbox("counter-front", (0, 0.52, d / 2 + 0.95), (2.8, 1.04, 0.5), "yard-counter")
+    for i in range(4):
+        gbox(f"counter-course{i}", (0, 0.13 + i * 0.26, d / 2 + 1.205), (2.8, 0.02, 0.01), "plinth")
+    gbox("counter-top", (0, 1.08, d / 2 + 0.95), (2.9, 0.08, 0.62), "yard-wood")
+    gbox("counter-worn", (0.2, 1.125, d / 2 + 0.95), (1.2, 0.005, 0.4), "wood-light")
+    gcyl("bell-base", (0.9, 1.12, d / 2 + 1.0), 0.07, 0.02, "steel", sides=8)
+    gcyl("bell", (0.9, 1.14, d / 2 + 1.0), 0.06, 0.06, "brass", sides=8, r2=0.01)
+    gbox("bell-card", (1.12, 1.2, d / 2 + 0.98), (0.2, 0.14, 0.01), "label", rot_y=-0.3)
+    label("bell-card-text", "RING ONCE.\nWE HEARD YOU.", (1.12, 1.2, d / 2 + 0.986), 0.022, "ink")
+    gbox("docket-book", (-0.8, 1.135, d / 2 + 0.9), (0.3, 0.03, 0.22), "screen-blue")
+    k.beam("pencil", G(-0.55, 1.13, d / 2 + 1.05), G(-0.4, 1.13, d / 2 + 0.95), 0.008, M("poster-yellow"))
+    # the canopy on two brackets
+    slab("canopy", (-1.9, 2.75, d / 2 + 0.06), (1.9, 2.75, d / 2 + 0.06), (1.9, 2.65, d / 2 + 1.4), (-1.9, 2.65, d / 2 + 1.4), 0.08, "yard-canopy")
+    gbox("canopy-fascia", (0, 2.95, d / 2 + 1.4), (3.8, 0.42, 0.04), "yard-canopy")   # TRADE COUNTER is lettered on it by the game
+    for s_ in (-1, 1):
+        k.beam(f"canopy-bracket{s_}", G(s_ * 1.7, 2.1, d / 2 + 0.06), G(s_ * 1.7, 2.66, d / 2 + 1.3), 0.03, M("ink"))
+    gcyl("lamp", (0, 2.62, d / 2 + 0.6), 0.14, 0.12, "ink", sides=8, r2=0.05)
+    # stock out the west side: a pole rack, cable drums on their faces, pillars still in their wrapping on pallets
+    for x in (10.0, 13.0):
+        for z in (-1.0, -6.0):
+            gbox(f"rack-post{x}{z}", (x, 0.6, z), (0.2, 1.2, 0.2), "yard-wood")
+        gbox(f"rack-bearer{x}", (x, 1.15, -3.5), (0.22, 0.12, 5.4), "yard-wood")
+    for i in range(6):
+        row = 0 if i < 3 else 1 if i < 5 else 2
+        kk = i if i < 3 else i - 3 if i < 5 else 0
+        k.cylinder(f"pole{i}", G(10.9 + kk * 0.55 + row * 0.27, 1.34 + row * 0.25, -3.5), 0.13, 7.4, M("pole-brown"), axis="Y", sides=8)
+        k.cylinder(f"pole{i}-end", G(10.9 + kk * 0.55 + row * 0.27, 1.34 + row * 0.25, 0.21), 0.11, 0.02, M("yard-wood"), axis="Y", sides=8)
+    for i, (x, z, y) in enumerate(((10.4, 2.6, 0.0), (12.4, 2.4, 0.0), (11.4, 2.5, 0.72))):
+        gcyl(f"drum{i}-a", (x, y, z), 0.85, 0.1, "yard-wood", sides=12)
+        gcyl(f"drum{i}-core", (x, y + 0.1, z), 0.45, 0.52, "ink", sides=12)
+        gcyl(f"drum{i}-b", (x, y + 0.62, z), 0.85, 0.1, "yard-wood", sides=12)
+        gcyl(f"drum{i}-hub", (x, y + 0.72, z), 0.12, 0.02, "steel", sides=8)
+    for i, x in enumerate((9.9, 11.4, 12.9)):
+        gbox(f"pallet{i}", (x, 0.08, 5.4), (1.2, 0.16, 0.95), "yard-wood")
+        gbox(f"pillar{i}", (x, 0.83, 5.4), (0.95, 1.35, 0.5), "cabinet-green")
+        gbox(f"pillar{i}-wrap", (x, 0.95, 5.4), (0.97, 0.9, 0.52), "wrap")
+        gbox(f"pillar{i}-tag", (x, 1.2, 5.67), (0.2, 0.12, 0.01), "label")
+    gbox("bin", (-w / 2 - 0.6, 0.55, -3.0), (0.9, 1.1, 0.8), "pipe-grey")
+
+
+def yard_bay():
+    gbox("dock", (1.2, 0.55, -1.5), (3.2, 1.1, 7.0), "dock-concrete")
+    gbox("dock-edge", (-0.3, 1.16, -1.5), (0.2, 0.12, 7.0), "dock-edge")
+    for i in range(4):
+        gbox(f"dock-chip{i}", (-0.41, 0.7 + (i % 2) * 0.2, -4.2 + i * 1.8), (0.02, 0.12, 0.3), "plinth")
+    gbox("apron", (-3.0, 0.03, 0.0), (5.0, 0.06, 12.0), "dock-concrete")
+    for z in (-4.6, 1.6):
+        gbox(f"bumper{z}", (-0.38, 0.75, z), (0.12, 0.35, 0.45), "ink")
+    k.beam("dock-rail", G(2.7, 1.1, -5.0), G(2.7, 2.0, -5.0), 0.03, M("dock-edge"))
+    k.beam("dock-rail2", G(2.7, 2.0, -5.0), G(2.7, 2.0, 2.0), 0.03, M("dock-edge"))
+    k.beam("dock-rail3", G(2.7, 1.1, 2.0), G(2.7, 2.0, 2.0), 0.03, M("dock-edge"))
+    # the lorry: cab at the street end, a flatbed backed up to the dock, a crate on the bed
+    lx = -2.6
+    gbox("chassis", (lx, 0.7, 0.6), (1.6, 0.25, 8.2), "ink")
+    gbox("cab", (lx, 1.65, 4.0), (2.3, 1.9, 1.9), "lorry-cream", bevel=0.05)
+    gbox("cab-roof", (lx, 2.62, 3.95), (2.25, 0.06, 1.8), "lorry-green")
+    gbox("windscreen", (lx, 2.0, 4.96), (2.0, 0.8, 0.04), "glass")
+    for s_ in (-1, 1):
+        gbox(f"side-window{s_}", (lx + s_ * 1.16, 2.05, 4.1), (0.03, 0.65, 0.9), "glass")
+        gbox(f"cab-door{s_}", (lx + s_ * 1.16, 1.35, 3.95), (0.02, 0.9, 1.0), "lorry-green")
+        label(f"cab-door-text{s_}", "GORSE\n& DAUGHTER", (lx + s_ * 1.175, 1.4, 3.95), 0.12, "lorry-cream", face="+X" if s_ > 0 else "-X")
+        k.beam(f"mirror-arm{s_}", G(lx + s_ * 1.15, 2.1, 4.85), G(lx + s_ * 1.45, 2.1, 4.85), 0.02, M("ink"))
+        gbox(f"mirror{s_}", (lx + s_ * 1.5, 2.0, 4.85), (0.06, 0.32, 0.18), "ink")
+    gbox("grille", (lx, 1.05, 4.98), (1.9, 0.5, 0.04), "steel")
+    gbox("bumper", (lx, 0.65, 5.0), (2.35, 0.2, 0.15), "ink")
+    for s_ in (-1, 1):
+        gbox(f"headlamp{s_}", (lx + s_ * 0.8, 1.05, 5.0), (0.28, 0.2, 0.04), "lampshade")
+    gbox("bonnet-band", (lx, 0.85, 4.6), (2.35, 0.5, 1.0), "lorry-green")
+    gbox("bed", (lx, 1.05, -0.4), (2.3, 0.2, 6.6), "lorry-green")
+    gbox("bed-planks", (lx, 1.16, -0.4), (2.2, 0.02, 6.5), "yard-wood")
+    gbox("headboard", (lx, 1.6, 2.95), (2.3, 0.9, 0.1), "lorry-green")
+    for s_ in (-1, 1):
+        gbox(f"bed-rail{s_}", (lx + s_ * 1.13, 1.28, -0.4), (0.06, 0.24, 6.6), "lorry-cream")
+    gbox("crate", (lx, 1.57, -1.2), (1.3, 0.75, 1.1), "crate-wood")
+    for i in range(3):
+        gbox(f"crate-slat{i}", (lx, 1.32 + i * 0.25, -0.64), (1.32, 0.06, 0.02), "wood")
+    k.beam("strap", G(lx - 0.67, 1.2, -1.2), G(lx - 0.67, 1.96, -1.2), 0.02, M("dock-edge"))
+    k.beam("strap2", G(lx + 0.67, 1.2, -1.2), G(lx + 0.67, 1.96, -1.2), 0.02, M("dock-edge"))
+    for (x, z) in ((-1, 4.0), (1, 4.0), (-1, -1.6), (1, -1.6), (-1, -2.9), (1, -2.9)):
+        k.cylinder(f"wheel{x}{z}", G(lx + x * 1.05, 0.45, z), 0.45, 0.3, M("tyre"), axis="X", sides=12)
+        k.cylinder(f"hub{x}{z}", G(lx + x * 1.21, 0.45, z), 0.2, 0.03, M("steel"), axis="X", sides=8)
+    gbox("number-plate", (lx, 0.85, 5.08), (0.5, 0.12, 0.01), "poster-yellow")
+
+
+# ======================================================================================== the ferry (ROOM2)
+# Ferry.cs: the boat's origin is at the waterline, mid-length on the centre line; the bow (-Z) lies against the jetty's
+# head, where the code-built bow door (a ramp that swings) is hinged at (0, 0.95, -12). The car deck is open, its top at
+# y 0.95; the wheelhouse stands to starboard (+X). Hull 9 x 24.
+k.PALETTE.update({
+    "hull-navy": (0.17, 0.24, 0.33), "boot-red": (0.60, 0.16, 0.13), "deck-grey": (0.55, 0.56, 0.55), "ship-white": (0.93, 0.92, 0.88),
+    "funnel-red": (0.75, 0.18, 0.14), "buoy-orange": (0.95, 0.45, 0.15), "hut-white": (0.90, 0.88, 0.82), "hut-roof": (0.55, 0.16, 0.14), "rope": (0.78, 0.68, 0.45),
+})
+
+
+def ferry_boat():
+    L, B = 24.0, 9.0
+    # the hull: a box with a raked bow and stern, the red boot-top at the waterline, a white rubbing strake
+    poly("hull", [(-B / 2, -1.3, -L / 2 + 1.0), (B / 2, -1.3, -L / 2 + 1.0), (B / 2, -1.3, L / 2 - 1.2), (-B / 2, -1.3, L / 2 - 1.2),
+                  (-B / 2, 0.9, -L / 2), (B / 2, 0.9, -L / 2), (B / 2, 0.9, L / 2), (-B / 2, 0.9, L / 2)],
+         [(0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (2, 6, 7, 3), (0, 3, 7, 4), (1, 5, 6, 2)], "hull-navy")
+    gbox("boot-top", (0, -0.95, 0), (B + 0.06, 0.5, L - 1.9), "boot-red")
+    gbox("strake", (0, 0.95, 0), (B + 0.2, 0.12, L + 0.2), "ship-white")
+    gbox("deck", (0, 0.92, 0), (B - 0.6, 0.06, L - 0.4), "deck-grey")
+    for i in range(8):
+        gbox(f"deck-line{i}", (-2.2 + (i % 2) * 2.6, 0.955, -9 + i * 2.6), (0.12, 0.01, 1.8), "dock-edge")
+    # bulwarks with freeing ports, and the name on both sides
+    for s_ in (-1, 1):
+        gbox(f"bulwark{s_}", (s_ * 4.3, 1.5, 0), (0.3, 1.0, 22.0), "hull-navy")
+        gbox(f"bulwark-cap{s_}", (s_ * 4.3, 2.03, 0), (0.36, 0.06, 22.0), "ship-white")
+        for j in range(6):
+            gbox(f"port{s_}{j}", (s_ * 4.46, 1.12, -9 + j * 3.6), (0.02, 0.2, 0.8), "ink")
+        label(f"name{s_}", "FARLAND FERRY", (s_ * 4.52, 0.3, 2.0), 0.75, "ship-white", face="+X" if s_ > 0 else "-X")
+    # the stern gate, raised, and the bow's hinge
+    gbox("stern-gate", (0, 1.9, L / 2 - 0.2), (6.4, 1.9, 0.15), "deck-grey")
+    for s_ in (-1, 1):
+        gbox(f"stern-post{s_}", (s_ * 3.3, 2.3, L / 2 - 0.2), (0.25, 2.8, 0.25), "ship-white")
+        gbox(f"bow-post{s_}", (s_ * 3.4, 2.0, -L / 2 + 0.3), (0.3, 2.2, 0.3), "ship-white")
+    gbox("stern-beam", (0, 3.7, L / 2 - 0.2), (6.9, 0.25, 0.25), "ship-white")
+    gbox("bow-hinge", (0, 0.95, -L / 2 + 0.05), (6.6, 0.18, 0.18), "steel")
+    # the wheelhouse to starboard: two decks, windows all round, a mast and the funnel behind
+    wx, wz = 3.2, 6.5
+    gbox("house-lower", (wx, 2.2, wz), (2.4, 2.4, 7.0), "ship-white")
+    gbox("house-upper", (wx, 4.0, wz - 2.0), (2.6, 1.3, 2.6), "ship-white")
+    gbox("house-roof", (wx, 4.7, wz - 2.0), (2.8, 0.1, 2.8), "hull-navy")
+    gbox("house-windows", (wx, 4.1, wz - 3.31), (2.3, 0.6, 0.02), "glass")
+    for s_ in (-1, 1):
+        gbox(f"house-windows{s_}", (wx + s_ * 1.31, 4.1, wz - 2.0), (0.02, 0.6, 2.2), "glass")
+        for j in range(4):
+            k.cylinder(f"porthole{s_}{j}", G(wx + s_ * 1.21, 2.5, wz - 2.6 + j * 1.6), 0.18, 0.04, M("glass"), axis="X", sides=10)
+    gbox("house-door", (wx - 1.21, 1.95, wz + 2.3), (0.04, 1.7, 0.8), "hull-navy")
+    k.beam("mast", G(wx, 4.75, wz - 2.0), G(wx, 7.4, wz - 2.0), 0.06, M("ship-white"), round_=True)
+    k.beam("yard-arm", G(wx - 0.8, 6.6, wz - 2.0), G(wx + 0.8, 6.6, wz - 2.0), 0.03, M("ship-white"))
+    gcyl("masthead-lamp", (wx, 7.4, wz - 2.0), 0.08, 0.15, "lampshade", sides=6)
+    gcyl("funnel", (wx, 3.4, wz + 2.0), 0.45, 1.8, "funnel-red", sides=10, r2=0.4)
+    gcyl("funnel-top", (wx, 5.2, wz + 2.0), 0.41, 0.35, "ink", sides=10)
+    gcyl("funnel-band", (wx, 4.4, wz + 2.0), 0.43, 0.18, "ship-white", sides=10)
+    # lifebuoys on the house, a liferaft canister, bollards and a coil of rope at each end
+    for j, z in enumerate((wz - 1.0, wz + 1.0)):
+        k.cylinder(f"buoy{j}", G(wx - 1.23, 2.4, z), 0.32, 0.08, M("buoy-orange"), axis="X", sides=12)
+    k.cylinder("liferaft", G(wx, 4.95, wz + 0.2), 0.3, 0.9, M("ship-white"), axis="Y", sides=10)
+    for s_ in (-1, 1):
+        for z in (-L / 2 + 1.5, L / 2 - 1.6):
+            gcyl(f"bitt{s_}{z}", (s_ * 3.7, 0.95, z), 0.14, 0.45, "ink", sides=8)
+    gcyl("rope-coil", (-3.3, 0.95, L / 2 - 2.6), 0.35, 0.12, "rope", sides=10)
+    k.cylinder("tyre-fender0", G(-4.5, 0.4, -6.0), 0.35, 0.25, M("tyre"), axis="X", sides=10)
+    k.cylinder("tyre-fender1", G(-4.5, 0.4, 4.0), 0.35, 0.25, M("tyre"), axis="X", sides=10)
+
+
+def ferry_hut():
+    w, d, h = 2.6, 2.2, 2.6
+    gbox("base", (0, 0.08, 0), (w + 0.2, 0.16, d + 0.2), "concrete")
+    gbox("walls", (0, h / 2 + 0.08, 0), (w, h - 0.16, d), "hut-white")
+    for i in range(10):   # weatherboard courses
+        y = 0.35 + i * 0.24
+        gbox(f"board-f{i}", (0, y, d / 2 + 0.01), (w, 0.03, 0.02), "hut-white")
+        gbox(f"board-b{i}", (0, y, -d / 2 - 0.01), (w, 0.03, 0.02), "hut-white")
+        for s_ in (-1, 1):
+            gbox(f"board-s{s_}{i}", (s_ * (w / 2 + 0.01), y, 0), (0.02, 0.03, d), "hut-white")
+    gable_roof("roof", 0, 0, h, w + 0.4, d + 0.4, 0.7, "hut-roof", end_colour="hut-white", wall_w=w, wall_d=d)
+    # the ticket window, its sliding glass half open, the counter, and the sign board above (lettered)
+    gbox("window", (0, 1.45, d / 2 + 0.01), (1.3, 0.8, 0.02), "ink")
+    gbox("window-frame-t", (0, 1.88, d / 2 + 0.03), (1.45, 0.07, 0.05), "hull-navy")
+    gbox("window-frame-b", (0, 1.02, d / 2 + 0.03), (1.45, 0.07, 0.05), "hull-navy")
+    for s_ in (-1, 1):
+        gbox(f"window-frame{s_}", (s_ * 0.69, 1.45, d / 2 + 0.03), (0.07, 0.86, 0.05), "hull-navy")
+    gbox("window-glass", (0.32, 1.45, d / 2 + 0.035), (0.62, 0.78, 0.01), "glass-in")
+    gbox("counter", (0, 1.0, d / 2 + 0.15), (1.5, 0.08, 0.3), "wood")
+    gbox("ticket-roll", (-0.45, 1.08, d / 2 + 0.12), (0.12, 0.08, 0.1), "label")
+    gbox("sign", (0, 2.2, d / 2 + 0.03), (2.0, 0.32, 0.04), "hull-navy")
+    label("sign-text", "FERRY TICKETS", (0, 2.2, d / 2 + 0.055), 0.17, "ship-white")
+    # the timetable, a lifebuoy, a bench and a bin
+    gbox("timetable", (-w / 2 - 0.01, 1.5, 0.3), (0.02, 0.7, 0.5), "label")
+    for i in range(5):
+        gbox(f"timetable-line{i}", (-w / 2 - 0.025, 1.7 - i * 0.1, 0.3), (0.005, 0.03, 0.38), "ink")
+    label("timetable-head", "SAILINGS", (-w / 2 - 0.025, 1.78, 0.3), 0.06, "awning-red", face="-X")
+    k.cylinder("buoy", G(w / 2 + 0.05, 1.5, -0.2), 0.3, 0.08, M("buoy-orange"), axis="X", sides=12)
+    gbox("bench-seat", (1.9, 0.45, 0.5), (0.4, 0.05, 1.4), "wood")
+    gbox("bench-back", (2.08, 0.75, 0.5), (0.04, 0.4, 1.4), "wood")
+    for z in (-0.1, 1.1):
+        gbox(f"bench-leg{z}", (1.9, 0.22, z), (0.36, 0.44, 0.05), "ink")
+    gcyl("bin", (-1.7, 0.0, 1.0), 0.22, 0.7, "hull-navy", sides=8)
+    gbox("stovepipe", (0.8, h + 0.6, -0.5), (0.12, 0.7, 0.12), "ink")
 
 
 # ======================================================================================== Hollow Farm
@@ -1188,6 +1542,18 @@ def car(body, length=3.9, roof_len=2.0, roof_shift=0.15, estate=False, wood=Fals
             k.cylinder(f"wheel{sx}{sz}", G(sx * 0.78, 0.31, zz), 0.31, 0.2, M("tyre"), axis="X", sides=12)
             k.cylinder(f"hub{sx}{sz}", G(sx * 0.89, 0.31, zz), 0.16, 0.02, M("chrome"), axis="X", sides=8)
             gbox(f"arch{sx}{sz}", (sx * (w / 2 + 0.005), 0.62, zz), (0.02, 0.1, 0.75), "ink")
+
+
+def nez_plaque():
+    """ROOM2: the enamel plaque the national phone company screws by the door of every house it signs (NezView)."""
+    gbox("plate", (0, 0, 0.008), (0.5, 0.32, 0.016), "nez-blue", bevel=0.004)
+    gbox("rim", (0, 0, 0.004), (0.52, 0.34, 0.008), "nez-letter")
+    k.cylinder("crest", G(0, 0.09, 0.018), 0.04, 0.004, M("nez-letter"), axis="Y", sides=10)
+    k.cylinder("crest-bell", G(0, 0.09, 0.022), 0.02, 0.006, M("nez-blue"), axis="Y", sides=8)
+    label("text", "NATIONAL\nTELEPHONE", (0, -0.045, 0.017), 0.068, "nez-letter")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            k.cylinder(f"screw{sx}{sy}", G(sx * 0.225, sy * 0.135, 0.018), 0.007, 0.004, M("steel"), axis="Y", sides=6)
 
 
 def nez_van():
@@ -1790,7 +2156,9 @@ def world_road_barrier():
 # Both replace a box in GameRoot (pivot at the box centre, in the box's own tilted frame). The game draws their screens:
 # the handset's is 0.34 wide at z = +0.025 (the box face is at +0.015); the notebook's page lies flat 0.013 above centre.
 k.PALETTE.update({"pip-case": (0.20, 0.21, 0.24), "pip-bezel": (0.30, 0.31, 0.34), "notebook-red": (0.55, 0.13, 0.11),
-                  "page": (0.94, 0.92, 0.84), "ribbon": (0.85, 0.70, 0.25), "pencil": (0.92, 0.75, 0.20)})
+                  "page": (0.94, 0.92, 0.84), "ribbon": (0.85, 0.70, 0.25), "pencil": (0.92, 0.75, 0.20),
+                  "cork": (0.58, 0.43, 0.28), "frame-wood": (0.36, 0.24, 0.14), "pin-red": (0.75, 0.12, 0.10), "pin-blue": (0.15, 0.30, 0.65),
+                  "pin-yellow": (0.90, 0.75, 0.15)})
 
 
 def room_pip_handset():
@@ -1809,6 +2177,26 @@ def room_pip_handset():
     k.beam("stand", G(0, 0.05, -0.04), G(0, -0.1, -0.16), 0.03, M("pip-case"))
     gbox("stand-foot", (0, -0.115, -0.15), (0.2, 0.02, 0.06), "pip-case")
     k.beam("coil", G(-0.2, -0.1, -0.03), G(-0.28, -0.12, -0.15), 0.015, M("ink"), round_=True)
+
+
+def room_title_board():
+    """ROOM2: the cork board over the desk that the title letter is pinned to (FrontDoor.cs). Its face is at z 0, the letter
+    (drawn by the game, 1.3 wide) at z 0.004; the red pin at the top holds it."""
+    gbox("cork", (0, 0, -0.004), (1.38, 0.9, 0.008), "cork")
+    for sy in (-1, 1):
+        gbox(f"frame-h{sy}", (0, sy * 0.47, -0.004), (1.46, 0.04, 0.03), "frame-wood")
+    for sx in (-1, 1):
+        gbox(f"frame-v{sx}", (sx * 0.71, 0, -0.004), (0.04, 0.98, 0.03), "frame-wood")
+    gbox("back", (0, 0, -0.016), (1.44, 0.96, 0.008), "frame-wood")
+    k.cylinder("pin", G(0, 0.405, 0.012), 0.012, 0.012, M("pin-red"), axis="Y", sides=8)
+    for i, (x, y, col) in enumerate(((-0.66, 0.4, "pin-blue"), (0.65, -0.39, "pin-yellow"), (0.66, 0.41, "pin-red"))):
+        k.cylinder(f"pin{i}", G(x, y, 0.006), 0.009, 0.01, M(col), axis="Y", sides=8)
+    # what was there before the letter: a corner of a bus timetable, a torn receipt, a pin with nothing on it
+    gbox("timetable-corner", (-0.665, -0.36, 0.001), (0.05, 0.12, 0.002), "label")
+    gbox("receipt", (0.664, 0.3, 0.001), (0.045, 0.18, 0.002), "page")
+    k.beam("hanging-string", G(-0.5, 0.49, -0.02), G(0, 0.62, -0.02), 0.004, M("ink"))
+    k.beam("hanging-string2", G(0.5, 0.49, -0.02), G(0, 0.62, -0.02), 0.004, M("ink"))
+    gcyl("nail", (0, 0.61, -0.03), 0.006, 0.03, "steel", sides=6)
 
 
 def room_notebook():
@@ -1835,8 +2223,12 @@ for v, what in (("a", "the front room: sofa under the back window, the televisio
                                     "(where bench jobs go), hall table (the telephone's). Joined; solid- boxes become collision.",
                                     "the house's origin", False)
 
-PROPS["shop.sols"] = (shop_sols, "Sol's Electronics", "The town's electronics shop: display window of televisions, striped awning, the counter hatch where modems are sold, a roof aerial.", "ground, centre of footprint", False)
+PROPS["shop.sols"] = (shop_sols, "Sol's Electronics", "The town's electronics shop, a shop you walk into (ROOM2): display windows of televisions and telephones, striped awning, the door shut or standing open, and inside the counter where modems are sold, Sol's shelves of kit behind it, TVs and radios, the glass case of line cards, a table of boxed modems; a roof aerial.", "ground, centre of footprint", False)
 PROPS["depot.yard"] = (depot_yard, "1 Main Street (the depot)", "A brick workshop with a roller door and a sign board; the yard you lease for your staff.", "ground, centre of footprint", False)
+PROPS["yard.counter"] = (yard_counter, "Gorse's Yard (the trade counter)", "The builders' and line merchants (EA2b, D43): a tall corrugated trade shed dated 1931, the counter hatch under a red canopy with a bell and its card (RING ONCE. WE HEARD YOU.), sliding doors either side, poles on a rack, cable drums on their faces and green pillars in their wrapping out on the west side.", "ground, centre of the shed's footprint (the stock runs out to x +14)", False)
+PROPS["yard.bay"] = (yard_bay, "The Yard's loading bay and lorry", "A raised concrete dock with a chipped yellow edge and a rail, its apron, and the Yard's green flatbed lorry backed up to it, GORSE & DAUGHTER on the cab doors and a crate strapped on the bed.", "ground, centre of the apron", False)
+PROPS["ferry.boat"] = (ferry_boat, "The Farland ferry", "A little roll-on roll-off car ferry (Ferry.cs): navy hull with a red boot-top, open car deck with painted lanes, the wheelhouse and red funnel to one side, lifebuoys, bitts, tyre fenders, FARLAND FERRY on both sides. The bow door is the game's.", "waterline, centre", False)
+PROPS["ferry.hut"] = (ferry_hut, "Ferry ticket hut", "A white weatherboard hut with a red roof by the slipway: the ticket window half open on its counter, FERRY TICKETS over it, the sailings on the side, a lifebuoy, a bench and a bin.", "ground, centre", False)
 PROPS["farm.hollow"] = (farm_hollow, "Hollow Farm", "Farmhouse with a porch, red barn with X-braced doors and hay loft, silo, tractor, hay bales, the fence toward the road.", "farmhouse ground centre", False)
 PROPS["street.phone-box"] = (street_phone_box, "Phone box", "The national phone company's red kiosk outside Sol's.", "foot, centre", False)
 
@@ -1850,6 +2242,7 @@ PROPS["car.saloon"] = (lambda: car("car-teal"), "Saloon car", "A household's fou
 PROPS["car.estate"] = (lambda: car("car-cream", length=4.2, estate=True, wood=True), "Estate car", "A long estate with wood panels down the sides.", "ground, centre", False)
 PROPS["car.hatch"] = (lambda: car("car-mustard", length=3.5, hatch=True), "Hatchback", "A small mustard hatchback.", "ground, centre", False)
 PROPS["car.coupe"] = (lambda: car("car-maroon", length=4.0, roof_len=1.5, roof_shift=0.3), "Coupe", "A maroon two-door with a short roof.", "ground, centre", False)
+PROPS["nez.plaque"] = (nez_plaque, "National Telephone plaque", "A blue enamel plaque with a bell crest, NATIONAL TELEPHONE in cream, four screws: by the door of each house the monopoly signs.", "back, centre (flat on the wall, facing +Z)", False)
 PROPS["vehicle.nez-van"] = (nez_van, "National Telephone van", "The monopoly's blue van, lettered on both sides, ladder on the roof.", "ground, centre", False)
 
 PROPS["person.engineer"] = (lambda: person("overalls", "overalls", "skin-1", "hair-brown", cap="cap-blue", bib=True, clipboard=True),
@@ -1890,6 +2283,7 @@ PROPS["person.sol"] = (lambda: person("shop-coat", "trouser-grey", "skin-2", "ha
 PROPS["world.road-barrier"] = (world_road_barrier, "Council road barrier", "Striped boards on trestles with lamps, a ROAD CLOSED board, cones, sandbags, and a council worker with tea, not working.", "road centre, ground", False)
 
 PROPS["room.pip-handset"] = (room_pip_handset, "PIP's handset", "A chunky handset on a little stand: bezel round the screen the game draws, aerial, lamp, coiled lead.", "box centre", False)
+PROPS["room.title-board"] = (room_title_board, "Cork board (the title letter)", "A cork board in a wooden frame on a string over the desk: the title letter is pinned to it with a red pin; other pins and the corners of older notes round its edge.", "the cork's face, centre", False)
 PROPS["room.notebook"] = (room_notebook, "Company notebook", "An open red hardback with a ribbon and a pencil; the game draws the page.", "box centre", False)
 
 

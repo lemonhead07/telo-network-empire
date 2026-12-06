@@ -24,6 +24,7 @@ import _kit as k  # noqa: E402
 from _kit import box, cylinder, cone, beam, text, empty  # noqa: E402
 
 k.PALETTE.update({
+    "rope": (0.78, 0.68, 0.45), "straw": (0.88, 0.78, 0.45),
     "wood": (0.72, 0.58, 0.36), "wood-dark": (0.45, 0.33, 0.2), "pole-brown": (0.33, 0.24, 0.16), "creosote": (0.16, 0.12, 0.08),
     "rubber": (0.1, 0.1, 0.11), "steel": (0.62, 0.64, 0.66), "galv": (0.7, 0.72, 0.72), "brass": (0.78, 0.62, 0.25),
     "toolbox-red": (0.7, 0.16, 0.12), "toolbox-red-dark": (0.55, 0.12, 0.09), "cardboard": (0.72, 0.57, 0.38), "tape": (0.82, 0.72, 0.5),
@@ -274,6 +275,22 @@ def pegs(name, x0, y0, x1, y1, h=0.35):
 
 def site_parts_crate():
     crate("crate", (0, 0, 0))
+
+
+def kit_parts_crate():
+    """ROOM2: a project's parts from the Yard, roped for the roof rack, the Yard's docket on the lid (spelt their way)."""
+    crate("crate", (0, 0, 0), label="GORSE'S YARD")
+    box("lid", (0, 0, 0.61), (0.82, 0.62, 0.02), M("wood"))
+    for i, xx in enumerate((-0.25, 0.25)):
+        box(f"lid-batten{i}", (xx, 0, 0.625), (0.06, 0.62, 0.015), M("wood-dark"))
+    box("docket", (0.05, 0.02, 0.638), (0.26, 0.18, 0.004), M("label"))
+    T("docket-text", "PARTS FOR\nTHE PROJECK\n- G.", (0.05, 0.02, 0.641), 0.032, "ink", face="+Z")
+    for i, yy in enumerate((-0.18, 0.18)):   # rope round it, both ways, and a hand-hold of rope on each end
+        box(f"rope-x{i}", (0, yy, 0.315), (0.84, 0.02, 0.65), M("rope"))
+    box("rope-y", (-0.12, 0, 0.315), (0.02, 0.64, 0.65), M("rope"))
+    for sx in (-1, 1):
+        beam(f"grip{sx}", (sx * 0.42, -0.1, 0.45), (sx * 0.42, 0.1, 0.45), 0.015, M("rope"))
+    box("straw", (0.3, -0.2, 0.6), (0.12, 0.1, 0.03), M("straw"))
 
 
 def site_pole_stack():
@@ -721,6 +738,7 @@ PROPS = {
     "install.telephone": (install_telephone, "Telephone", "The customer's red rotary phone; lift the handset to test the line.", "centre of the base", False),
     "install.job-sheet": (install_job_sheet, "Job sheet", "Clipboard by the door with the job's ticked steps.", "centre", False),
     "world.line-pole": (world_line_pole, "Telephone pole", "7.2 m pole with crossarm (along Godot Z), insulators and steps. One mesh, shared by every pole.", "base, centre", True),
+    "kit.parts-crate": (kit_parts_crate, "Parts crate (on the van)", "A project's parts from the Yard in a slatted crate roped for the roof rack, the Yard's docket on the lid (the project's name spelt their way).", "ground, centre", False),
     "site.parts-crate": (site_parts_crate, "Parts crate", "A slatted crate of project parts; a pile of them marks a site under way.", "ground, centre", False),
     "site.pole-stack": (site_pole_stack, "Stack of poles", "Poles on chocks, ready for Church Lane.", "ground, centre", False),
     "site.street-cabinet": (site_street_cabinet, "Street cabinet", "Green roadside cabinet on a plinth.", "ground, centre", False),

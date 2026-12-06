@@ -119,6 +119,7 @@ public partial class GameRoot : Node3D
         bool loaded = _pendingState is not null;
         Sim = _pendingState is { } saved ? new Simulation(_content, saved) : Simulation.NewGame(_content, seed);
         _pendingState = null;
+        Props.ActNow = () => $"act {Sim.State.ActIndex}";   // ROOM2: which act each fallback box was made in
         _frontDoor = !_devRun && !loaded;   // the title comes up once the world behind it is built (FrontDoor.cs)
         Sim.Morning += WakeInBed;
         Sim.CalledOff += text => _phoneView?.Say(text, "pip.beep");   // walked off, slept on, or left for another job (D63)
@@ -647,12 +648,12 @@ public partial class GameRoot : Node3D
     /// <summary>Kit in the player's hands or put down within a few metres of them.</summary>
     private Tools KitOnSite() => _kitEverywhere ? Tools.All : _cargo.OnSite(_player.GlobalPosition);
 
-    private static void OpenDoor(LotView view, bool open)
+    private static void OpenDoor(LotView view, bool open, bool quiet = false)
     {
         if (view.DoorOpen == open) return;
         view.DoorOpen = open;
         view.SetDoor?.Invoke(open);
-        if (view.Door.IsInsideTree()) Sfx.Play(open ? "door.open" : "door.close", view.Door.GlobalPosition);
+        if (!quiet && view.Door.IsInsideTree()) Sfx.Play(open ? "door.open" : "door.close", view.Door.GlobalPosition);
     }
 
     /// <summary>Where a building's front door is, for the sounds made at it (null if it isn't built).</summary>
@@ -1106,6 +1107,7 @@ public partial class GameRoot : Node3D
                 if (lot.Resident is not null) lot.Resident.Visible = WorkUnderWay(lot.Lot.Id) || HomeRules.IsHome(Sim.State, _content, lot.Lot);
                 if (lot.Bay is not null) lot.Bay.Visible = _showBay || Telo.Sim.Build.YardRules.HasBay(Sim.State, _content);
                 if (lot.Card is not null) lot.Card.Visible = TownRules.SolTakesRepairs(Sim.State);
+                if (lot.Lot.Kind == LotKind.Shop) OpenDoor(lot, _ignoreHours || !HomeRules.ShopShut(Sim.State, _content, lot.Lot), quiet: true);   // Sol's door stands open while he is (ROOM2)
                 if (lot.PriceCard is not null && lot.Prices is not null)   // DP3: this week's modem prices, as they come down
                 {
                     var prices = Upgrades.PriceCard(Sim.State, _content);

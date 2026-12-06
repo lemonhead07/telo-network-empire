@@ -78,6 +78,18 @@ public partial class GameRoot
             .Box(new Vector3(0, h / 2 + 0.0055f, -0.002f), new Vector3(0.06f, 0.004f, 0.002f), new Color(0.2f, 0.21f, 0.23f));
         for (int k = -2; k <= 2; k++) lp.Box(new Vector3(k * 0.034f, -h / 2 - 0.021f, -0.002f), new Vector3(0.024f, 0.011f, 0.004f), k == 0 ? new Color(0.75f, 0.55f, 0.15f) : new Color(0.28f, 0.29f, 0.31f));
         _deviceBody = lp.Instance("HandsetBody");
+        if (Props.HasModel("room.pip-handset"))
+        {
+            // ROOM2: the handset off the desk (its stand and lead left behind), stretched so its bezel frames the screen. The
+            // model's opening is 0.35 x 0.26 with its bezel's face at z 0.022, just in front of the screen
+            var model = Props.Make("room.pip-handset");
+            foreach (var part in Props.Parts(model, "stand").Concat(Props.Parts(model, "coil"))) part.Visible = false;
+            float sx = (w + 0.006f) / 0.35f, sy = (h + 0.006f) / 0.26f;
+            model.Scale = new Vector3(sx, sy, sx);
+            model.Position = new Vector3(0, 0, -0.019f * sx);
+            _deviceBody = new Node3D { Name = "HandsetBody" };
+            _deviceBody.AddChild(model);
+        }
         _deviceBody.Visible = false;
         _phone.AddChild(_deviceBody);
         _pause = new MenuView { HeadingSize = 46, LeadSize = 26, ItemSize = 34, OnHomeCancel = () => _pause.Close() };
@@ -167,11 +179,11 @@ public partial class GameRoot
             // on the wall above the desk, clear of the answering machine and PIP's handset below it
             _titleCard = new Node3D { Name = "TitleLetter", Position = new Vector3(1.3f, 1.52f, back + 0.02f) };
             _town.Hq.AddChild(_titleCard);
-            // a cork board in a wooden frame with the letter drawing-pinned to it (placeholder: boxes)
-            _titleCard.AddChild(new LowPoly()
+            // a cork board in a wooden frame with the letter drawing-pinned to it (ROOM2: room.title-board)
+            _titleCard.AddChild(Props.Make("room.title-board", () => new LowPoly()
                 .Box(new Vector3(0, 0, -0.012f), new Vector3(1.46f, 0.98f, 0.024f), new Color(0.36f, 0.24f, 0.14f))
                 .Box(new Vector3(0, 0, -0.001f), new Vector3(1.38f, 0.9f, 0.006f), new Color(0.58f, 0.43f, 0.28f))
-                .Box(new Vector3(0, 0.405f, 0.006f), new Vector3(0.018f, 0.018f, 0.012f), new Color(0.75f, 0.12f, 0.1f)).Instance());
+                .Box(new Vector3(0, 0.405f, 0.006f), new Vector3(0.018f, 0.018f, 0.012f), new Color(0.75f, 0.12f, 0.1f)).Instance()));
             _title = new MenuView { HeadingSize = 84, LeadSize = 30, ItemSize = 42, ItemGap = 12, Foot = "" };   // no key hints: the pencil is the hint
             _title.Home = TitleHome;
             _titleScreen = WorldScreen.Create(_title, 1.3f, glows: false);

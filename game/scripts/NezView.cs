@@ -11,7 +11,7 @@ namespace Telo.Game;
 public partial class GameRoot
 {
     private Node3D? _nezVan;
-    private readonly Dictionary<string, Label3D> _nezPlaques = new();
+    private readonly Dictionary<string, Node3D> _nezPlaques = new();
     private static readonly Color NezBlue = new(0.12f, 0.2f, 0.42f), NezGrey = new(0.62f, 0.64f, 0.66f), NezLetter = new(0.95f, 0.93f, 0.86f);
 
     private Vector3 _nadir;
@@ -64,7 +64,10 @@ public partial class GameRoot
         foreach (var id in s.NezLots)
         {
             if (_nezPlaques.ContainsKey(id) || _town.Lots.FirstOrDefault(l => l.Lot.Id == id) is not { } lot) continue;
-            var plaque = new Label3D { Text = "NATIONAL\nTELEPHONE", Position = lot.Body.ToLocal(lot.Door.GlobalPosition) + new Vector3(1.1f, 0.6f, 0.15f), FontSize = 32, PixelSize = 0.004f, Modulate = NezBlue, OutlineSize = 6, OutlineModulate = NezLetter };
+            // ROOM2: an enamel plaque screwed to the wall beside the door, at eye height
+            var plaque = Props.Make("nez.plaque", () => new Label3D { Text = "NATIONAL\nTELEPHONE", FontSize = 32, PixelSize = 0.004f, Modulate = NezBlue, OutlineSize = 6, OutlineModulate = NezLetter });
+            var door = lot.Body.ToLocal(lot.Door.GlobalPosition);
+            plaque.Position = new Vector3(door.X + 1.0f, door.Y + 0.5f, TownBuilder.HouseFront + 0.002f);
             lot.Body.AddChild(plaque);
             _nezPlaques[id] = plaque;
         }

@@ -91,17 +91,21 @@ public partial class GameRoot
                 // the ticket hut beside the road, its window facing the road
                 var hut = new StaticBody3D { Name = "TicketHut", Transform = At(-8.5f, -8f, 90f) };
                 var white = new Color(0.9f, 0.88f, 0.82f);
-                hut.AddChild(new LowPoly().Box(new Vector3(0, 1.3f, 0), new Vector3(2.6f, 2.6f, 2.2f), white)
-                    .GableRoof(new Vector3(0, 2.6f, 0), 2.9f, 2.5f, 0.7f, new Color(0.55f, 0.16f, 0.14f))
-                    .Box(new Vector3(0, 1.45f, 1.11f), new Vector3(1.3f, 0.8f, 0.04f), new Color(0.2f, 0.28f, 0.34f))    // the window
-                    .Box(new Vector3(0, 1.0f, 1.25f), new Vector3(1.5f, 0.08f, 0.3f), new Color(0.45f, 0.32f, 0.2f))     // its counter
-                    .Box(new Vector3(0, 0.08f, 0), new Vector3(2.8f, 0.16f, 2.4f), new Color(0.5f, 0.5f, 0.48f)).Instance());
-                hut.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(2.6f, 2.6f, 2.2f) }, Position = new Vector3(0, 1.3f, 0) });
-                hut.AddChild(new Label3D
+                if (Props.HasModel("ferry.hut")) hut.AddChild(Props.Make("ferry.hut"));   // ROOM2: lettered on the model
+                else
                 {
-                    Text = "FERRY TICKETS", Position = new Vector3(0, 2.2f, 1.13f), FontSize = 64, PixelSize = 0.25f / 64f,
-                    Modulate = new Color(0.12f, 0.1f, 0.08f), OutlineSize = 0,
-                });
+                    hut.AddChild(new LowPoly().Box(new Vector3(0, 1.3f, 0), new Vector3(2.6f, 2.6f, 2.2f), white)
+                        .GableRoof(new Vector3(0, 2.6f, 0), 2.9f, 2.5f, 0.7f, new Color(0.55f, 0.16f, 0.14f))
+                        .Box(new Vector3(0, 1.45f, 1.11f), new Vector3(1.3f, 0.8f, 0.04f), new Color(0.2f, 0.28f, 0.34f))    // the window
+                        .Box(new Vector3(0, 1.0f, 1.25f), new Vector3(1.5f, 0.08f, 0.3f), new Color(0.45f, 0.32f, 0.2f))     // its counter
+                        .Box(new Vector3(0, 0.08f, 0), new Vector3(2.8f, 0.16f, 2.4f), new Color(0.5f, 0.5f, 0.48f)).Instance());
+                    hut.AddChild(new Label3D
+                    {
+                        Text = "FERRY TICKETS", Position = new Vector3(0, 2.2f, 1.13f), FontSize = 64, PixelSize = 0.25f / 64f,
+                        Modulate = new Color(0.12f, 0.1f, 0.08f), OutlineSize = 0,
+                    });
+                }
+                hut.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(2.6f, 2.6f, 2.2f) }, Position = new Vector3(0, 1.3f, 0) });
                 AddChild(hut);
                 var window = new Interactable { Name = "FerryWindow", Position = new Vector3(0, 1.3f, 1.3f), CollisionLayer = 2, CollisionMask = 0 };
                 window.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.6f, 1.4f, 0.5f) } });
@@ -122,26 +126,30 @@ public partial class GameRoot
                 // the boat: a little roll-on roll-off ferry lying off the jetty's head, bow door down onto it
                 var boat = new Node3D { Name = "Ferry", Position = new Vector3(0, seaLevel, length + 12.6f) };
                 var hull = new Color(0.17f, 0.24f, 0.33f);
-                boat.AddChild(new LowPoly()
-                    .Box(new Vector3(0, -0.2f, 0), new Vector3(9f, 2.2f, 24f), hull)                                  // hull
-                    .Box(new Vector3(0, -0.95f, 0), new Vector3(9.05f, 0.5f, 24.05f), new Color(0.6f, 0.16f, 0.13f))  // boot-top
-                    .Box(new Vector3(0, 0.95f, 0), new Vector3(9.2f, 0.12f, 24.2f), new Color(0.85f, 0.84f, 0.8f))    // rubbing strake
-                    .Box(new Vector3(-4.3f, 1.5f, 0), new Vector3(0.3f, 1.0f, 22f), hull)                              // bulwarks
-                    .Box(new Vector3(4.3f, 1.5f, 0), new Vector3(0.3f, 1.0f, 22f), hull)
-                    .Box(new Vector3(3.2f, 3.0f, 6.5f), new Vector3(2.4f, 3.6f, 7f), new Color(0.93f, 0.92f, 0.88f))   // the wheelhouse, to one side
-                    .Box(new Vector3(3.2f, 4.2f, 4.0f), new Vector3(2.45f, 0.6f, 1.6f), new Color(0.18f, 0.22f, 0.27f))
-                    .Cylinder(new Vector3(3.2f, 4.8f, 8.5f), 0.45f, 0.4f, 1.8f, 8, new Color(0.75f, 0.18f, 0.14f))     // funnel
-                    .Cylinder(new Vector3(3.2f, 6.6f, 8.5f), 0.41f, 0.41f, 0.35f, 8, new Color(0.1f, 0.1f, 0.1f))
-                    .Instance("Hull"));
+                if (Props.HasModel("ferry.boat")) boat.AddChild(Props.Make("ferry.boat"));   // ROOM2: her name is on the model
+                else
+                {
+                    boat.AddChild(new LowPoly()
+                        .Box(new Vector3(0, -0.2f, 0), new Vector3(9f, 2.2f, 24f), hull)                                  // hull
+                        .Box(new Vector3(0, -0.95f, 0), new Vector3(9.05f, 0.5f, 24.05f), new Color(0.6f, 0.16f, 0.13f))  // boot-top
+                        .Box(new Vector3(0, 0.95f, 0), new Vector3(9.2f, 0.12f, 24.2f), new Color(0.85f, 0.84f, 0.8f))    // rubbing strake
+                        .Box(new Vector3(-4.3f, 1.5f, 0), new Vector3(0.3f, 1.0f, 22f), hull)                              // bulwarks
+                        .Box(new Vector3(4.3f, 1.5f, 0), new Vector3(0.3f, 1.0f, 22f), hull)
+                        .Box(new Vector3(3.2f, 3.0f, 6.5f), new Vector3(2.4f, 3.6f, 7f), new Color(0.93f, 0.92f, 0.88f))   // the wheelhouse, to one side
+                        .Box(new Vector3(3.2f, 4.2f, 4.0f), new Vector3(2.45f, 0.6f, 1.6f), new Color(0.18f, 0.22f, 0.27f))
+                        .Cylinder(new Vector3(3.2f, 4.8f, 8.5f), 0.45f, 0.4f, 1.8f, 8, new Color(0.75f, 0.18f, 0.14f))     // funnel
+                        .Cylinder(new Vector3(3.2f, 6.6f, 8.5f), 0.41f, 0.41f, 0.35f, 8, new Color(0.1f, 0.1f, 0.1f))
+                        .Instance("Hull"));
+                    boat.AddChild(new Label3D
+                    {
+                        Text = "FARLAND FERRY", Position = new Vector3(-4.62f, 0.3f, 2f), RotationDegrees = new Vector3(0, -90, 0), FontSize = 64,
+                        PixelSize = 0.012f, Modulate = new Color(0.95f, 0.95f, 0.92f), OutlineSize = 0,
+                    });
+                }
                 var door = new LowPoly().Box(new Vector3(0, 0, -2.1f), new Vector3(6.5f, 0.22f, 4.2f), new Color(0.38f, 0.4f, 0.42f)).Instance("BowDoor");
                 door.Position = new Vector3(0, 0.95f, -12f);   // hinged at the bow, its far edge resting on the jetty
                 door.Rotation = new Vector3(Mathf.Atan2(0.1f - (seaLevel + 0.95f), 4.2f), 0, 0);
                 boat.AddChild(door);
-                boat.AddChild(new Label3D
-                {
-                    Text = "FARLAND FERRY", Position = new Vector3(-4.62f, 0.3f, 2f), RotationDegrees = new Vector3(0, -90, 0), FontSize = 64,
-                    PixelSize = 0.012f, Modulate = new Color(0.95f, 0.95f, 0.92f), OutlineSize = 0,
-                });
                 node.AddChild(boat);
 
                 var view = new QuayView

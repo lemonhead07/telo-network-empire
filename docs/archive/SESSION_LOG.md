@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-06: ROOM2, the last boxes (geometry lane)
+
+- **Built:** Sol's Electronics is a shop you walk into (`shop.sols`): the door stands open while he is and shuts, solid, when he isn't; the counter, his shelves of modems, line cards and modules, TVs and radios, a glass case of line cards, a table of boxed modems; the bell rings as you come through the door. The counter's hotspot moved inside (`TownBuilder.ShopSolids`, `ShopCounterZ`). New models: `yard.counter`, `yard.bay`, `kit.parts-crate`, `ferry.boat`, `ferry.hut`, `nez.plaque`, `room.title-board`; the handset held up at the pause is `room.pip-handset` without its stand. Staff wear a name badge; nothing floats over them. `Props.Fallbacks` and `--shots=boxes` (`Dev/BoxShots.cs`).
+- **Checked:** `--smoke` (its FALLBACK list: no labelled box; 11 code stand-ins, to IDEAS); `--shots=boxes` and `--shots=title` looked at; the bot's first hour walks into Sol's and buys (`--autoplay`).
+- **Bar:** POLISH.md §1 "it looks finished": the places of the first hours have no grey box left, and buying a modem is walking into a shop and up to a counter. Nothing floats (IN_WORLD: Jory's name came off the air onto his chest; NezTel's plaque is a thing on the wall). No new trade words. Pictures: `-sol`, `-sol-door`, `-sol-inside`, `-sol-counter`, `-yard`, `-yard-counter`, `-yard-bay`, `-crate`, `-farm-yard`, `-ferry-boat`, `-ferry-hut`, `-staff`, `-nez-plaque`, `-title`, `-pause`.
+- **Left:** the code stand-ins (switchboard bell and cord shelf, keepsakes, HO2's pieces, Sol's window cards), Sol's light left on at night, his windows still opaque from the street (IDEAS). RD1 next.
+
 ## 2026-12-04: DP3, old kit, houses (gameplay lane)
 
 - **Built:** the modem ladder (`Town/Upgrades.cs`): the first modem, the 2400, a new 14.4k and broadband (`proj-dslam` now costs $300 a month and pays per house upgraded). A step arrives when its page or project does; its calls come as a wave on their own dice (the keen first, then word of mouth along DP1's ties and the town) and wait on the answering machine; Sol's price for it falls every few weeks from its arrival day; a house two behind for a month loses 3 a week and goes to NezTel under 40 until an upgrade visit. Saves v26. Sol's price card in his window, the walker's "on a 2400, two behind", PIP's morning text. Fixed: the bot stood three weeks at a Millbrook door with no modems.

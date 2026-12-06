@@ -27,12 +27,25 @@ public static class Props
             Surfaces.Apply(model, id);   // what it's made of (LOOK2)
             return model;
         }
+        Built(id, placeholder is null ? "box" : "code");
         return placeholder?.Invoke() ?? Box(id);
+    }
+
+    /// <summary>ROOM2: every prop id that had no model when it was made, the first time, with what stood in ("box": the
+    /// labelled grey box; "code": a code-built placeholder) and the act it was made in. <c>--shots=boxes</c> and
+    /// <c>--smoke</c> print them as <c>FALLBACK</c> lines.</summary>
+    public static readonly Dictionary<string, string> Fallbacks = new();
+    /// <summary>The act now, for <see cref="Fallbacks"/>; GameRoot sets it.</summary>
+    public static Func<string>? ActNow;
+    private static void Built(string id, string kind)
+    {
+        if (!Fallbacks.ContainsKey(id)) Fallbacks[id] = $"{kind} in {ActNow?.Invoke() ?? "?"}";
     }
 
     /// <summary>Grey box the size of the brief, with its name floating on it.</summary>
     public static Node3D Box(string id)
     {
+        Built(id, "box");
         var def = Catalog.Get(id) ?? throw new InvalidOperationException($"Unknown prop '{id}' (add it to content/props.json)");
         var size = new Vector3(def.Size[0], def.Size[1], def.Size[2]);
         var root = new LowPoly().Box(Vector3.Zero, size, new Color(0.62f, 0.62f, 0.6f)).Instance(id.Replace('.', '_'));

@@ -237,6 +237,8 @@ public static class TownBuilder
     }
 
     public const float PoleLineSouth = 11.5f;
+    /// <summary>A house's front wall, outside face, in the lot's own frame (the house models are 7 m deep).</summary>
+    public const float HouseFront = 3.5f;
     /// <summary>Height of a house's floor above its lot origin (keeps the lawn from poking through the carpet).</summary>
     public const float HouseFloor = 0.15f;
 
@@ -246,7 +248,8 @@ public static class TownBuilder
         float w = shop ? 10 : yard ? 16 : 8, d = shop ? 8 : yard ? 10 : 7, front = d / 2;
         var body = new StaticBody3D { Name = lot.Id, Transform = xf };
         body.AddChild(look ?? new MeshInstance3D { Mesh = mesh });
-        if (!house) body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(w, 4, d) }, Position = new Vector3(0, 1.5f, 0) });
+        if (shop) solids.AddRange(ShopSolids(w, d));   // ROOM2: a shop you walk into, its walls and furniture solid
+        else if (!house) body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(w, 4, d) }, Position = new Vector3(0, 1.5f, 0) });
         foreach (var (pos, size) in solids) body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size }, Position = pos });
         root.AddChild(body);
 
@@ -325,7 +328,7 @@ public static class TownBuilder
             resident = Props.Make(who);
             resident.Name = "Resident";
             // in the front room by the left window, turned a little towards the door; Sol behind the counter hatch
-            resident.Position = house ? new Vector3(-2.3f, HouseFloor, 2.2f) : yard ? new Vector3(-0.3f, 0.02f, 5.35f) : new Vector3(3.0f, 0.02f, 2.75f);
+            resident.Position = house ? new Vector3(-2.3f, HouseFloor, 2.2f) : yard ? new Vector3(-0.3f, 0.02f, 5.35f) : new Vector3(3.0f, 0.04f, -1.95f);
             resident.RotationDegrees = new Vector3(0, house ? 25 : 0, 0);
             body.AddChild(resident);
         }
@@ -340,8 +343,26 @@ public static class TownBuilder
         // the Yard's "door" is the front edge of its trade counter (the counter itself is solid, waist high)
         var door = yard ? Hotspot(new Vector3(0, 1.1f, front + 1.25f), new Vector3(2.8f, 0.8f, 0.3f))
             : Hotspot(new Vector3(0, 1.05f, front + 0.15f), new Vector3(1.3f, 2.1f, 0.4f));
-        if (house || yard) { door.CollisionLayer = 2; door.CollisionMask = 0; } // you can look at it and use it; it doesn't stop you walking
-        var counter = shop ? Hotspot(new Vector3(3f, 1.4f, front + 0.15f), new Vector3(2.6f, 1.6f, 0.4f)) : null;
+        if (house || yard || shop) { door.CollisionLayer = 2; door.CollisionMask = 0; } // you can look at it and use it; it doesn't stop you walking
+        // Sol's counter (ROOM2): inside, across the back right; you stand in front of it to buy, Sol behind it
+        var counter = shop ? Hotspot(new Vector3(2.9f, 1.15f, ShopCounterZ + 0.3f), new Vector3(3.3f, 0.45f, 0.2f)) : null;
+        if (counter is not null) { counter.CollisionLayer = 2; counter.CollisionMask = 0; }
+        if (shop)
+        {
+            // the door: shut (and solid) when Sol is shut, standing open otherwise; the model draws both (door-shut-*, door-open-*)
+            var shut = new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.1f, 2.1f, 0.2f) }, Position = new Vector3(0, 1.05f, front - 0.1f) };
+            body.AddChild(shut);
+            var shutParts = look is null ? new List<Node3D>() : Props.Parts(look, "door-shut");
+            var openParts = look is null ? new List<Node3D>() : Props.Parts(look, "door-open");
+            setDoor = isOpen =>
+            {
+                foreach (var p in shutParts) p.Visible = !isOpen;
+                foreach (var p in openParts) p.Visible = isOpen;
+                shut.SetDeferred(CollisionShape3D.PropertyName.Disabled, isOpen);
+            };
+            setDoor(false);   // shut until the views first sync (GameRoot.OpenDoor)
+            body.AddChild(new OmniLight3D { Position = new Vector3(0, 3.1f, -0.5f), LightColor = new Color(0.95f, 0.97f, 1f), LightEnergy = 1.1f, OmniRange = 8 });
+        }
 
         // the Yard's loading bay and its lorry, round the east side: shown once there are big parts to deliver (D43: the Yard grows)
         Node3D? bay = null;
@@ -353,7 +374,7 @@ public static class TownBuilder
             body.AddChild(bay);
             body.AddChild(new Label3D
             {
-                Text = "TRADE COUNTER", Position = new Vector3(0, 3.0f, front + 1.42f), FontSize = 64, PixelSize = 0.22f / 64f,
+                Text = "TRADE COUNTER", Position = new Vector3(0, 2.95f, front + 1.45f), FontSize = 64, PixelSize = 0.22f / 64f,
                 Modulate = new Color(0.95f, 0.93f, 0.85f), OutlineSize = 0,
             });
         }
@@ -499,6 +520,31 @@ public static class TownBuilder
 
         // the furniture is HouseRooms (ROOM1): one of four front rooms per lot, with its own collision
         return lp.Build();
+    }
+
+    /// <summary>Where Sol's counter stands, along the shop's depth (its front edge is 0.36 m nearer the street).</summary>
+    internal const float ShopCounterZ = -1.0f;
+
+    /// <summary>
+    /// Sol's walls and furniture (ROOM2, the shop.sols model): the back and side walls, the front either side of the door
+    /// (stall risers and glass), the counter and the shelves behind it, the TV shelves, the line-card case and the modem table.
+    /// You walk in by the door and up to the counter.
+    /// </summary>
+    private static IEnumerable<(Vector3 Pos, Vector3 Size)> ShopSolids(float w, float d)
+    {
+        const float h = 3.8f, t = 0.2f;
+        yield return (new Vector3(0, h / 2, -d / 2 + t / 2), new Vector3(w, h, t));
+        foreach (int side in new[] { -1, 1 }) yield return (new Vector3(side * (w / 2 - t / 2), h / 2, 0), new Vector3(t, h, d));
+        foreach (int side in new[] { -1, 1 }) yield return (new Vector3(side * 2.775f, h / 2, d / 2 - t / 2), new Vector3(4.45f, h, t));   // the front, the door gap x ±0.55
+        yield return (new Vector3(0, 3.2f, d / 2 - t / 2), new Vector3(1.2f, 1.2f, t));                                                      // over the door
+        yield return (new Vector3(2.9f, 0.5f, ShopCounterZ), new Vector3(3.5f, 1.0f, 0.72f));                                              // the counter
+        yield return (new Vector3(1.0f, 0.5f, ShopCounterZ), new Vector3(0.4f, 1.0f, 0.72f));                                              // its flap
+        yield return (new Vector3(2.7f, 1.2f, -d / 2 + 0.45f), new Vector3(3.6f, 2.4f, 0.5f));                                             // kit shelves
+        yield return (new Vector3(-2.6f, 1.1f, -d / 2 + 0.5f), new Vector3(3.8f, 2.2f, 0.6f));                                             // TVs and radios
+        yield return (new Vector3(-w / 2 + 0.5f, 1.0f, -0.4f), new Vector3(0.64f, 2.0f, 2.64f));                                          // the line-card case
+        yield return (new Vector3(-2.3f, 0.45f, 1.3f), new Vector3(1.4f, 0.9f, 0.9f));                                                     // the modem table
+        yield return (new Vector3(-3.0f, 0.5f, d / 2 - 0.45f), new Vector3(2.6f, 1.0f, 0.6f));                                             // the window displays
+        yield return (new Vector3(3.0f, 0.5f, d / 2 - 0.4f), new Vector3(2.6f, 1.0f, 0.5f));
     }
 
     private static Mesh ShopMesh()
