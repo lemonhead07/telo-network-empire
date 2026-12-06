@@ -83,6 +83,8 @@ public sealed class Simulation
         OrderRules.Tick(s, Content);
         SwitchRules.Tidy(s);
         StaffRules.EndOfDay(s, Content, _rng, s.Day - 1);
+        StormRules.Night(s, Content);         // last night's storm (DP5): the weak things break first, a town may be cut off
+        StormRules.Day(s, Content);           // a town cut off loses lines to NezTel
         SurfaceDefects();
         DriftSatisfaction();
         // Word of mouth: happy subscribers bring enquiries.
@@ -90,6 +92,8 @@ public sealed class Simulation
         ServiceRules.Day(s, Content, _rng);   // service in nines, people leaving NezTel, VIP bookings
         Upgrades.Day(s, Content);             // the modem ladder: a step arrives, its wave of calls (DP3; its own dice)
         if (s.Day % 7 == 0 && Onboarding.Reached(s, Content, OnboardingStep.Free)) Upgrades.Week(s, Content);   // two steps behind: restless
+        OldTowns.Day(s, Content);             // a town two steps behind: leafleted, and losing lines each week (DP6)
+        Nez.NezMoves.Day(s, Content);         // NezTel answers back: the pole fee, the price cut, the loyalty offer (DP4)
         Build.ProjectRules.Day(s, Content);   // towns your projects opened sign up
         if (s.Date.IsFirstOfMonth) MonthEnd();
         while (ActRules.TryAdvance(s, Content)) AlmanacRules.RefreshStatuses(s, Content);
@@ -104,21 +108,30 @@ public sealed class Simulation
     public static long MonthBilled(GameState s, ContentDb c) =>
         s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee) + Build.ProjectRules.MonthlyRevenue(s, c);
 
+    /// <summary>The late payers: the share of the customers' bills that never comes in, by how billing is done (<see cref="WorkRules.UnpaidPermille"/>).</summary>
+    public static long MonthUnpaid(GameState s, ContentDb c) =>
+        s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee) * WorkRules.UnpaidPermille(s, c) / 1000;
+
     /// <summary>The month's bills, but for the Board's mail bill (it adds up a few pence at a time as the month goes).</summary>
     public static long MonthBills(GameState s, ContentDb c) =>
-        Build.ProjectRules.MonthlyCost(s, c) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0) + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s);
+        Build.ProjectRules.MonthlyCost(s, c) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0) + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s) + Nez.NezMoves.Bills(s);
 
     private void MonthEnd()
     {
         var s = State;
         long revenue = MonthBilled(s, Content);
         long costs = MonthBills(s, Content) + BoardService.TakeMonthlyBill(s);
+        long unpaid = MonthUnpaid(s, Content);
         s.RevenueLastMonth = revenue;
+        s.DownDays.Clear();   // DP5: billed, so the days cut off are counted
         s.RevenueThisMonth = 0;
-        s.Cash += revenue - costs;
-        s.Emit(EventKind.Money, $"Month closed: billed ${revenue}, paid ${costs}. Cash ${s.Cash}.");
+        s.Cash += revenue - unpaid - costs;
+        s.Emit(EventKind.Money, unpaid > 0
+            ? $"Month closed: billed ${revenue}, ${unpaid} of it never came in, paid ${costs}. Cash ${s.Cash}."
+            : $"Month closed: billed ${revenue}, paid ${costs}. Cash ${s.Cash}.");
         if (s.EngagedThisMonth > 0) s.Emit(EventKind.Defect, $"The tally sheet for the month: {s.EngagedThisMonth} engaged tones on {BoardRules.Home(s).LinesIn} lines.");
         s.EngagedThisMonth = 0;
+        Nez.NezMoves.Month(s, Content);   // DP4: the pole fee comes off once you beat NezTel by a nine
         if (s.Cash < 0) s.Emit(EventKind.Money, "The bank has written. In red ink, which feels personal.");
     }
 
@@ -133,12 +146,12 @@ public sealed class Simulation
             {
                 // A fault at a real address stays broken until someone drives out and fixes it.
                 cust.Satisfaction = Math.Max(0, cust.Satisfaction - 10);
-                s.Faults.Add(new Fault { Id = s.NewId("fault"), CustomerId = cust.Id, Text = d.Text, Source = d.Source, OpenedDay = s.Day });
-                s.Emit(EventKind.Defect, $"Fault on {cust.Name}'s line — {d.Text}. It stays broken until you go and fix it.", d.Id);
+                s.Faults.Add(new Fault { Id = s.NewId("fault"), CustomerId = cust.Id, Text = d.Text, Source = d.Source, OpenedDay = s.Day, Stage = d.Stage });
+                s.Emit(EventKind.Defect, $"Fault on {PeopleRules.Whose(Content, cust)} line — {d.Text}. It stays broken until you go and fix it.", d.Id);
                 continue;
             }
             if (cust is not null) cust.Satisfaction = Math.Max(0, cust.Satisfaction - 25);
-            s.Emit(EventKind.Defect, cust is null ? $"Fault: {d.Text}" : $"Fault on {cust.Name}'s line — {d.Text}", d.Id);
+            s.Emit(EventKind.Defect, cust is null ? $"Fault: {d.Text}" : $"Fault on {PeopleRules.Whose(Content, cust)} line — {d.Text}", d.Id);
         }
     }
 
@@ -205,7 +218,7 @@ public sealed class Simulation
     {
         Benches[lotId] = bench;
         var t = bench.Task;
-        OnTheClock(bench.Kind == "order" ? $"order:{bench.RefId}" : $"job:{bench.RefId}", lotId, t.Title.ToLowerInvariant(), t.PlannedMinutes, t.StepsDone, t.StepsTotal);
+        OnTheClock(bench.Kind == "order" ? $"order:{bench.RefId}" : $"job:{bench.RefId}", lotId, Telo.Sim.Core.Words.Mid(t.Title), t.PlannedMinutes, t.StepsDone, t.StepsTotal);
     }
 
     private void OnTheClock(string key, string lotId, string title, int planned, int done, int total)
@@ -239,7 +252,49 @@ public sealed class Simulation
         Plan.AppointmentRules.Finished(State, Content, ticketKey, clean);
     }
 
-    /// <summary>Fix a surfaced fault at the door (<see cref="TownRules.Repair"/>), and finish the visit.</summary>
+    /// <summary>Repairs under way at houses (HO4), by lot. Not saved: a half-done repair starts again at the handset.</summary>
+    public Dictionary<string, RepairJob> Repairs { get; } = new();
+
+    /// <summary>Let in to mend a fault (HO4): the repair at this house, on the clock.</summary>
+    public RepairJob? StartRepair(string lotId, string faultId, bool clock = true)
+    {
+        if (State.Faults.FirstOrDefault(f => f.Id == faultId) is not { } fault || State.Customers.FirstOrDefault(c => c.Id == fault.CustomerId) is not { } cust) return null;
+        if (!Repairs.TryGetValue(lotId, out var job) || job.FaultId != faultId)
+            Repairs[lotId] = job = new RepairJob(fault.Id, cust.Id, cust.Name, RepairJob.StageOf(fault));
+        if (clock) OnTheClock($"repair:{faultId}", lotId, $"mending {PeopleRules.Whose(Content, cust)} line", RepairJob.PlannedMinutes(job.At), 0, 1);
+        return job;
+    }
+
+    /// <summary>The clock catches up with the repair at this lot: every check and redo takes its minutes, wrong ones too.</summary>
+    public void RepairWorked(string lotId)
+    {
+        if (!Repairs.TryGetValue(lotId, out var job) || job.ElapsedMinutes <= job.Clocked) return;
+        Worked(job.ElapsedMinutes - job.Clocked);
+        job.Clocked = job.ElapsedMinutes;
+    }
+
+    /// <summary>The repair listened to and fixed: the fault closes (<see cref="Repair"/>). False until the part that was wrong is redone and tested.</summary>
+    public bool FinishRepair(string lotId, Tools onSite)
+    {
+        if (!Repairs.TryGetValue(lotId, out var job) || !job.Fixed) return false;
+        Repairs.Remove(lotId);
+        return Repair(job.FaultId, onSite);
+    }
+
+    /// <summary>A repair done the way the trade does it, all at once (the bot, `Actions`): listen, check outward from the socket
+    /// to the part that's wrong, redo it, listen, close the fault. The minutes are the action's (<see cref="RepairJob.PlannedMinutes"/>).</summary>
+    public bool RepairByTheBook(string lotId, string faultId, Tools onSite)
+    {
+        if ((onSite & RepairJob.Needs) != RepairJob.Needs || StartRepair(lotId, faultId, clock: false) is not { } job) return false;
+        job.Listen();
+        foreach (var step in RepairJob.Line) if (job.Check(step, onSite) == true) break;
+        if (!job.Redo(job.At, onSite)) { Repairs.Remove(lotId); return false; }
+        job.Listen();
+        return FinishRepair(lotId, onSite);
+    }
+
+    /// <summary>Fix a surfaced fault (<see cref="TownRules.Repair"/>), and finish the visit. The player's own way is a
+    /// <see cref="RepairJob"/> at the house (<see cref="FinishRepair"/>); this is the closing of it, and the bot's whole repair.</summary>
     public bool Repair(string faultId, Tools onSite)
     {
         if (!TownRules.Repair(State, faultId, onSite)) return false;
@@ -264,6 +319,8 @@ public sealed class Simulation
     public bool QuestChoose(string id, string option) => QuestRules.Choose(State, Content, id, option);
     /// <summary>One click of a strange job's step outdoors; the caller passes its minutes (judged before the work moves on).</summary>
     public bool QuestStep(string id, Tools onSite) => QuestRules.Do(State, Content, id, onSite);
+    /// <summary>One click of mending a site the storm took down (DP5, StormRules.RepairDef).</summary>
+    public bool StormStep(string projectId, Tools onSite) => Content.Project(projectId) is { } p && StormRules.Do(State, Content, p, onSite);
     /// <summary>An indoors part handed back on the rug: the visit is over (the clock was on it as a job).</summary>
     public bool QuestBenchDone(string id)
     {
@@ -296,13 +353,17 @@ public sealed class Simulation
 
     private void PassOut() => Sleep(collapsed: true);
 
-    /// <summary>Did tiredness spoil a step that was done properly? Seeded, so the same game slips the same way.</summary>
-    public bool TiredSlip()
+    /// <summary>
+    /// Where a person's hand lets go of a termination (IN2), for the bot and staff: aiming at the seat, off by up to
+    /// <see cref="HandSpread"/> thousandths either way. Rested it always seats; tired, the window narrows and some miss.
+    /// </summary>
+    public int SteadyHand()
     {
-        bool slip = _rng.ChancePermille(SleepRules.SlipPermille(State));
+        int release = InstallJob.SeatAt + _rng.Range(-HandSpread, HandSpread + 1);
         State.RngState = _rng.State;
-        return slip;
+        return release;
     }
+    public const int HandSpread = 60;
 
     /// <summary>A line goes live: the customer starts paying, beginning with a connection fee in your hand today.</summary>
     private void GoLive(Customer c) => GoLive(State, Content, c);
@@ -315,7 +376,7 @@ public sealed class Simulation
         long fee = ConnectionFee(c);
         s.Cash += fee;
         if (s.LiveSubscribers == 1) s.Emit(EventKind.Milestone, $"First customer: {c.Name}. A dial tone, a modem shriek, a thank-you, and ${fee} for the connection.", c.Id);
-        else s.Emit(EventKind.Money, $"{c.Name}'s line is live. ${fee} connection fee, then ${c.MonthlyFee} a month.", c.Id);
+        else s.Emit(EventKind.Money, $"{PeopleRules.Cap(PeopleRules.Whose(content, c))} line is live. ${fee} connection fee, then ${c.MonthlyFee} a month.", c.Id);
     }
 
     /// <summary>Sleep through the quiet: days pass until something needs the player (a message, a fault, a job, the monthly bill). Returns days slept.</summary>
@@ -344,13 +405,7 @@ public sealed class Simulation
     }
 
     /// <summary>The job as its assembly says (parts, fasteners, one seeded fault), or the general repair when there is no assembly for it.</summary>
-    public OddJobTask? NewOddJobTask(string jobId)
-    {
-        if (State.Jobs.FirstOrDefault(j => j.Id == jobId) is not { } job) return null;
-        var steps = Minigames.Assembly.AssemblyRules.ForJob(Content, job.Title) is { } asm
-            ? Minigames.Assembly.AssemblyRules.Steps(asm, DetRng.Derive(State.Seed, $"fault:{job.Id}")).Steps : null;
-        return new OddJobTask(job.Id, job.Title, job.Hours, steps);
-    }
+    public OddJobTask? NewOddJobTask(string jobId) => OddJobTask.For(State, Content, jobId);
 
     // ---- god keys: skip ahead to see later stages (testing and impatient owners) ----------------
     public string GodCash(long amount) { State.Cash += amount; return $"+${amount}."; }
@@ -463,7 +518,7 @@ public sealed class Simulation
         {
             var c = State.Customers.FirstOrDefault(x => x.Id == f.CustomerId);
             if (c is null || !c.Live) { State.Faults.Remove(f); continue; }
-            c.Satisfaction = Math.Max(0, c.Satisfaction - 2); // every day on a bad line is remembered
+            c.Satisfaction = Math.Max(0, c.Satisfaction - Work.WorkRules.FaultDayCost(State, Content, f)); // every day on a bad line is remembered (less, once someone answers: support)
         }
         foreach (var c in State.Customers.Where(c => c.Live))
         {
@@ -542,9 +597,17 @@ public sealed class Simulation
         if (cust is null || cust.SocketFitted || State.Modems <= 0) return null;
         // twists (ivy, wasps, an old box...) once the first-hour installs are behind you: the first one you ever do is plain
         bool twists = Onboarding.Reached(State, Content, OnboardingStep.Free);
-        var job = InstallJob.Generate(DetRng.Derive(State.Seed, $"install:{cust.Id}"), cust.Id, cust.Name, twists: twists);
+        var house = cust.LotId is { } lot ? HouseOf(lot) : HouseNeed.None;
+        var job = InstallJob.Generate(DetRng.Derive(State.Seed, $"install:{cust.Id}"), cust.Id, cust.Name, twists: twists, house: house);
         return State.Installs.TryGetValue(cust.Id, out var saved) ? job.Restore(saved) : job;
     }
+
+    /// <summary>
+    /// What this house needs of the standard (IN1), shown by its tells (a bent aerial, a stained wall, cracked render, a trike):
+    /// nothing in the first hour, when every house is a plain one, then what the seed says.
+    /// </summary>
+    public HouseNeed HouseOf(string lotId) =>
+        Onboarding.Reached(State, Content, OnboardingStep.Free) ? InstallJob.HouseNeeds(State.Seed, lotId) : HouseNeed.None;
 
     /// <summary>Remember how far a house install has got, so a save in the middle of it comes back to the same step.</summary>
     public void RecordInstall(InstallJob job)
@@ -553,17 +616,39 @@ public sealed class Simulation
         if (Installs.FirstOrDefault(x => x.Value == job).Key is { } lot) JobStep(lot);
     }
 
+    /// <summary>The sheet the last install you signed off was given (IN3), for the house to show; null in the first hour.</summary>
+    public JobSheet? LastSheet { get; private set; }
+
+    /// <summary>Back at the house to put right what the sheet complained of (IN3).</summary>
+    public bool CallBack(string sheetId, Tools onSite)
+    {
+        if (!JobSheets.CallBack(State, sheetId, onSite)) return false;
+        FinishJob($"callback:{sheetId}", clean: true);
+        return true;
+    }
+
     /// <summary>Sign off a house install: the modem leaves stock, the socket is in, and any bodges go into the wall as latent defects.</summary>
     public bool ApplyInstallOutcome(InstallOutcome o)
     {
         var s = State;
+        LastSheet = null;
         if (!o.Complete || !TownRules.FitSocket(s, o.CustomerId, Content)) return false;
         // mistakes compound: every extra bodge on the same line brings all of them to the surface sooner
-        foreach (var text in o.Defects)
-            s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + Math.Max(3, _rng.Range(10, 45) / o.Defects.Count), Source = "install", CustomerId = o.CustomerId, Text = text });
+        var ids = new List<string>();
+        for (int i = 0; i < o.Defects.Count; i++)
+        {
+            ids.Add(s.NewId("defect"));
+            s.Defects.Add(new LatentDefect { Id = ids[^1], SurfaceDay = s.Day + Math.Max(3, _rng.Range(10, 45) / o.Defects.Count), Source = "install", CustomerId = o.CustomerId, Text = o.Defects[i], Kind = o.KindOf(i),
+                Stage = o.Stages is { } st && i < st.Count ? st[i] : null });
+        }
+        if (s.Customers.FirstOrDefault(c => c.Id == o.CustomerId) is { } wired) wired.OnePairOnly = o.OnePairOnly;   // IN1: the spare pair, or not
         if (o.OvertimeMinutes > 0 && s.Customers.FirstOrDefault(c => c.Id == o.CustomerId) is { } cust)
             cust.Satisfaction = Math.Clamp(cust.Satisfaction - Math.Min(5, 1 + o.OvertimeMinutes / 30), 0, 100);
-        if (s.Customers.FirstOrDefault(c => c.Id == o.CustomerId) is { } signed) ServiceRules.InstallSignedOff(s, Content, signed, o.Tested, o.Defects.Count);
+        if (s.Customers.FirstOrDefault(c => c.Id == o.CustomerId) is { } signed)
+        {
+            ServiceRules.InstallSignedOff(s, Content, signed, o.Tested, o.Defects.Count);
+            if (o.Seen is { } seen) LastSheet = JobSheets.SignYours(s, Content, signed, seen, ids);   // IN3: they look it over and sign
+        }
         s.RngState = _rng.State;
         if (!o.Delegated) FinishJob($"install:{o.CustomerId}", clean: o.Defects.Count == 0);
         return true;

@@ -44,7 +44,11 @@ public abstract partial class ModalView : Control
         Title = new Label();
         Title.AddThemeFontSizeOverride("font_size", 28);
         v.AddChild(Title);
-        var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        // the scrollbar's room is always kept (Reserve): a bar that came and went changed the width, the wrapped lines re-flowed,
+        // and on an unlucky length (the phone's text changes with the clock) the two fed each other until Godot's message queue
+        // ran out and the game crashed (found by the HO3 autoplay, 9 Jan in Acts 3 and 5)
+        var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            VerticalScrollMode = ScrollContainer.ScrollMode.Reserve };
         v.AddChild(scroll);
         Body = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         Body.AddThemeConstantOverride("separation", 8);

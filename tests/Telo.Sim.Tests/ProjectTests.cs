@@ -23,6 +23,24 @@ public class ProjectTests
         Assert.True(ProjectRules.Done(s, id));
     }
 
+    /// <summary>
+    /// No project stands inside a building (2026-12-05: Bring the valley home stood on the Yard's west wall, its work points inside
+    /// the wall). Half the building's width and a little more: a house is 8 m across, the Yard's shed 16 m, the depot 9.8 m, Sol's
+    /// and the farm about 8.
+    /// </summary>
+    [Fact]
+    public void No_project_stands_inside_a_building()
+    {
+        var c = TestContent.Db;
+        foreach (var p in c.Projects)
+            foreach (var lot in c.Lots.Values.Where(l => l.Site == p.Site))
+            {
+                double clear = lot.Kind switch { LotKind.Yard => 9.5, LotKind.Depot => 6.0, _ => 5.0 };
+                double d = Math.Sqrt((lot.East - p.East) * (lot.East - p.East) + (lot.South - p.South) * (lot.South - p.South));
+                Assert.True(d >= clear, $"{p.Id} at ({p.East}, {p.South}) is {d:0.0} m from {lot.Id}'s middle, inside it");
+            }
+    }
+
     [Fact]
     public void Each_project_opens_the_next_part_of_the_game_and_nothing_comes_before_what_it_needs()
     {
@@ -219,5 +237,18 @@ public class ProjectTests
         // the Yard keeps trade hours: shut on Sundays
         while (Clock.Weekday(s.Day) != DayOfWeek.Sunday) sim.Sleep();
         Assert.NotNull(HomeRules.WhyNot(s, c, yard));
+    }
+
+    [Fact]
+    public void A_street_box_plan_is_the_same_for_the_same_seed_and_sends_every_street_pair_to_a_free_dry_one()
+    {
+        var c = TestContent.Db;
+        var p = c.Project("proj-eastgate-cabinet")!;
+        var a = ProjectRules.Box(Simulation.NewGame(c, 7).State, p)!;
+        var b = ProjectRules.Box(Simulation.NewGame(c, 7).State, p)!;
+        Assert.Equal(a.To, b.To); Assert.Equal(a.Taken, b.Taken); Assert.Equal(a.Wet, b.Wet);
+        Assert.Equal(a.To.Count, a.To.Distinct().Count());
+        Assert.All(a.To, m => { Assert.InRange(m, 1, a.Pairs); Assert.DoesNotContain(m, a.Taken); Assert.DoesNotContain(m, a.Wet); });
+        Assert.Null(ProjectRules.Box(Simulation.NewGame(c, 7).State, c.Project("proj-church-poles")!));   // a pole line has no box
     }
 }

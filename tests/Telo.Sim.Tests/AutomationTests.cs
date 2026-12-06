@@ -110,8 +110,8 @@ public class AutomationTests
         var sim = TestContent.NewGame();
         var cust = sim.TakeEnquiry()!;
         var job = sim.NewInstallJob(cust.Id)!;
-        job.Rush(InstallStep.DropWire);
         while (job.NextStep is { } step) job.Do(step);
+        job.Slip(InstallStep.DropWire);
         sim.ApplyInstallOutcome(job.Evaluate());
         for (int i = 0; i < 50 && sim.State.Faults.Count == 0; i++) sim.AdvanceDay();
         var fault = TownRules.FaultAt(sim.State, cust.LotId!);
@@ -144,6 +144,40 @@ public class AutomationTests
         var s = SaveCodec.FromJson(v1);
         Assert.Equal(GameState.CurrentVersion, s.Version);
         Assert.NotNull(s.Faults);
+    }
+
+    /// <summary>Every stage bought does something: a later install stage raises the hired hand's accuracy (on a load too), and support softens a fault's daily cost.</summary>
+    [Fact]
+    public void A_later_stage_does_something_the_technician_s_hand_and_support_s_answer()
+    {
+        var sim = Hired();
+        var s = sim.State; var c = sim.Content;
+        var jory = s.StaffMembers.Single();
+        Assert.Equal(850, jory.AccuracyPermille);
+        s.ActIndex = 2; s.Entries["alm-monitoring"] = EntryStatus.Recalled; s.Cash = 5000;
+        Assert.Equal(UpgradeResult.Ok, WorkRules.Upgrade(s, c, "install"));
+        Assert.Equal(920, jory.AccuracyPermille);
+        jory.AccuracyPermille = 850;                       // a save from before this rule
+        WorkRules.RestoreHires(s, c);
+        Assert.Equal(920, jory.AccuracyPermille);
+
+        var f = new Fault { Id = "f", CustomerId = "x", OpenedDay = s.Day };
+        Assert.Equal(2, WorkRules.FaultDayCost(s, c, f));
+        s.WorkStage[WorkRules.SupportWork] = 1;
+        Assert.Equal(1, WorkRules.FaultDayCost(s, c, f));
+        s.WorkStage[WorkRules.SupportWork] = 3;
+        Assert.Equal(0, WorkRules.FaultDayCost(s, c, f));
+        f.OpenedDay = s.Day - 8;
+        Assert.Equal(2, WorkRules.FaultDayCost(s, c, f));
+
+        // billing: by hand 3 bills in 100 never come in; the bookkeeper chases half; the platform collects them all
+        long fees = s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee);
+        Assert.True(fees > 0);
+        Assert.Equal(fees * 30 / 1000, Simulation.MonthUnpaid(s, c));
+        s.WorkStage[WorkRules.BillingWork] = 1;
+        Assert.Equal(fees * 15 / 1000, Simulation.MonthUnpaid(s, c));
+        s.WorkStage[WorkRules.BillingWork] = 3;
+        Assert.Equal(0, Simulation.MonthUnpaid(s, c));
     }
 }
 

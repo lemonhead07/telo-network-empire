@@ -16,6 +16,12 @@ public partial class PlanetSky : Node3D
     private float _townLongitude, _radius, _airR;
 
     public Vector3 SunDir { get; private set; } = Vector3.Right;
+    /// <summary>
+    /// A storm coming in (DP5), 0 to 1: the sky greys over, the sun goes in, the haze closes to a few hundred metres. Set by the
+    /// game from the forecast (StormRules); it only changes how things look.
+    /// </summary>
+    public float Storm { get; set; }
+    private static readonly Color StormSky = new(0.30f, 0.33f, 0.37f), StormLow = new(0.40f, 0.43f, 0.46f);
 
     // the sky's colours; the haze (fog) is the horizon's, so far hills melt into the sky
     private static readonly Color Zenith = new(0.32f, 0.55f, 0.90f), Horizon = new(0.72f, 0.83f, 0.94f), NightSky = new(0.025f, 0.035f, 0.08f);
@@ -34,6 +40,7 @@ uniform vec3 cam_up = vec3(0.0, 1.0, 0.0);
 uniform float local_day = 1.0;   // how high the sun is where you stand, as daylight
 uniform float dusk = 0.0;        // how near sunrise or sunset it is where you stand
 uniform float outside = 0.0;     // 1 out in space
+uniform float cloud = 0.0;       // a storm's overcast (DP5): no sun, no stars through it
 uniform vec3 zenith : source_color;
 uniform vec3 horizon : source_color;
 uniform vec3 night : source_color;
@@ -51,9 +58,9 @@ void fragment() {
     // sunrise and sunset: a glow along the horizon, strongest towards the sun
     float toward = max(dot(view_w, sun_dir), 0.0);
     if (dusk > 0.001) col = mix(col, mix(dusk_pink, dusk_glow, toward * toward), dusk * low * (0.35 + 0.55 * toward) * smoothstep(-0.25, 0.05, d));
-    col += vec3(1.0, 0.90, 0.72) * (smoothstep(0.9993, 0.9997, toward) * 2.5 + pow(toward, 60.0) * 0.30 * day);
+    col += vec3(1.0, 0.90, 0.72) * (smoothstep(0.9993, 0.9997, toward) * 2.5 + pow(toward, 60.0) * 0.30 * day) * (1.0 - cloud);
     ALBEDO = mix(col, mix(night, mix(zenith, horizon, 0.25), day), outside);   // from space: a thin blue shell
-    ALPHA = clamp(day + dusk * 0.6, 0.04, 0.97) * mix(1.0, 0.28, outside);
+    ALPHA = mix(clamp(day + dusk * 0.6, 0.04, 0.97), 1.0, cloud * (1.0 - outside)) * mix(1.0, 0.28, outside);
 }";
 
     private const string StarShader = @"
@@ -150,7 +157,7 @@ void fragment() {
 
         var noon = new Color(1f, 0.97f, 0.90f); var golden = new Color(1f, 0.70f, 0.42f); var ember = new Color(1f, 0.48f, 0.24f);
         var sunCol = noon.Lerp(golden, Mathf.Clamp(low * 1.3f, 0, 1)).Lerp(ember, Mathf.SmoothStep(0.55f, 1f, low) * 0.7f);
-        float sunEnergy = 1.25f * up * (1f - 0.25f * low);
+        float sunEnergy = 1.25f * up * (1f - 0.25f * low) * (1f - 0.75f * Storm);
         _sun.LightColor = noon.Lerp(sunCol, 1f - space);
         _sun.LightEnergy = Mathf.Lerp(sunEnergy, 1.2f, space);
 
@@ -158,7 +165,14 @@ void fragment() {
         var ambDay = new Color(0.56f, 0.64f, 0.78f); var ambDusk = new Color(0.68f, 0.56f, 0.54f); var ambNight = new Color(0.30f, 0.37f, 0.58f);
         var amb = ambNight.Lerp(ambDay, day).Lerp(ambDusk, Mathf.Max(dusk, low * up) * 0.55f);
         _env.AmbientLightColor = amb.Lerp(ambDay, space);
-        _env.AmbientLightEnergy = Mathf.Lerp(Mathf.Lerp(0.33f, 0.40f, day), 0.40f, space);
+        _env.AmbientLightEnergy = Mathf.Lerp(Mathf.Lerp(0.33f, 0.40f, day) * (1f - 0.25f * Storm), 0.40f, space);
+        if (Storm > 0.001f) _env.AmbientLightColor = _env.AmbientLightColor.Lerp(new Color(0.5f, 0.54f, 0.58f), Storm * 0.6f);
+        // a storm greys the whole sky over (the colours the shader mixes from)
+        _air.SetShaderParameter("zenith", Zenith.Lerp(StormSky, Storm));
+        _air.SetShaderParameter("cloud", Storm);
+        _air.SetShaderParameter("horizon", Horizon.Lerp(StormLow, Storm));
+        _air.SetShaderParameter("dusk_glow", DuskGlow.Lerp(StormLow, Storm));
+        _air.SetShaderParameter("dusk_pink", DuskPink.Lerp(StormLow, Storm));
 
         // the sky's per-frame numbers (the shader does only what differs from pixel to pixel)
         _air.SetShaderParameter("cam_up", at.Normalized());
@@ -167,9 +181,9 @@ void fragment() {
         _air.SetShaderParameter("outside", Mathf.SmoothStep(_airR * 0.97f, _airR * 1.6f, at.Length()));
 
         // haze: the horizon's colour (as the sky shader draws it, averaged round the horizon)
-        var haze = NightSky.Lerp(Horizon, day).Lerp(DuskPink.Lerp(DuskGlow, 0.35f), dusk * 0.45f * Mathf.SmoothStep(-0.25f, 0.05f, e));
+        var haze = NightSky.Lerp(Horizon.Lerp(StormLow, Storm), day).Lerp(DuskPink.Lerp(DuskGlow, 0.35f), dusk * 0.45f * Mathf.SmoothStep(-0.25f, 0.05f, e) * (1f - Storm));
         _env.FogLightColor = haze;
         // haze sits in the low air: looking down from a hill or a plane you see through less of it
-        _env.FogDensity = FogDensity * (1f - space) / (1f + Mathf.Max(at.Length() - _radius - 20f, 0f) / 250f);
+        _env.FogDensity = FogDensity * (1f + 6f * Storm) * (1f - space) / (1f + Mathf.Max(at.Length() - _radius - 20f, 0f) / 250f);
     }
 }

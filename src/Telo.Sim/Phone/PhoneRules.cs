@@ -40,6 +40,9 @@ public static class PhoneRules
         if (Today(s, c) is { } today) body += " " + today;
         if (WaitOver(s, c) is { } over) body += " " + over;
         if (Town.Upgrades.Arriving(s, c) is { } wave) body += " " + wave;   // a step on the modem ladder arrived (DP3)
+        if (Town.StormRules.MorningAfter(s, c) is { } after) body += " " + after;   // last night's storm, by importance (DP5)
+        if (Town.StormRules.Forecast(s, c) is { } storm) body += " " + storm;       // one tonight: the day to get ready
+        if (Net.EveningBoard.Forgotten(s, c) is { } cord) body += " " + cord;      // a cord left in overnight (EV1)
         Add(s, new TextMessage { Day = s.Day, Body = body });
     }
 

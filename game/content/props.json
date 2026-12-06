@@ -860,11 +860,11 @@
    "what": "Clipboard by the door with the job's ticked steps.",
    "size": [
     0.3,
-    0.407,
+    0.4,
     0.05
    ],
    "pivot": "centre",
-   "tris": 184,
+   "tris": 172,
    "status": "modelled"
   },
   {
@@ -3303,6 +3303,669 @@
    "replaces": "TownBuilder.PriceCardModel (code-drawn)",
    "usedBy": [
     "dp3"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "site.storm-pit",
+   "name": "A town's cable pit after a storm",
+   "what": "Where a storm cut a town off (DP5): the concrete cable pit beside its exchange or cable cabinet, its lid dragged off and leaning on the grass, muddy water in the bottom, the incoming cable along the floor with its joint split open (black, a frayed copper end), the cream terminal block on the back wall where the test set clips on. Once made good the split joint is gone and a new grey sleeve with a yellow band sits in its place. Parts named hidden-after-1-joint and shown-after-1-sleeve; work points wp-s0-01-clip, wp-s1-01-cut, wp-s1-02-tape, wp-s1-03-screw, wp-s2-01-clip (the terminal block and the joint).",
+   "size": [
+    1.4,
+    0.25,
+    1.2
+   ],
+   "pivot": "centre of the pit, at ground level",
+   "tris": 300,
+   "colours": [
+    "concrete",
+    "mud-water",
+    "cable-black",
+    "terminal-cream",
+    "copper",
+    "sleeve-grey"
+   ],
+   "charm": "A chalk tally on the pit wall from whoever mended it last time, and a frog sitting on the lid.",
+   "states": [
+    "hidden (the town is on)",
+    "as the storm left it",
+    "made good (shown only until the town is back on)"
+   ],
+   "takes": {
+    "plain": "A clean pit, one split joint, the lid neatly beside it.",
+    "old": "Moss on the rim, three generations of joints along the cable, a rusted lifting key left in the lid.",
+    "bodge": "The lid propped on a brick, the joint wrapped in a bread bag and gaffer tape."
+   },
+   "replaces": "Storms.StormPit (code-drawn)",
+   "usedBy": [
+    "dp5"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "piece.storm-branch",
+   "name": "A branch the storm brought down",
+   "what": "A gum limb about 2.4 m long lying across a storm site (DP5), a fork near one end, a few clumps of grey-green leaves still on it, bark peeling in strips. Cleared away once the damage is made good.",
+   "size": [
+    2.4,
+    0.4,
+    0.8
+   ],
+   "pivot": "bottom centre, on the ground",
+   "tris": 200,
+   "colours": [
+    "bark",
+    "bark-pale",
+    "gum-leaf"
+   ],
+   "charm": "One clump of leaves still has a bird's nest in it, empty.",
+   "states": [
+    "lying across the site",
+    "gone once made good"
+   ],
+   "takes": {
+    "plain": "A straight limb, two clumps of leaves.",
+    "old": "A grey dead limb, most of its leaves gone, a fungus shelf on one side.",
+    "bodge": "Half of it sawn off already and stacked to one side, the saw left on top."
+   },
+   "replaces": "Storms.StormPit's branch (code-drawn)",
+   "usedBy": [
+    "dp5"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "piece.neztel-leaflet",
+   "name": "NezTel's leaflet on your doormat",
+   "what": "An A5 glossy leaflet lying face up just inside your door (DP6) while a town of yours is left on dial-up and NezTel is taking its lines: a red band across the top reading BROADBAND IS HERE!, a yellow starburst with a price, a photo of a smiling family at a computer, small print at the bottom. Gone once that town's upgrade is under way.",
+   "size": [
+    0.15,
+    0.004,
+    0.21
+   ],
+   "pivot": "bottom centre, on the floor",
+   "tris": 40,
+   "colours": [
+    "paper",
+    "neztel-red",
+    "neztel-yellow"
+   ],
+   "charm": "A boot print across one corner: you've already stepped on it once.",
+   "states": [
+    "lying inside the door",
+    "gone once the upgrade is under way"
+   ],
+   "takes": {
+    "plain": "Flat and clean, face up.",
+    "old": "Curled at the corners, a coffee ring on it.",
+    "bodge": "Folded in half, half under the doormat."
+   },
+   "replaces": "OldTownsView's leaflet (code-drawn)",
+   "usedBy": [
+    "dp6"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "piece.council-notice",
+   "name": "The council's notice by your door",
+   "what": "An A4 public notice pinned to the outside wall beside your door (DP4) while the council votes on NezTel's pole fee, and while the fee stands: the council's green heading band with PUBLIC NOTICE, typed lines below, a red drawing pin at the top. The words are drawn by the game over the blank sheet.",
+   "size": [
+    0.21,
+    0.297,
+    0.004
+   ],
+   "pivot": "centre of the sheet, on the wall's face",
+   "tris": 30,
+   "colours": [
+    "paper",
+    "council-green",
+    "pin-red"
+   ],
+   "charm": "The bottom corner has curled up in the damp; someone has written 'shame' on it in biro.",
+   "states": [
+    "the vote coming",
+    "APPROVED (the fee stands)",
+    "gone once thrown out"
+   ],
+   "takes": {
+    "plain": "Flat, clean, one pin.",
+    "old": "Rain-spotted, the heading faded, two pins.",
+    "bodge": "Sellotaped at the corners, one corner flapping."
+   },
+   "replaces": "NezMovesView's notice (code-drawn)",
+   "usedBy": [
+    "dp4"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "house.bent-aerial",
+   "name": "A TV aerial the wind has bent (the house is exposed)",
+   "what": "A roof aerial on a galvanised mast bracketed to the front corner of a house (IN1): the boom and its five elements knocked over by the gales, hanging off the mast at an angle, the mast leaning with it. Tells the installer this house is in the wind: more clips on the lead-in.",
+   "size": [
+    0.9,
+    2.8,
+    0.9
+   ],
+   "pivot": "foot of the mast, on the bracket",
+   "tris": 120,
+   "colours": [
+    "galvanised",
+    "aerial-grey"
+   ],
+   "charm": "A kite's tail is still wrapped round the top element.",
+   "states": [
+    "bent (always: it's the house's look)"
+   ],
+   "takes": {
+    "plain": "Boom snapped down at forty degrees.",
+    "old": "Rusted, one element missing.",
+    "bodge": "Tied back to the mast with orange baling twine."
+   },
+   "replaces": "InstallSite's tell (code-built)",
+   "usedBy": [
+    "in1"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "house.gutter-stain",
+   "name": "A damp stain under a leaking gutter (the house is wet)",
+   "what": "A damp grey-green streak down the front wall from a leaking gutter joint, ragged at the edges, widening as it runs, moss pooling at the foot of the wall; the gutter's open end above it (IN1). Tells the installer rain runs down this wall: a drip loop in the lead-in and a sealed box.",
+   "size": [
+    0.5,
+    2.6,
+    0.14
+   ],
+   "pivot": "top centre, at the gutter",
+   "tris": 60,
+   "colours": [
+    "damp-green",
+    "moss",
+    "gutter-grey"
+   ],
+   "charm": "A bucket under it, half full, with a frog in it.",
+   "states": [
+    "stained"
+   ],
+   "takes": {
+    "plain": "A streak and a patch of moss.",
+    "old": "Black with years of it, paint peeling either side.",
+    "bodge": "A bit of hose taped to the gutter, leading nowhere."
+   },
+   "replaces": "InstallSite's tell (code-built)",
+   "usedBy": [
+    "in1"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "house.cracked-render",
+   "name": "Cracked render by the window (the house's wall is soft)",
+   "what": "A zig-zag crack in the render running down from a window corner, and a patch lower down where the render has come away to bare brick (IN1). Tells the installer screws won't hold in this wall: wall plugs for the junction box.",
+   "size": [
+    0.5,
+    1.4,
+    0.01
+   ],
+   "pivot": "top of the crack, on the wall's face",
+   "tris": 40,
+   "colours": [
+    "crack-dark",
+    "brick-red"
+   ],
+   "charm": "Someone has pencilled the date beside the crack, twice, a year apart.",
+   "states": [
+    "cracked"
+   ],
+   "takes": {
+    "plain": "One crack, one bare patch.",
+    "old": "A web of cracks, a bulge.",
+    "bodge": "Filled with something white that doesn't match."
+   },
+   "replaces": "InstallSite's tell (code-built)",
+   "usedBy": [
+    "in1"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "house.trike",
+   "name": "A child's trike left by the front step (the house is busy)",
+   "what": "A small red tricycle left by the front step (IN1): two back wheels, one big front one, white handlebars, a black seat. Tells the installer there are children in this house: the socket's second screw and staples every foot along the skirting.",
+   "size": [
+    0.45,
+    0.65,
+    0.6
+   ],
+   "pivot": "on the ground, centre between the wheels",
+   "tris": 150,
+   "colours": [
+    "trike-red",
+    "tyre-black",
+    "handlebar-white"
+   ],
+   "charm": "A bell on the handlebar and a sticker of a dinosaur on the mudguard.",
+   "states": [
+    "parked"
+   ],
+   "takes": {
+    "plain": "Red, a bit scuffed.",
+    "old": "Faded to pink, one tyre flat.",
+    "bodge": "A back wheel off a pram, cable-tied on."
+   },
+   "replaces": "InstallSite's tell (code-built)",
+   "usedBy": [
+    "in1"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "room.job-spike",
+   "name": "The job spike on your desk",
+   "what": "A steel spike on a round wooden base (IN3), every signed job sheet pushed down onto it through the top margin, the newest on top. Placeholder: a cylinder base, a thin cone, a stack of paper squares.",
+   "size": [
+    0.1,
+    0.18,
+    0.1
+   ],
+   "pivot": "on the desk, centre of the base",
+   "tris": 60,
+   "colours": [
+    "spike-wood",
+    "spike-steel"
+   ],
+   "charm": "A ring of tea stains on the base, and a little cork on the point for when nobody is using it.",
+   "states": [
+    "empty",
+    "sheets"
+   ],
+   "takes": {
+    "plain": "Varnished wood, a clean point.",
+    "old": "Base worn pale where the hand goes, point a bit bent.",
+    "bodge": "A long nail through a jam-jar lid."
+   },
+   "replaces": "JobSpike's placeholder (code-built)",
+   "usedBy": [
+    "in3"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "paper.job-sheet",
+   "name": "A signed job sheet",
+   "what": "The carbon copy the customer signs at the end of an install (IN3): a printed form with boxes, five stars in biro, a line in their handwriting, a signature. On the clipboard by the door, then on the spike. Placeholder: the clipboard's paper with stars and a label.",
+   "size": [
+    0.13,
+    0.002,
+    0.17
+   ],
+   "pivot": "centre of the sheet",
+   "tris": 20,
+   "colours": [
+    "paper-carbon",
+    "biro-blue"
+   ],
+   "charm": "The firm's name printed at the top, misspelt by the printer, corrected in pen.",
+   "states": [
+    "blank",
+    "signed",
+    "called-back"
+   ],
+   "takes": {
+    "plain": "Pale yellow carbon copy.",
+    "old": "Curled at the corners, a tea ring.",
+    "bodge": "A page torn from a notepad, stars drawn in."
+   },
+   "replaces": "JobSheetLook (code-built stars and label)",
+   "usedBy": [
+    "in3"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "room.demo-card",
+   "name": "The demo's card on your desk",
+   "what": "A handwritten A5 card (DEMO1), on its side, propped against the front of the answering machine once the demo is played out: that's the demo, the save carries on, where to find the full game. Placeholder: a cream box, the words on a screen over it.",
+   "size": [
+    0.21,
+    0.15,
+    0.003
+   ],
+   "pivot": "centre of the card",
+   "tris": 12,
+   "colours": [
+    "card-cream"
+   ],
+   "charm": "A coffee ring in one corner, half over the last word.",
+   "states": [
+    "hidden",
+    "propped"
+   ],
+   "takes": {
+    "plain": "Typed on a postcard.",
+    "old": "Handwritten in biro, a word crossed out.",
+    "bodge": "On the back of a line-card box, torn to size."
+   },
+   "replaces": "DemoView's placeholder (code-built)",
+   "usedBy": [
+    "demo1"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "keep.crest-feather",
+   "name": "A yellow crest feather",
+   "what": "Gerald's keepsake: one of his yellow crest feathers, left on the pub sign as a receipt.",
+   "size": [
+    0.04,
+    0.16,
+    0.02
+   ],
+   "pivot": "bottom centre",
+   "charm": "Slightly chewed at the quill.",
+   "states": [
+    "on the shelf"
+   ],
+   "takes": {
+    "plain": "one of his yellow crest feathers, left on the pub sign as a receipt."
+   },
+   "usedBy": [
+    "quest-gerald",
+    "keepsake shelf"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "keep.child-drawing",
+   "name": "A child's drawing of the switchboard",
+   "what": "Dial-a-Story's keepsake: your switchboard in crayon, with a face, propped in a card frame.",
+   "size": [
+    0.16,
+    0.12,
+    0.03
+   ],
+   "pivot": "bottom centre",
+   "charm": "The jacks are drawn as eyes.",
+   "states": [
+    "on the shelf"
+   ],
+   "takes": {
+    "plain": "your switchboard in crayon, with a face, propped in a card frame."
+   },
+   "usedBy": [
+    "quest-dial-a-story",
+    "keepsake shelf"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "keep.logbook-page",
+   "name": "A page of the logbook",
+   "what": "The Man with the Logbook's keepsake: one carbon page, times and whistles, in a clip frame.",
+   "size": [
+    0.12,
+    0.16,
+    0.02
+   ],
+   "pivot": "bottom centre",
+   "charm": "The last line reads 'silence. Phone company attended.'",
+   "states": [
+    "on the shelf"
+   ],
+   "takes": {
+    "plain": "one carbon page, times and whistles, in a clip frame."
+   },
+   "usedBy": [
+    "quest-logbook",
+    "keepsake shelf"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "keep.branch-slice",
+   "name": "A slice of the gum branch",
+   "what": "The Tree in the Way's keepsake: a round slice of the branch, standing on its edge.",
+   "size": [
+    0.12,
+    0.12,
+    0.03
+   ],
+   "pivot": "bottom centre",
+   "charm": "Ma Pruitt has written the year on it.",
+   "states": [
+    "on the shelf"
+   ],
+   "takes": {
+    "plain": "a round slice of the branch, standing on its edge."
+   },
+   "usedBy": [
+    "quest-tree",
+    "keepsake shelf"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "keep.shark-tooth",
+   "name": "A tooth in a cable sheath",
+   "what": "The Bite's keepsake: a short length of black cable sheath with a white tooth stuck in it.",
+   "size": [
+    0.16,
+    0.04,
+    0.04
+   ],
+   "pivot": "bottom centre",
+   "charm": "Old Tom's initials scratched on the sheath.",
+   "states": [
+    "on the shelf"
+   ],
+   "takes": {
+    "plain": "a short length of black cable sheath with a white tooth stuck in it."
+   },
+   "usedBy": [
+    "quest-bite",
+    "keepsake shelf"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "keep.crew-thermos",
+   "name": "The 1961 crew's thermos",
+   "what": "The Coils of 1961's keepsake: a dented tartan thermos from the tin in the third pit.",
+   "size": [
+    0.08,
+    0.2,
+    0.08
+   ],
+   "pivot": "bottom centre",
+   "charm": "The cup is still on it.",
+   "states": [
+    "on the shelf"
+   ],
+   "takes": {
+    "plain": "a dented tartan thermos from the tin in the third pit."
+   },
+   "usedBy": [
+    "quest-coils",
+    "keepsake shelf"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "keep.name-plate",
+   "name": "The box's brass name plate",
+   "what": "The Box Nobody Owns' keepsake: the brass plate off its front, T.O. 1987.",
+   "size": [
+    0.12,
+    0.05,
+    0.02
+   ],
+   "pivot": "bottom centre",
+   "charm": "Polished at one corner by a thumb.",
+   "states": [
+    "on the shelf"
+   ],
+   "takes": {
+    "plain": "the brass plate off its front, T.O. 1987."
+   },
+   "usedBy": [
+    "quest-box",
+    "keepsake shelf"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "site.chewed-pole",
+   "name": "The pole outside the Drover's Arms",
+   "what": "Gerald: a phone pole with its crossarm, the aerial cable chewed through under it, and a white cockatoo on top.",
+   "size": [
+    0.9,
+    5.0,
+    0.4
+   ],
+   "pivot": "bottom centre",
+   "charm": "Gerald, on the crossarm.",
+   "states": [
+    "standing"
+   ],
+   "takes": {
+    "plain": "a phone pole with its crossarm, the aerial cable chewed through under it, and a white cockatoo on top."
+   },
+   "usedBy": [
+    "quest-gerald"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "site.phone-box",
+   "name": "Wrenfold's phone box",
+   "what": "Dial-a-Story: the phone box outside the village stores, where you ring the surgery at seven.",
+   "size": [
+    1.0,
+    2.5,
+    1.0
+   ],
+   "pivot": "bottom centre",
+   "charm": "A card in the window: DIAL-A-STORY, 7 PM.",
+   "states": [
+    "standing"
+   ],
+   "takes": {
+    "plain": "the phone box outside the village stores, where you ring the surgery at seven."
+   },
+   "usedBy": [
+    "quest-dial-a-story"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "site.modem-case",
+   "name": "The modem bank's case",
+   "what": "The Man with the Logbook: the modem bank's metal case, off and leaning on the depot wall.",
+   "size": [
+    0.7,
+    1.2,
+    0.3
+   ],
+   "pivot": "bottom centre",
+   "charm": "Someone's tea ring on top.",
+   "states": [
+    "standing"
+   ],
+   "takes": {
+    "plain": "the modem bank's metal case, off and leaning on the depot wall."
+   },
+   "usedBy": [
+    "quest-logbook"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "site.gum-tree",
+   "name": "Ma Pruitt's gum tree",
+   "what": "The Tree in the Way: a tall gum in Ma Pruitt's front garden, grown into the microwave beam.",
+   "size": [
+    3.0,
+    9.0,
+    3.0
+   ],
+   "pivot": "bottom centre",
+   "charm": "A swing on the low branch.",
+   "states": [
+    "standing"
+   ],
+   "takes": {
+    "plain": "a tall gum in Ma Pruitt's front garden, grown into the microwave beam."
+   },
+   "usedBy": [
+    "quest-tree"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "site.pit-lid",
+   "name": "A pit lid on the hill road",
+   "what": "The Coils of 1961: a cast-iron lid in the verge, a loading coil under it.",
+   "size": [
+    0.8,
+    0.15,
+    0.6
+   ],
+   "pivot": "bottom centre",
+   "charm": "NEZTEL 1961 cast in the iron.",
+   "states": [
+    "standing"
+   ],
+   "takes": {
+    "plain": "a cast-iron lid in the verge, a loading coil under it."
+   },
+   "usedBy": [
+    "quest-coils"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "site.beige-box",
+   "name": "The box nobody owns",
+   "what": "The Box Nobody Owns: a small beige computer on a shelf of its own under a tin roof, round the back of the cold store, DO NOT TURN OFF, T.O.",
+   "size": [
+    0.9,
+    1.6,
+    0.5
+   ],
+   "pivot": "bottom centre",
+   "charm": "Its lamp has been on since 1987.",
+   "states": [
+    "standing"
+   ],
+   "takes": {
+    "plain": "a small beige computer on a shelf behind the cold store's servers, DO NOT TURN OFF, T.O."
+   },
+   "usedBy": [
+    "quest-box"
+   ],
+   "status": "box"
+  },
+  {
+   "id": "site.buoy",
+   "name": "Brine & Sons' marker buoy",
+   "what": "The Bite: a red marker buoy with a white band and a coil of line, waiting on Brine & Sons' path to go out on the boat.",
+   "size": [
+    0.7,
+    1.0,
+    0.7
+   ],
+   "pivot": "bottom centre",
+   "charm": "BRINE painted on it, upside down.",
+   "states": [
+    "standing"
+   ],
+   "takes": {
+    "plain": "A red marker buoy with a white band."
+   },
+   "usedBy": [
+    "quest-bite"
    ],
    "status": "box"
   },

@@ -22,12 +22,23 @@ public partial class FirstPersonController : SphereBody
 
     /// <summary>Feet held, head free: the title letter, where you look round the room before the game begins.</summary>
     public Func<bool> FeetHeld { get; set; } = () => false;
+    /// <summary>
+    /// How far up a ladder the head is (HO3's climb, metres): the camera rises from the body, which stays at the ladder's
+    /// foot and doesn't walk while it's up.
+    /// </summary>
+    public float HeadLift { get => _headLift; set { _headLift = Mathf.Max(0, value); if (Camera is not null) Camera.Position = new Vector3(0, EyeHeight + _headLift, -_headLift * Mathf.Tan(HeadLean)); } }
+    private float _headLift;
+    /// <summary>The ladder's lean (radians): the head goes up it, so it comes forward as it rises.</summary>
+    public float HeadLean { get; set; }
+    private const float EyeHeight = 1.62f;
     /// <summary>Something was just done (E, a finished hold, or R), in the words its prompt said: PIP spots the trade's words in it (WD1).</summary>
     public Action<string>? Did { get; set; }
     public bool Flying { get; private set; }
     public bool Active { get; private set; } = true;
     /// <summary>Walking speed multiplier (carrying something heavy slows you down).</summary>
     public float Pace { get; set; } = 1f;
+    /// <summary>Physics steps the body has taken (developer tools: a stalled walk asks whether it is being stepped at all).</summary>
+    public ulong Steps { get; private set; }
 
     /// <summary>What the player is looking at right now (null if nothing interactable).</summary>
     public Interactable? Focus { get => _focus is not null && IsInstanceValid(_focus) ? _focus : null; private set => _focus = value; }
@@ -36,6 +47,8 @@ public partial class FirstPersonController : SphereBody
     public float HoldProgress { get; private set; }
     private Interactable? _holding;
     private float _held;
+    /// <summary>A let-go hold (IN2) was held right through: nothing more until E comes up.</summary>
+    private bool _waitUp;
 
     // ---- sound (EA7): a footstep for each stride walked on the ground, and the sounds of holding E to work ----------------
     /// <summary>Metres between footsteps.</summary>
@@ -51,13 +64,13 @@ public partial class FirstPersonController : SphereBody
     {
         _shape = new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.3f, Height = 1.75f }, Position = new Vector3(0, 0.875f, 0) };
         AddChild(_shape);
-        Camera = new Camera3D { Position = new Vector3(0, 1.62f, 0), Fov = 72, Current = true, Near = 0.08f, Far = 60000 };
+        Camera = new Camera3D { Position = new Vector3(0, EyeHeight, 0), Fov = 72, Current = true, Near = 0.08f, Far = 60000 };
         AddChild(Camera);
         _ray = new RayCast3D { TargetPosition = new Vector3(0, 0, -2.6f), CollisionMask = 3 };
         Camera.AddChild(_ray);
         _look = new RayCast3D { TargetPosition = new Vector3(0, 0, -LookReach), CollisionMask = 1 | LookLayer };
         Camera.AddChild(_look);
-        FloorMaxAngle = Mathf.DegToRad(46);
+        FloorMaxAngle = Mathf.DegToRad(58); // 58°, not 46°: the lips of kerbs, steps and plot edges meet the body at 48–57° (DEMO1)
         FloorSnapLength = 0.4f;
         Input.MouseMode = Input.MouseModeEnum.Captured;
     }
@@ -103,7 +116,8 @@ public partial class FirstPersonController : SphereBody
     public override void _PhysicsProcess(double delta)
     {
         if (!Active) return;
-        var input = FeetHeld() ? Vector2.Zero : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
+        Steps++;
+        var input = FeetHeld() || _headLift > 0.01f ? Vector2.Zero : Input.GetVector("move_left", "move_right", "move_forward", "move_back");
         if (Flying)
         {
             // Survey mode: fly where you look. Still collides with the world.
@@ -116,7 +130,7 @@ public partial class FirstPersonController : SphereBody
         }
         else
         {
-            if (Input.IsActionJustPressed("jump") && (IsOnFloor() || InWater) && !FeetHeld()) VerticalSpeed = JumpVelocity;
+            if (Input.IsActionJustPressed("jump") && (IsOnFloor() || InWater) && !FeetHeld() && _headLift <= 0.01f) VerticalSpeed = JumpVelocity;
             var dir = (GlobalBasis * new Vector3(input.X, 0, input.Y)).Normalized();
             float speed = InWater ? SwimSpeed : Input.IsActionPressed("sprint") ? SprintSpeed : WalkSpeed;
             MoveOnPlanet(dir * speed * Pace, delta);
@@ -125,18 +139,38 @@ public partial class FirstPersonController : SphereBody
         Focus = _ray.IsColliding() ? _ray.GetCollider() as Interactable : null;
         if (Focus is null && _look.IsColliding() && _look.GetCollider() is Interactable far && (far.CollisionLayer & LookLayer) != 0) Focus = far;
 
-        // hold E to work: the job is done when the hold completes; keep holding to carry straight on
-        if (Focus is { } f && Input.IsActionPressed("interact") && f.CanUse() && f.HoldSeconds() is var need and > 0)
+        // hold E to work: the job is done when the hold completes; keep holding to carry straight on.
+        // A let-go hold (IN2) is judged when E comes up instead, and held right through it waits for E to come up.
+        if (_waitUp && !Input.IsActionPressed("interact")) _waitUp = false;
+        if (_waitUp) { }
+        else if (Focus is { } f && Input.IsActionPressed("interact") && f.CanUse() && f.HoldSeconds() is var need and > 0)
         {
-            if (f != _holding) { if (_holding is not null && IsInstanceValid(_holding)) _holding.OnHold?.Invoke(0); _holding = f; _held = 0; _workIn = WorkSound(f.StartSound, null, f); }
+            if (f != _holding)
+            {
+                if (_holding is not null && IsInstanceValid(_holding))
+                {
+                    if (_holding.LetsGo() && HoldProgress > 0) _holding.OnLetGo?.Invoke(HoldProgress);   // slid off a screw: as good as letting go
+                    _holding.OnHold?.Invoke(0);
+                }
+                _holding = f; _held = 0; HoldProgress = 0; _workIn = WorkSound(f.StartSound, null, f);
+            }
             _workIn -= (float)delta;
             if (_workIn <= 0) _workIn = WorkSound(f.HoldSound, "work.tick", f);
             _held += (float)delta;
             HoldProgress = Mathf.Clamp(_held / need, 0, 1);
             f.OnHold?.Invoke(HoldProgress);   // the work shows on the thing (WorkPoints: the piece turns, sinks, slides home)
-            if (_held >= need) { _held = 0; HoldProgress = 0; WorkSound(f.DoneSound, "work.done", f); _workIn = 0.35f; string said = f.Prompt(); f.OnUse?.Invoke(); Did?.Invoke(said); }
+            if (_held >= need && f.LetsGo()) { _held = 0; HoldProgress = 0; _waitUp = true; string said = f.Prompt(); f.OnLetGo?.Invoke(1f); f.OnHold?.Invoke(0); _holding = null; Did?.Invoke(said); }
+            else if (_held >= need) { _held = 0; HoldProgress = 0; WorkSound(f.DoneSound, "work.done", f); _workIn = 0.35f; string said = f.Prompt(); f.OnUse?.Invoke(); Did?.Invoke(said); }
         }
-        else { if (_holding is not null && IsInstanceValid(_holding)) _holding.OnHold?.Invoke(0); _holding = null; _held = 0; HoldProgress = 0; }
+        else
+        {
+            if (_holding is not null && IsInstanceValid(_holding))
+            {
+                if (_holding.LetsGo() && HoldProgress > 0) { string said = _holding.Prompt(); _holding.OnLetGo?.Invoke(HoldProgress); Did?.Invoke(said); }   // let go: judged where it stood
+                _holding.OnHold?.Invoke(0);
+            }
+            _holding = null; _held = 0; HoldProgress = 0;
+        }
     }
 
     /// <summary>A footstep each stride along the ground (none in the air or the water); a thud on landing from a jump. In your ear.</summary>

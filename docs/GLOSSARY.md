@@ -38,6 +38,12 @@
 | aerial cable | Cable strung from pole to pole. | 0 | Build |
 | lead-in | The cable from the street to one house. | 0 | Connect |
 | main socket | The first socket inside the house: where your network ends and theirs begins. | 0 | Connect |
+| drip loop | A dip left in the lead-in below the box, so rain runs off the bottom of the loop and not into the box. (PIP: "w.drip") | 1 | Connect |
+| wall plug | A plastic sleeve in a drilled hole, so a screw holds in soft render or brick. (PIP: "w.plug") | 1 | Connect |
+| spare pair | The second pair in the lead-in, wired at the box for the day they want an extension. (PIP: "w.sparepair") | 1 | Connect |
+| termination | Where a wire is screwed down under its terminal (in the junction box, behind the socket). Let go as the screw seats: early is loose, late nicks the wire. (PIP: "termination") | 0 | Connect |
+| job sheet | What was done at the house, signed by the customer: from the end of the first hour, one to five stars and a line, judged only on what they can see. Goes on the spike on your desk. (PIP: "w.jobsheet") | 0 | Connect |
+| callback | Going back to put right what a job sheet complained of, before it turns into a fault: the defect goes, a star comes back. (PIP: "w.callback") | 1 | Connect |
 | joint, jointer | Where cables are spliced together, and the person who does it. | 1 | Build |
 | conduit, rodding, draw rope | The pipe a cable runs in; pushing rods through it; the rope left behind to pull the cable with. | 1 | Build |
 | cable plough | Ploughs a cable straight into a paddock: how the bush got its lines. | 2 | Build |
@@ -62,6 +68,7 @@
 | short | The two legs touching. The exchange thinks the phone's off the hook. | 0 | Fix |
 | cross | Your pair touching someone else's. You hear their call. | 0 | Fix |
 | earth (a leg to earth) | One leg touching the ground. Hum, and rings that come out wrong. | 0 | Fix |
+| ferrite (ring) | A ring of magnetic ceramic clipped round a cable: it soaks up the radio noise the cable would otherwise send out. Marek's whistle stopped with these and a good earth (QU2). | 2 | Fix |
 | wet, low insulation | Water in a joint. Crackle, and bells that ring by themselves. | 0 | Fix |
 | noisy | Hum, clicks or crackle from something nearby: power, a fence, a motor. | 1 | Fix |
 | sectionalise | Test at points along the route to halve where the fault can be. | 1 | Fix |

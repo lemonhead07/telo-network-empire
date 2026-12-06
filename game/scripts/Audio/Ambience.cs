@@ -21,9 +21,11 @@ public partial class Ambience : Node
     public Func<float> Altitude { get; set; } = () => 0f;
     /// <summary>Can a bird be singing here (over land, not out over the water)?</summary>
     public Func<Vector3, bool> BirdAt { get; set; } = _ => true;
+    /// <summary>A storm coming in (DP5), 0 to 1: the gale comes up over the wind, the birds and crickets go quiet.</summary>
+    public Func<float> Storm { get; set; } = () => 0f;
 
-    private SfxLoop? _wind, _crickets, _sea, _room, _hall;
-    private float _seaNear, _hallHeard, _alt, _poll, _nextBird = 3f;
+    private SfxLoop? _wind, _crickets, _sea, _room, _hall, _gale;
+    private float _seaNear, _hallHeard, _alt, _poll, _nextBird = 3f, _storm;
     private readonly RandomNumberGenerator _rng = new();
 
     /// <summary>How quickly the beds follow (dB a second): a doorway takes about half a second.</summary>
@@ -31,7 +33,7 @@ public partial class Ambience : Node
     /// <summary>The outdoor beds heard through a house's walls, and through the data centre's over its fans.</summary>
     private const float ThroughWalls = -16f, ThroughHall = -12f;
 
-    private IEnumerable<SfxLoop> Loops => new[] { _wind, _crickets, _sea, _room, _hall }.OfType<SfxLoop>();
+    private IEnumerable<SfxLoop> Loops => new[] { _wind, _crickets, _sea, _room, _hall, _gale }.OfType<SfxLoop>();
 
     public override void _Ready()
     {
@@ -41,6 +43,7 @@ public partial class Ambience : Node
         _sea = Sfx.Loop("amb.sea", db: -80);
         _room = Sfx.Loop("amb.room", db: -80);
         _hall = Sfx.Loop("amb.hall", db: -80);
+        _gale = Sfx.Loop("amb.gale", db: -80);
         foreach (var l in Loops) l.Slew = Slew;
     }
 
@@ -58,6 +61,7 @@ public partial class Ambience : Node
             _seaNear = Mathf.Clamp(Sea(), 0f, 1f);
             _hallHeard = Mathf.Clamp(Hall(), 0f, 1f);
             _alt = Altitude();
+            _storm = Mathf.Clamp(Storm(), 0f, 1f);
         }
         bool inside = Sfx.Indoors();
         float hour = Sfx.Hour();
@@ -65,11 +69,13 @@ public partial class Ambience : Node
 
         Set(_wind, -1f + 4f * Mathf.Clamp(_alt / 180f, 0f, 1f) + 2.5f * _seaNear + through);
         Set(_sea, Db(_seaNear) + through);
-        Set(_crickets, Db(Crickets(hour)) + through);
+        Set(_crickets, Db(Crickets(hour) * (1f - _storm)) + through);
+        // a storm: the gale over everything, still loud through the walls (it rattles the windows)
+        Set(_gale, Db(_storm) + (inside ? ThroughWalls * 0.5f : 0f));
         Set(_room, inside ? Db(1f - _hallHeard) : -80f);   // in the hall its fans are the room tone
         Set(_hall, Db(_hallHeard));
 
-        float busy = _hallHeard > 0.5f ? 0f : Birdsong(hour);
+        float busy = _hallHeard > 0.5f ? 0f : Birdsong(hour) * (1f - _storm);
         if (busy <= 0.01f) { _nextBird = Mathf.Max(_nextBird, 1f); return; }
         if ((_nextBird -= dt) > 0) return;
         _nextBird = Mathf.Lerp(14f, 1.6f, busy) * _rng.RandfRange(0.4f, 1.6f);

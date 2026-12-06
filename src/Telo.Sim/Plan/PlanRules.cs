@@ -46,10 +46,15 @@ public static class PlanRules
     public static int Duration(GameState s, ContentDb c, Ticket t) => t.Kind switch
     {
         TicketKind.Install => InstallJob.Steps.Sum(d => d.Clicks * d.MinutesPerClick) + InstallJob.TestMinutes,
-        TicketKind.Repair => TownRules.RepairMinutes,
-        TicketKind.Order => s.Orders.FirstOrDefault(o => $"order:{o.Id}" == t.Key) is { } o && c.Products.TryGetValue(o.ProductId, out var p)
-            ? p.Steps.Sum(x => x.Clicks * x.Minutes) : 30,
-        TicketKind.OddJob => s.Jobs.FirstOrDefault(j => $"job:{j.Id}" == t.Key) is { } j ? j.Hours * 60 : 60,
+        TicketKind.Repair => s.Faults.FirstOrDefault(f => $"repair:{f.Id}" == t.Key) is { } f ? RepairJob.PlannedMinutes(RepairJob.StageOf(f)) : TownRules.RepairMinutes,
+        // the job's own minutes, which the clock follows (from TIME1's IDEAS line: hours × 60 booked a 2-hour repair as two
+        // hours when it is one; an order's sockets and spare pair were missed)
+        TicketKind.Order => s.Orders.FirstOrDefault(o => $"order:{o.Id}" == t.Key) is { } o && c.Products.ContainsKey(o.ProductId)
+            ? Town.OrderRules.NewTask(c, o, s).PlannedMinutes : 30,
+        TicketKind.OddJob => s.Jobs.FirstOrDefault(j => $"job:{j.Id}" == t.Key) is not { } j ? 60
+            : c.Lots.TryGetValue(j.LotId, out var lot) && lot.Kind is LotKind.House or LotKind.Shop or LotKind.Farm
+                ? Minigames.OddJob.OddJobTask.For(s, c, j.Id)!.PlannedMinutes   // worked on the rug, the counter or the yard
+                : j.Hours * 60,                                                 // done in one go elsewhere (Actions, GameRoot)
         _ => 60,
     };
 

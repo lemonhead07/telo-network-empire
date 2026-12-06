@@ -56,6 +56,7 @@ public partial class GameRoot
         Pole = () => null,
         Feet = () => _player.GlobalPosition,
         KitEverywhere = () => _kitEverywhere,
+        Body = () => _player,   // the climb (QU2: Gerald's pole, the mast in the Tree in the Way)
         // a part's progress is the job's while it is the part under way; earlier parts are finished, later ones not begun
         ProgressOf = def => QuestOf(def) is { } q && QuestPartLive(q, PartOf(q, def)) ? Sim.State.Quests[q.Id].Prog : null,
         BuiltOf = def => QuestOf(def) is { } q && QuestRules.StateOf(Sim.State, q.Id) is { } st
@@ -122,7 +123,7 @@ public partial class GameRoot
     {
         var s = Sim.State;
         if (QuestRules.AtDoor(s, _content, lot.Id) is { } offered)
-            return ($"{lot.Resident} wants a word: a strange job ({offered.Name}). Hear them out", () =>
+            return ($"{Telo.Sim.Town.PeopleRules.NameOf(lot)} wants a word: a strange job ({offered.Name}). Hear them out", () =>
             {
                 Sfx.Play("door.knock", DoorAt(lot));
                 if (!Sim.TakeQuest(offered.Id)) return;
@@ -132,9 +133,9 @@ public partial class GameRoot
             });
         if (QuestRules.Open(s, _content) is not { } q || QuestRules.Part(s, q) is not { Indoors: true } part || QuestRules.Lot(s, q, part.At!) != lot.Id) return null;
         if (_oddJobs.TryGetValue(lot.Id, out var doing))
-            return ($"{q.Name}: {(doing.Task.Next is { } n ? n.Verb.ToLowerInvariant() : "hand it back")} (indoors, on the rug)", null);
+            return ($"{q.Name}: {(doing.Task.Next is { } n ? Telo.Sim.Core.Words.Mid(n.Verb) : "hand it back")} (indoors, on the rug)", null);
         if (_town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is not { Install: not null } home) return null;
-        return ($"{q.Name}: {lot.Resident} lets you in. Bring the toolbox", () => StartQuestBench(home, q, part));
+        return ($"{q.Name}: {Telo.Sim.Town.PeopleRules.NameOf(lot)} lets you in. Bring the toolbox", () => StartQuestBench(home, q, part));
     }
 
     /// <summary>An indoors part: its steps on the rug in their front room (the odd-job bench), handed back to finish the part.</summary>
@@ -227,7 +228,7 @@ public partial class GameRoot
             bool Mine() => QuestRules.StateOf(s, q.Id) is { Stage: QuestStage.Under } st && st.Part == index;
             hot.Prompt = () => !Mine() ? Name()
                 : QuestRules.Listening(s, q) ? $"Hear {Name()} out"
-                : QuestRules.Asking(s, q) ? $"{QuestRules.Words(s, _content, q, part.Choice!.Question)} → {part.Choice.Options[0].Text}"
+                : QuestRules.Asking(s, q) ? $"{QuestRules.Words(s, _content, q, part.Choice!.Question)} → {Offer(part.Choice.Options[0])}"
                 : $"{Name()}, watching you work";
             hot.CanUse = () => Mine() && (QuestRules.Listening(s, q) || QuestRules.Asking(s, q));
             hot.DoneSound = () => "paper.page";   // one press: their story passes its minutes when heard (no bar, HO1)
@@ -242,11 +243,14 @@ public partial class GameRoot
                 else if (QuestRules.Asking(s, q)) Answer(q, part, 0);
                 SyncQuests();
             };
-            hot.AltPrompt = () => Mine() && QuestRules.Asking(s, q) && part.Choice!.Options.Count > 1 ? part.Choice.Options[1].Text : null;
+            hot.AltPrompt = () => Mine() && QuestRules.Asking(s, q) && part.Choice!.Options.Count > 1 ? Offer(part.Choice.Options[1]) : null;
             hot.OnAlt = () => { if (QuestRules.Asking(s, q)) { Answer(q, part, 1); SyncQuests(); } };
         }
         _questSites[def.Id] = new QuestSite { Quest = q, Index = index, Def = def, View = view, Verbs = verbs, Person = person, PersonsHouse = theirs };
     }
+
+    /// <summary>An answer as the phone's top line offers it: with its price, and why not when you can't pay it.</summary>
+    private string Offer(QuestOptionDef o) => o.Cost <= 0 ? o.Text : Sim.State.Cash >= o.Cost ? $"{o.Text} (${o.Cost})" : $"{o.Text} (${o.Cost}: you haven't got it)";
 
     private void Answer(QuestDef q, QuestPartDef part, int option)
     {
@@ -292,8 +296,61 @@ public partial class GameRoot
             n.AddChild(new Node3D { Name = "wp-s0-01-clip", Position = new Vector3(0, 1.32f, 0.6f) });
             return n;
         },
+        "site.chewed-pole" => ChewedPole,
+        "site.gum-tree" => () => new LowPoly()
+            .Cylinder(new Vector3(0, 0, 0), 0.26f, 0.16f, 5.2f, 6, new Color(0.78f, 0.74f, 0.66f))   // pale gum bark
+            .Box(new Vector3(0.8f, 4.3f, 0), new Vector3(1.7f, 0.16f, 0.16f), new Color(0.74f, 0.7f, 0.62f))
+            .Gem(new Vector3(0, 6.3f, 0), 2.0f, 1.6f, 1.2f, 7, new Color(0.34f, 0.47f, 0.32f))
+            .Gem(new Vector3(1.5f, 4.9f, 0.3f), 1.2f, 0.9f, 0.7f, 6, new Color(0.42f, 0.56f, 0.36f))   // the new leaves, into the beam
+            .Gem(new Vector3(-1.1f, 5.4f, -0.4f), 1.1f, 0.8f, 0.7f, 6, new Color(0.3f, 0.43f, 0.29f))
+            .Box(new Vector3(-0.6f, 1.6f, 0.6f), new Vector3(0.5f, 0.05f, 0.18f), new Color(0.45f, 0.32f, 0.2f)).Instance("site.gum-tree"),   // and the swing
+        "site.phone-box" => () => new LowPoly()
+            .Box(new Vector3(0, 1.2f, 0), new Vector3(0.95f, 2.4f, 0.95f), new Color(0.72f, 0.16f, 0.14f))
+            .Box(new Vector3(0, 1.4f, 0.48f), new Vector3(0.7f, 1.3f, 0.02f), new Color(0.75f, 0.85f, 0.9f))
+            .Box(new Vector3(0, 2.3f, 0.49f), new Vector3(0.6f, 0.12f, 0.02f), new Color(0.95f, 0.95f, 0.9f))
+            .Box(new Vector3(0.2f, 1.1f, 0.5f), new Vector3(0.16f, 0.1f, 0.01f), new Color(0.98f, 0.92f, 0.5f)).Instance("site.phone-box"),   // the DIAL-A-STORY card
+        "site.buoy" => () => new LowPoly()
+            .Cylinder(new Vector3(0, 0, 0), 0.32f, 0.32f, 0.5f, 8, new Color(0.8f, 0.18f, 0.14f))
+            .Cylinder(new Vector3(0, 0.5f, 0), 0.32f, 0.3f, 0.14f, 8, new Color(0.95f, 0.95f, 0.92f))
+            .Cylinder(new Vector3(0, 0.64f, 0), 0.3f, 0.08f, 0.3f, 8, new Color(0.8f, 0.18f, 0.14f))
+            .Cylinder(new Vector3(0.55f, 0, 0.1f), 0.22f, 0.22f, 0.08f, 8, new Color(0.75f, 0.66f, 0.45f)).Instance("site.buoy"),   // its line, coiled
+        "site.beige-box" => () => new LowPoly()
+            .Box(new Vector3(-0.36f, 0.68f, -0.2f), new Vector3(0.05f, 1.36f, 0.05f), new Color(0.36f, 0.27f, 0.18f))   // two posts at the back
+            .Box(new Vector3(0.36f, 0.68f, -0.2f), new Vector3(0.05f, 1.36f, 0.05f), new Color(0.36f, 0.27f, 0.18f))
+            .Box(new Vector3(0, 0.9f, 0), new Vector3(0.8f, 0.04f, 0.4f), new Color(0.45f, 0.34f, 0.22f))   // its shelf
+            .Box(new Vector3(0, 1.36f, 0), new Vector3(0.95f, 0.05f, 0.6f), new Color(0.6f, 0.62f, 0.62f))   // the tin roof, below the eye so you see it
+            .Box(new Vector3(0, 1.02f, 0), new Vector3(0.42f, 0.2f, 0.34f), new Color(0.82f, 0.77f, 0.64f))   // the box
+            .Box(new Vector3(0.12f, 1.0f, 0.172f), new Vector3(0.03f, 0.03f, 0.01f), new Color(0.2f, 0.9f, 0.3f))   // its lamp, on since 1987
+            .Box(new Vector3(-0.06f, 1.06f, 0.172f), new Vector3(0.2f, 0.05f, 0.006f), new Color(0.95f, 0.95f, 0.9f))   // DO NOT TURN OFF, T.O.
+            .Box(new Vector3(-0.1f, 0.96f, -0.3f), new Vector3(0.03f, 0.03f, 0.4f), new Color(0.08f, 0.08f, 0.08f)).Instance("site.beige-box"),   // its leads, into the wall
+        "site.pit-lid" => () =>
+        {
+            var n = new Node3D { Name = "PitLid" };
+            n.AddChild(new LowPoly().Box(new Vector3(0, 0.04f, 0), new Vector3(0.8f, 0.08f, 0.6f), new Color(0.3f, 0.3f, 0.3f))
+                .Box(new Vector3(0, 0.085f, 0), new Vector3(0.7f, 0.02f, 0.5f), new Color(0.24f, 0.24f, 0.25f)).Instance("hidden-after-0-lid").MadeOf("metal"));
+            n.AddChild(new LowPoly().Box(new Vector3(0.6f, 0.03f, 0.1f), new Vector3(0.7f, 0.06f, 0.5f), new Color(0.24f, 0.24f, 0.25f))
+                .Box(new Vector3(-0.1f, 0.1f, 0), new Vector3(0.26f, 0.2f, 0.18f), new Color(0.2f, 0.17f, 0.14f)).Instance("shown-after-0-coil-out"));
+            n.AddChild(new Node3D { Name = "wp-s0-01-cut", Position = new Vector3(0, 0.1f, 0.1f) });
+            return n;
+        },
         _ => null,
     };
+
+    /// <summary>site.chewed-pole as boxes: the pole outside the Drover's Arms, its crossarm, the chewed cable and Gerald on top.</summary>
+    private static Node3D ChewedPole()
+    {
+        var root = new Node3D { Name = "site_chewed-pole" };
+        var wood = new Color(0.36f, 0.27f, 0.18f);
+        root.AddChild(new LowPoly().Box(new Vector3(0, 2.5f, 0), new Vector3(0.22f, 5.0f, 0.22f), wood)
+            .Box(new Vector3(0, 4.6f, 0), new Vector3(1.2f, 0.12f, 0.12f), wood).Instance("Pole").MadeOf("wood"));
+        root.AddChild(new LowPoly().Box(new Vector3(0, 4.45f, 0.14f), new Vector3(2.6f, 0.05f, 0.05f), new Color(0.08f, 0.08f, 0.08f))
+            .Box(new Vector3(0.25f, 4.45f, 0.14f), new Vector3(0.12f, 0.06f, 0.06f), new Color(0.72f, 0.45f, 0.2f)).Instance("Cable"));   // copper showing where he's been
+        root.AddChild(new LowPoly().Box(new Vector3(0.4f, 4.77f, 0), new Vector3(0.12f, 0.22f, 0.14f), new Color(0.95f, 0.95f, 0.92f))
+            .Box(new Vector3(0.4f, 4.93f, 0.02f), new Vector3(0.09f, 0.1f, 0.1f), new Color(0.96f, 0.96f, 0.93f))
+            .Box(new Vector3(0.4f, 5.02f, -0.02f), new Vector3(0.03f, 0.1f, 0.08f), new Color(0.98f, 0.85f, 0.2f)).Instance("Gerald"));
+        root.AddChild(new LowPoly().Box(new Vector3(0.25f, 4.45f, 0.14f), new Vector3(0.16f, 0.09f, 0.09f), new Color(0.15f, 0.15f, 0.16f)).Instance("shown-after-1-sleeve"));
+        return root;
+    }
 
     /// <summary>
     /// site.churchyard-terminal as boxes: a stretch of churchyard wall, a pole leaning by it with NezTel's old cast terminal, the
@@ -363,7 +420,9 @@ public partial class GameRoot
         foreach (var q in _content.Quests)
         {
             var thing = Props.Make(q.Keepsake, () => Keepsake(q.Keepsake));
-            thing.Position = new Vector3(-0.3f + 0.3f * (k++ % 3), 0.015f, 0.1f);
+            // nine on a 0.9 m shelf: two staggered rows, five at the back and four in front
+            int row = k < 5 ? 0 : 1, col = row == 0 ? k : k - 5; k++;
+            thing.Position = new Vector3(row == 0 ? -0.36f + 0.18f * col : -0.27f + 0.18f * col, 0.015f, row == 0 ? 0.06f : 0.15f);
             thing.Visible = false;
             shelf.AddChild(thing);
             var hot = new Interactable { Name = "Keepsake", Position = new Vector3(0, 0.08f, 0), CollisionLayer = 0, CollisionMask = 0 };
@@ -394,6 +453,23 @@ public partial class GameRoot
         "keep.party-bell" => new LowPoly().Box(new Vector3(0, 0.08f, 0), new Vector3(0.22f, 0.16f, 0.08f), new Color(0.86f, 0.82f, 0.68f))
             .Box(new Vector3(-0.055f, 0.08f, 0.045f), new Vector3(0.07f, 0.07f, 0.03f), new Color(0.78f, 0.62f, 0.25f))
             .Box(new Vector3(0.055f, 0.08f, 0.045f), new Vector3(0.07f, 0.07f, 0.03f), new Color(0.78f, 0.62f, 0.25f)).Instance(id),
+        "keep.crest-feather" => new LowPoly().Box(new Vector3(0, 0.08f, 0), new Vector3(0.025f, 0.16f, 0.01f), new Color(0.98f, 0.85f, 0.2f))
+            .Box(new Vector3(0, 0.005f, 0), new Vector3(0.05f, 0.01f, 0.05f), new Color(0.3f, 0.24f, 0.16f)).Instance(id),
+        "keep.child-drawing" => new LowPoly().Box(new Vector3(0, 0.06f, 0), new Vector3(0.16f, 0.12f, 0.012f), new Color(0.95f, 0.93f, 0.86f))
+            .Box(new Vector3(0, 0.06f, 0.008f), new Vector3(0.1f, 0.06f, 0.004f), new Color(0.3f, 0.45f, 0.75f))
+            .Box(new Vector3(-0.02f, 0.07f, 0.011f), new Vector3(0.015f, 0.015f, 0.003f), new Color(0.9f, 0.2f, 0.2f))
+            .Box(new Vector3(0.02f, 0.07f, 0.011f), new Vector3(0.015f, 0.015f, 0.003f), new Color(0.9f, 0.2f, 0.2f)).Instance(id),
+        "keep.logbook-page" => new LowPoly().Box(new Vector3(0, 0.08f, 0), new Vector3(0.12f, 0.16f, 0.01f), new Color(0.82f, 0.84f, 0.95f))
+            .Box(new Vector3(0, 0.155f, 0.006f), new Vector3(0.05f, 0.02f, 0.008f), new Color(0.6f, 0.6f, 0.62f)).Instance(id),
+        "keep.branch-slice" => new LowPoly().Box(new Vector3(0, 0.06f, 0), new Vector3(0.12f, 0.12f, 0.03f), new Color(0.7f, 0.55f, 0.38f))
+            .Box(new Vector3(0, 0.06f, 0.016f), new Vector3(0.08f, 0.08f, 0.002f), new Color(0.82f, 0.68f, 0.5f)).Instance(id),
+        "keep.shark-tooth" => new LowPoly().Box(new Vector3(0, 0.02f, 0), new Vector3(0.16f, 0.035f, 0.035f), new Color(0.08f, 0.08f, 0.08f))
+            .Box(new Vector3(0.02f, 0.045f, 0), new Vector3(0.025f, 0.03f, 0.012f), new Color(0.95f, 0.94f, 0.88f)).Instance(id),
+        "keep.crew-thermos" => new LowPoly().Box(new Vector3(0, 0.09f, 0), new Vector3(0.075f, 0.18f, 0.075f), new Color(0.6f, 0.15f, 0.15f))
+            .Box(new Vector3(0, 0.11f, 0), new Vector3(0.078f, 0.025f, 0.078f), new Color(0.15f, 0.35f, 0.2f))
+            .Box(new Vector3(0, 0.19f, 0), new Vector3(0.065f, 0.03f, 0.065f), new Color(0.6f, 0.6f, 0.62f)).Instance(id),
+        "keep.name-plate" => new LowPoly().Box(new Vector3(0, 0.025f, 0), new Vector3(0.12f, 0.05f, 0.012f), new Color(0.8f, 0.64f, 0.28f))
+            .Box(new Vector3(0, 0.025f, 0.007f), new Vector3(0.08f, 0.012f, 0.003f), new Color(0.3f, 0.24f, 0.12f)).Instance(id),
         _ => Props.Box(id),
     };
 }

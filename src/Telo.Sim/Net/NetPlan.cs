@@ -28,7 +28,8 @@ public sealed record PlanNode(string Id, PlanKind Kind, double X, double Y, stri
 /// <summary>A line on the plan. <see cref="Colour"/> is a cable's band ("" for the medium's own); <see cref="Elbow"/>: down, then across (a feed along the duct).</summary>
 public sealed record PlanLink(string From, string To, LinkMedium Medium, PlanInk Ink, string Colour = "", bool Elbow = false, string? Owner = null);
 
-public sealed record PlanSheet(IReadOnlyList<PlanNode> Nodes, IReadOnlyList<PlanLink> Links)
+/// <param name="Ties">Who rings whom (DP1): pencil threads between two homes on the sheet, at least one of them yours.</param>
+public sealed record PlanSheet(IReadOnlyList<PlanNode> Nodes, IReadOnlyList<PlanLink> Links, IReadOnlyList<(string A, string B)>? Ties = null)
 {
     public PlanNode? Node(string id) => Nodes.FirstOrDefault(n => n.Id == id);
     /// <summary>The red pins: homes with a reported fault.</summary>
@@ -60,6 +61,10 @@ public static class NetPlan
         foreach (var p in c.Projects)
             if (p.Plan is { On: { } on } && Ink(s, c, p) is { } ink && ink != PlanInk.Struck)
                 (onNotes.TryGetValue(on, out var l) ? l : onNotes[on] = new()).Add(LabelOf(p) + (ink == PlanInk.Pencil ? " (under way)" : ""));
+        // a town left on dial-up when broadband came (DP6): pencilled beside it until its upgrade is under way
+        foreach (var t in Town.OldTowns.RestlessTowns(s, c))
+            if (Town.OldTowns.UpgradeOf(c, t) is not { } up || Ink(s, c, up) is null)
+                (onNotes.TryGetValue(t.Id, out var l) ? l : onNotes[t.Id] = new()).Add("dial-up: losing lines");
         IReadOnlyList<string> NotesOf(string id) => onNotes.TryGetValue(id, out var l) ? l : Array.Empty<string>();
 
         nodes.Add(new PlanNode("frame", PlanKind.Frame, 0.05, 0.105, "your frame", PlanInk.Ink, Notes: NotesOf("frame"), Port: -1));
@@ -150,7 +155,14 @@ public static class NetPlan
             nodes.Add(new PlanNode(NoteId(pid), PlanKind.Note, 0.53, 0.80 + 0.03 * n++, prem.Name, PlanInk.Ink,
                 Fault: s.Customers.Any(cu => cu.PremiseId == pid && faultLots.Contains(cu.Id))));
         }
-        return new PlanSheet(nodes, links);
+        // who rings whom: a thread from each of your homes to everyone it rings, and from everyone who rings one of yours
+        var homes = nodes.Where(n => n.Kind == PlanKind.Home).ToDictionary(n => n.Id);
+        var ties = new SortedSet<(string, string)>();
+        foreach (var h in homes.Values)
+            foreach (var other in Town.Ties.Of(s, c, h.Id))
+                if (homes.TryGetValue(other, out var o) && (h.Ink == PlanInk.Ink || o.Ink == PlanInk.Ink))
+                    ties.Add(string.CompareOrdinal(h.Id, other) < 0 ? (h.Id, other) : (other, h.Id));
+        return new PlanSheet(nodes, links, ties.ToList());
     }
 
     /// <summary>A built project is ink, one under way pencil, one given up for another struck through; null: not drawn yet.</summary>
@@ -276,6 +288,8 @@ public static class NetPlan
         if (cust is null)
         {
             string pair = on is { } b ? $" Pair {b.Cable.Code} {b.Pair} is waiting for them." : "";
+            // who they ring (DP1): a prospect who rings your customers is the next good knock
+            if (Town.Ties.Line(s, c, lot.Id) is { Length: > 0 } rings) pair += $" {char.ToUpperInvariant(rings[0])}{rings[1..]}.";
             return s.NezLots.Contains(lot.Id) ? $"{who}{where}: on NezTel's line.{pair}" : $"{who}{where}: no phone yet.{pair}";
         }
         var pos = SwitchRules.Pos(s, cust.Id);

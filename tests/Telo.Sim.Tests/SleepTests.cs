@@ -39,7 +39,7 @@ public class SleepTests
         Assert.Equal(day + 3, s.Day);
         Assert.True(s.SleepDebt >= 4 * 60);
         Assert.True(SleepRules.Level(s) >= Tiredness.Exhausted);
-        Assert.True(SleepRules.WorkTimePermille(s) > 1000 && SleepRules.SlipPermille(s) > 0);
+        Assert.True(SleepRules.WorkTimePermille(s) > 1000 && Minigames.Install.InstallJob.Window(SleepRules.Level(s), false) < Minigames.Install.InstallJob.Window(Tiredness.Rested, false));
 
         // early nights pay it back, two hours a night
         for (int n = 0; n < 4; n++) { s.Minute = 14 * 60; sim.Sleep(); }   // in bed by eight

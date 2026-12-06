@@ -16,6 +16,12 @@ public partial class Interactable : StaticBody3D
     public Func<float> HoldSeconds { get; set; } = () => 0f;
     /// <summary>Called every frame while E is held on this, with how far through it is (0..1), and with 0 when let go. The work shows on the thing itself.</summary>
     public Action<float>? OnHold { get; set; }
+    /// <summary>
+    /// True while this hold is judged by when you let go (IN2, a terminal screw): it doesn't finish by itself; letting go calls
+    /// <see cref="OnLetGo"/> with how far through it was, and holding right to the end calls it with 1.
+    /// </summary>
+    public Func<bool> LetsGo { get; set; } = () => false;
+    public Action<float>? OnLetGo { get; set; }
     /// <summary>Set when this thing's work is done at points on it (or when this is one of those points). See <see cref="WorkPoints"/>.</summary>
     public WorkPoints? Pieces { get; set; }
 

@@ -72,6 +72,22 @@ public static class SaveCodec
         if (s.Version < 25 && s.Switch is { } frame && content is not null) Net.SwitchRules.LandAlreadyBuilt(s, content);   // v25 (SB2): cables already built are landed and tested
         // v26 (DP3): the modem ladder; an older save's steps on sale arrive on the first morning after it loads, and nobody has rung yet
         if (s.Version < 26) { s.Calls ??= new(); s.Arrived ??= new(); }
+        // v27 (DP5): storm days; an older save has no site down and has seen no storm
+        if (s.Version < 27) { s.Down ??= new(); s.DownDays ??= new(); }
+        if (s.Version < 28)
+        {
+            // DP6: a town already signed up in full counts as full (its losses come back slowly); nobody has been leafleted yet
+            s.RegionFull ??= new(); s.Leafleted ??= new();
+            if (content is not null)
+                foreach (var p in content.Projects.Where(p => p.Reward.Region > 0 && s.RegionSigned.GetValueOrDefault(p.Id) >= p.Reward.Region)) s.RegionFull.Add(p.Id);
+        }
+        if (s.Version < 29) s.Campaign ??= new();   // DP4: NezTel's moves begin with the next act's first morning
+        if (s.Version < 30)   // IN1: old defects stay the weather's (Kind's default); a half-done install has none of the standard done
+            foreach (var p in s.Installs.Values) p.Standard ??= Array.Empty<bool>();
+        if (s.Version < 31)   // IN2: a half-done install's terminations went in seated (the old dice were slips, kept as they were)
+            foreach (var p in s.Installs.Values) p.Seats ??= Array.Empty<int>();
+        if (s.Version < 32) s.Sheets ??= new();   // IN3: no sheets before the job sheet
+        // v33 (HO4): defects and faults say which part of the line they're in; older ones don't (null: RepairJob.StageOf decides)
         s.Version = GameState.CurrentVersion;
         return s;
     }

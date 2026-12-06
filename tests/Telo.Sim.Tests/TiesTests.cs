@@ -63,4 +63,16 @@ public class TiesTests
         Assert.Equal(1, Ties.WeeklyMood(s, c, cust));
         Assert.StartsWith("rings ", Ties.Line(s, c, home.Id));
     }
+
+    /// <summary>The "what next" line's names (found 2026-11-23: "Sol's Electronics's", "The Adebayos's").</summary>
+    [Fact]
+    public void Names_take_the_right_possessive()
+    {
+        var c = TestContent.Db;
+        Assert.Equal("Hilde Moss's", PeopleRules.At(c.Lots["lot-n5"]));
+        Assert.Equal("the Lindqvists'", PeopleRules.At(c.Lots["lot-n3"]));
+        Assert.Equal("Sol's Electronics", PeopleRules.At(c.Lots["lot-shop"]));
+        Assert.Equal("Sol's Electronics'", PeopleRules.Possessive(c.Lots["lot-shop"]));
+        Assert.Equal("the vet's surgery", PeopleRules.At(c.Lots["lot-hm-s6"]));
+    }
 }

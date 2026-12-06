@@ -68,14 +68,14 @@ About one session a week in each lane. Pictures and the demo have hard dates; ev
 |---|---|---|---|
 | 30 Nov | **LOOK1** light and land | ✅ EA7 sound; **AP1** the bot walks; **TIME1** the day on the timesheet (rules) | Steamworks account and fee; Ko-fi page and first post |
 | 7 Dec | ✅ MK1 store pictures (done 29 Nov); ✅ **ROOM1** rooms (pulled forward, done 4 Dec) | ✅ TIME2, IW1, IW2, EV1 and HO2 (all done early, by 1 Dec); ✅ QU1 strange jobs and WD1 the trade's words (done by 2 Dec); ✅ SB1 the frame (D71, done 3 Dec); ✅ TREE1 the memory wall and MAP1 the line plan (pulled forward, done 3 Dec); ✅ **DP1** who calls whom (pulled forward, done 4 Dec); **OJ1** odd jobs to Sol's counter and **DP2** the interest meter (D74) | Fill in the store page; **submit it for review by Fri 11 Dec** (Valve takes a few working days and slows over the holidays) |
-| 14 Dec | ✅ LOOK2 surfaces (done 1 Dec); ✅ SB3 the frame's models (done 3 Dec); ✅ ROOM2 the last boxes (done 6 Dec) | ✅ SB2 growing the frame (done 3 Dec); **DP3** old kit, houses (D74, `DEPTH.md`) | The page goes live as "Coming soon". Post it everywhere (§6). Show the $20 Ko-fi shop item |
-| 21 Dec | **RD1** roads that meet the streets (pulled forward) | **DP5** storm days and **PT1** the playtest's Act 3 hour, so the playtest plays both | |
+| 14 Dec | ✅ LOOK2 surfaces (done 1 Dec); ✅ SB3 the frame's models (done 3 Dec); ✅ ROOM2 the last boxes (done 6 Dec) | ✅ SB2 growing the frame (done 3 Dec); ✅ DP3 old kit, houses (done 4 Dec) | The page goes live as "Coming soon". Post it everywhere (§6). Show the $20 Ko-fi shop item |
+| 21 Dec | **RD1** roads that meet the streets (pulled forward) | ✅ DP5 storm days and PT1 the playtest's Act 3 hour (done 4 Dec) | |
 | 28 Dec | | | **Playtest:** one evening, Acts 0–2, then an hour from Act 3 (the "Play from Act 3" file), with a notebook (what confused you, when you got bored, what felt fake) |
-| 4 Jan | The street box's inside, if Q21 says B (`THE_FRAME.md` §6.5) | Fix pass from the playtest; **DP6** old towns and DP4 NezTel answers back (D74); then **HO4** | **Register for Next Fest by Sun 10 Jan, 11:59pm Pacific**; swap in new pictures on the page (the frame's shot, after SB3) |
-| 11 Jan | **DR1** the night and dreams (D75) | **LK1** + **DEMO1** | Make the demo's app in Steamworks. **First build to Ko-fi buyers** (after LK1) |
+| 4 Jan | The street box's inside, if Q21 says B (`THE_FRAME.md` §6.5) | Fix pass from the playtest; ✅ DP6, DP4 and HO4 (done 4 Dec) | **Register for Next Fest by Sun 10 Jan, 11:59pm Pacific**; swap in new pictures on the page (the frame's shot, after SB3) |
+| 11 Jan | **DR1** the night and dreams (D75) | ✅ LK1 + DEMO1 (done 4–5 Dec) | Make the demo's app in Steamworks. **First build to Ko-fi buyers** (after LK1) |
 | 18 Jan | **MK2** clips | Demo fixes | |
-| 25 Jan | **MK2** trailer | **HO3** verbs, Acts 2–5 | Upload the demo; **submit it for review by Mon 1 Feb** (Valve asks for three weeks) |
-| 8 Feb | | **HO3** continued; **QU2** the other strange jobs | Next Fest materials and the trailer due **Mon 8 Feb** |
+| 25 Jan | **MK2** trailer | ✅ HO3 verbs, Acts 2–5 (done 5 Dec) | Upload the demo; **submit it for review by Mon 1 Feb** (Valve asks for three weeks) |
+| 8 Feb | | ✅ QU2 the other strange jobs (done 5 Dec) | Next Fest materials and the trailer due **Mon 8 Feb** |
 | **22 Feb** | | Small fixes only | **Next Fest** (to 1 Mar): answer every forum post, post a clip a day |
 | 1 Mar | | The launch build; fixes from Next Fest | Set the release date; submit the full build for review |
 | **Thu 11 Mar** | | Watch the forums; fix what breaks | **Early access.** A 10% launch discount for the week, which ends as the Spring Sale starts (18–25 Mar). Send Ko-fi buyers their keys; the Ko-fi shop item now points to Steam |
@@ -83,7 +83,7 @@ About one session a week in each lane. Pictures and the demo have hard dates; ev
 
 ## 5. Steam settings worth knowing
 
-- **Steam Cloud without code:** Steamworks' "Auto-Cloud" can sync a folder of files. Once LK1 moves the saves into a plain `TELO` folder, it's two paths in Steamworks: Windows `%APPDATA%/TELO/saves`, Linux `~/.local/share/TELO/saves`.
+- **Steam Cloud without code:** Steamworks' "Auto-Cloud" can sync a folder of files. Since LK1 the game keeps everything in a plain `TELO` folder (`project.godot`: `use_custom_user_dir`), so it's two root overrides in Steamworks, each with subdirectory `TELO/saves` and pattern `*.json`: Windows `WinAppDataRoaming` (`%APPDATA%/TELO/saves`), Linux `LinuxXdgDataHome` (`~/.local/share/TELO/saves`). Settings (`TELO/settings.cfg`) and logs (`TELO/logs`) stay on each computer. A player finds the folder from Settings → Saves and logs.
 - **The demo is its own app** on Steam, attached to the main game. It uses the same save folder, so a demo save carries straight on in the full game.
 - **AI disclosure** (D54, owner 2026-11-26: **only where required**): Steam's content survey asks about AI-made content that players see or hear. TELO's code, in-game text and the scripts that build its models were written with AI help, and some trailer and clip video will be AI-assisted, so the honest answer is "yes, pre-generated". Wording in `STEAM_PAGE.md`. It isn't mentioned anywhere else (store text, Ko-fi, posts). Nothing runs AI while you play, so the extra rules for live AI don't apply. Store screenshots must be the real game; AI-made video is for mood and titles, never shown as gameplay.
 - **Keys for Ko-fi buyers:** Steam lets you request keys to sell or give away on other stores (up to 5,000 for a game's launch, more on request). Valve's rule is not to give Steam customers a worse deal than key buyers, so the Ko-fi price is never below Steam's: $20 against $19.99 (D60). Reviews from a key show on the store page but **don't count towards the review score**, so Ko-fi buyers' reviews are welcome but can't be what lifts the score: that has to come from Steam buyers.

@@ -1,0 +1,11 @@
+// The directory (LK1): the credits, set as a page of a 1983 phone book (UI/DirectoryView.cs, on the title letter).
+// Names as the book lists them: SURNAME then given name, or a handle in capitals. "line" stands where the number would.
+// Supporters: Ko-fi members and early-access buyers who asked to be listed (D60), added by hand before each build.
+{
+  "makers": [
+    { "name": "LEMONHEAD07", "line": "the game, the town, the telephone company" },
+    { "name": "PIP", "line": "pocket assistant, unpaid" },
+    { "name": "GODOT ENGINE contributors", "line": "the engine (small print overleaf)" }
+  ],
+  "supporters": []
+}

@@ -65,7 +65,7 @@ public static class NezRules
         var take = TownRules.Prospects(s, c).FirstOrDefault(l => l.Kind == LotKind.House);
         if (take is null) return;
         s.NezLots.Add(take.Id);
-        s.Emit(EventKind.Info, $"{take.Resident} signed with the national phone monopoly. Their van was outside for three weeks.", take.Id);
+        s.Emit(EventKind.Info, $"{Telo.Sim.Town.PeopleRules.NameOf(take)} signed with the national phone monopoly. Their van was outside for three weeks.", take.Id);
     }
 
     public static bool Taken(GameState s, string lotId) => s.NezLots.Contains(lotId);

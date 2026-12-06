@@ -14,6 +14,7 @@ public static partial class Sounds
         const string A = "ambience";
         Add(A, "amb.wind", "a quiet outdoor wind bed: slow gusts, a soft whoosh, leaves when it blows (loops, 11 s)", AmbWind, loop: true, gainDb: -20, bus: "Amb");
         Add(A, "amb.birds", "one bird call (8 kinds: trill, two-note, warble, wood pigeon, whistle, sparrows, falling trill, pink call)", AmbBird, variants: 8, gainDb: -9, bus: "Amb");
+        Add(A, "amb.gale", "a storm wind (DP5): long roaring gusts that moan in the wires, rain on the wind, never still (loops, 13 s)", AmbGale, loop: true, gainDb: -14, bus: "Amb");
         Add(A, "amb.crickets", "crickets at night: a few close by, a chorus further off (loops, 6 s)", AmbCrickets, loop: true, gainDb: -21, bus: "Amb");
         Add(A, "amb.room", "room tone indoors: still air, a fridge humming in the next room (loops, 8 s)", AmbRoomTone, loop: true, gainDb: -24, bus: "Amb");
         Add(A, "amb.sea", "waves on the shore: three swells, each breaking and drawing back over the shingle (loops, 22 s)", AmbSea, loop: true, gainDb: -15, bus: "Amb");
@@ -185,6 +186,25 @@ public static partial class Sounds
         // leaves and grass, only when it blows
         var leaves = AmbSeam(n, Xf, sec => AmbShape(Synth.Pink(sec, s3).HighPassQ(1500).LowPassQ(5200), s => Math.Pow(G(s), 2.6)));
         return AmbLoop(AmbSum(n, (AmbRms(body, 0.16), 1), (AmbRms(band, 0.07), 1), (AmbRms(leaves, 0.022), 1)));
+    }
+
+    /// <summary>A storm night's wind (DP5): the same air as <see cref="AmbWind"/>, but always blowing, the gusts a roar, a moan in the wires, and a hiss of rain carried on it.</summary>
+    private static float[] AmbGale(int v)
+    {
+        var r = new Synth.Rng(Seed("amb.gale", v));
+        const double L = 13.0, Xf = 2.0;
+        int n = Synth.N(L);
+        var gust = AmbWander(ref r, L, 4);
+        var flutter = AmbWander(ref r, L, 23);
+        var moan = AmbWander(ref r, L, 3);
+        ulong s1 = r.NextU(), s2 = r.NextU(), s3 = r.NextU(), s4 = r.NextU();
+        double G(double s) => 0.45 + 0.55 * AmbS(gust(s) * 1.4 - 0.1) * (0.75 + 0.25 * flutter(s));
+        var body = AmbSeam(n, Xf, sec => AmbShape(Synth.Pink(sec, s1).HighPass(40).LowPass(380).LowPass(700), s => 0.5 + 0.5 * G(s)));
+        var roar = AmbSeam(n, Xf, sec => AmbShape(Synth.Pink(sec, s2).BandSweep(t => 160 + 700 * G(t * sec), 0.9), s => G(s) * G(s)));
+        // the wires sing in the gusts: a narrow band that slides with the wind (a high Q, so it howls)
+        var wires = AmbSeam(n, Xf, sec => AmbShape(Synth.Pink(sec, s3).BandSweep(t => 520 + 260 * moan(t * sec) + 200 * G(t * sec), 9), s => Math.Pow(G(s), 3)));
+        var rain = AmbSeam(n, Xf, sec => AmbShape(Synth.Pink(sec, s4).HighPassQ(2200).LowPassQ(7000), s => 0.5 + 0.5 * G(s)));
+        return AmbLoop(AmbSum(n, (AmbRms(body, 0.2), 1), (AmbRms(roar, 0.1), 1), (AmbRms(wires, 0.03), 1), (AmbRms(rain, 0.035), 1)));
     }
 
     // ================================================================ birds

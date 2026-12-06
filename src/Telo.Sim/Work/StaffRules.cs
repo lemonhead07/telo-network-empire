@@ -28,12 +28,12 @@ public static class StaffRules
         string? Who(string key) => s.Assigned.GetValueOrDefault(key);
         foreach (var f in s.Faults)
             if (s.Customers.FirstOrDefault(x => x.Id == f.CustomerId) is { } cust)
-                list.Add(new Ticket($"repair:{f.Id}", TicketKind.Repair, $"Fault at {cust.Name}'s", cust.LotId, s.Day - f.OpenedDay, Who($"repair:{f.Id}")));
+                list.Add(new Ticket($"repair:{f.Id}", TicketKind.Repair, $"Fault at {Town.PeopleRules.WhereAt(c, cust)}", cust.LotId, s.Day - f.OpenedDay, Who($"repair:{f.Id}")));
         foreach (var cust in s.Customers.Where(x => x.Live && !x.Installed))
-            list.Add(new Ticket($"install:{cust.Id}", TicketKind.Install, $"Connect {cust.Name}", cust.LotId, s.Day - cust.JoinedDay, Who($"install:{cust.Id}")));
+            list.Add(new Ticket($"install:{cust.Id}", TicketKind.Install, $"Connect {Town.PeopleRules.Named(c, cust)}", cust.LotId, s.Day - cust.JoinedDay, Who($"install:{cust.Id}")));
         foreach (var o in s.Orders)
             if (s.Customers.FirstOrDefault(x => x.Id == o.CustomerId) is { } buyer && c.Products.TryGetValue(o.ProductId, out var p))
-                list.Add(new Ticket($"order:{o.Id}", TicketKind.Order, $"{p.Name} for {buyer.Name}", buyer.LotId, s.Day - o.PlacedDay, Who($"order:{o.Id}")));
+                list.Add(new Ticket($"order:{o.Id}", TicketKind.Order, $"{p.Name} for {Town.PeopleRules.Named(c, buyer)}", buyer.LotId, s.Day - o.PlacedDay, Who($"order:{o.Id}")));
         foreach (var j in s.Jobs)
             list.Add(new Ticket($"job:{j.Id}", TicketKind.OddJob, $"{j.Title} (${j.Pay})", j.LotId, 0, Who($"job:{j.Id}")));
         return list;
@@ -101,6 +101,7 @@ public static class StaffRules
 
     private static bool Work(GameState s, ContentDb c, DetRng rng, StaffMember m, Ticket t)
     {
+        if (t.Kind == TicketKind.Repair) return Repair(s, c, rng, m, t);
         if (t.Kind != TicketKind.Install || s.Customers.FirstOrDefault(x => $"install:{x.Id}" == t.Key) is not { } cust) { s.Assigned.Remove(t.Key); return false; }
         if (!cust.SocketFitted)
         {
@@ -116,7 +117,7 @@ public static class StaffRules
         // cables in SB5): it goes back on the rail, and they get on with the next one in their hand
         if (Waits(s, c, t) is { } why)
         {
-            if (s.Day % 7 == 0 && m.JobsToday == 0) s.Emit(EventKind.Defect, $"{m.Name} cannot connect {cust.Name}: {why}.");
+            if (s.Day % 7 == 0 && m.JobsToday == 0) s.Emit(EventKind.Defect, $"{m.Name} cannot connect {Town.PeopleRules.Named(c, cust)}: {why}.");
             s.Assigned.Remove(t.Key);
             return false;
         }
@@ -126,7 +127,27 @@ public static class StaffRules
         m.JobsToday++; m.JobsThisWeek++; s.TechInstalls++;
         if (sloppy)
             s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + rng.Range(7, 41), Source = "technician", CustomerId = cust.Id, Text = $"an install {m.Name.Split(' ')[0]} swore was tested" });
-        if (s.TechInstalls == 1) s.Emit(EventKind.Milestone, $"{m.Name} connected {cust.Name} while you were doing something else. Nobody needed you. It is a strange feeling.", cust.Id);
+        JobSheets.SignStaff(s, c, cust, m);   // IN3: their sheet goes on the spike too
+        if (s.TechInstalls == 1) s.Emit(EventKind.Milestone, $"{m.Name} connected {Town.PeopleRules.Named(c, cust)} while you were doing something else. Nobody needed you. It is a strange feeling.", cust.Id);
+        return true;
+    }
+
+    /// <summary>
+    /// A house fault mended by the lineman (DP5): the line is good again today, and one time in seven (their accuracy) it only
+    /// looks it, and comes back in a few weeks.
+    /// </summary>
+    private static bool Repair(GameState s, ContentDb c, DetRng rng, StaffMember m, Ticket t)
+    {
+        var fault = s.Faults.FirstOrDefault(f => $"repair:{f.Id}" == t.Key);
+        s.Assigned.Remove(t.Key);
+        if (fault is null) return false;
+        s.Faults.Remove(fault);
+        s.FaultsFixed++;
+        m.JobsToday++; m.JobsThisWeek++;
+        var cust = s.Customers.FirstOrDefault(x => x.Id == fault.CustomerId);
+        if (cust is not null) cust.Satisfaction = Math.Min(100, cust.Satisfaction + 10);
+        if (!rng.ChancePermille(m.AccuracyPermille) && cust is not null)
+            s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + rng.Range(7, 41), Source = "lineman", CustomerId = cust.Id, Text = $"the fault {m.Name.Split(' ')[0]} said was mended" });
         return true;
     }
 

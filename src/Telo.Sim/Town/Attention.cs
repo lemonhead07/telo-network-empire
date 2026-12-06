@@ -21,10 +21,10 @@ public static class Attention
         var needs = new List<Need>();
         foreach (var f in s.Faults)
             if (s.Customers.FirstOrDefault(x => x.Id == f.CustomerId) is { } cust)
-                needs.Add(new Need($"fault:{f.Id}", $"Fault at {cust.Name}'s: {f.Text}.", cust.LotId));
+                needs.Add(new Need($"fault:{f.Id}", $"Fault at {PeopleRules.WhereAt(c, cust)}: {f.Text}.", cust.LotId));
         foreach (var o in s.Orders)
             if (s.Customers.FirstOrDefault(x => x.Id == o.CustomerId) is { } buyer && c.Products.TryGetValue(o.ProductId, out var p))
-                needs.Add(new Need($"order:{o.Id}", $"{buyer.Name} has ordered: {p.Name.ToLowerInvariant()}.", buyer.LotId));
+                needs.Add(new Need($"order:{o.Id}", $"{buyer.Name} has ordered: {Telo.Sim.Core.Words.Mid(p.Name)}.", buyer.LotId));
         if (s.MessagesWaiting > 0) needs.Add(new Need("messages", $"{s.MessagesWaiting} message(s) on the answering machine.", null));
         bool tech = c.Work.ContainsKey("install") && WorkRules.Current(s, c, "install").Mode != WorkMode.Manual;
         if (tech && s.PendingInstalls > 0 && s.Modems == 0) needs.Add(new Need("modems", "Your technician is out of modems.", null));

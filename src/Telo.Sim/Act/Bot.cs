@@ -60,7 +60,11 @@ public static class Bot
         {
             // what the job needs next, judged as if we were standing there with what we hold
             var there = job == a.Place ? acts : Actions.For(sim, new ActorState { Id = a.Id, Place = job, VanAt = a.VanAt, Holding = a.Holding, Kit = a.Kit, IgnoreHours = a.IgnoreHours }, gen);
-            var work = there.FirstOrDefault(x => x.Id.StartsWith("install:do:") || x.Id == "install:test" || x.Id == "install:sign"
+            // the standard's points the house needs (IN1: the bot reads the house), never the ones it doesn't; the spare pair always
+            var install = sim.Installs.TryGetValue(job, out var j) ? j : null;
+            bool Wanted(string id) => install is not null && Minigames.Install.InstallJob.StandardIndex(id["install:std:".Length..]) is >= 0 and var k
+                && (install.Needs(Minigames.Install.InstallJob.Standard[k]) || Minigames.Install.InstallJob.Standard[k].Id == "spare");
+            var work = there.FirstOrDefault(x => x.Id.StartsWith("install:std:") && Wanted(x.Id) || x.Id.StartsWith("install:do:") || x.Id == "install:test" || x.Id == "install:sign"
                                                  || x.Id.StartsWith("bench:do") || x.Id == "bench:handback" || x.Id.StartsWith("repair:"));
             // the job needs a modem and there are none left (the technician used them): to the shop first
             if (work is not null && NeededKit(work.Blocked) == Tools.ModemBox && s.Modems <= 0
@@ -193,9 +197,11 @@ public static class Bot
         if (text.StartsWith(Guidance.QuietPrefix)) return (Places.Room, new[] { "sleep" });
         if (lotId is not null)
             return (lotId, text.Contains("modem") && text.Contains("Buy") ? new[] { "buy:modem" }
+                // the Yard sells every open project's parts: buy the one the line names (DP6: two upgrades can be on sale at once)
+                : text.Contains("buy the parts") && c.Projects.FirstOrDefault(p => text.StartsWith($"Project: {p.Name}:")) is { } bp ? new[] { $"yard:buy:{bp.Id}" }
                 : text.Contains("line card") ? new[] { "buy:card" }
                 : text.Contains("module of numbers at Sol's") ? new[] { "buy:module" }
-                : new[] { "repair:", "install:", "socket:", "order:", "oddjob:", "knock:", "lease", "project:", "yard:" });
+                : new[] { "repair:", "storm:", "install:", "socket:", "order:", "oddjob:", "knock:", "lease", "project:", "yard:" });
         if (text.Contains("Pole line"))
         {
             var p = c.Premises.Values.First(p => p.PoleLine is not null && LedgerRules.StatusOf(s, p.Id) != PromiseStatus.Served && p.Act <= s.ActIndex + 1);
@@ -216,6 +222,8 @@ public static class Bot
             : text.Contains("switchboard") || text.Contains("Wire") ? new[] { "switch:pull:", "switch:pairchange:", "switch:read:", "switch:test:", "switch:mend:", "switch:jumper:", "switch:throw" }
             : text.Contains("ticket") ? new[] { "ticket:" }
             : text.Contains("co-sysop") ? new[] { "invest:board" }
+            : text.Contains("bookkeeper") ? new[] { $"invest:{Work.WorkRules.BillingWork}" }
+            : text.Contains("lineman") && text.StartsWith("Hire") ? new[] { $"invest:{Guidance.RepairWork}" }
             : text.Contains("Hire") ? new[] { "invest:install" }
             : text.Contains("Put up an ad") ? new[] { "ads:up" }
             : text.Contains("terminal") || text.Contains("uploads") ? new[] { "board:letin:", "board:mail", "board:file:" }

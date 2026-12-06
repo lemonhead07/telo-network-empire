@@ -1,6 +1,6 @@
 # Playable builds. Nothing runs on ordinary pushes: this only runs when a version tag (v0.2.0 ...) is pushed,
 # or by hand: Actions tab -> "Release" -> "Run workflow" -> type a version number like 0.2.0 -> Run.
-# It tests the sim, exports the game for Linux and Windows, boots the exported Linux build headless (the smoke test),
+# It tests the sim, exports the game for Linux and Windows (and the demo, DEMO1), boots the exported Linux build headless (the smoke test),
 # zips both and attaches them to a DRAFT pre-release on the Releases page. Nobody sees it until you press Publish there.
 # A run by hand also makes the v<version> tag on the commit it built.
 # Cost: ~8 minutes the first time (Godot and its export templates are downloaded, then cached), ~5 after.
@@ -15,6 +15,11 @@ on:
         description: "Version number, like 0.2.0 (digits and dots)"
         required: true
         type: string
+      playtest:
+        description: "Playtest build: add a 'Play from Act 3' starter beside the normal one (PT1)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # to make the tag and the draft release
@@ -101,16 +106,36 @@ jobs:
           test -f "dist/telo-$VERSION-windows/data_Telo.Game_windows_x86_64/Telo.Game.dll"
           test -f "dist/telo-$VERSION-windows/telo.pck"
 
+      - name: Export the demo (DEMO1, the same game with the demo feature, stopped at the end of Act 0)
+        run: |
+          mkdir -p "dist/telo-demo-$VERSION-linux" "dist/telo-demo-$VERSION-windows"
+          godot --headless --path game --export-release "Linux Demo" "../dist/telo-demo-$VERSION-linux/telo-demo.x86_64"
+          godot --headless --path game --export-release "Windows Demo" "../dist/telo-demo-$VERSION-windows/telo-demo.exe"
+          test -f "dist/telo-demo-$VERSION-linux/data_Telo.Game_linuxbsd_x86_64/Telo.Game.dll"
+          test -f "dist/telo-demo-$VERSION-windows/data_Telo.Game_windows_x86_64/Telo.Game.dll"
+          test -f "dist/telo-demo-$VERSION-windows/telo-demo.pck"
+
       - name: Smoke test the exported Linux build (walk, drive, install, 700 days, save/load)
         run: |
           "dist/telo-$VERSION-linux/telo.x86_64" --headless -- --smoke | tee smoke.log
           grep -q "SMOKE OK" smoke.log
+
+      - name: Playtest starters (runs by hand with "playtest" ticked only)
+        if: github.event_name == 'workflow_dispatch' && inputs.playtest
+        run: |
+          # a double-click straight into Act 3's first morning, beside the normal start (a developer start: it never autosaves)
+          printf '@echo off\r\ncd /d "%%~dp0"\r\nstart "" telo.exe -- --from=act3\r\n' > "dist/telo-$VERSION-windows/Play from Act 3.bat"
+          printf '#!/bin/sh\ncd "$(dirname "$0")"\nexec ./telo.x86_64 -- --from=act3 "$@"\n' > "dist/telo-$VERSION-linux/play-from-act3.sh"
+          chmod +x "dist/telo-$VERSION-linux/play-from-act3.sh"
+          test -s "dist/telo-$VERSION-windows/Play from Act 3.bat" && test -x "dist/telo-$VERSION-linux/play-from-act3.sh"
 
       - name: Zip the builds
         working-directory: dist
         run: |
           zip -qr "telo-$VERSION-linux.zip" "telo-$VERSION-linux"
           zip -qr "telo-$VERSION-windows.zip" "telo-$VERSION-windows"
+          zip -qr "telo-demo-$VERSION-linux.zip" "telo-demo-$VERSION-linux"
+          zip -qr "telo-demo-$VERSION-windows.zip" "telo-demo-$VERSION-windows"
           ls -la *.zip
 
       - name: Tag the commit (runs by hand only; a tag push already has one)
@@ -130,7 +155,17 @@ jobs:
           **Windows:** unzip, open the folder, run \`telo.exe\`. Windows may say it protected your PC (the game isn't signed yet): click *More info*, then *Run anyway*.
           **Linux:** unzip, run \`telo.x86_64\`.
           EOF
-          files="telo-$VERSION-linux.zip telo-$VERSION-windows.zip"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.playtest }}" = "true" ]; then
+            cat >> notes.md <<EOF
+
+          **Playtest: an hour from Act 3.** Beside the normal start there is \`Play from Act 3.bat\` (Windows) and \`play-from-act3.sh\` (Linux): it starts on Act 3's first morning with the earlier acts' work done. It never saves, so your own game is safe. Things to try: an upgrade wave (Sol's price card, the houses two modems behind), a storm (the radio warns you in the evening; the morning after, PIP lists what's down), a town cut off (mend it at its site with the toolbox), and how the quiet stretches between feel.
+          EOF
+          fi
+          cat >> notes.md <<EOF
+
+          **The demo** (\`telo-demo-…\` zips, for Steam Next Fest): the same game, stopped at the end of Act 0, with a card on the desk saying so. Its saves share the full game's folder, so a demo save carries straight on.
+          EOF
+          files="telo-$VERSION-linux.zip telo-$VERSION-windows.zip telo-demo-$VERSION-linux.zip telo-demo-$VERSION-windows.zip"
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" $files --clobber
           else

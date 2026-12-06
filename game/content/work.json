@@ -34,7 +34,7 @@
         "monthlyUpkeep": 60,
         "requiresAct": 2,
         "requiresEntry": "alm-monitoring",
-        "description": "Job tickets live in a database; the tech can see which pairs are already faulty.",
+        "description": "Job tickets live in a database; the tech can see which pairs are already faulty, and gets 92 jobs in 100 right instead of 85.",
         "newProblem": "When the database is wrong, everyone is wrong together."
       },
       {
@@ -45,7 +45,7 @@
         "monthlyUpkeep": 800,
         "requiresAct": 4,
         "requiresEntry": "alm-adsl",
-        "description": "Remote provisioning. Customers are switched on from a screen.",
+        "description": "Remote provisioning. Customers are switched on from a screen, and 99 jobs in 100 come out right.",
         "newProblem": "When provisioning breaks, it breaks for every new customer at once."
       }
     ]
@@ -57,7 +57,7 @@
       {
         "mode": "manual",
         "interface": "paper",
-        "description": "Carbon-copy invoices at the kitchen table."
+        "description": "Carbon-copy invoices at the kitchen table. Nobody chases the late payers: 3 bills in 100 never come in."
       },
       {
         "mode": "delegated",
@@ -65,7 +65,7 @@
         "accuracyPermille": 900,
         "cost": 200,
         "requiresAct": 1,
-        "description": "A part-time bookkeeper and a shoebox of receipts.",
+        "description": "A part-time bookkeeper and a shoebox of receipts. She chases the late payers: half of what went missing comes in.",
         "newProblem": "The bookkeeper notices things. All of the things."
       },
       {
@@ -76,7 +76,7 @@
         "monthlyUpkeep": 40,
         "requiresAct": 1,
         "requiresEntry": "alm-billing",
-        "description": "Billing software on a green-screen terminal.",
+        "description": "Billing software on a green-screen terminal. Reminders go out on their own: 1 bill in 200 never comes in.",
         "newProblem": "One bug bills everyone twice."
       },
       {
@@ -86,7 +86,7 @@
         "cost": 6000,
         "monthlyUpkeep": 300,
         "requiresAct": 3,
-        "description": "A billing platform with revenue graphs.",
+        "description": "A billing platform with revenue graphs. Direct debits: every bill comes in.",
         "newProblem": "Vendor lock-in. The vendor knows it."
       }
     ]
@@ -106,7 +106,7 @@
         "accuracyPermille": 850,
         "cost": 250,
         "requiresAct": 1,
-        "description": "A receptionist with a notebook of common faults.",
+        "description": "A receptionist with a notebook of common faults. Someone answers: a customer with a fault minds half as much each day.",
         "newProblem": "Calls you used to hear now arrive as summaries."
       },
       {
@@ -116,7 +116,7 @@
         "cost": 2500,
         "monthlyUpkeep": 100,
         "requiresAct": 2,
-        "description": "A ticket system. Every complaint has a number.",
+        "description": "A ticket system. Every complaint has a number, and for its first three days a number is enough.",
         "newProblem": "Tickets can be closed without being solved."
       },
       {
@@ -126,7 +126,7 @@
         "cost": 40000,
         "monthlyUpkeep": 2000,
         "requiresAct": 5,
-        "description": "Self-service portal and phone tree.",
+        "description": "Self-service portal and phone tree. Nobody minds a fault for a week; after that, twice as much.",
         "newProblem": "People who need a human can no longer find one."
       }
     ]
@@ -143,13 +143,22 @@
       {
         "mode": "delegated",
         "interface": "terminal",
-        "accuracyPermille": 880,
-        "cost": 2000,
-        "monthlyUpkeep": 80,
+        "accuracyPermille": 850,
+        "cost": 600,
+        "monthlyUpkeep": 30,
         "requiresAct": 2,
         "requiresEntry": "alm-monitoring",
-        "description": "A field tech dispatched from a terminal showing alarm lights.",
-        "newProblem": "The terminal shows symptoms, not causes."
+        "description": "Merv Tolley, lineman, takes the house faults from the tickets you hand over: two a day, eight till five, Monday to Friday. A terminal shows which lines have alarms.",
+        "newProblem": "The terminal shows symptoms, not causes.",
+        "hire": {
+          "name": "Merv Tolley",
+          "does": [
+            "repair"
+          ],
+          "jobsPerDay": 2,
+          "pieceRate": 8,
+          "weeklyWage": 26
+        }
       },
       {
         "mode": "automated",

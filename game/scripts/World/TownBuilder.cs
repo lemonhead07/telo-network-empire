@@ -278,7 +278,8 @@ public static class TownBuilder
         if (house)
         {
             // a ramp over the doorstep, a door that can stand open, a ceiling light, and the install points
-            var ramp = new StaticBody3D { Position = new Vector3(0, HouseFloor - 0.115f, front + 0.75f), RotationDegrees = new Vector3(6.5f, 0, 0) };
+            // its inner edge meets the floor flush (it stood 2.5 cm proud until DEMO1 and caught the feet), its outer edge sinks into the path
+            var ramp = new StaticBody3D { Position = new Vector3(0, HouseFloor - 0.14f, front + 0.75f), RotationDegrees = new Vector3(6.5f, 0, 0) };
             ramp.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.5f, 0.1f, 1.6f) } });
             ramp.AddChild(new LowPoly().Box(Vector3.Zero, new Vector3(1.5f, 0.1f, 1.6f), new Color(0.6f, 0.58f, 0.55f)).Instance());
             body.AddChild(ramp);
