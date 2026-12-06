@@ -21,6 +21,8 @@ public partial class PlanetSky : Node3D
     /// game from the forecast (StormRules); it only changes how things look.
     /// </summary>
     public float Storm { get; set; }
+    /// <summary>0..1, a dream (DR1): thicker haze, a cooler light, lamps and windows blooming, the colour drained a little.</summary>
+    public float Dream { get; set; }
     private static readonly Color StormSky = new(0.30f, 0.33f, 0.37f), StormLow = new(0.40f, 0.43f, 0.46f);
 
     // the sky's colours; the haze (fog) is the horizon's, so far hills melt into the sky
@@ -185,5 +187,15 @@ void fragment() {
         _env.FogLightColor = haze;
         // haze sits in the low air: looking down from a hill or a plane you see through less of it
         _env.FogDensity = FogDensity * (1f + 6f * Storm) * (1f - space) / (1f + Mathf.Max(at.Length() - _radius - 20f, 0f) / 250f);
+        // a dream: the haze thickens and cools, light blooms (where the graphics setting has glow), the colours fade a little
+        _env.FogDensity *= 1f + 5f * Dream;
+        if (Dream > 0.001f)
+        {
+            _env.FogLightColor = haze.Lerp(new Color(0.42f, 0.48f, 0.72f), 0.5f * Dream);
+            _env.AmbientLightColor = _env.AmbientLightColor.Lerp(new Color(0.46f, 0.54f, 0.86f), 0.45f * Dream);
+        }
+        _env.GlowBloom = 0.22f * Dream;
+        _env.GlowIntensity = 0.55f + 0.5f * Dream;
+        _env.AdjustmentSaturation = 1.04f - 0.28f * Dream;
     }
 }

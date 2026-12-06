@@ -141,6 +141,7 @@ public partial class GameRoot
     /// <summary>E or the left button with the pointer on a screen presses the line under it (down and up, so a slider can be dragged).</summary>
     public override void _Input(InputEvent e)
     {
+        if (NightInput(e)) return;   // asleep, a key wakes you and the mouse only turns your head in a dream (TheNight.cs)
         if (Pointed is not { } screen || screen.Aimed is null) return;
         if (e.IsActionPressed("interact")) { screen.Press(true); GetViewport().SetInputAsHandled(); }
         else if (e.IsActionReleased("interact")) { screen.Press(false); GetViewport().SetInputAsHandled(); }

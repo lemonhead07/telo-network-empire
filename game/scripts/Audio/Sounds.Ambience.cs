@@ -18,6 +18,7 @@ public static partial class Sounds
         Add(A, "amb.crickets", "crickets at night: a few close by, a chorus further off (loops, 6 s)", AmbCrickets, loop: true, gainDb: -21, bus: "Amb");
         Add(A, "amb.room", "room tone indoors: still air, a fridge humming in the next room (loops, 8 s)", AmbRoomTone, loop: true, gainDb: -24, bus: "Amb");
         Add(A, "amb.sea", "waves on the shore: three swells, each breaking and drawing back over the shingle (loops, 22 s)", AmbSea, loop: true, gainDb: -15, bus: "Amb");
+        Add(A, "dream.pad", "a dream (DR1): a slow soft chord, A minor with a ninth, two voices a breath out of tune, swelling and falling, air under it (loops, 8 s)", DreamPad, loop: true, gainDb: -16, bus: "Amb");
         Add(A, "amb.hall", "the data centre hall: server fans, their whine, a deep electrical hum (loops, 6 s)", AmbHall, loop: true, gainDb: -18, bus: "Amb");
         Add(A, "van.engine", "the van's four-cylinder engine at idle, 800 rpm (loops, 1.5 s; pitched up with speed)", EngIdle, loop: true, gainDb: -10);
         Add(A, "van.start", "the van starting: starter motor cranking, the engine catches, revs and settles to idle", EngStart, gainDb: -10);
@@ -404,6 +405,26 @@ public static partial class Sounds
         foreach (var (hz, a) in parts) AmbTone(hum, hz, a, r.Next() * Math.Tau);
         AmbShape(hum, s => 1 + 0.08 * Math.Sin(Math.Tau * 0.25 * s));   // the compressor wavers (two cycles a loop)
         return AmbLoop(AmbSum(n, (AmbRms(air, 0.12), 1), (AmbRms(hiss, 0.025), 1), (AmbRms(hum, 0.03), 1)));
+    }
+
+    // ================================================================ dream
+
+    private static float[] DreamPad(int v)
+    {
+        var r = new Synth.Rng(Seed("dream.pad", v));
+        const double L = 8.0;   // every tone is a whole number of cycles in 8 s (multiples of 1/8 Hz), so it loops clean
+        int n = Synth.N(L);
+        var pad = new float[n];
+        (double hz, double a)[] chord = { (110, 0.9), (164.875, 0.55), (220, 0.6), (261.625, 0.45), (329.625, 0.35), (493.875, 0.18) };
+        foreach (var (hz, a) in chord)
+        {
+            AmbTone(pad, hz, a, r.Next() * Math.Tau);
+            AmbTone(pad, hz + 0.25, a * 0.7, r.Next() * Math.Tau);   // the second voice beats slowly against the first
+        }
+        AmbShape(pad, s => 0.6 + 0.4 * Math.Sin(Math.Tau * s / L));   // one long swell a loop
+        ulong s1 = r.NextU();
+        var air = AmbSeam(n, 1.0, sec => Synth.Pink(sec, s1).HighPass(200).LowPass(1800));
+        return AmbLoop(AmbSum(n, (AmbRms(pad, 0.14), 1), (AmbRms(air, 0.02), 1)));
     }
 
     // ================================================================ sea

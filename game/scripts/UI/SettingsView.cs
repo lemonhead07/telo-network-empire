@@ -81,6 +81,14 @@ public partial class SettingsView : ModalView
             },
             new Row
             {
+                Name = "Dreams", Value = () => GameSettings.Dreams ? "On" : "Off",
+                Step = (_, _) => GameSettings.Dreams = !GameSettings.Dreams,
+                Hint = () => GameSettings.Dreams
+                    ? "The first night of each new age, you dream of it: the camera drifts over what's ahead. Any key wakes you."
+                    : "Every night is only the night: lie down, dark, dawn. No moving camera.",
+            },
+            new Row
+            {
                 Name = "Volume", Value = () => GameSettings.Volume == 0 ? "Off" : $"{GameSettings.Volume}%", Fill = () => GameSettings.Volume / 100f,
                 Step = (d, _) => GameSettings.Volume = Math.Clamp(GameSettings.Volume + d * 10, 0, 100),
                 Hint = () => "Everything you hear, all at once.",

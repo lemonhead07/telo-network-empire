@@ -18,9 +18,10 @@ namespace Telo.Game;
 ///   {"drive": place}                                                  into the van, the game's own driving view, out again
 ///   {"fly": place, "height": m, "seconds": s}                         the player's fly mode (F), up and over towards it
 ///   {"hour": h}                                                       the light at that hour (the clock is held still)
+///   {"drift": place, "height": m, "look": place, "seconds": s}        float slowly to over it, looking at "look" (a dream's camera, Dream.cs)
 /// Places: a lot id, proj:&lt;project&gt;, room, switchboard, rack, board, van, vanside, door:&lt;lot&gt;, in:&lt;lot&gt; (the front room, door
 /// opened), hero:&lt;project&gt;[:lift] (the site itself), site:&lt;site&gt;:&lt;east&gt;:&lt;south&gt;[:lift], dc:&lt;x&gt;:&lt;y&gt;:&lt;z&gt; (the data centre's
-/// own frame), quay:&lt;land&gt;[:boat | :x:y:z] (a ferry jetty). The eye is the player's: 1.62 m up, the player's field of view, a footstep every stride.
+/// own frame), quay:&lt;land&gt;[:boat | :x:y:z] (a ferry jetty), card:&lt;project&gt; (its card on the memory wall). The eye is the player's: 1.62 m up, the player's field of view, a footstep every stride.
 /// </summary>
 public partial class GameRoot
 {
@@ -34,6 +35,7 @@ public partial class GameRoot
 
     private async Task PlayClip(string id)
     {
+        if (id.StartsWith("dream:")) { await PlayDreamClip(id["dream:".Length..]); return; }
         string file = ProjectSettings.GlobalizePath("res://../tools/press/clips.json");
         var clip = JsonNode.Parse(System.IO.File.ReadAllText(file))!.AsArray().FirstOrDefault(c => (string?)c!["id"] == id)?.AsObject();
         if (clip is null) { GD.PrintErr($"--clip={id}: no such clip in {file}"); GetTree().Quit(1); return; }
@@ -45,9 +47,7 @@ public partial class GameRoot
         _walkMap ??= new WalkMap(GetWorld3D().DirectSpaceState, new Godot.Collections.Array<Rid> { _van.GetRid(), _player.GetRid() }, _player.SeaRadius);
         _holdClock = true;
         if (clip["hour"] is { } h) At((float)h);
-        _clipCam = new Camera3D { Fov = 72, Near = 0.08f, Far = 60000 };
-        AddChild(_clipCam);
-        _clipCam.Current = true;
+        EyeCamera();
         _player.SetActive(false);
         _clipFeet = Ground(_player.GlobalPosition, _player.GlobalPosition.Length());
         _clipHeight = _clipFeet.Length();
@@ -63,20 +63,34 @@ public partial class GameRoot
         // --clip-no-title: the long video letters its own titles (tools/press/edit_film.py)
         if ((string?)clip["title"] is { Length: > 0 } title && !OS.GetCmdlineUserArgs().Contains("--clip-no-title")) ShowTitle(title);
 
-        foreach (var node in clip["steps"]!.AsArray())
-        {
-            var step = node!.AsObject();
-            string? Str(string k) => (string?)step[k];
-            float Num(string k, float or) => step[k] is { } v ? (float)v : or;
-            if (Str("walk") is { } w) await ClipWalk(ClipPlace(w), Str("look") is { } lk ? ClipPlace(lk) : null, Num("speed", 1.6f), Num("gaze", 0.55f));
-            else if (Str("turn") is { } t) await ClipTurn(ClipPlace(t), Num("seconds", 2.5f));
-            else if (step["wait"] is { } wt) await ClipTurn(null, (float)wt);
-            else if (Str("cut") is { } c) ClipCut(ClipPlace(c), Str("face") is { } f ? ClipPlace(f) : null);
-            else if (Str("drive") is { } d) await ClipDrive(d);
-            else if (Str("fly") is { } fl) await ClipFly(ClipPlace(fl), Num("height", 120), Num("seconds", 12));
-            else if (step["hour"] is { } hr) { At((float)hr); await Frames(2); }
-        }
+        await RunSteps(clip["steps"]!.AsArray());
         await ClipTurn(null, 0.6f);
+        GD.Print($"CLIP END frame={Engine.GetFramesDrawn()}");
+        GetTree().Quit();
+    }
+
+    /// <summary>
+    /// --clip=dream:&lt;id&gt; (DR1): a dream from content/dreams.json, as it plays the night it's dreamt (Dream.cs), for
+    /// make_clip.sh. It starts in its own act (as --from=act&lt;n&gt;) unless --from is given.
+    /// </summary>
+    private async Task PlayDreamClip(string id)
+    {
+        if (DreamById(id) is not { } dream) { GD.PrintErr($"--clip=dream:{id}: no such dream in dreams.json"); GetTree().Quit(1); return; }
+        if (DreamAct(dream) is > 0 and var act && !OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--from="))) StartFrom($"act{act}");
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        _hud.Visible = false;
+        await Physics(30);
+        _holdClock = true;
+        EyeCamera();
+        _player.SetActive(false);
+        _clipFeet = Ground(_player.GlobalPosition, _player.GlobalPosition.Length());
+        _clipHeight = _clipFeet.Length();
+        _clipLook = _player.Forward;
+        _nightHour = (float)dream.Hour;
+        PlaceEye();
+        await Frames(20);
+        GD.Print($"CLIP START frame={Engine.GetFramesDrawn()}");
+        await PlayDream(dream);
         GD.Print($"CLIP END frame={Engine.GetFramesDrawn()}");
         GetTree().Quit();
     }
@@ -94,6 +108,12 @@ public partial class GameRoot
         var flat = look - up * look.Dot(up);
         if (flat.LengthSquared() < 1e-6f) flat = up.Cross(Vector3.Right);
         look = flat.Normalized() * Mathf.Cos(pitch) + up * Mathf.Sin(pitch);
+        // in a dream the mouse turns your head a little (Dream.cs); a clip leaves it straight
+        if (_headYaw != 0 || _headPitch != 0)
+        {
+            var side = look.Cross(up).Normalized();
+            look = look.Rotated(up, -_headYaw).Rotated(side, _headPitch).Normalized();
+        }
         _clipCam.LookAtFromPosition(eye, eye + look, up);
         _player.GlobalPosition = _clipFeet;   // hearing, doors and the houses follow where you are
     }
@@ -128,7 +148,7 @@ public partial class GameRoot
         var path = Rounded(new List<Vector3> { _clipFeet }.Concat(route ?? new List<Vector3> { target }).ToList(), 1.2f);
         float len = 0; for (int i = 1; i < path.Count; i++) len += path[i - 1].DistanceTo(path[i]);
         float s = 0, v = 0, phase = 0;
-        while (s < len - 0.02f)
+        while (s < len - 0.02f && !_stepsStop)
         {
             float dt = Dt;
             float want = Mathf.Min(speed, Mathf.Sqrt(2 * 1.2f * (len - s)) + 0.1f);
@@ -162,7 +182,7 @@ public partial class GameRoot
 
     private async Task ClipTurn(Vector3? at, float seconds)
     {
-        for (float t = 0; t < seconds; t += Dt)
+        for (float t = 0; t < seconds && !_stepsStop; t += Dt)
         {
             var up = _clipFeet.Normalized();
             if (at is { } a) TurnEye(a - (_clipFeet + up * Eye), 2.0f, Dt);
@@ -210,7 +230,7 @@ public partial class GameRoot
         var up0 = start.Normalized();
         var over = (toward - start); over -= up0 * over.Dot(up0);
         var end = start + over * 0.6f;
-        for (float t = 0; t < seconds; t += Dt)
+        for (float t = 0; t < seconds && !_stepsStop; t += Dt)
         {
             float k = t / seconds, e = k * k * (3 - 2 * k);
             var flat = start.Lerp(end, e);
@@ -262,6 +282,7 @@ public partial class GameRoot
                     var g = hit.Count > 0 ? hit["position"].AsVector3() : at;
                     return g + u * F(4, 0);
                 }
+            case "card": return _wall.CardAt(p[1]) ?? _wall.GlobalPosition;   // its card on the memory wall (DR1)
             case "dc": return _dc!.ToGlobal(new Vector3(F(1, 0), F(2, 1.5f), F(3, 0)));
             case "quay":
                 {

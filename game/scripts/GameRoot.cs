@@ -96,7 +96,8 @@ public partial class GameRoot : Node3D
     /// <summary>House installs under way, by lot. Not saved: a half-done job is simply started again.</summary>
     private Dictionary<string, InstallJob> _installs => Sim.Installs;   // the sim keeps the jobs; the houses show them
 
-    private float Hour => (6f + _dayClock / DayLengthSeconds * SleepRules.Bedtime / 60f) % 24f;
+    /// <summary>The hour the sky, lamps and windows show: the clock's, or the night's while you sleep (TheNight.cs).</summary>
+    private float Hour => _nightHour ?? ClockHour;
     /// <summary>Something has the player's attention: a screen in the world, the title letter, PIP's handset held up (FrontDoor.cs), or the early-access card (Halden.cs).</summary>
     /// <summary>
     /// Something holds the player still: the title letter (feet only: you look round the room) or PIP's handset raised at the
@@ -476,12 +477,16 @@ public partial class GameRoot : Node3D
             BedPrompt,   // till morning and the next thing on the timesheet, or through the quiet (TheDay.cs)
             () =>
             {
+                if (_night) return;
                 int days = 1;
+                float fell = Hour;
+                var dream = TonightsDream();   // the first sleep of an act dreams it (DR1, TheNight.cs)
                 // the night text to PIP ends the day and saves (D34, N4); a quiet spell sleeps until something needs you
                 if (Guidance.IsQuiet(Sim.State, _content)) days = Sim.RestUntilNeeded(); else Telo.Sim.Phone.PhoneRules.SendNight(Sim);
                 _minuteFrac = 0;   // waking up writes the autosave (FrontDoor.cs)
                 if (days > 1) _pip.Say($"{days} days went by. {Sim.State.Date}. Something needs you.");
                 RefreshIdleScreens();
+                ShowTheNight(fell, days, dream);   // the night goes by in the window, and the dream if there is one
             });
         Dress(bed, "room.camp-bed");
         BuildShelf(room);   // the keepsake shelf under the window (QU1, Quests.cs)
