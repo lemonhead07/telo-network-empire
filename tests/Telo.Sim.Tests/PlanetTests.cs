@@ -60,3 +60,42 @@ public class PlanetTests
         Assert.True(seen.Count >= 6, "biomes: " + string.Join(",", seen));
     }
 }
+
+/// <summary>RD1: roads leave by the street ends in places.json, so the asphalt carries straight on from a street.</summary>
+public class RoadGateTests
+{
+    private static readonly PlanetGen Gen = TestContent.Planet(1983);
+
+    [Fact]
+    public void Every_road_end_sits_on_its_gate_and_leaves_along_it()
+    {
+        Assert.Equal(TestContent.Db.RoadGates.Count, Gen.Gates.Count);   // every gate in the data found its road
+        foreach (var g in Gen.Gates)
+        {
+            var road = Gen.Roads.Single(r => r.Id == g.Road);
+            var site = Gen.SiteById(g.Site)!;
+            var at = Gen.OffsetDir(site, g.East, g.South);
+            bool first = (road.Points[0] - at).Length < (road.Points[^1] - at).Length;
+            var (end, next) = first ? (road.Points[0], road.Points[1]) : (road.Points[^1], road.Points[^2]);
+            Assert.True(Gen.SurfaceDistance(end, at) < 1, $"{g.Road} ends {Gen.SurfaceDistance(end, at):0.0} m from its gate at {g.Site}");
+            var ahead = Gen.OffsetDir(site, g.East + g.FaceEast * 10, g.South + g.FaceSouth * 10);
+            var a = (ahead - end).Normalized(); var b = (next - end).Normalized();
+            Assert.True(a.Dot(b) > 0.9848, $"{g.Road} leaves {g.Site} {Math.Acos(Math.Min(1, a.Dot(b))) * 180 / Math.PI:0}° off its gate");   // cos 10°
+        }
+        // and every road end in a place has a gate (only the slipways have none)
+        foreach (var r in Gen.Roads)
+            foreach (var end in new[] { r.Points[0], r.Points[^1] })
+                if (Gen.Sites.FirstOrDefault(s => Gen.SurfaceDistance(s.Dir, end) < s.RadiusM * 2) is { } s && !Gen.Quays.Any(q => Gen.SurfaceDistance(q.Dir, end) < 1))
+                    Assert.Contains(Gen.Gates, g => g.Road == r.Id && Gen.SurfaceDistance(Gen.OffsetDir(Gen.SiteById(g.Site)!, g.East, g.South), end) < 1);
+    }
+
+    [Fact]
+    public void Gates_move_no_place_and_the_same_seed_gives_the_same_roads()
+    {
+        var plain = new PlanetGen(1983);
+        Assert.Equal(plain.Sites, Gen.Sites);
+        Assert.Equal(plain.Quays, Gen.Quays);
+        var again = TestContent.Planet(1983);
+        foreach (var (a, b) in Gen.Roads.Zip(again.Roads)) Assert.Equal(a.Points, b.Points);
+    }
+}

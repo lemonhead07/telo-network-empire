@@ -31,7 +31,7 @@ public class ScriptPlayerTests
     private static (Simulation Sim, ActorState Me, PlanetGen Gen) NewGame()
     {
         var sim = Simulation.NewGame(TestContent.Db, 1983);
-        return (sim, sim.Actor(), new PlanetGen(1983));
+        return (sim, sim.Actor(), TestContent.Planet(1983));
     }
 
     private static bool FarmServed(Simulation sim) =>
@@ -68,7 +68,7 @@ public class ScriptPlayerTests
     {
         var sim = Simulation.NewGame(TestContent.Db, seed);
         var me = sim.Actor();
-        var gen = new PlanetGen(1983);
+        var gen = TestContent.Planet(1983);
         var s = sim.State;
         var log = new List<string>();
         var acts = new List<string>();
@@ -221,7 +221,7 @@ public class PlannerTests
     public void A_day_is_what_fits_with_travel_between_and_grey_where_nobody_is_home()
     {
         var sim = Simulation.NewGame(TestContent.Db, 11);
-        var gen = new PlanetGen(11);
+        var gen = TestContent.Planet(11);
         var s = sim.State;
         s.Modems = 20;
         sim.AddCustomer("Ada Firth", "family", 30); sim.AddCustomer("Bo Wren", "family", 30);   // past the first hour: people keep hours now

@@ -77,6 +77,13 @@ public static class TownDressing
         var left = Neighbour(-1); var right = Neighbour(1);
         float hwL = left is null ? MaxHalfPlot : Mathf.Min(MaxHalfPlot, Mathf.Abs((float)(left.Lot.East - lot.East)) / 2);
         float hwR = right is null ? MaxHalfPlot : Mathf.Min(MaxHalfPlot, Mathf.Abs((float)(right.Lot.East - lot.East)) / 2);
+        // RD1: a lane running past the side of the plot (a north-south street) takes its width: the garden stops at its pavement
+        foreach (var lane in TownBuilder.Streets.Where(st => st.NorthSouth && st.Site == lot.Site && st.From < lot.South + 12 && st.To > lot.South - 12))
+        {
+            float dx = lane.At - (float)lot.East, room = Mathf.Abs(dx) - TownBuilder.StreetHalfWidth - TownBuilder.PavementWidth - 0.4f;
+            if (room <= 0 || room > MaxHalfPlot) continue;
+            if (Mathf.Sign(dx) * es > 0) hwR = Mathf.Min(hwR, room); else hwL = Mathf.Min(hwL, room);
+        }
 
         // back to back with the next street's gardens: meet halfway, and only one of the two builds the shared fence
         var behind = all.Where(o => o.Lot != lot && o.Lot.Site == lot.Site && Mathf.Abs((float)(o.Lot.East - lot.East)) < 2 * MaxHalfPlot

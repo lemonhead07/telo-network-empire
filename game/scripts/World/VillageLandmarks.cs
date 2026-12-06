@@ -60,13 +60,13 @@ public static class VillageLandmarks
         var e = Vector3.Up.Cross(c).Normalized();
         var n = c.Cross(e);
         float R = (float)gen.RadiusM, edge = (float)site.RadiusM * 0.75f;
-        // the first point of the road that is outside the street area, seen from the village centre
+        // the first point of the road a little way out from the street area (past its gate, RD1), seen from the village centre
         foreach (var p in road.Points.Reverse().Concat(road.Points))
         {
             var d = (PlanetBuilder.ToGodot(p).Normalized() - c) * R;
             float east = d.Dot(e), south = -d.Dot(n);
             float r = Mathf.Sqrt(east * east + south * south);
-            if (r > edge && r < edge + 100f) return south < 0 && Mathf.Abs(south) > Mathf.Abs(east) * 0.5f;
+            if (r > edge + 15f && r < edge + 140f) return south < 0 && Mathf.Abs(south) > Mathf.Abs(east) * 0.5f;
         }
         return false;
     }

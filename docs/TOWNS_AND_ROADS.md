@@ -1,6 +1,6 @@
 # Towns and roads: making them line up, and adding new ones
 
-*Plan written 2026-11-26 in the LOOK1 dev session, at the owner's request ("plan for more towns with the roads and how to make them line up properly and building new ones for future"). Nothing here is built yet. Items RD1–RD3 are in `BUILD_PLAN.md`; the owner's questions are at the end.*
+*Plan written 2026-11-26 in the LOOK1 dev session, at the owner's request ("plan for more towns with the roads and how to make them line up properly and building new ones for future"). Items RD1–RD3 are in `BUILD_PLAN.md`; the owner's questions are at the end. **RD1 is built (2026-12-06):** §4 A and B, as described in `SYSTEMS.md` ("Streets and road gates are data"); §1–2 describe the roads before it. RD2 and RD3 are not built.*
 
 ## 1. How places and roads are made today
 
@@ -89,7 +89,7 @@ The demo (Act 0) uses only the town and the farm road, which already line up, so
 
 | Item | What | When | Lane |
 |---|---|---|---|
-| **RD1** | Streets and gates as data (A), roads arrive along a gate with the drawn asphalt starting there (B), lanes where a village needs one (Kettle Cross, the town's south side), junction patches. Roads stay straight in the middle. | Before launch: after ROOM2, before MK2 (the trailer shows roads) | Geometry session, run with the gameplay checks (`dotnet test`, `--smoke`) |
+| **RD1** ✅ (6 Dec) | Streets and gates as data (A), roads arrive along a gate with the drawn asphalt starting there (B), lanes where a village needs one (Kettle Cross, the town's south side), junction patches. Roads stay straight in the middle. | Before launch: after ROOM2, before MK2 (the trailer shows roads) | Geometry session, run with the gameplay checks (`dotnet test`, `--smoke`) |
 | **RD2** | Routed, graded roads and junctions (C): the Highmoor hairpins, a network instead of spokes. | After launch, before the first new town | Gameplay |
 | **RD3** | Places as recipes (D): the rule, the templates, the bearing; then the first new towns. | After launch, with Act 6 content | Gameplay, then geometry for the looks |
 

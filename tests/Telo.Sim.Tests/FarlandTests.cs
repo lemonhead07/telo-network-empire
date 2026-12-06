@@ -12,7 +12,7 @@ public class FarlandTests
     [Fact]
     public void Farland_is_land_of_its_own_with_sea_all_round_and_no_road_over()
     {
-        var gen = new PlanetGen(1983);
+        var gen = TestContent.Planet(1983);
         var farland = gen.SiteById("farland");
         Assert.NotNull(farland);
         var island = Assert.Single(gen.Islands);
@@ -48,7 +48,7 @@ public class FarlandTests
     {
         var sim = Simulation.NewGame(TestContent.Db, 1983);
         var me = sim.Actor();
-        var gen = new PlanetGen(1983);
+        var gen = TestContent.Planet(1983);
         var s = sim.State;
         const string door = "lot-fl-n1";
 

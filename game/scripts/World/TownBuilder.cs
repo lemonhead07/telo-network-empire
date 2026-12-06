@@ -77,6 +77,7 @@ public static class TownBuilder
     {
         var root = new Node3D { Name = "Town" };
         parent.AddChild(root);
+        LoadStreets(content);
 
         // --- your rented room -----------------------------------------------------------------
         var hq = new Node3D { Name = "HQ", Transform = Place(gen, 0, 0, 0, 0.1f) };
@@ -149,7 +150,7 @@ public static class TownBuilder
         foreach (var st in Streets)
         {
             if (gen.SiteById(st.Site) is not { } site) continue;
-            for (float x = st.From; x <= st.To + 0.01f; x += 6)
+            foreach (float x in st.Pieces())
             {
                 var at = st.NorthSouth ? Place(gen, site, st.At, x, 90, 0.05f) : Place(gen, site, x, st.At, 0, 0.05f);
                 root.AddChild(new MeshInstance3D { Mesh = road, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, MaterialOverride = asphalt, Transform = at });
@@ -185,6 +186,13 @@ public static class TownBuilder
             return along >= From - 3.15f && along <= To + 3.15f   // the street's 6.3 m pieces stand from From to To
                 && Mathf.Abs(across - At) <= StreetHalfWidth + PavementWidth + 0.2f;
         }
+        /// <summary>Where its 6.3 m pieces of asphalt stand: every 6 m from one end, and one more at the far end (so a road leaving from it starts on asphalt, RD1).</summary>
+        public IEnumerable<float> Pieces()
+        {
+            float x = From;
+            for (; x <= To + 0.01f; x += 6) yield return x;
+            if (x - 6 < To - 0.01f) yield return To;
+        }
         public IEnumerable<float> Poles() { for (float x = Mathf.Ceil(From / 30f) * 30f; x <= To; x += 30) yield return x; }
     }
 
@@ -193,20 +201,11 @@ public static class TownBuilder
     /// <summary>The paved pavement beyond each kerb (LOOK2): it stops short of the pole line (5 m out) and the street lamps stand on it.</summary>
     public const float PavementWidth = 1.45f;
 
-    public static readonly Street[] Streets =
-    {
-        new("town-start", false, StreetSouth, -StreetEnd, StreetEnd, "Main Street"),
-        new("town-start", false, -40f, -86f, 84f, "Church Lane"),          // its east end meets the road out to the farm
-        new("town-start", true, -86f, -40f, StreetSouth, "Mill Row"),           // joins Church Lane to Main Street
-        new("eastgate", false, 8f, -64f, 48f, "Eastgate High Street"),  // west end reaches the two houses moved off the town road (2026-11-19)
-        new("wrenfold", false, 8f, -48f, 48f, "Wrenfold Green"),            // EA2f: the first Act 1 village, opened by your own poles
-        new("kettle-cross", false, 8f, -48f, 48f, "Kettle Cross Row"),       // EA2f: the second Act 1 village, by the shore
-        new("highmoor", false, 8f, -60f, 60f, "Highmoor Street"),            // EA2f: the Act 2 village, a long drive up the hill
-        new("millbrook", false, 8f, -56f, 56f, "Market Street"),            // EA3a: Millbrook, the market town on past the farm
-        new("millbrook", true, -41f, -36f, 8f, "Mill Lane"),                  // up from Market Street to where the farm road comes in
-        new("farland", false, 8f, -52f, 52f, "Quay Street"),                 // EA3b: Farland's harbour town, across the water
-        new("farland", true, -5f, -56f, 8f, "Harbour Lane"),                  // up from Quay Street, through the gap in the north row, to the ferry road
-    };
+    /// <summary>Every settlement's streets, from places.json (RD1), set when the town is built. Order: as the data lists them.</summary>
+    public static Street[] Streets { get; private set; } = Array.Empty<Street>();
+
+    public static void LoadStreets(ContentDb content) =>
+        Streets = content.Places.SelectMany(p => p.Streets.Select(s => new Street(p.Site, s.NorthSouth, (float)s.At, (float)s.From, (float)s.To, s.Name))).ToArray();
 
     /// <summary>The east-west street a building fronts on: the nearest one on its site that runs past it. Null for the farm.</summary>
     public static Street? StreetOf(LotDef lot) =>
@@ -418,6 +417,32 @@ public static class TownBuilder
     }
 
     /// <summary>The road surface, laid onto the real terrain by ray-casting down. Call once physics has the terrain.</summary>
+    /// <summary>A line on the unit sphere with <paramref name="a"/> cut off its start and <paramref name="b"/> off its end (lengths on the unit sphere).</summary>
+    private static List<Vector3> TrimEnds(List<Vector3> line, float a, float b)
+    {
+        List<Vector3> Cut(List<Vector3> l, float by)
+        {
+            if (by <= 0) return l;
+            float run = 0;
+            for (int i = 1; i < l.Count; i++)
+            {
+                float seg = (l[i] - l[i - 1]).Length();
+                if (run + seg >= by)
+                {
+                    var start = l[i - 1].Lerp(l[i], (by - run) / seg).Normalized();
+                    return new[] { start }.Concat(l.Skip(i)).ToList();
+                }
+                run += seg;
+            }
+            return l;
+        }
+        var cut = Cut(line, a);
+        cut.Reverse();
+        cut = Cut(cut, b);
+        cut.Reverse();
+        return cut;
+    }
+
     public static void BuildRoads(Node3D root, PlanetGen gen, PhysicsDirectSpaceState3D space)
     {
         float R = (float)gen.RadiusM;
@@ -448,6 +473,17 @@ public static class TownBuilder
                 for (int k = 0; k < 4; k++)
                     centre.Add((PlanetBuilder.ToGodot(road.Points[i]).Lerp(PlanetBuilder.ToGodot(road.Points[i + 1]), k / 4f)).Normalized());
             centre.Add(PlanetBuilder.ToGodot(road.Points[^1]));
+            // RD1: the asphalt starts at the road's gate: just past a street's last piece (so the two don't overlap and
+            // flicker), at the edge of the road it joins (a junction), or right at a point gate (the farm's yard)
+            float Trim(Vector3 end)
+            {
+                var g = gen.Gates.FirstOrDefault(g => g.Road == road.Id && gen.SiteById(g.Site) is { } s
+                    && (PlanetBuilder.ToGodot(gen.OffsetDir(s, g.East, g.South)) - end).Length() * R < 1);
+                if (g is null) return gen.Sites.FirstOrDefault(s => (PlanetBuilder.ToGodot(s.Dir) - end).Length() * R < s.RadiusM) is { } site ? (float)site.RadiusM * 0.75f : 0;
+                if (Streets.Any(st => st.Site == g.Site && st.Covers((float)g.East, (float)g.South))) return 3.1f;
+                return gen.Roads.Any(o => o != road && o.Points.Any(p => (PlanetBuilder.ToGodot(p) - end).Length() * R < 25)) ? 3.3f : 0;
+            }
+            centre = TrimEnds(centre, Trim(centre[0]) / R, Trim(centre[^1]) / R);
 
             Vector3? Ground(Vector3 dir)
             {
@@ -466,8 +502,7 @@ public static class TownBuilder
                 Vector3? vl = Ground((c * R - side * 5.4f).Normalized()), vr = Ground((c * R + side * 5.4f).Normalized());
                 if (l is { } el && vl is { } ovl && (ovl - el).Length() > 3.2f) vl = null;   // the ray hit something by the road (a pole): no verge there
                 if (r is { } er && vr is { } ovr && (ovr - er).Length() > 3.2f) vr = null;
-                bool skip = gen.Sites.Any(s => (PlanetBuilder.ToGodot(s.Dir) - c).Length() * R < s.RadiusM * 0.75f); // the drawn road starts where the streets end
-                if (!skip && l is { } L && r is { } Rr && m is { } M && pl is { } PL && pr is { } PR && pc is { } PC)
+                if (l is { } L && r is { } Rr && m is { } M && pl is { } PL && pr is { } PR && pc is { } PC)
                 {
                     from ??= c;
                     to = c;

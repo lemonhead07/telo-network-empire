@@ -129,7 +129,7 @@ public partial class GameRoot : Node3D
         Sim.Morning += _ => _autosaveDue = true;   // written once the night is over (FrontDoor.cs)
 
         // The world: a small planet, built from the sim's pure terrain function.
-        _planet = new PlanetGen(Sim.State.Seed);
+        _planet = new PlanetGen(Sim.State.Seed, PlanetGen.DefaultRadiusM, _content.RoadGates);   // RD1: roads leave by the street ends in places.json
         float radius = (float)_planet.RadiusM;
         PlanetBuilder.Build(this, _planet);
         _sky = new PlanetSky(); AddChild(_sky);

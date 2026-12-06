@@ -13,7 +13,7 @@ public class AppointmentTests
     public void Planning_asks_them_to_be_in_overnight_they_agree_they_are_home_for_it_and_a_missed_visit_is_remembered()
     {
         var sim = Simulation.NewGame(TestContent.Db, 11);
-        var gen = new PlanetGen(11);
+        var gen = TestContent.Planet(11);
         var s = sim.State; var c = sim.Content;
         s.Modems = 20;
         sim.AddCustomer("Ada Firth", "family", 30); sim.AddCustomer("Bo Wren", "family", 30);   // past the first hour: people keep hours
@@ -110,7 +110,7 @@ public class AppointmentTests
     {
         var (sim, job, lot, a) = BookedInstall();
         var s = sim.State; var c = sim.Content;
-        var gen = new PlanetGen(11);
+        var gen = TestContent.Planet(11);
         var cust = s.Customers.First(x => x.Id == job.CustomerId);
         int sat = cust.Satisfaction;
         for (int i = 0; i < 2; i++) { job.Do(job.NextStep!.Value); sim.RecordInstall(job); }
