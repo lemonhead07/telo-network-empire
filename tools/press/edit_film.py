@@ -4,7 +4,7 @@
     python3 tools/press/edit_film.py <edit.json> <out.mp4> [<clips-dir>]
 
 A source given as a bare clip name (no "/", no ".mp4") is <clips-dir>/<name>.mp4: make_clip.sh's output, as the trailer's
-edit list (tools/press/trailer.json) names them.
+edit list (tools/press/trailer.json) names them; a segment's "src" that is not in "sources" is such a name.
 
 The edit list is JSON: {"sources": {name: mp4 path, ...}, "segments": [ ... ]}. Each segment is one piece of one recording:
     {"src": name, "from": s, "to": s,            seconds into that recording (a FILM log's frame=N is N/30 s); negative
@@ -140,7 +140,8 @@ def main():
     def where(v):
         if "/" not in v and not v.endswith(".mp4"): return os.path.join(clips, v + ".mp4")
         return v if os.path.isabs(v) else os.path.join(base, v)
-    sources = {k: where(v) for k, v in edit["sources"].items()}
+    sources = {k: where(v) for k, v in edit.get("sources", {}).items()}
+    for seg in edit["segments"]: sources.setdefault(seg["src"], where(seg["src"]))   # a bare clip name needs no line in "sources"
     work = tempfile.mkdtemp(prefix="film-", dir=os.path.dirname(out))
     parts, total = [], 0.0
     for i, seg in enumerate(edit["segments"]):

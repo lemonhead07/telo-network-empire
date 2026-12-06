@@ -1,0 +1,11 @@
+{
+  "_": "MK2's trailer: python3 tools/press/edit_film.py tools/press/trailer.json trailer.mp4 <clips-dir>, the clips made by CLIP_ARGS=--clip-no-title tools/press/make_clip.sh <clips-dir> first-line evening-rush jory dusk poles age1-eastgate age2-microwave age3-boom desk-1983 desk-2008 age5-core planet age5-night. Hands in the first five seconds; the logo only at the end (docs/LAUNCH.md section 6).",
+  "segments": [
+    {"src": "first-line", "from": 7.0, "to": 13.0, "fadein": 0.4,
+     "title": ["1983", "One rented room.", "Your first customer, wired by hand."], "title_at": 0.4, "title_seconds": 5.4},
+    {"src": "evening-rush", "from": 3.0, "to": 7.0},
+    {"src": "jory", "from": 2.4, "to": 5.2},
+    {"src": "poles", "from": 8.5, "to": 13.0},
+    {"src": "dusk", "from": 4.0, "to": 28.0, "speed": 2, "mute": true, "fadeout": 0.4}
+  ]
+}
