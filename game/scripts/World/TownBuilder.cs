@@ -48,6 +48,8 @@ public sealed class Town
     public required Vector3 HqPark { get; init; }
     public required Vector3 HqEntry { get; init; }
     public List<LotView> Lots { get; } = new();
+    /// <summary>Each street lamp's light (its lit lens and the pool it throws on the road) and the hour its photocell turns it on.</summary>
+    public List<(Node3D Lit, float OnAt)> StreetLights { get; } = new();
 }
 
 /// <summary>
@@ -354,14 +356,28 @@ public static class TownBuilder
             body.AddChild(shut);
             var shutParts = look is null ? new List<Node3D>() : Props.Parts(look, "door-shut");
             var openParts = look is null ? new List<Node3D>() : Props.Parts(look, "door-open");
+            // the strip light: on while Sol's open; when he shuts, only a lamp left on in the window
+            var strip = new OmniLight3D { Position = new Vector3(0, 3.1f, -0.5f), LightColor = new Color(0.95f, 0.97f, 1f), LightEnergy = 1.1f, OmniRange = 8 };
+            body.AddChild(strip);
             setDoor = isOpen =>
             {
                 foreach (var p in shutParts) p.Visible = !isOpen;
                 foreach (var p in openParts) p.Visible = isOpen;
                 shut.SetDeferred(CollisionShape3D.PropertyName.Disabled, isOpen);
+                strip.Position = isOpen ? new Vector3(0, 3.1f, -0.5f) : new Vector3(-2.6f, 1.4f, front - 1.0f);
+                strip.LightColor = isOpen ? new Color(0.95f, 0.97f, 1f) : new Color(1f, 0.8f, 0.55f);
+                (strip.LightEnergy, strip.OmniRange) = isOpen ? (1.1f, 8f) : (0.5f, 3.5f);
             };
             setDoor(false);   // shut until the views first sync (GameRoot.OpenDoor)
-            body.AddChild(new OmniLight3D { Position = new Vector3(0, 3.1f, -0.5f), LightColor = new Color(0.95f, 0.97f, 1f), LightEnergy = 1.1f, OmniRange = 8 });
+            // after dark (the shop's shut by then) the display window glows from the lamp he leaves on (GameRoot.WindowLit)
+            lights = new Node3D { Visible = false };
+            lights.AddChild(new MeshInstance3D
+            {
+                Position = new Vector3(-3.0f, 1.5f, front + 0.057f), Mesh = new BoxMesh { Size = new Vector3(2.6f, 1.5f, 0.004f) },
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.62f, 0.42f, 0.22f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+            body.AddChild(lights);
         }
 
         // the Yard's loading bay and its lorry, round the east side: shown once there are big parts to deliver (D43: the Yard grows)

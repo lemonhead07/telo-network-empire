@@ -111,7 +111,7 @@ public partial class GameRoot
     private void DreamSites(DreamDef d, bool on)
     {
         _sky.Dream = on ? 1 : 0;
-        foreach (var lot in _town.Lots) if (lot.Lights is not null) lot.Lights.Visible = WindowLit(lot);   // lit (or back) at once
+        SyncNightLights();   // lit (or back) at once
         if (on)
         {
             _dreamShown = true;

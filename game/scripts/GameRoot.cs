@@ -1179,10 +1179,10 @@ public partial class GameRoot : Node3D
             if (_player.Focus is { } lookedAt && (lookedAt.CollisionLayer & FirstPersonController.LookLayer) != 0) _pip.Once("people");   // someone in the street
             SyncHouses(_player.GlobalPosition);
             SyncPaper();
-            // who is in: warm windows after dark, and the car on the drive
+            // who is in: warm windows after dark, and the car on the drive; the street lamps from dusk to dawn
+            SyncNightLights();
             foreach (var lot in _town.Lots)
             {
-                if (lot.Lights is not null) lot.Lights.Visible = WindowLit(lot);
                 if (lot.Car is not null) lot.Car.Visible = !HomeRules.OutAtWork(Sim.State, _content, lot.Lot);
                 // in, or letting you work in their front room (the street doesn't show them then: Walkers.WorkUnderWay)
                 if (lot.Resident is not null) lot.Resident.Visible = WorkUnderWay(lot.Lot.Id) || HomeRules.IsHome(Sim.State, _content, lot.Lot);

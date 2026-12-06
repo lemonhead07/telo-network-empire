@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-06: LAMP1, street lamps at night (geometry lane)
+
+- **Built:** every street lamp in every settlement lights at dusk: its lens glows sodium orange and a spot light (no shadows, faded out past 110 m) throws a pool on the road and pavement. Each lamp's photocell has its own minute (20:40–21:10), off at 06:30; on all night in the night scene and always in a dream (`Town.StreetLights`, `GameRoot.SyncNightLights` beside the windows' `WindowLit`). Sol's when he's shut (IDEAS, ROOM2): his strip light drops to a warm lamp near the window, the display window glows after dark, the door shows CLOSED. New views `--shots=look --look=street-night,sols-night`.
+- **Checked:** Main Street at 21:00, 23:00 (twice, the pool brightened after the first) and by day, Sol's at 23:00 open and shut, looked at; `tools/check.sh quick`. No sim change.
+- **Bar:** POLISH.md §1 "it looks finished": a lit street at night instead of dark posts; the lamp's own light, nothing on screen (D51). No new trade words.
+- **Left:** a lamp's pool on the far towns' roads isn't shot; the tower's red light and the dream's fuller sound stay in IDEAS.
+
 ## 2026-12-06: DR1b, the six dreams staged (geometry lane)
 
 - **Built:** MK2's finished work was stranded on its session branch: merged into the lane, not rebuilt. Then every dream but `dream-act0` restaged (`content/dreams.json`): their hours moved into the game's dusk (the sun sets at 21:00 on its clock, so 19:30 had been full afternoon sun), 21:18 for Act 1 to 22:24 for Act 5; small work framed from 5–12 m (it had been 15–30 m: the Eastgate pillar was a speck); Act 3 now shows the cable reel at Farland, Act 5 goes inside the hall to the core rack, the first mast is clear of the farm's barn, `dream-lit`'s mast is in frame. Every dream ends square on its card (`ClipTurn` to the card for its rest) and closer (0.35 m), and the room's lamps are on softly in the dream, so it no longer ends dim.

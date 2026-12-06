@@ -68,7 +68,7 @@ public partial class GameRoot
         void NightAt(float h)
         {
             _nightHour = (h % 24 + 24) % 24;
-            foreach (var lot in _town.Lots) if (lot.Lights is not null) lot.Lights.Visible = WindowLit(lot);   // they go out as the hours fly by
+            SyncNightLights();   // windows go out as the hours fly by; the street lamps burn till dawn
             if (paneMat is null) return;
             float hh = _nightHour.Value, day = Mathf.SmoothStep(4.6f, 6.6f, hh) * (1 - Mathf.SmoothStep(18.5f, 21f, hh));
             paneMat.Emission = new Color(0.02f, 0.03f, 0.07f).Lerp(paneDay, day);
@@ -129,14 +129,24 @@ public partial class GameRoot
         }
     }
 
+    /// <summary>Every house's windows (<see cref="WindowLit"/>) and every street lamp, for the hour it is (or the night's hour, or a dream).</summary>
+    private void SyncNightLights()
+    {
+        foreach (var lot in _town.Lots) if (lot.Lights is not null) lot.Lights.Visible = WindowLit(lot);
+        float h = Hour;
+        bool dream = _sky.Dream > 0;
+        foreach (var (lit, onAt) in _town.StreetLights) lit.Visible = dream || h >= onAt || h < 6.5f;
+    }
+
     /// <summary>
     /// A house's windows warm: someone is in and it's dark. While you sleep they go out one by one (each house has its own
     /// bedtime between ten and half past twelve); in a dream every window in town is lit, as if every house were connected.
     /// </summary>
     private bool WindowLit(LotView lot)
     {
-        if (_nightHour is not { } h) return Clock.Dark(Sim.State) && HomeRules.IsHome(Sim.State, _content, lot.Lot);
-        if (_sky.Dream > 0) return h is >= 19f or < 6f;
+        bool shop = lot.Lot.Kind == LotKind.Shop;   // Sol's: shut after dark, a lamp left on in the window all night
+        if (_nightHour is not { } h) return Clock.Dark(Sim.State) && (shop || HomeRules.IsHome(Sim.State, _content, lot.Lot));
+        if (_sky.Dream > 0 || shop) return h is >= 19f or < 6f;
         int hash = 0; foreach (char ch in lot.Lot.Id) hash = hash * 31 + ch;
         float bedtime = 22f + (hash & 0x7fffffff) % 150 / 60f;
         return h >= 20.5f && h < bedtime;   // after midnight (h < 6) every house is in bed

@@ -8,7 +8,7 @@ namespace Telo.Game;
 /// <summary>
 /// --shots=look (LOOK1): the outdoors in its light, for before-and-after pairs, and how fast it draws.
 ///   xvfb-run -a godot --path game -- --from=act6 --shots=look --shot=/abs/x.png [--graphics=low|medium|high] [--look=town,aerial]
-/// Saves x-look-*.png (the town morning, midday and evening, Main Street at dusk, Wrenfold, Millbrook from the hill, the
+/// Saves x-look-*.png (the town morning, midday and evening, Main Street at dusk and at night, Wrenfold, Millbrook from the hill, the
 /// hills from Highmoor, grass up close, the aerial, the orbit, Halden lit at night) and prints the frame rate at each view
 /// and on average ("LOOK fps ..."). --from=act6 opens every village and lights the data centre; without it those are skipped.
 /// </summary>
@@ -45,6 +45,11 @@ public partial class GameRoot
         await Look("town-morning", 7f, TownBuilder.Place(_planet, 22, 40, 0, 7).Origin, hq + up * 2);
         await Look("town-evening", 19.5f, TownBuilder.Place(_planet, -62, 22, 0, 5).Origin, TownBuilder.Place(_planet, -20, 14, 0, 2).Origin);
         await Look("town-dusk", 21f, TownBuilder.Place(_planet, 22, 40, 0, 7).Origin, hq + up * 2);
+        // Main Street at night at eye height: the street lamps' pools along the road
+        await Look("street-night", 23f, TownBuilder.Place(_planet, 45, 13, 0, 1.7f).Origin, TownBuilder.Place(_planet, -35, 18, 0, 0.5f).Origin);
+        _ignoreHours = false;   // Sol keeps his hours: shut, a lamp left on in the window
+        await Look("sols-night", 23f, TownBuilder.Place(_planet, 68, 15, 0, 1.7f).Origin, TownBuilder.Place(_planet, 76, 2, 0, 1.5f).Origin);
+        _ignoreHours = true;
         if (_planet.SiteById("wrenfold") is { } wf)
             await Look("wrenfold", 10.5f, TownBuilder.Place(_planet, wf, -10, 62, 0, 14).Origin, TownBuilder.Place(_planet, wf, 0, 4, 0, 2).Origin);
         if (_planet.SiteById("millbrook") is { } mb)
