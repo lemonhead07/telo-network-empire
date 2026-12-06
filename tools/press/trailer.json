@@ -6,13 +6,21 @@
     {"src": "evening-rush", "from": 3.0, "to": 7.0},
     {"src": "jory", "from": 2.4, "to": 5.2},
     {"src": "poles", "from": 8.5, "to": 13.0},
-    {"src": "dusk", "from": 4.0, "to": 28.0, "speed": 2, "mute": true, "fadeout": 0.4},
+    {"src": "dusk", "from": 4.0, "to": 24.0, "speed": 2, "mute": true, "fadeout": 0.4},
     {"src": "age1-eastgate", "from": 1.0, "to": 13.0, "speed": 2, "mute": true, "fadein": 0.4,
      "title": ["1986 to 1997", "Then it grows.", "A van, a cabinet, a street at a time."], "title_at": 0.4, "title_seconds": 5.4},
     {"src": "age1-eastgate", "from": 40.5, "to": 45.0},
-    {"src": "age2-microwave", "from": 3.5, "to": 8.0},
-    {"src": "age2-microwave", "from": 14.5, "to": 19.0},
+    {"src": "age2-microwave", "from": 4.0, "to": 7.5},
+    {"src": "age2-microwave", "from": 15.0, "to": 18.5},
     {"src": "age3-boom", "from": 12.5, "to": 17.0},
-    {"src": "ferry", "from": 0.2, "to": 5.0}
+    {"src": "ferry", "from": 0.2, "to": 5.0, "fadeout": 0.3},
+    {"src": "desk-1983", "from": 0.0, "to": 2.0, "fadein": 0.3},
+    {"src": "desk-2008", "from": 0.0, "to": 5.5,
+     "title": ["1983 to 2008", "Same room.", "The job changes as you play."], "title_at": 0.3, "title_seconds": 5.1},
+    {"src": "age5-core", "from": 17.5, "to": 24.5,
+     "title": ["2008", "The Core.", "Millions now depend on you."], "title_at": 0.5, "title_seconds": 6.2},
+    {"src": "planet", "from": 1.5, "to": 13.5, "speed": 1.5, "mute": true},
+    {"src": "age5-night", "from": 9.5, "to": 22.5, "fadeout": 1.2,
+     "logo": true, "logo_under": "Wishlist now on Steam", "logo_at": 3.0, "logo_seconds": 9.9}
   ]
 }
