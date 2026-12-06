@@ -21,7 +21,8 @@ namespace Telo.Game;
 ///   {"drift": place, "height": m, "look": place, "seconds": s}        float slowly to over it, looking at "look" (a dream's camera, Dream.cs)
 /// Places: a lot id, proj:&lt;project&gt;, room, switchboard, rack, board, van, vanside, door:&lt;lot&gt;, in:&lt;lot&gt; (the front room, door
 /// opened), hero:&lt;project&gt;[:lift] (the site itself), site:&lt;site&gt;:&lt;east&gt;:&lt;south&gt;[:lift], dc:&lt;x&gt;:&lt;y&gt;:&lt;z&gt; (the data centre's
-/// own frame), quay:&lt;land&gt;[:boat | :x:y:z] (a ferry jetty), card:&lt;project&gt; (its card on the memory wall). The eye is the player's: 1.62 m up, the player's field of view, a footstep every stride.
+/// own frame), quay:&lt;land&gt;[:boat | :x:y:z] (a ferry jetty), card:&lt;project&gt;[:m] (its card on the memory wall; with m, the feet
+/// that put your eyes m in front of it). The eye is the player's: 1.62 m up, the player's field of view, a footstep every stride.
 /// </summary>
 public partial class GameRoot
 {
@@ -282,7 +283,14 @@ public partial class GameRoot
                     var g = hit.Count > 0 ? hit["position"].AsVector3() : at;
                     return g + u * F(4, 0);
                 }
-            case "card": return _wall.CardAt(p[1]) ?? _wall.GlobalPosition;   // its card on the memory wall (DR1)
+            case "card":
+                {
+                    // its card on the memory wall (DR1); card:<project>:<m> is where your feet would be to have your eyes that far in front of it
+                    var card = _wall.CardAt(p[1]) ?? _wall.GlobalPosition;
+                    if (p.Length < 3) return card;
+                    var up = card.Normalized();
+                    return card + _wall.GlobalBasis.Z.Normalized() * F(2, 0.7f) - up * Eye;
+                }
             case "dc": return _dc!.ToGlobal(new Vector3(F(1, 0), F(2, 1.5f), F(3, 0)));
             case "quay":
                 {

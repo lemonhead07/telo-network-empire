@@ -25,6 +25,7 @@ public partial class GameRoot
         _wall.Lay = () => TreeView.Lay(Sim.State, _content);
         _wall.Line = k => TreeView.Line(Sim.State, _content, k);
         _wall.CanRead = TreeView.Readable;
+        _wall.Dreamt = id => _content.Dreams.Any(d => d.Card == id && Sim.State.Dreamt.Contains(d.Id));   // the pencil moon (DR1)
         _wall.Read = k =>
         {
             _wallPage.EntryId = k.Id;

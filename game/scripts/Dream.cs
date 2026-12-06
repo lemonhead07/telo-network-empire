@@ -19,6 +19,8 @@ public partial class GameRoot
     /// <summary>How far the mouse has turned your head off the dream's own way (radians, each within ±20°).</summary>
     private float _headYaw, _headPitch;
     private const float HeadTurn = 20f * Mathf.Pi / 180f;
+    /// <summary>A dream's sites are showing (finished, or as its ghost): the game's own refresh leaves them be.</summary>
+    private bool _dreamShown;
 
     /// <summary>The steps, one after another, until they end or <see cref="_stepsStop"/> is set.</summary>
     private async Task RunSteps(JsonArray steps)
@@ -106,8 +108,10 @@ public partial class GameRoot
     private void DreamSites(DreamDef d, bool on)
     {
         _sky.Dream = on ? 1 : 0;
+        foreach (var lot in _town.Lots) if (lot.Lights is not null) lot.Lights.Visible = WindowLit(lot);   // lit (or back) at once
         if (on)
         {
+            _dreamShown = true;
             foreach (var id in d.Built) if (_projects.TryGetValue(id, out var v)) v.Dream(ghost: false);
             foreach (var id in d.Ghost) if (_projects.TryGetValue(id, out var v)) v.Dream(ghost: true);
             // Halden's hall shows its own stages (DataCentre.cs): from a copy of the game with the dream's projects built
@@ -121,6 +125,7 @@ public partial class GameRoot
             return;
         }
         foreach (var v in _projects.Values) v.Undream();
+        _dreamShown = false;
         SyncProjects();   // every site as it stands, Halden's hall included
     }
 
@@ -143,6 +148,29 @@ public partial class GameRoot
             GD.Print($"DREAM {d.Id} shot");
         }
         _afterStep = null;
+    }
+
+    /// <summary>--shots=night: lie down at ten, pictures through the night (x-night-0.png ... ), as the bed shows it (TheNight.cs).</summary>
+    private async Task NightShots(string path)
+    {
+        _ignoreHours = false;
+        var bed = _town.Hq.GetNode<Node3D>("Bed");
+        _player.PlaceAt(bed.GlobalPosition + bed.GlobalBasis.X * 0.9f + _player.Up * 0.3f, -bed.GlobalBasis.X);
+        _player.SetActive(true);
+        At(22f);
+        await Frames(10);
+        Sim.Sleep(); _minuteFrac = 0;
+        var night = TheNight(22f, 1, null);
+        // by the night's own hours (the cloud's slow frames run the night slower than the wall clock)
+        Func<float, bool>[] when = { h => h > 22.2f, h => h is > 0.5f and < 12f, h => h is > 3f and < 12f, h => h is > 5.2f and < 12f };
+        for (int i = 0; i < when.Length && !night.IsCompleted; i++)
+        {
+            while (!night.IsCompleted && !(_nightHour is { } h && when[i](h))) await Frames(1);
+            GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", $"-night-{i}.png"));
+        }
+        await night;
+        await Frames(6);
+        GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-night-woke.png"));
     }
 
     /// <summary>The mouse turns your head a little in a dream (within 20° of where the dream looks).</summary>

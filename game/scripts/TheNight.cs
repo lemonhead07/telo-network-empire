@@ -68,8 +68,9 @@ public partial class GameRoot
         void NightAt(float h)
         {
             _nightHour = (h % 24 + 24) % 24;
+            foreach (var lot in _town.Lots) if (lot.Lights is not null) lot.Lights.Visible = WindowLit(lot);   // they go out as the hours fly by
             if (paneMat is null) return;
-            float hh = _nightHour.Value, day = Mathf.SmoothStep(5f, 7.5f, hh) * (1 - Mathf.SmoothStep(18.5f, 21f, hh));
+            float hh = _nightHour.Value, day = Mathf.SmoothStep(4.6f, 6.6f, hh) * (1 - Mathf.SmoothStep(18.5f, 21f, hh));
             paneMat.Emission = new Color(0.02f, 0.03f, 0.07f).Lerp(paneDay, day);
         }
         try
@@ -123,6 +124,19 @@ public partial class GameRoot
             _stepsStop = false;
             _night = false;
         }
+    }
+
+    /// <summary>
+    /// A house's windows warm: someone is in and it's dark. While you sleep they go out one by one (each house has its own
+    /// bedtime between ten and half past twelve); in a dream every window in town is lit, as if every house were connected.
+    /// </summary>
+    private bool WindowLit(LotView lot)
+    {
+        if (_nightHour is not { } h) return Clock.Dark(Sim.State) && HomeRules.IsHome(Sim.State, _content, lot.Lot);
+        if (_sky.Dream > 0) return h is >= 19f or < 6f;
+        int hash = 0; foreach (char ch in lot.Lot.Id) hash = hash * 31 + ch;
+        float bedtime = 22f + (hash & 0x7fffffff) % 150 / 60f;
+        return h >= 20.5f && h < bedtime;   // after midnight (h < 6) every house is in bed
     }
 
     /// <summary>A key or a button wakes you; in a dream the mouse turns your head a little. Everything else waits for the morning.</summary>

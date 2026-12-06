@@ -131,6 +131,9 @@ void fragment() {
         AddChild(world);
     }
 
+    /// <summary>How many hours later the day is at a point than at the town (the sun goes round: east of town is later). A dream keeps its hour wherever it goes (DR1).</summary>
+    public float HoursFromTown(Vector3 at) => Mathf.Wrap(Mathf.Atan2(at.Z, at.X) - _townLongitude, -Mathf.Pi, Mathf.Pi) * 24f / Mathf.Tau;
+
     /// <summary>Hour of day (0–24) at the town. The sun is overhead there at noon.</summary>
     public void SetHour(float hour)
     {

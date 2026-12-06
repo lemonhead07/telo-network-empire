@@ -112,6 +112,7 @@ public partial class GameRoot
 
     private void SyncProjects()
     {
+        if (_dreamShown) return;   // a dream shows its own sites until you wake (Dream.cs)
         var s = Sim.State;
         foreach (var (id, view) in _projects)
         {

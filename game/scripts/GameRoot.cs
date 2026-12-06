@@ -1134,7 +1134,8 @@ public partial class GameRoot : Node3D
         // until the job is called off, between planned jobs it gets you there on time, at home it speeds up by itself
         if (!_frontDoor && !_holdClock) LiveTheDay(delta);   // reading or at a screen, the clock runs on (D23, IW1)
         UpdateHands((float)delta);   // the crosshair on a screen, paper in your hands (Hands.cs)
-        _sky.SetHour(SkyHour(Hour));
+        // a dream keeps its hour wherever it goes on the planet: the sun is set for where the eye is, not for the town
+        _sky.SetHour(SkyHour(Hour) - (_sky.Dream > 0 && GetViewport().GetCamera3D() is { } eye ? _sky.HoursFromTown(eye.GlobalPosition) : 0));
         UpdateStorm((float)delta);   // the sky greys and the gale rises on a storm day (Storms.cs)
         _wallClock.Show(Hour, _holdClock ? 0 : (float)delta);
         _phone.Visible = _deviceUp || !AnyScreenOpen;
@@ -1181,7 +1182,7 @@ public partial class GameRoot : Node3D
             // who is in: warm windows after dark, and the car on the drive
             foreach (var lot in _town.Lots)
             {
-                if (lot.Lights is not null) lot.Lights.Visible = Clock.Dark(Sim.State) && HomeRules.IsHome(Sim.State, _content, lot.Lot);
+                if (lot.Lights is not null) lot.Lights.Visible = WindowLit(lot);
                 if (lot.Car is not null) lot.Car.Visible = !HomeRules.OutAtWork(Sim.State, _content, lot.Lot);
                 // in, or letting you work in their front room (the street doesn't show them then: Walkers.WorkUnderWay)
                 if (lot.Resident is not null) lot.Resident.Visible = WorkUnderWay(lot.Lot.Id) || HomeRules.IsHome(Sim.State, _content, lot.Lot);

@@ -194,6 +194,7 @@ public partial class GameRoot
         if (OS.GetCmdlineUserArgs().Contains("--shots=repair")) { await RepairShots(Shot); GetTree().Quit(); return; }
         // --shots=house (IN1): a house for each tell, and an install with the standard open and done (HouseTellsView.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=house")) { await HouseShots(Shot); GetTree().Quit(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--shots=night")) { await NightShots(path); GetTree().Quit(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--shots=dreams")) { await DreamShots(path); GetTree().Quit(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--shots=roads")) { await RoadShots(Shot); GetTree().Quit(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--shots=signs")) { await SignShots(Shot); GetTree().Quit(); return; }
