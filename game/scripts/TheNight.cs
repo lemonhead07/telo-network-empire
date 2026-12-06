@@ -91,11 +91,14 @@ public partial class GameRoot
                 if (!_nightSkip)
                 {
                     _dreaming = true;
+                    // the dream ends on its card on the wall: the room is lit in the dream (softly), dark again on the pillow
+                    foreach (var (l, energy) in lamps) l.LightEnergy = energy * 0.7f;
                     var play = PlayDream(dream);
                     await Fade(0f, 1.2f);
                     await play;
                     _dreaming = false;
                     await Fade(1f, 0.7f, new Color(0.10f, 0.13f, 0.24f));
+                    foreach (var (l, _) in lamps) l.LightEnergy = 0;
                     _clipCam.GlobalTransform = lie;
                     NightAt(fromHour + 1.5f);
                     await Fade(0f, 0.7f);

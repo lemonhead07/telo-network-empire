@@ -94,7 +94,8 @@ public partial class GameRoot
         try
         {
             await RunSteps(steps);
-            if (!_stepsStop) await ClipTurn(null, 1.2f);   // it rests on the card a moment
+            if (!_stepsStop) await ClipTurn(_wall.CardAt(d.Card ?? ""), 1.2f);   // it rests on the card a moment, square to it
+            if (!_stepsStop && _afterStep is { } after) await after(steps.Count);   // --shots=dreams: the resting picture
         }
         finally
         {
