@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-06, after ROOM2 (the last boxes: Sol's you walk into, the Yard, the ferry, NezTel's plaque) and, on the gameplay lane, the inbox passes, HO3, QU2, DEMO1 (the demo), LK1, HO4, IN1–IN3, DP4, DP6, DP5 with PT1, DP3 and earlier. 153 sim tests and `--smoke` pass. Saves are v33. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+*Left off: 2026-12-06, after RD1 (roads that meet the streets: `places.json`), ROOM2 (the last boxes) and, on the gameplay lane, the inbox passes, HO3, QU2, DEMO1 (the demo), LK1, HO4, IN1–IN3, DP4, DP6, DP5 with PT1, DP3 and earlier. 155 sim tests and `--smoke` pass. Saves are v33. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
 
 ## Start here
 
@@ -15,9 +15,8 @@
 ## Where things stand
 
 **Geometry lane:**
-1. **Next: RD1**, roads that meet the streets (21 Dec; `docs/TOWNS_AND_ROADS.md`). It moves roads, so it runs the gameplay checks. ROOM2 is done (6 Dec): nothing you meet is a labelled box any more (`--smoke` and `--shots=boxes` print a `FALLBACK` line for every prop built without a model: 11 code stand-ins, none a box, listed in IDEAS). Keep the way from Sol's door to his counter clear (`TownBuilder.ShopSolids`). The streets' pavements (`TownBuilder.PavementWidth`) stop at junctions by `Street.Covers`; RD1's paved patch where road meets street goes with them. New palette colours need a line in `game/content/surfaces.json` (the Blender kit warns).
-2. **DR1**, the night and dreams (`docs/DREAMS.md`, D75): the spare week of 11 Jan, before MK2. It adds a save field, so it runs the gameplay checks.
-3. MK2, clips and the trailer. Started: `--clip` (`Dev/Clips.cs`) and `tools/press/make_clip.sh` made the owner's reel. `Dev/PressShots.cs`'s stagings are the clips' opening frames.
+1. **Next: DR1**, the night and dreams (`docs/DREAMS.md`, D75): the spare week of 11 Jan, before MK2. It adds a save field, so it runs the gameplay checks. RD1 is done (6 Dec): streets and road gates are `game/content/places.json`; a road is laid gate to gate after every place is found (`PlanetGen.Regate`), so adding a gate never moves a place; `RoadGateTests` and `--shots=roads` (all 16 gates from above). A new street or lane is a line there (gardens stop at a lane). RD2 (grades, routing) and RD3 (towns as recipes) are after launch. New palette colours need a line in `game/content/surfaces.json`.
+2. MK2, clips and the trailer. Started: `--clip` (`Dev/Clips.cs`) and `tools/press/make_clip.sh` made the owner's reel. `Dev/PressShots.cs`'s stagings are the clips' opening frames.
 
 **Gameplay lane:** every gameplay item on the launch path is done, three months early.
 1. **Next:** until the playtest, the IDEAS inbox and the after-launch list (`AFTER_LAUNCH.md`) by the standing rule: what gets a good early access into players' hands sooner. The demo: a `demo` build stops at the end of Act 0 (`--demo` plays it here); the owner submits it by 1 Feb (`LAUNCH.md` §2). The run is 21.8–23.5 h on seeds 1983, 42 and 7; a year into Act 6 the test seed has $298.9k against the $300k cap: anything that adds money needs a lever. Saves are v33 (DR1 takes the next).
@@ -26,6 +25,7 @@
 3. **The pace** (engineering backlog, Q14): after HO4 the run is 22–24 h.
 
 **Recent work, newest first** (details in `docs/archive/SESSION_LOG.md` and `docs/archive/BUILD_PLAN_DONE.md`):
+- **2026-12-06, RD1, roads that meet the streets:** every road carries straight on from a street end (three new lanes, Eastgate's ferry road a junction off the town road); streets and gates are data; trees keep off roads.
 - **2026-12-06, ROOM2, the last boxes:** Sol's Electronics is a shop you walk into (counter, his kit on the shelves, TVs and radios, a case of line cards; the door shuts when he does); the Yard, its loading bay and the crate on the van, the ferry and its ticket hut, NezTel's enamel plaque, the title letter's cork board and the handset at the pause are models; staff wear name badges instead of names over their heads.
 - **2026-12-05, things that did nothing, and the words:** support, billing and later install stages in the notebook do something now; "the Achterbergs' line", not "The Achterbergs's"; Jory at the door from six; road signs to every place; a set-down ladder lies flat; Q29 (English only at early access).
 - Older (the inbox, the walking stops and the phone pass, HO3 every project hands-on, QU2 the other seven strange jobs, DEMO1 the demo, LK1 the launch kit, HO4 repairs at the spot, IN3 the job sheet, IN2 terminations, IN1 the standard and the house, DP4 NezTel answers back, DP6 old towns, DP5 storm days, DP3 old kit, OJ1 and DP2, the late game idea session, DP1 who calls whom, dreams, ROOM1 furnished rooms, MAP1 the line plan, TREE1 the memory wall, the depth idea session, SB3 the frame's models, SB1 the frame, the frame's idea session, WD1, QU1, jobs from their end, HO2, LOOK2, EV1, IW2, the caller board, IW1, TIME2, the owner's reel and MK1, TIME1, AP1, clean-up B, clean-up A, HO1, LOOK1, EA7, the launch answers, DC2, EA6, EA3): `docs/archive/SESSION_LOG.md`.

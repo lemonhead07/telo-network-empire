@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-06: RD1, roads that meet the streets (geometry lane, with the gameplay checks)
+
+- **Built:** streets and road gates are data (`game/content/places.json`, `ContentDb.Places`, `RoadGates`); `PlanetGen` finds every place as before and then lays each road again from gate to gate (`Regate`: 40 m straight out of the street end, a smooth curve between, heights smoothed to each end). The asphalt starts at the gate; the van's road map joins road ends to their street end or to the road they leave (Eastgate's ferry road, the first junction). New lanes (Flats Lane, Cross Lane, Chapel Lane), gardens stopping at them, trees off the roads. The gameplay tests build the planet with the gates (`TestContent.Planet`).
+- **Checked:** `RoadGateTests` and all 155 sim tests (the Act 5 script player); `--smoke`; `--shots=roads` (16 gates from above, and the signs); the bot through Act 1 with every project (ACT1_RESULT).
+- **Bar:** POLISH.md §1 "it looks finished": you drive off a street's asphalt onto the road with no grass gap and no gardens in the way. In the world (D51): looks and the van's routes only; nothing floats, nothing new to work. No new trade words.
+- **Left:** two steep road ends (Wrenfold 15%, Millbrook 14%) for RD2; the farm's and Halden's roads stop in the grass (a yard patch; IDEAS). DR1 next.
+
 ## 2026-12-06: ROOM2, the last boxes (geometry lane)
 
 - **Built:** Sol's Electronics is a shop you walk into (`shop.sols`): the door stands open while he is and shuts, solid, when he isn't; the counter, his shelves of modems, line cards and modules, TVs and radios, a glass case of line cards, a table of boxed modems; the bell rings as you come through the door. The counter's hotspot moved inside (`TownBuilder.ShopSolids`, `ShopCounterZ`). New models: `yard.counter`, `yard.bay`, `kit.parts-crate`, `ferry.boat`, `ferry.hut`, `nez.plaque`, `room.title-board`; the handset held up at the pause is `room.pip-handset` without its stand. Staff wear a name badge; nothing floats over them. `Props.Fallbacks` and `--shots=boxes` (`Dev/BoxShots.cs`).
