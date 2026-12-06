@@ -13,7 +13,8 @@ The edit list is JSON: {"sources": {name: mp4 path, ...}, "segments": [ ... ]}. 
      "title": ["ACT 1 · 1986", "The Bulletin Board", "a line about it"],   lettered bottom left, fading, for its first ~5 s
      "logo": true, "logo_under": "a line",       the game's logo over the middle (docs/marketing/press/capsules/logo-*.png)
      "fadein": 0.5, "fadeout": 0.5}             dip from / to black
-Each segment is made as its own 1920x1080 30 fps file, then they are joined. Nothing here is committed output (D55).
+Each segment is made as its own 1920x1080 30 fps file, then they are joined. "size": [1080, 1920] at the top of the list
+makes a phone version instead (make_clip.sh with PHONE=1): the title then sits higher, clear of the app's own lettering. Nothing here is committed output (D55).
 """
 import json, os, subprocess, sys, tempfile
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -43,7 +44,7 @@ def title_png(lines, path):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     specs = [(lines[0], font(36, "ExtraBold"), AMBER, 6), (lines[1], font(88, "ExtraBold"), CREAM, 9)]
     if len(lines) > 2: specs.append((lines[2], font(41, "SemiBold"), CREAM, 6))
-    x, y = 86, H - 96
+    x, y = 86, H - (96 if W > H else 470)   # on a phone the bottom of the screen is the app's
     placed = []
     for text, f, col, stroke in reversed(specs):
         box = f.getbbox(text, stroke_width=stroke)
@@ -135,6 +136,8 @@ def segment(seg, sources, work, i):
 def main():
     edit_path, out = sys.argv[1], os.path.abspath(sys.argv[2])
     edit = json.load(open(edit_path))
+    global W, H
+    W, H = edit.get("size", (W, H))
     base = os.path.dirname(os.path.abspath(edit_path))
     clips = os.path.abspath(sys.argv[3]) if len(sys.argv) > 3 else base
     def where(v):
