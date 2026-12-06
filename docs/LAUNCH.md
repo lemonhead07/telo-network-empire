@@ -1,10 +1,10 @@
 # Launch, Marketing and Keeping It Going
 
-*Idea session, 2026-11-26. Decisions: D52 plan B (decided by the owner), D54 (decided: only where required), D55 (proposed), D56–D58 polish first (decided; the bar is in `docs/POLISH.md`), D59–D61 price, Ko-fi and money (the owner's answers, 2026-11-26; D60 replaces D53). Ready-to-paste text: `docs/marketing/KOFI.md` (the Ko-fi page) and `docs/marketing/STEAM_PAGE.md` (the store page). Money background: `docs/BUSINESS_PLAN.md`. Dates checked against Valve's published 2027 calendar on 2026-11-26; check them again in Steamworks before relying on them.*
+*Idea session, 2026-11-26; dates replanned 2026-12-06 (D77: February's Next Fest was cancelled, so the demo goes to June's and early access opens Thu 15 Jul 2027). Decisions: D52 plan B (decided by the owner), D54 (decided: only where required), D55 (proposed), D56–D58 polish first (decided; the bar is in `docs/POLISH.md`), D59–D61 price, Ko-fi and money (the owner's answers, 2026-11-26; D60 replaces D53). Ready-to-paste text: `docs/marketing/KOFI.md` (the Ko-fi page) and `docs/marketing/STEAM_PAGE.md` (the store page). Money background: `docs/BUSINESS_PLAN.md`. Dates checked against Valve's published 2027 calendar on 2026-11-26; check them again in Steamworks before relying on them.*
 
 ## 1. Where we are
 
-The whole of early access plays start to finish: Acts 0–5, about 26 hours for the test bot (a perfect player), ending when you light the data centre and find the thank-you card on the night-shift desk. There's a title screen, saves, settings and a release workflow that builds Windows and Linux zips. **What players would notice first:** some screens still freeze you while you lean in, and the floating ▼ $ ! markers and text strip are still on screen.
+The whole of early access plays start to finish: Acts 0–5, about 26 hours for the test bot (a perfect player), ending when you light the data centre and find the thank-you card on the night-shift desk. There's a title screen, saves, settings and a release workflow that builds Windows and Linux zips. **What players would notice first:** the floating ▼ $ ! marks over houses (IW3, now before launch, D77). Nothing leans in any more (IW1, IW2).
 
 ## 2. What's left before early access
 
@@ -39,16 +39,17 @@ Small things for the fix pass: "Sol's Electronics's" on the "what next" line (en
 | This week | **Steamworks account:** sign up at partner.steamgames.com, pay the $100 Steam Direct fee (you get it back once the game earns $1,000), do the tax interview (give your Tax File Number as the foreign tax ID, §10) and add bank details. Valve checks your identity, which can take days, and a new game has to wait about 30 days after the fee before it can release. Start now. | 1 hour, then waiting |
 | This week | **Ko-fi:** set the page's currency to US dollars, paste in the page from `docs/marketing/KOFI.md`, set up the $5 membership, post the first post. Make the $20 shop item now but keep it hidden until the Steam page is live | 1 hour |
 | Before the page goes up | **Name check:** search "TELO" in the Steam store and a trademark search. Also know that in Argentine Spanish "telo" is slang for a love hotel. "TELO: Network Empire" is probably fine, but decide before the page is public, because renaming later loses momentum | 20 min |
-| By 11 Dec | **Store page:** paste in `docs/marketing/STEAM_PAGE.md`, upload MK1's pictures, fill in the content survey and the AI disclosure (D54), submit for review | 1–2 hours |
+| 14–25 Dec | **Store page:** paste in `docs/marketing/STEAM_PAGE.md`, upload MK1's pictures, fill in the content survey and the AI disclosure (D54), submit for review (D77: the owner's fortnight; reviews take up to 12 working days now) | 1–2 hours |
 | Before launch | **Run the Windows build** on a Windows PC (nobody has yet), or ask a friend to | 30 min |
-| Before 10 Jan | **Register for Next Fest** in Steamworks (from the game's page, not the demo's) | 15 min |
-| Early March | **Request Steam keys** in Steamworks, one for each Ko-fi buyer plus some for press (Valve checks requests, so allow a few days); send each buyer theirs on launch day | 30 min |
+| By 25 Apr | **Sign up for the June Next Fest** in Steamworks (from the game's page, not the demo's; check the date there) | 15 min |
+| Every two weeks from January | **Post the devlog** as a Steam event on the page (it reaches everyone who follows or wishlists), on Ko-fi, and the week's clip in two or three places (§6) | 1 hour a week |
+| Late June | **Request Steam keys** in Steamworks, one for each Ko-fi buyer plus some for press (Valve checks requests, so allow a few days); send each buyer theirs on launch day | 30 min |
 
 ## 3. When: three ways to launch
 
 Steam Next Fest is the biggest free way for a small game to be seen: a week where Steam puts thousands of demos in front of players. **A game can only be in it once, and only before it's released.** So the choice of launch date is really a choice about Next Fest.
 
-| | A. As soon as Steam allows | **B. February Next Fest, launch in March** (recommended) | C. June Next Fest, launch in July |
+| | A. As soon as Steam allows | ~~B. February Next Fest, launch in March~~ (the festival was cancelled) | **C. June Next Fest, launch in July** (chosen, D77) |
 |---|---|---|---|
 | Store page live | mid-December | mid-December | mid-December |
 | Demo | none | Next Fest, 22 Feb – 1 Mar 2027 | Next Fest, 14–21 Jun 2027 |
@@ -58,28 +59,32 @@ Steam Next Fest is the biggest free way for a small game to be seen: a week wher
 | Good | Fastest money and feedback | Seven weeks later than A, keeps the one free festival, still in the first quarter | Models, IW2, crews (EA4) and the data-centre games (DC3–DC8) could all be in |
 | Bad | Launching to nobody; Steam shows new games more when they sell well in the first days, and that moment only comes once | A tight run of sessions: sound, IW1, playtest, demo and trailer by early February | Four months later; others in the genre get there first |
 
-**Chosen: B (D52, owner, 2026-11-26), keeping 11 March, with the polish bar (D56).** It's the race-to-market choice that doesn't throw away the launch: A buys seven weeks and costs the festival forever; C costs four months.
+~~Chosen: B (D52, owner, 2026-11-26), keeping 11 March.~~ **Now C (D77, owner, 2026-12-06):** Valve cancelled February's Next Fest on 30 Nov, so B's reason for March went with it; A (launching with no festival) was already turned down. The four extra months go to the late game (crews and the data-centre games) and a devlog that builds the following. June's festival is Valve's target, not a promise: if it goes too, launch on 15 Jul anyway. The store page now goes live in early January, not mid-December.
 
-## 4. The calendar (plan B, chosen 2026-11-26)
+## 4. The calendar (plan C, D77, chosen 2026-12-06)
 
-About one session a week in each lane. Pictures and the demo have hard dates; everything else can slide a week.
+*February's Next Fest was cancelled by Valve on 30 Nov 2026 (a backlog of build reviews: up to 12 working days instead of 3–5). Plan B's calendar is in the git history before D77; everything on its gameplay list was done by 5 Dec.*
+
+About one session a week in each lane, often more. The page, the festival sign-up and the two review submissions have hard dates; everything else can slide a week. **Allow 12 working days for any Valve review**, more over Christmas.
 
 | Week of | Geometry lane | Gameplay lane | Owner |
 |---|---|---|---|
-| 30 Nov | **LOOK1** light and land | ✅ EA7 sound; **AP1** the bot walks; **TIME1** the day on the timesheet (rules) | Steamworks account and fee; Ko-fi page and first post |
-| 7 Dec | ✅ MK1 store pictures (done 29 Nov); ✅ **ROOM1** rooms (pulled forward, done 4 Dec) | ✅ TIME2, IW1, IW2, EV1 and HO2 (all done early, by 1 Dec); ✅ QU1 strange jobs and WD1 the trade's words (done by 2 Dec); ✅ SB1 the frame (D71, done 3 Dec); ✅ TREE1 the memory wall and MAP1 the line plan (pulled forward, done 3 Dec); ✅ **DP1** who calls whom (pulled forward, done 4 Dec); **OJ1** odd jobs to Sol's counter and **DP2** the interest meter (D74) | Fill in the store page; **submit it for review by Fri 11 Dec** (Valve takes a few working days and slows over the holidays) |
-| 14 Dec | ✅ LOOK2 surfaces (done 1 Dec); ✅ SB3 the frame's models (done 3 Dec); ✅ ROOM2 the last boxes (done 6 Dec) | ✅ SB2 growing the frame (done 3 Dec); ✅ DP3 old kit, houses (done 4 Dec) | The page goes live as "Coming soon". Post it everywhere (§6). Show the $20 Ko-fi shop item |
-| 21 Dec | ✅ RD1 roads that meet the streets (done 6 Dec) | ✅ DP5 storm days and PT1 the playtest's Act 3 hour (done 4 Dec) | |
-| 28 Dec | | | **Playtest:** one evening, Acts 0–2, then an hour from Act 3 (the "Play from Act 3" file), with a notebook (what confused you, when you got bored, what felt fake) |
-| 4 Jan | The street box's inside, if Q21 says B (`THE_FRAME.md` §6.5) | Fix pass from the playtest; ✅ DP6, DP4 and HO4 (done 4 Dec) | **Register for Next Fest by Sun 10 Jan, 11:59pm Pacific**; swap in new pictures on the page (the frame's shot, after SB3) |
-| 11 Jan | ✅ **DR1** the night and dreams (D75), done 6 Dec | ✅ LK1 + DEMO1 (done 4–5 Dec) | Make the demo's app in Steamworks. **First build to Ko-fi buyers** (after LK1) |
-| 18 Jan | **MK2** clips | Demo fixes | |
-| 25 Jan | **MK2** trailer | ✅ HO3 verbs, Acts 2–5 (done 5 Dec) | Upload the demo; **submit it for review by Mon 1 Feb** (Valve asks for three weeks) |
-| 8 Feb | | ✅ QU2 the other strange jobs (done 5 Dec) | Next Fest materials and the trailer due **Mon 8 Feb** |
-| **22 Feb** | | Small fixes only | **Next Fest** (to 1 Mar): answer every forum post, post a clip a day |
-| 1 Mar | | The launch build; fixes from Next Fest | Set the release date; submit the full build for review |
-| **Thu 11 Mar** | | Watch the forums; fix what breaks | **Early access.** A 10% launch discount for the week, which ends as the Spring Sale starts (18–25 Mar). Send Ko-fi buyers their keys; the Ko-fi shop item now points to Steam |
-| Apr–Jun | | A named free update every 4–6 weeks (§8), starting with whatever HO3 and QU2 didn't reach, then FX1, BH1, RC1 (`AFTER_LAUNCH.md`) | One post per update |
+| 7 Dec | ✅ **MK2** clips and the trailer (done 6 Dec); ✅ LAMP1 street lamps at night (6 Dec) | The IDEAS inbox | Steamworks account and the $100 fee, if not done (new sign-ups are queued too) |
+| 14 Dec | | | **Store page:** paste in `marketing/STEAM_PAGE.md`, pick the pictures (Q12), submit for review in the fortnight of 14–25 Dec |
+| 21 Dec | ✅ **DR1** the night and dreams (done 6 Dec) | | |
+| 28 Dec | ✅ DR1's other dreams staged (6 Dec); four left to record as clips | | **Playtest:** one evening, Acts 0–2, then an hour from Act 3, with a notebook |
+| Early Jan | | The playtest's fix pass | **The page goes live** as "Coming soon". Post it everywhere (§6); show the $20 Ko-fi item; **devlog #1** as a Steam event |
+| Mid Jan | The street box's inside, if Q21 says B | **IW3** no floating marks (with its three props) | First build to Ko-fi buyers |
+| Feb | Models for whatever the gameplay lane needs | **EA4** crews, then **DC3** the rack | A devlog every two weeks, a clip a week |
+| Mar | | **DC4** the pin board, **DC5** crossed patches | |
+| Apr | | **DC6** follow the lights, **DC7** the DC team | **Sign up for the June Next Fest by Sun 25 Apr** (check the date in Steamworks); the trailer and festival pictures on the page |
+| May | | **DC8** colo; the demo build; **features freeze Tue 1 Jun** | Upload the demo and **submit it for review by early May** |
+| **14–21 Jun** | | Small fixes only | **Next Fest:** answer every forum post, a clip a day; email the demo to small sim and retro-tech channels |
+| 24 Jun – 8 Jul | | The launch build | **Summer Sale** (stay out of it). Set the release date; **submit the full build for review by Mon 28 Jun**; request Ko-fi buyers' and press keys |
+| **Thu 15 Jul** | | Watch the forums; fix what breaks | **Early access.** 10% off for the launch week. Send Ko-fi buyers their keys; the Ko-fi item now points to Steam |
+| Aug onwards | | A named free update every 4–6 weeks (§8): Shop days, the tech-tree track, FX1, BH1, RC1 (`AFTER_LAUNCH.md`), then Act 6 | One post per update |
+
+**If Valve drops June too:** launch on Thu 15 Jul anyway (D77); the devlog and the page carry it.
 
 ## 5. Steam settings worth knowing
 
@@ -107,8 +112,9 @@ About one session a week in each lane. Pictures and the demo have hard dates; ev
 
 **Avoid:** paid wishlist or "guaranteed exposure" services, paid reviews, and publishers who charge you up front. All three are common traps for first games (`BUSINESS_PLAN.md`).
 
-**The weekly routine (D55, about an hour of the owner's time a week):**
-- Every dev session that builds something you can see ends with a 20–30 second clip (once MK2 exists) and a two-line caption, added to `docs/marketing/POSTS.md` and sent to the owner.
+**The weekly routine (D55; D77 made it the plan until July, about an hour of the owner's time a week):**
+- Every dev session that builds something you can see ends with a 20–30 second clip (once MK2 exists) and a two-line caption, added to `docs/marketing/POSTS.md` and sent to the owner (Q7: yes, D77).
+- **The devlog, every two weeks:** Claude drafts it in `docs/marketing/POSTS.md` from the fortnight's session log (what's new, one picture or clip, one question for readers); the owner posts it as a Steam event once the page is live, and on Ko-fi.
 - The owner posts the week's best clip in two or three places, and replies to comments.
 - Once a month, Claude drafts the Ko-fi "letter from the switchboard" from the month's `NEXT_SESSION.md` notes; the owner posts it.
 
@@ -129,8 +135,8 @@ About one session a week in each lane. Pictures and the demo have hard dates; ev
 Full text to paste: `docs/marketing/KOFI.md`. In short (D60, the owner's tiers, 2026-11-26):
 - **Free:** anyone can follow. The page reads like the Steam store page; public posts every two weeks or so carry light dev news. Tips stay, renamed "a line card" ($3).
 - **Members, $5 a month:** the development content: a monthly letter from the switchboard, the devlog and clips before anyone else, a vote on what gets built next, and a name in the game's phone directory (the credits, LK1).
-- **Buy early access, $20 once, "just to support me":** a Steam key on launch day, the builds before Steam (Windows and Linux, from the first one fit for a stranger's computer: after LK1, mid-January), and a name in the directory.
-- **When:** follow and members from now. The $20 item opens when the Steam page goes live (mid-December), because by then the pictures show a game that looks finished. **From launch day it points to Steam:** a new game's first days of Steam sales decide how much Steam shows it, and Ko-fi buyers' reviews don't count towards the score (§5).
+- **Buy early access, $20 once, "just to support me":** a Steam key on launch day, the builds before Steam (Windows and Linux, from the first one fit for a stranger's computer: after LK1, from January), and a name in the directory.
+- **When:** follow and members from now. The $20 item opens when the Steam page goes live (early January, D77), because by then the pictures show a game that looks finished. **From launch day it points to Steam:** a new game's first days of Steam sales decide how much Steam shows it, and Ko-fi buyers' reviews don't count towards the score (§5).
 - **US dollars,** so $20 on Ko-fi matches $19.99 on Steam for everyone.
 - **A goal:** proper capsule art from a real artist, $500.
 - **Stay on Ko-fi's free plan** until memberships and shop sales pass about $240 a month. Below that, its 5% fee costs less than the Gold plan (about $12 a month; check Ko-fi's current price). One-off tips carry no Ko-fi fee on any plan (switch off "Contributor" status, which new accounts start with); PayPal or Stripe take their own cut either way. Ko-fi pays out straight away; Steam pays a month or more later (§10).
@@ -147,13 +153,13 @@ Most small games sell the bulk of their copies at launch and in sales. What keep
 6. **A Supporter Pack** on Steam ($4.99): wallpapers, the Almanac as a printable PDF, the soundtrack once there is one. Almost free to make; lets fans pay more without leaving Steam.
 7. **Mods later:** the game's content is already data files (JSON). Steam Workshop support would keep a long tail of players.
 8. **Grants, later (D61):** the owner wants no loans or grants until the game makes money. After that, the Australian options are in §10.
-9. **A publisher,** only if Next Fest numbers are strong and someone offers. Read every contract with a lawyer; never give away the IP.
+9. **A publisher,** only if June's Next Fest numbers are strong and someone offers. Read every contract with a lawyer; never give away the IP.
 
 **Price (decided, D59):** **$19.99 in early access** (owner, 2026-11-26), Steam's suggested price in other regions, 10% off in launch week, rising to $24.99 at 1.0. Claude had suggested $14.99 for a game with box buildings and no sound; the polish bar (D56) is what makes $19.99 fair, so it has to be met.
 
 ## 9. Questions for the owner
 
-- ~~**Q1** Launch plan~~: **B, keeping 11 March** (owner, 2026-11-26), polished first (D56).
+- ~~**Q1** Launch plan~~: **B, keeping 11 March** (owner, 2026-11-26), polished first (D56); **now C, early access Thu 15 Jul 2027** (D77, 2026-12-06), since February's festival was cancelled.
 - ~~**Q2** Price~~: **$19.99 on Steam** (owner, 2026-11-26; D59).
 - ~~**Q3** Ko-fi~~: **free, members (monthly), and the game for $20 "just to support me"** (owner, 2026-11-26; D60). The $5, the dates and the switch to Steam at launch are Claude's; change any of them freely.
 - ~~**Q4** How it's made~~: **only where required**, which is Steam's AI disclosure (owner, 2026-11-26; D54). The video will be mixed, so the disclosure covers it.
@@ -168,8 +174,8 @@ Most small games sell the bulk of their copies at launch and in sales. What keep
 | From | What | When it reaches you |
 |---|---|---|
 | Ko-fi, now | Line cards (tips) and $5 memberships | Straight away, through PayPal or Stripe |
-| Ko-fi, mid-December | The $20 early-access purchase | Straight away |
-| Steam, 11 March | Sales at $19.99 (about $11–13 reaches you per copy, `BUSINESS_PLAN.md` §2) | Valve pays monthly in arrears, so March's sales arrive around the end of April. Check the exact timing in Steamworks |
+| Ko-fi, from January | The $20 early-access purchase | Straight away |
+| Steam, 15 July | Sales at $19.99 (about $11–13 reaches you per copy, `BUSINESS_PLAN.md` §2) | Valve pays monthly in arrears, so July's sales arrive around the end of August. Check the exact timing in Steamworks |
 
 The costs before then are small: the $100 Steam fee (returned after $1,000 of sales), and the $500 capsule art if the Ko-fi goal pays for it.
 
@@ -182,4 +188,4 @@ The costs before then are small: the $100 Steam fee (returned after $1,000 of sa
 
 ## Sources
 
-Steam Next Fest and sale dates: [Steamworks upcoming events](https://partner.steamgames.com/doc/marketing/upcoming_events), [February 2027 Next Fest](https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest/feb_2027), [June 2027 Next Fest](https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest/june_2027), [PC Gamer on the 2027 calendar](https://www.pcgamer.com/games/steam-reveals-all-the-sale-dates-and-themed-events-for-the-first-half-of-2027/). Coming-soon rules: [Steamworks coming soon](https://partner.steamgames.com/doc/store/coming_soon), [release dates](https://partner.steamgames.com/doc/store/release_dates), [Next Fest rules](https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest). AI disclosure: [PC Gamer on the January 2026 change](https://www.pcgamer.com/software/ai/steam-updates-ai-disclosure-form-to-specify-that-its-focused-on-ai-generated-content-that-is-consumed-by-players-not-efficiency-tools-used-behind-the-scenes/). Ko-fi fees: [Ko-fi help: does Ko-fi take a fee?](https://help.ko-fi.com/hc/en-us/articles/360002506494). Steam keys and reviews: [Steamworks keys](https://partner.steamgames.com/doc/features/keys), [Steam: reviews from keys no longer count towards the score (2016)](https://store.steampowered.com/news/24155), [PC Gamer on later review changes](https://www.pcgamer.com/valve-slightly-tweaks-steams-review-system-again). Steam tax: [Steamworks tax FAQ](https://partner.steamgames.com/doc/finance/taxfaq). GST on Steam: [TechRadar, 2017](https://techradar.com/news/australians-will-pay-an-extra-10-percent-on-steam-purchases-from-july).
+February's festival cancelled (found 2026-12-06; Steamworks itself can't be read from the cloud, so check there): [God is a Geek](https://godisageek.com/2026/12/steam-next-fest-cancelled-february-2027/), [VideoCardz](https://videocardz.com/newz/valve-cancels-february-2027-steam-next-fest-following-surge-in-game-submissions), [Nacionale on June](https://www.nacionale.com/en/articles/is-steam-next-fest-canceled-february-2027-june-2027-dates-why). Steam Next Fest and sale dates: [Steamworks upcoming events](https://partner.steamgames.com/doc/marketing/upcoming_events), [February 2027 Next Fest](https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest/feb_2027), [June 2027 Next Fest](https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest/june_2027), [PC Gamer on the 2027 calendar](https://www.pcgamer.com/games/steam-reveals-all-the-sale-dates-and-themed-events-for-the-first-half-of-2027/). Coming-soon rules: [Steamworks coming soon](https://partner.steamgames.com/doc/store/coming_soon), [release dates](https://partner.steamgames.com/doc/store/release_dates), [Next Fest rules](https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest). AI disclosure: [PC Gamer on the January 2026 change](https://www.pcgamer.com/software/ai/steam-updates-ai-disclosure-form-to-specify-that-its-focused-on-ai-generated-content-that-is-consumed-by-players-not-efficiency-tools-used-behind-the-scenes/). Ko-fi fees: [Ko-fi help: does Ko-fi take a fee?](https://help.ko-fi.com/hc/en-us/articles/360002506494). Steam keys and reviews: [Steamworks keys](https://partner.steamgames.com/doc/features/keys), [Steam: reviews from keys no longer count towards the score (2016)](https://store.steampowered.com/news/24155), [PC Gamer on later review changes](https://www.pcgamer.com/valve-slightly-tweaks-steams-review-system-again). Steam tax: [Steamworks tax FAQ](https://partner.steamgames.com/doc/finance/taxfaq). GST on Steam: [TechRadar, 2017](https://techradar.com/news/australians-will-pay-an-extra-10-percent-on-steam-purchases-from-july).

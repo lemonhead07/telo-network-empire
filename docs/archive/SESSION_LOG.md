@@ -2,6 +2,14 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-06: the world grows (idea session, D78)
+
+- **Asked (owner):** "When you think of gameplay think of in-game animations to show how the world is developing and how we can build on this over the timeline of the game, to increase population over towns and things getting more modern."
+- **Found:** the town is 86 fixed households from Act 0 to Act 5; far towns sign up as numbers with nothing added or lit; no car, roof, lamp or shop window changes with the acts; the game's date covers about a year of early access while the acts are labelled 1983–2010.
+- **Decided (D78, the owner's direction):** more people and newer things every act, following progress, not the date; changes arrive overnight after the act's dream, by crews you can watch, or because of you (towns you serve grow, towns behind empty). New households are new installs, capped per town per act. Answers Q3. `THE_WORLD_GROWS.md`; AGE1 and CREW1 (geometry, AGE1 next), GROW1 (gameplay, before EA4); Q31 (the date), Q32 (the order).
+- **Also:** the gameplay lane's D77 docs merged with the geometry lane's (BUILD_PLAN, LAUNCH's calendar, NEXT_SESSION, the log, POSTS).
+- **Bar:** `DEPTH.md` §1 (R3, R4, R5, R6, R8, R10 named in §4), D51 (nothing on screen), D15 (boxes first). No new trade words.
+
 ## 2026-12-06: LAMP1, street lamps at night (geometry lane)
 
 - **Built:** every street lamp in every settlement lights at dusk: its lens glows sodium orange and a spot light (no shadows, faded out past 110 m) throws a pool on the road and pavement. Each lamp's photocell has its own minute (20:40–21:10), off at 06:30; on all night in the night scene and always in a dream (`Town.StreetLights`, `GameRoot.SyncNightLights` beside the windows' `WindowLit`). Sol's when he's shut (IDEAS, ROOM2): his strip light drops to a warm lamp near the window, the display window glows after dark, the door shows CLOSED. New views `--shots=look --look=street-night,sols-night`.
@@ -29,6 +37,13 @@
 - **Checked:** `DreamTests` and all 157 sim tests (the Act 5 script player); `--smoke`; `--shots=dreams` for `dream-act0` and `--shots=night` looked at; `tools/inworld-check.sh` (the night's fade allowed); `dream-act0` recorded with `make_clip.sh` and sent to the owner.
 - **Bar:** POLISH.md §1 "it looks finished" and D75: sleeping is something you see, and the first night of the demo has its dream. In the world (D51): rule 7's second exception, the dream has the camera while you sleep; no words on screen, the mouse turns your head 20°, the morning line is on PIP's phone. No new trade words.
 - **Left:** the other six dreams staged with MK2; street lamps, the fuller sound and the tower's red light (IDEAS). MK2 next.
+
+## 2026-12-06: the launch moves to 15 July (idea session, D77)
+
+- **Found:** news coverage (not read first-hand: partner.steamgames.com can't be reached from the cloud) that Valve cancelled February 2027's Next Fest on 30 Nov over its review backlog (reviews up to 12 working days); the next is targeted for 14–21 Jun, sign-up by 25 Apr. The owner also moved the store page to the fortnight of 14–25 Dec.
+- **Decided (D77, owner):** the June festival, then early access Thu 15 Jul 2027, after the Summer Sale; a devlog every two weeks and clips build the following until then (Q7 answered: yes). Claude's order for the extra months: MK2 before DR1 (the devlog runs on it), then IW3, EA4 and DC3–DC8 on the gameplay lane after the playtest's fix pass; features freeze 1 Jun; launch on 15 Jul even if June is dropped too.
+- **Changed:** `LAUNCH.md` §2–4, §6, §7, §9–10; `BUILD_PLAN.md`'s launch path (G5c–G7, P8c, P9); `CLAUDE.md`; `POLISH.md` §4; `OWNER_QUESTIONS.md` (Q7, Q28); `AFTER_LAUNCH.md`; `marketing/KOFI.md`, `STEAM_PAGE.md`, `POSTS.md` (the devlog's format). No code.
+- **Left:** check the dates in Steamworks. (MK2 and DR1 were already done on the geometry lane the same day.)
 
 ## 2026-12-06: RD1, roads that meet the streets (geometry lane, with the gameplay checks)
 

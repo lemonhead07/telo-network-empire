@@ -28,3 +28,17 @@
 **Clip:** sent as `dusk.mp4` and `dusk-phone.mp4`: the light goes and the street's windows come on, one house at a time.
 **Caption:** Every lit window is someone you connected. / Which house would you do first?
 **Posted:**
+
+## The devlog (D77: every two weeks from when the Steam page is live, until launch on 15 July)
+
+Claude drafts each one here from the fortnight's `archive/SESSION_LOG.md` entries; the owner posts it as a Steam event on the page (it reaches everyone who follows or wishlists) and on Ko-fi.
+
+<!-- Format:
+## Devlog N · YYYY-MM-DD · a title that's a moment, not a feature ("The night the cockatoo ate the pole")
+One picture or clip at the top.
+Three short paragraphs: what's new, shown as something that happened in the game; why it's there (one rule of the game, in plain words); what's next.
+One question for readers ("Would you have bodged it?").
+**Posted:** Steam / Ko-fi, by the owner (leave blank until done)
+-->
+
+*Nothing yet: MK2's clips are the posts above; the first devlog when the page goes live (early January).*

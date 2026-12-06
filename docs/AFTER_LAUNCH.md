@@ -1,6 +1,6 @@
 # After launch
 
-*Plans for after early access opens on Thu 11 Mar 2027: the owner's launch path (D52) ships everything not on it as free updates. Moved word for word from `BUILD_PLAN.md` on 2026-11-29 (clean-up CU2), under the headings they stood under. When one is picked up, move it back into `BUILD_PLAN.md`. The November milestones and their backlogs are at the end of `archive/BUILD_PLAN_DONE.md`.*
+*D77 (2026-12-06) moved early access to Thu 15 Jul 2027 and pulled IW3, EA4 and DC3–DC8 before it (`BUILD_PLAN.md` P8c); their write-ups stay here. Plans for after early access opens on Thu 11 Mar 2027 (now 15 Jul): the owner's launch path (D52) ships everything not on it as free updates. Moved word for word from `BUILD_PLAN.md` on 2026-11-29 (clean-up CU2), under the headings they stood under. When one is picked up, move it back into `BUILD_PLAN.md`. The November milestones and their backlogs are at the end of `archive/BUILD_PLAN_DONE.md`.*
 
 ### Early access: Acts 0–5 (the owner's goal, set 2026-11-16). Take these first, in order.
 

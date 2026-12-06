@@ -42,6 +42,7 @@ Known cases:
 | `GLOSSARY.md` | The trade's words, Australian (D68): each with the plain line the player is told once. |
 | `STRANGE_JOBS.md` | Side quests with weird stories (D69): what a strange job is, its rules and data, the nine for early access, more for after. |
 | `THE_WALL.md` | Seeing the network and the tech tree (D70): the line plan and the memory wall on your room's walls. |
+| `THE_WORLD_GROWS.md` | More people and newer things every act, and you watch it happen (D78): the act-by-act table, the gameplay in it, AGE1, GROW1, CREW1. |
 | `DREAMS.md` | The night on every sleep and a dream of the age ahead once per act (D75): the seven dreams, how they're built (DR1). |
 | `THE_FRAME.md` | The switchboard becomes the frame (D71): street pairs on one side, numbers on the other, jumpers between; clues that say what's next; landing cables, fitting modules, the cutover. Items SB1–SB5. |
 | `WORK_POINTS.md` | How a held step becomes 2–5 work points on the thing (HO1). |
