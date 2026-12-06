@@ -8,7 +8,7 @@
 
 ### Early access: Acts 0–5 (the owner's goal, set 2026-11-16). Take these first, in order.
 
-**Launch path (owner, 2026-11-26: plan B with early access on Thu 11 Mar 2027, and polished before anything goes out; D52, D56–D58).** Only what a player needs to buy, start, play and finish early access, at the polish bar in `docs/POLISH.md`; everything else ships as free updates. **Both lanes run at once** (`docs/BRANCHES.md`). Dates and the owner's Steam jobs: `docs/LAUNCH.md` §4. *(Replaces the 2026-11-25 race-to-market list: ✅ EA6 and ✅ DC2 + a minimal DC9 are done.)*
+**Launch path (owner, 2026-11-26, polished before anything goes out, D56–D58; dates replanned 2026-12-06, D77: February's Next Fest was cancelled, so the Act 0 demo goes to June's (14–21 Jun 2027) and early access opens Thu 15 Jul 2027).** Only what a player needs to buy, start, play and finish early access, at the polish bar in `docs/POLISH.md`; everything else ships as free updates. **Both lanes run at once** (`docs/BRANCHES.md`). Dates and the owner's Steam jobs: `docs/LAUNCH.md` §4. *(Replaces the 2026-11-25 race-to-market list: ✅ EA6 and ✅ DC2 + a minimal DC9 are done.)*
 
 *Geometry lane (how it looks):*
 
@@ -20,8 +20,9 @@
 - G4. ✅ **ROOM1** rooms that are lived in, done 2026-12-04 (`archive/BUILD_PLAN_DONE.md`): four furnished front rooms and eight wallpapers for the houses, your room's shell and shelf of radio parts, Halden's rooms drawn (trays, pipes, doors, clutter); `--shots=rooms`.
 - G5. ✅ **ROOM2** the last boxes, done 2026-12-06 (`archive/BUILD_PLAN_DONE.md`): Sol's is a shop you walk into, the Yard, its bay and the van's crate, the ferry and its hut, NezTel's plaque, the title letter's cork board and the held handset are models; staff wear name badges; `--shots=boxes` and the `FALLBACK` list.
 - G5b. ✅ **RD1** roads that meet the streets, done 2026-12-06 (`archive/BUILD_PLAN_DONE.md`): streets and road gates in `places.json`; every road carries straight on from a street end (or a lane, or a junction), drawn from there; the van's road map joins them.
-- G5c. **DR1** the night and dreams (below; `DREAMS.md`, D75): the week of 11 Jan (the geometry lane's spare week), so the demo's first night has its dream and MK2 can record all seven as clips. Adds a save field, so it runs the gameplay checks.
-- G6. **MK2** clips and the trailer (below): after EA7 and IW1; the trailer is on the store page by **Mon 8 Feb**.
+- G5c. **MK2** clips and the trailer (below), **next** (D77: pulled ahead of DR1, because the devlog runs on it): one command makes a clip in both shapes, then the trailer, ready for the page going live in early January.
+- G6. **DR1** the night and dreams (below; `DREAMS.md`, D75): the week of 21 Dec, so the demo's first night has its dream; its dreams are recorded with MK2's tools. Adds a save field, so it runs the gameplay checks.
+- G7. Models for the gameplay lane's late-game items (IW3's three props, then the rack and the pin board), as each comes up.
 
 *Gameplay lane (what you do):*
 
@@ -47,9 +48,10 @@
 - P7. ✅ **LK1** the launch kit, done 2026-12-04 (`archive/BUILD_PLAN_DONE.md`): the game's files live in a plain `TELO` folder (old saves come across once), Settings' last line shows it and opens it to send a save and a log with a report, and the title letter has **The directory**, the credits as a phone-book page with the engine's small print overleaf. ✅ **DEMO1** the demo, done 2026-12-05 (`archive/BUILD_PLAN_DONE.md`): a build with the `demo` feature stops at the end of Act 0; a card propped on the answering machine says so, where to wishlist, and that the save carries on in the full game; Linux and Windows demo zips come with every release. The owner submits it to Steam by **Mon 1 Feb 2027** (`LAUNCH.md` §2).
 - P8. ✅ **HO3** every project hands-on, Acts 2–5, done 2026-12-05 (`archive/BUILD_PLAN_DONE.md`): the ladder for the dish, the steel and the trays; poles carried, cable run, racks set in, street boxes cross-connected from the job card, tests clipped on; storm damage mended at its site by the same verbs. The bot plays Acts 2–5 with no step done for it.
 - P8b. ✅ **QU2** the other seven strange jobs, done 2026-12-05 (`archive/BUILD_PLAN_DONE.md`): Gerald the cockatoo and his pole, Dial-a-Story and the busy hour, the Man with the Logbook, the Tree in the Way, the Bite, the Coils of 1961 and the Box Nobody Owns, two in Acts 1 and 2 and one each in Acts 3–5; nine keepsakes on the shelf.
-- P9. A fix pass from Steam Next Fest (22 Feb – 1 Mar), then **launch on Thu 11 Mar 2027**.
+- P8c. *The extra months (D77), in this order after P5's fix pass; write-ups in `AFTER_LAUNCH.md`, and the first session on each checks its write-up against today's game (they were written before HO3, DP1–DP6 and IN1–IN3):* **IW3** no floating marks (the letterbox flag, the door note, the fault tag; it was Q28's gap in the demo), **EA4** crews (a project handed over is done slower and 80–90% right), then the data-centre games **DC3** the rack, **DC4** the pin board, **DC5** crossed patches, **DC6** follow the lights, **DC7** the DC team, **DC8** colo. Run the script player's INTEREST table after each: the aim is fewer idle days in Acts 4–5 (`DEPTH.md` §5). Whatever isn't done by the freeze ships as an update.
+- P9. **Features freeze Tue 1 Jun 2027;** the demo is submitted in early May; fixes from June's Next Fest; **launch on Thu 15 Jul 2027**.
 
-*After launch, as updates (their write-ups are in `AFTER_LAUNCH.md`):* whatever HO3 didn't reach, EA4 crews, DC3–DC8 (rack, pin board, crossed patches, follow the lights, the DC team, colo), Shop days SD1–SD10 (they change the clock: too risky just before launch), the tech-tree track, landmarks for the far towns.
+*After launch, as updates (their write-ups are in `AFTER_LAUNCH.md`):* whatever of P8c isn't done by the freeze, Shop days SD1–SD10 (they change the clock: too risky just before launch), the tech-tree track, landmarks for the far towns.
 
 ### Polish before launch (owner, 2026-11-26, D56–D58; the bar, the verbs and today's gaps in `docs/POLISH.md`)
 

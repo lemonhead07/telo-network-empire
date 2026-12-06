@@ -23,7 +23,7 @@ All in `docs/marketing/press/`; `sheet.jpg` shows every one, numbered. Remade by
 
 ## Price (D59)
 
-**$19.99 (US)** in early access. Accept Steam's suggested price for every other region, Australia included. A **10% launch discount** for launch week (11–18 March). Nowhere else sells it for less (the Ko-fi purchase is $20, `KOFI.md`).
+**$19.99 (US)** in early access. Accept Steam's suggested price for every other region, Australia included. A **10% launch discount** for launch week (15–22 July, D77). Nowhere else sells it for less (the Ko-fi purchase is $20, `KOFI.md`).
 
 ## Short description (shown beside the main picture; 300 characters at most, this is 284)
 

@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-06: the launch moves to 15 July (idea session, D77)
+
+- **Found:** news coverage (not read first-hand: partner.steamgames.com can't be reached from the cloud) that Valve cancelled February 2027's Next Fest on 30 Nov over its review backlog (reviews up to 12 working days); the next is targeted for 14–21 Jun, sign-up by 25 Apr. The owner also moved the store page to the fortnight of 14–25 Dec.
+- **Decided (D77, owner):** the June festival, then early access Thu 15 Jul 2027, after the Summer Sale; a devlog every two weeks and clips build the following until then (Q7 answered: yes). Claude's order for the extra months: MK2 before DR1 (the devlog runs on it), then IW3, EA4 and DC3–DC8 on the gameplay lane after the playtest's fix pass; features freeze 1 Jun; launch on 15 Jul even if June is dropped too.
+- **Changed:** `LAUNCH.md` §2–4, §6, §7, §9–10; `BUILD_PLAN.md`'s launch path (G5c–G7, P8c, P9); `CLAUDE.md`; `POLISH.md` §4; `OWNER_QUESTIONS.md` (Q7, Q28); `AFTER_LAUNCH.md`; `marketing/KOFI.md`, `STEAM_PAGE.md`, `POSTS.md` (the devlog's format). No code.
+- **Left:** check the dates in Steamworks; MK2 next.
+
 ## 2026-12-06: RD1, roads that meet the streets (geometry lane, with the gameplay checks)
 
 - **Built:** streets and road gates are data (`game/content/places.json`, `ContentDb.Places`, `RoadGates`); `PlanetGen` finds every place as before and then lays each road again from gate to gate (`Regate`: 40 m straight out of the street end, a smooth curve between, heights smoothed to each end). The asphalt starts at the gate; the van's road map joins road ends to their street end or to the road they leave (Eastgate's ferry road, the first junction). New lanes (Flats Lane, Cross Lane, Chapel Lane), gardens stopping at them, trees off the roads. The gameplay tests build the planet with the gates (`TestContent.Planet`).

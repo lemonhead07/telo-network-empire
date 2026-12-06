@@ -9,4 +9,16 @@
 **Posted:** where, by the owner (leave blank until done)
 -->
 
-*Nothing yet: the first entries come with MK1 (pictures) and MK2 (clips).*
+## The devlog (D77: every two weeks from when the Steam page is live, until launch on 15 July)
+
+Claude drafts each one here from the fortnight's `archive/SESSION_LOG.md` entries; the owner posts it as a Steam event on the page (it reaches everyone who follows or wishlists) and on Ko-fi.
+
+<!-- Format:
+## Devlog N · YYYY-MM-DD · a title that's a moment, not a feature ("The night the cockatoo ate the pole")
+One picture or clip at the top.
+Three short paragraphs: what's new, shown as something that happened in the game; why it's there (one rule of the game, in plain words); what's next.
+One question for readers ("Would you have bodged it?").
+**Posted:** Steam / Ko-fi, by the owner (leave blank until done)
+-->
+
+*Nothing yet: the first clips come with MK2, the first devlog when the page goes live (early January).*
