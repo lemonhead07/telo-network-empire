@@ -660,3 +660,21 @@ public sealed record GateDef
     public List<double>? At { get; init; }
     public string? Facing { get; init; }
 }
+
+/// <summary>
+/// A dream (dreams.json, DR1, D75): played on the first sleep of its act (<see cref="When"/> an act id) or after a project
+/// is built (a project id), once per save. It shows <see cref="Built"/> finished and <see cref="Ghost"/> as a see-through
+/// glimpse ahead, at <see cref="Hour"/>, along <see cref="Steps"/> (the clip format, read by the game), and comes to rest on
+/// the memory wall's <see cref="Card"/>. <see cref="Morning"/> is PIP's line the morning after.
+/// </summary>
+public sealed record DreamDef
+{
+    public string Id { get; init; } = "";
+    public string When { get; init; } = "";
+    public double Hour { get; init; } = 21.5;
+    public List<string> Built { get; init; } = new();
+    public List<string> Ghost { get; init; } = new();
+    public string? Card { get; init; }
+    public string Morning { get; init; } = "";
+    public List<System.Text.Json.JsonElement> Steps { get; init; } = new();
+}
