@@ -177,7 +177,11 @@ public partial class StaffFigure : Node3D
             .Box(new Vector3(0, 1.6f, 0), new Vector3(0.24f, 0.26f, 0.24f), skin)                                                                                          // head
             .Box(new Vector3(0, 1.75f, 0.03f), new Vector3(0.27f, 0.07f, 0.32f), new Color(0.2f, 0.25f, 0.4f))                                                              // cap
             .Box(new Vector3(0.17f, 0.95f, 0.15f), new Vector3(0.2f, 0.26f, 0.03f), new Color(0.5f, 0.35f, 0.2f)).Instance());                                              // clipboard
-        AddChild(new Label3D { Text = name, Position = new Vector3(0, 2.05f, 0), FontSize = 48, PixelSize = 0.0028f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Modulate = new Color(0.98f, 0.95f, 0.85f), OutlineSize = 12 });
+        // their name on a badge pinned to the chest (ROOM2: nothing floats over their head, D51)
+        var badge = new LowPoly().Box(Vector3.Zero, new Vector3(0.12f, 0.045f, 0.006f), new Color(0.95f, 0.94f, 0.88f)).Instance("Badge");
+        badge.Position = new Vector3(-0.1f, 1.34f, 0.16f);
+        badge.AddChild(new Label3D { Text = name.Split(' ')[0].ToUpperInvariant(), Position = new Vector3(0, 0, 0.0035f), FontSize = 32, PixelSize = 0.0011f, Modulate = new Color(0.1f, 0.12f, 0.3f), OutlineSize = 0 });
+        AddChild(badge);
         Hot = new Interactable { Position = new Vector3(0, 0.95f, 0), CollisionLayer = 2, CollisionMask = 0 };
         Hot.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.8f, 1.9f, 0.6f) } });
         AddChild(Hot);

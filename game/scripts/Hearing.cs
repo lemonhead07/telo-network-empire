@@ -159,10 +159,11 @@ public partial class GameRoot
 
         if (!_van.Driven && _town.Lots.FirstOrDefault(l => l.Counter is not null) is { Counter: { } counter } sol && counter.IsInsideTree())
         {
-            float d = counter.GlobalPosition.DistanceTo(_player.GlobalPosition);
+            // the bell over Sol's door (ROOM2: you walk in now): it rings as you go through the doorway
+            float d = sol.Door.GlobalPosition.DistanceTo(_player.GlobalPosition);
             bool open = _ignoreHours || !HomeRules.ShopShut(s, _content, sol.Lot);
-            if (!_atSols && d < 3f && open) { _atSols = true; Sfx.Play("door.bell", sol.Door.GlobalPosition); }
-            else if (d > 6f) _atSols = false;
+            if (!_atSols && d < 1.3f && open) { _atSols = true; Sfx.Play("door.bell", sol.Door.GlobalPosition); }
+            else if (d > 3f) _atSols = false;
         }
     }
 }

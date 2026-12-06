@@ -2262,12 +2262,12 @@
    "name": "Gorse's Yard (the trade counter)",
    "what": "The builders' and line merchants on the east edge of town where every project's parts are bought (EA2b, D43). A tall corrugated trade shed, the counter hatch under a red canopy in the middle of the front (that hatch is where you buy), sliding doors either side, and stock out in the open on the west side: telephone poles on a rack, cable drums lying on their faces, green street cabinets still in their wrapping on pallets. Front faces +Z (the street); with the lot's yaw of 180, local +X is west.",
    "size": [
-    30.0,
-    6.9,
-    12.0
+    22.55,
+    6.98,
+    13.62
    ],
    "pivot": "ground, centre of the shed's footprint (the stock runs out to x +14)",
-   "tris": 1200,
+   "tris": 4406,
    "colours": [
     "yard-wall",
     "yard-roof",
@@ -2323,19 +2323,19 @@
    "usedBy": [
     "lot-yard"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "yard.bay",
    "name": "The Yard's loading bay and lorry",
    "what": "Round the east side of the Yard: a raised concrete dock with a yellow edge, an apron, and the Yard's green flatbed lorry backed up to it with a crate on the bed. Appears when the lorry starts delivering big parts (Act 2); later a gantry crane over it (D43: counter, then loading bay, then crane).",
    "size": [
-    8.5,
-    3.0,
+    8.3,
+    2.65,
     12.0
    ],
    "pivot": "ground, centre of the apron",
-   "tris": 400,
+   "tris": 2940,
    "colours": [
     "dock-concrete",
     "dock-edge",
@@ -2377,19 +2377,19 @@
    "usedBy": [
     "lot-yard"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "kit.parts-crate",
    "name": "Parts crate (on the van)",
    "what": "A project's parts from the Yard in a slatted crate with the Yard's docket on the lid. Rides roped on the van's roof rack; carried with two hands (you walk slower) and unloaded at the site to start the project. Until it has its own model it borrows site.parts-crate.",
    "size": [
-    0.83,
-    0.6,
-    0.62
+    0.855,
+    0.653,
+    0.64
    ],
    "pivot": "ground, centre",
-   "tris": 544,
+   "tris": 2064,
    "colours": [
     "crate-wood",
     "crate-slat",
@@ -2422,7 +2422,7 @@
    "usedBy": [
     "projects"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "sw.cord",
@@ -3968,6 +3968,71 @@
     "quest-bite"
    ],
    "status": "box"
+  },
+  {
+   "id": "shop.sols",
+   "name": "Sol's Electronics",
+   "what": "The town's electronics shop, a shop you walk into (ROOM2): display windows of televisions and telephones, striped awning, the door shut or standing open, and inside the counter where modems are sold, Sol's shelves of kit behind it, TVs and radios, the glass case of line cards, a table of boxed modems; a roof aerial.",
+   "size": [
+    11.05,
+    7.2,
+    9.311
+   ],
+   "pivot": "ground, centre of footprint",
+   "tris": 12028,
+   "status": "modelled"
+  },
+  {
+   "id": "ferry.boat",
+   "name": "The Farland ferry",
+   "what": "A little roll-on roll-off car ferry (Ferry.cs): navy hull with a red boot-top, open car deck with painted lanes, the wheelhouse and red funnel to one side, lifebuoys, bitts, tyre fenders, FARLAND FERRY on both sides. The bow door is the game's.",
+   "size": [
+    9.225,
+    8.85,
+    24.2
+   ],
+   "pivot": "waterline, centre",
+   "tris": 2568,
+   "status": "modelled"
+  },
+  {
+   "id": "ferry.hut",
+   "name": "Ferry ticket hut",
+   "what": "A white weatherboard hut with a red roof by the slipway: the ticket window half open on its counter, FERRY TICKETS over it, the sailings on the side, a lifebuoy, a bench and a bin.",
+   "size": [
+    4.02,
+    3.55,
+    2.7
+   ],
+   "pivot": "ground, centre",
+   "tris": 1842,
+   "status": "modelled"
+  },
+  {
+   "id": "nez.plaque",
+   "name": "National Telephone plaque",
+   "what": "A blue enamel plaque with a bell crest, NATIONAL TELEPHONE in cream, four screws: by the door of each house the monopoly signs.",
+   "size": [
+    0.52,
+    0.34,
+    0.025
+   ],
+   "pivot": "back, centre (flat on the wall, facing +Z)",
+   "tris": 872,
+   "status": "modelled"
+  },
+  {
+   "id": "room.title-board",
+   "name": "Cork board (the title letter)",
+   "what": "A cork board in a wooden frame on a string over the desk: the title letter is pinned to it with a red pin; other pins and the corners of older notes round its edge.",
+   "size": [
+    1.46,
+    1.13,
+    0.054
+   ],
+   "pivot": "the cork's face, centre",
+   "tris": 252,
+   "status": "modelled"
   }
  ]
 }

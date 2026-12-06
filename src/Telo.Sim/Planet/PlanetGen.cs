@@ -8,7 +8,17 @@ public enum Biome { Seabed, Beach, Grassland, Forest, Desert, Tundra, Snow, Rock
 public sealed record Site(string Id, V3 Dir, double RadiusM, double HeightM);
 
 /// <summary>A graded route between two places. Terrain is cut and filled to the road's own smooth height profile.</summary>
-public sealed record Road(string Id, IReadOnlyList<V3> Points, IReadOnlyList<double> Heights, double HalfWidthM);
+public sealed record Road(string Id, IReadOnlyList<V3> Points, IReadOnlyList<double> Heights, double HalfWidthM)
+{
+    /// <summary>How far (m) from its middle point any of it reaches, for a road that bends (RD1). 0: a straight road, worked out from its ends.</summary>
+    public double ReachM { get; init; }
+}
+
+/// <summary>
+/// Where a road leaves a place (RD1, from places.json): a point east and south of the site's centre and the way it faces
+/// out (a unit vector, east and south). The road's first <see cref="PlanetGen.GateRunM"/> run straight out along it.
+/// </summary>
+public sealed record RoadGate(string Road, string Site, double East, double South, double FaceEast, double FaceSouth);
 
 /// <summary>
 /// Land of its own, raised from the sea after everything else is placed (EA3b): deep water all round it, so the only way
@@ -55,7 +65,16 @@ public sealed class PlanetGen
     /// <summary>The land everything stands on unless it is on an island.</summary>
     public const string Mainland = "mainland";
 
-    public PlanetGen(ulong seed, double radiusM = DefaultRadiusM)
+    /// <summary>The gates the roads were built from (RD1): empty when the planet was made without them (terrain-only tests).</summary>
+    public IReadOnlyList<RoadGate> Gates => _gates;
+    private readonly List<RoadGate> _gates = new();
+    /// <summary>A road leaves its gate straight out along it for this far before it turns towards where it's going.</summary>
+    public const double GateRunM = 40;
+    private readonly Dictionary<string, (Site From, Site To, bool Even)> _ends = new();
+
+    /// <param name="gates">Where each road leaves its places (<c>ContentDb.RoadGates</c>). Without them a road runs centre to
+    /// centre, as before RD1: the places are found the same either way, and only then are the roads rebuilt gate to gate.</param>
+    public PlanetGen(ulong seed, double radiusM = DefaultRadiusM, IReadOnlyList<RoadGate>? gates = null)
     {
         Seed = seed; RadiusM = radiusM;
         _s = (uint)(seed ^ (seed >> 32));
@@ -93,6 +112,104 @@ public sealed class PlanetGen
         }
         // EA3b: Farland, across the water from Kestrel Point, and the car ferry over (added last, so nothing above moves)
         AddFarland();
+        // RD1: every place is found (with the old centre-to-centre roads, so nothing moves); now each road is laid again from
+        // the street end it leaves by to the one it arrives at
+        if (gates is { Count: > 0 }) Regate(gates);
+    }
+
+    // ---- Roads from gate to gate (RD1) -----------------------------------------------------------------
+    private void Regate(IReadOnlyList<RoadGate> gates)
+    {
+        for (int i = 0; i < _roads.Count; i++)
+        {
+            var id = _roads[i].Id;
+            if (!_ends.TryGetValue(id, out var e)) continue;
+            var ga = gates.FirstOrDefault(g => g.Road == id && g.Site == e.From.Id);
+            var gb = gates.FirstOrDefault(g => g.Road == id && g.Site == e.To.Id);
+            if (ga is null && gb is null) continue;
+            _roads[i] = GatedRoad(id, e.From, e.To, e.Even, ga, gb);
+            if (ga is not null) _gates.Add(ga);
+            if (gb is not null) _gates.Add(gb);
+        }
+    }
+
+    /// <summary>A point east and south of a site's centre, as a direction (the frame the game builds the town in).</summary>
+    public V3 OffsetDir(Site site, double east, double south)
+    {
+        var c = site.Dir.Normalized();
+        var e = new V3(0, 1, 0).Cross(c).Normalized();
+        var n = c.Cross(e);
+        return (c * (RadiusM + site.HeightM) + e * east - n * south).Normalized();
+    }
+
+    /// <summary>
+    /// A road that leaves each gate straight out along it for <see cref="GateRunM"/>, then bends smoothly (a cubic curve, its
+    /// ends along the two gates) towards the other; an end with no gate is the old one (a site's centre, a slipway).
+    /// Points every <see cref="RoadSpacingM"/> or so; heights graded as <see cref="BuildRoad"/> does.
+    /// </summary>
+    private Road GatedRoad(string id, Site from, Site to, bool even, RoadGate? ga, RoadGate? gb)
+    {
+        (V3 At, V3? Out) End(Site s, RoadGate? g) => g is null ? (s.Dir.Normalized(), null)
+            : (OffsetDir(s, g.East, g.South), OffsetDir(s, g.East + g.FaceEast * GateRunM, g.South + g.FaceSouth * GateRunM));
+        var (pa, oa) = End(from, ga);
+        var (pb, ob) = End(to, gb);
+        double R = RadiusM;
+        V3 a0 = pa * R, b0 = pb * R, a1 = (oa ?? pa) * R, b1 = (ob ?? pb) * R;
+        double gap = (b1 - a1).Length, k = Math.Min(gap / 4, 60);
+        V3 c1 = oa is null ? a1 + (b1 - a1) * (1.0 / 3) : a1 + (a1 - a0).Normalized() * k;
+        V3 c2 = ob is null ? b1 + (a1 - b1) * (1.0 / 3) : b1 + (b1 - b0).Normalized() * k;
+        // a dense line: gate run, curve, gate run
+        var line = new List<V3> { a0 };
+        if (oa is not null) line.Add(a1);
+        int steps = Math.Max(8, (int)(gap / 2));
+        for (int i = 1; i <= steps; i++)
+        {
+            double t = (double)i / steps, u = 1 - t;
+            line.Add(a1 * (u * u * u) + c1 * (3 * u * u * t) + c2 * (3 * u * t * t) + b1 * (t * t * t));
+        }
+        if (ob is not null) line.Add(b0);
+        for (int i = 0; i < line.Count; i++) line[i] = line[i].Normalized() * R;
+        // even spacing along it, so pole lines (LineRules) and the grading see one point every ~20 m
+        var cum = new List<double> { 0 };
+        for (int i = 1; i < line.Count; i++) cum.Add(cum[^1] + (line[i] - line[i - 1]).Length);
+        int n = Math.Max(2, (int)Math.Round(cum[^1] / RoadSpacingM));
+        var pts = new List<V3>();
+        for (int i = 0, j = 1; i <= n; i++)
+        {
+            double want = cum[^1] * i / n;
+            while (j < line.Count - 1 && cum[j] < want) j++;
+            double seg = cum[j] - cum[j - 1], t = seg > 0 ? Math.Clamp((want - cum[j - 1]) / seg, 0, 1) : 0;
+            pts.Add((line[j - 1] + (line[j] - line[j - 1]) * t).Normalized());
+        }
+        pts[0] = pa; pts[^1] = pb;
+        double h0 = EndHeight(from, pa), h1 = EndHeight(to, pb);
+        var heights = new List<double>();
+        if (even)
+            for (int i = 0; i <= n; i++) heights.Add(h0 + (h1 - h0) * i / n);
+        else
+        {
+            // the moving average narrows towards each end (never reaching past it), so the road comes down to its gate's
+            // height smoothly instead of stepping onto it
+            var raw = pts.Select(p => Math.Max(1.5, SiteAwareRaw(p))).ToList();
+            raw[0] = h0; raw[n] = h1;
+            for (int i = 0; i <= n; i++)
+            {
+                int w = Math.Min(6, Math.Min(i, n - i));
+                double sum = 0; int cnt = 0;
+                for (int q = i - w; q <= i + w; q++) { sum += raw[q]; cnt++; }
+                heights.Add(sum / cnt);
+            }
+        }
+        return new Road(id, pts, heights, 9) { ReachM = cum[^1] / 2 };
+    }
+
+    /// <summary>A road end's height: its place's, inside the place; on another road (a junction), that road's; else the ground.</summary>
+    private double EndHeight(Site site, V3 p)
+    {
+        if ((p - site.Dir).Length * RadiusM < site.RadiusM) return site.HeightM;
+        foreach (var road in _roads)
+            if (NearestOnRoad(road, p) is var (d, h) && d < 5) return h;
+        return Math.Max(1.5, SiteAwareRaw(p));
     }
 
     // ---- Farland (EA3b) --------------------------------------------------------------------------------
@@ -566,7 +683,7 @@ public sealed class PlanetGen
     {
         var pts = road.Points;
         // cheap reject using the road's midpoint
-        double reach = (pts[0] - pts[^1]).Length * RadiusM / 2 + road.HalfWidthM + RoadShoulderM + 60;
+        double reach = (road.ReachM > 0 ? road.ReachM : (pts[0] - pts[^1]).Length * RadiusM / 2) + road.HalfWidthM + RoadShoulderM + 60;
         if ((p - pts[pts.Count / 2]).Length * RadiusM > reach) return (double.MaxValue, 0);
         int best = 0; double bestD = double.MaxValue;
         for (int i = 0; i < pts.Count; i++)
@@ -596,6 +713,7 @@ public sealed class PlanetGen
 
     private Road BuildRoad(string id, Site from, Site to, bool even = false)
     {
+        _ends[id] = (from, to, even);
         if (even)
         {
             // a short road down to the water: one steady grade from end to end, cut and filled into the slope

@@ -1,0 +1,58 @@
+[
+  { "_about": "RD1: each settlement's streets (metres east and south of its centre; an east-west street at 'at' south, a north-south one at 'at' east, from 'from' to 'to' along it) and its gates, where a road out begins: the end of a street (the road carries straight on from it) or, with no street, a point and the way it faces. A road may also start on another road (a junction): a point on it. Never rename a street: lots find theirs by position, and the notebook lists them by name.",
+    "site": "town-start",
+    "streets": [
+      { "name": "Main Street", "at": 16.5, "from": -112, "to": 112 },
+      { "name": "Church Lane", "at": -40, "from": -86, "to": 84 },
+      { "name": "Mill Row", "northSouth": true, "at": -86, "from": -40, "to": 16.5 },
+      { "name": "Flats Lane", "northSouth": true, "at": -86, "from": 16.5, "to": 52 },
+      { "name": "Cross Lane", "northSouth": true, "at": 52, "from": 16.5, "to": 52 }
+    ],
+    "gates": [
+      { "road": "road-town-farm", "street": "Church Lane", "end": "east" },
+      { "road": "road-town-eastgate", "street": "Main Street", "end": "west" },
+      { "road": "road-town-wrenfold", "street": "Mill Row", "end": "north" },
+      { "road": "road-town-highmoor", "street": "Church Lane", "end": "west" },
+      { "road": "road-town-kettle-cross", "street": "Cross Lane", "end": "south" },
+      { "road": "road-town-halden", "street": "Flats Lane", "end": "south" }
+    ] },
+  { "site": "farm-hollow",
+    "gates": [
+      { "road": "road-town-farm", "at": [-24, 8], "facing": "west" },
+      { "road": "road-farm-millbrook", "at": [24, 10], "facing": "southeast" }
+    ] },
+  { "site": "eastgate",
+    "streets": [
+      { "name": "Eastgate High Street", "at": 8, "from": -64, "to": 48 }
+    ],
+    "gates": [
+      { "road": "road-town-eastgate", "street": "Eastgate High Street", "end": "east" },
+      { "road": "road-eastgate-quay", "at": [84, 8], "facing": "south" }
+    ] },
+  { "site": "wrenfold",
+    "streets": [ { "name": "Wrenfold Green", "at": 8, "from": -48, "to": 48 } ],
+    "gates": [ { "road": "road-town-wrenfold", "street": "Wrenfold Green", "end": "east" } ] },
+  { "site": "kettle-cross",
+    "streets": [
+      { "name": "Kettle Cross Row", "at": 8, "from": -48, "to": 48 },
+      { "name": "Chapel Lane", "northSouth": true, "at": -48, "from": -24, "to": 8 }
+    ],
+    "gates": [ { "road": "road-town-kettle-cross", "street": "Chapel Lane", "end": "north" } ] },
+  { "site": "highmoor",
+    "streets": [ { "name": "Highmoor Street", "at": 8, "from": -60, "to": 60 } ],
+    "gates": [ { "road": "road-town-highmoor", "street": "Highmoor Street", "end": "east" } ] },
+  { "site": "halden",
+    "gates": [ { "road": "road-town-halden", "at": [30, -30], "facing": "northeast" } ] },
+  { "site": "millbrook",
+    "streets": [
+      { "name": "Market Street", "at": 8, "from": -56, "to": 56 },
+      { "name": "Mill Lane", "northSouth": true, "at": -41, "from": -36, "to": 8 }
+    ],
+    "gates": [ { "road": "road-farm-millbrook", "at": [-41, -36], "facing": "northwest" } ] },
+  { "site": "farland",
+    "streets": [
+      { "name": "Quay Street", "at": 8, "from": -52, "to": 52 },
+      { "name": "Harbour Lane", "northSouth": true, "at": -5, "from": -56, "to": 8 }
+    ],
+    "gates": [ { "road": "road-farland-quay", "street": "Harbour Lane", "end": "north" } ] }
+]

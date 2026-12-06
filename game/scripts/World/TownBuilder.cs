@@ -77,6 +77,7 @@ public static class TownBuilder
     {
         var root = new Node3D { Name = "Town" };
         parent.AddChild(root);
+        LoadStreets(content);
 
         // --- your rented room -----------------------------------------------------------------
         var hq = new Node3D { Name = "HQ", Transform = Place(gen, 0, 0, 0, 0.1f) };
@@ -149,7 +150,7 @@ public static class TownBuilder
         foreach (var st in Streets)
         {
             if (gen.SiteById(st.Site) is not { } site) continue;
-            for (float x = st.From; x <= st.To + 0.01f; x += 6)
+            foreach (float x in st.Pieces())
             {
                 var at = st.NorthSouth ? Place(gen, site, st.At, x, 90, 0.05f) : Place(gen, site, x, st.At, 0, 0.05f);
                 root.AddChild(new MeshInstance3D { Mesh = road, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, MaterialOverride = asphalt, Transform = at });
@@ -185,6 +186,13 @@ public static class TownBuilder
             return along >= From - 3.15f && along <= To + 3.15f   // the street's 6.3 m pieces stand from From to To
                 && Mathf.Abs(across - At) <= StreetHalfWidth + PavementWidth + 0.2f;
         }
+        /// <summary>Where its 6.3 m pieces of asphalt stand: every 6 m from one end, and one more at the far end (so a road leaving from it starts on asphalt, RD1).</summary>
+        public IEnumerable<float> Pieces()
+        {
+            float x = From;
+            for (; x <= To + 0.01f; x += 6) yield return x;
+            if (x - 6 < To - 0.01f) yield return To;
+        }
         public IEnumerable<float> Poles() { for (float x = Mathf.Ceil(From / 30f) * 30f; x <= To; x += 30) yield return x; }
     }
 
@@ -193,20 +201,11 @@ public static class TownBuilder
     /// <summary>The paved pavement beyond each kerb (LOOK2): it stops short of the pole line (5 m out) and the street lamps stand on it.</summary>
     public const float PavementWidth = 1.45f;
 
-    public static readonly Street[] Streets =
-    {
-        new("town-start", false, StreetSouth, -StreetEnd, StreetEnd, "Main Street"),
-        new("town-start", false, -40f, -86f, 84f, "Church Lane"),          // its east end meets the road out to the farm
-        new("town-start", true, -86f, -40f, StreetSouth, "Mill Row"),           // joins Church Lane to Main Street
-        new("eastgate", false, 8f, -64f, 48f, "Eastgate High Street"),  // west end reaches the two houses moved off the town road (2026-11-19)
-        new("wrenfold", false, 8f, -48f, 48f, "Wrenfold Green"),            // EA2f: the first Act 1 village, opened by your own poles
-        new("kettle-cross", false, 8f, -48f, 48f, "Kettle Cross Row"),       // EA2f: the second Act 1 village, by the shore
-        new("highmoor", false, 8f, -60f, 60f, "Highmoor Street"),            // EA2f: the Act 2 village, a long drive up the hill
-        new("millbrook", false, 8f, -56f, 56f, "Market Street"),            // EA3a: Millbrook, the market town on past the farm
-        new("millbrook", true, -41f, -36f, 8f, "Mill Lane"),                  // up from Market Street to where the farm road comes in
-        new("farland", false, 8f, -52f, 52f, "Quay Street"),                 // EA3b: Farland's harbour town, across the water
-        new("farland", true, -5f, -56f, 8f, "Harbour Lane"),                  // up from Quay Street, through the gap in the north row, to the ferry road
-    };
+    /// <summary>Every settlement's streets, from places.json (RD1), set when the town is built. Order: as the data lists them.</summary>
+    public static Street[] Streets { get; private set; } = Array.Empty<Street>();
+
+    public static void LoadStreets(ContentDb content) =>
+        Streets = content.Places.SelectMany(p => p.Streets.Select(s => new Street(p.Site, s.NorthSouth, (float)s.At, (float)s.From, (float)s.To, s.Name))).ToArray();
 
     /// <summary>The east-west street a building fronts on: the nearest one on its site that runs past it. Null for the farm.</summary>
     public static Street? StreetOf(LotDef lot) =>
@@ -237,6 +236,8 @@ public static class TownBuilder
     }
 
     public const float PoleLineSouth = 11.5f;
+    /// <summary>A house's front wall, outside face, in the lot's own frame (the house models are 7 m deep).</summary>
+    public const float HouseFront = 3.5f;
     /// <summary>Height of a house's floor above its lot origin (keeps the lawn from poking through the carpet).</summary>
     public const float HouseFloor = 0.15f;
 
@@ -246,7 +247,8 @@ public static class TownBuilder
         float w = shop ? 10 : yard ? 16 : 8, d = shop ? 8 : yard ? 10 : 7, front = d / 2;
         var body = new StaticBody3D { Name = lot.Id, Transform = xf };
         body.AddChild(look ?? new MeshInstance3D { Mesh = mesh });
-        if (!house) body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(w, 4, d) }, Position = new Vector3(0, 1.5f, 0) });
+        if (shop) solids.AddRange(ShopSolids(w, d));   // ROOM2: a shop you walk into, its walls and furniture solid
+        else if (!house) body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(w, 4, d) }, Position = new Vector3(0, 1.5f, 0) });
         foreach (var (pos, size) in solids) body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size }, Position = pos });
         root.AddChild(body);
 
@@ -326,7 +328,7 @@ public static class TownBuilder
             resident = Props.Make(who);
             resident.Name = "Resident";
             // in the front room by the left window, turned a little towards the door; Sol behind the counter hatch
-            resident.Position = house ? new Vector3(-2.3f, HouseFloor, 2.2f) : yard ? new Vector3(-0.3f, 0.02f, 5.35f) : new Vector3(3.0f, 0.02f, 2.75f);
+            resident.Position = house ? new Vector3(-2.3f, HouseFloor, 2.2f) : yard ? new Vector3(-0.3f, 0.02f, 5.35f) : new Vector3(3.0f, 0.04f, -1.95f);
             resident.RotationDegrees = new Vector3(0, house ? 25 : 0, 0);
             body.AddChild(resident);
         }
@@ -341,8 +343,26 @@ public static class TownBuilder
         // the Yard's "door" is the front edge of its trade counter (the counter itself is solid, waist high)
         var door = yard ? Hotspot(new Vector3(0, 1.1f, front + 1.25f), new Vector3(2.8f, 0.8f, 0.3f))
             : Hotspot(new Vector3(0, 1.05f, front + 0.15f), new Vector3(1.3f, 2.1f, 0.4f));
-        if (house || yard) { door.CollisionLayer = 2; door.CollisionMask = 0; } // you can look at it and use it; it doesn't stop you walking
-        var counter = shop ? Hotspot(new Vector3(3f, 1.4f, front + 0.15f), new Vector3(2.6f, 1.6f, 0.4f)) : null;
+        if (house || yard || shop) { door.CollisionLayer = 2; door.CollisionMask = 0; } // you can look at it and use it; it doesn't stop you walking
+        // Sol's counter (ROOM2): inside, across the back right; you stand in front of it to buy, Sol behind it
+        var counter = shop ? Hotspot(new Vector3(2.9f, 1.15f, ShopCounterZ + 0.3f), new Vector3(3.3f, 0.45f, 0.2f)) : null;
+        if (counter is not null) { counter.CollisionLayer = 2; counter.CollisionMask = 0; }
+        if (shop)
+        {
+            // the door: shut (and solid) when Sol is shut, standing open otherwise; the model draws both (door-shut-*, door-open-*)
+            var shut = new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.1f, 2.1f, 0.2f) }, Position = new Vector3(0, 1.05f, front - 0.1f) };
+            body.AddChild(shut);
+            var shutParts = look is null ? new List<Node3D>() : Props.Parts(look, "door-shut");
+            var openParts = look is null ? new List<Node3D>() : Props.Parts(look, "door-open");
+            setDoor = isOpen =>
+            {
+                foreach (var p in shutParts) p.Visible = !isOpen;
+                foreach (var p in openParts) p.Visible = isOpen;
+                shut.SetDeferred(CollisionShape3D.PropertyName.Disabled, isOpen);
+            };
+            setDoor(false);   // shut until the views first sync (GameRoot.OpenDoor)
+            body.AddChild(new OmniLight3D { Position = new Vector3(0, 3.1f, -0.5f), LightColor = new Color(0.95f, 0.97f, 1f), LightEnergy = 1.1f, OmniRange = 8 });
+        }
 
         // the Yard's loading bay and its lorry, round the east side: shown once there are big parts to deliver (D43: the Yard grows)
         Node3D? bay = null;
@@ -354,7 +374,7 @@ public static class TownBuilder
             body.AddChild(bay);
             body.AddChild(new Label3D
             {
-                Text = "TRADE COUNTER", Position = new Vector3(0, 3.0f, front + 1.42f), FontSize = 64, PixelSize = 0.22f / 64f,
+                Text = "TRADE COUNTER", Position = new Vector3(0, 2.95f, front + 1.45f), FontSize = 64, PixelSize = 0.22f / 64f,
                 Modulate = new Color(0.95f, 0.93f, 0.85f), OutlineSize = 0,
             });
         }
@@ -397,6 +417,32 @@ public static class TownBuilder
     }
 
     /// <summary>The road surface, laid onto the real terrain by ray-casting down. Call once physics has the terrain.</summary>
+    /// <summary>A line on the unit sphere with <paramref name="a"/> cut off its start and <paramref name="b"/> off its end (lengths on the unit sphere).</summary>
+    private static List<Vector3> TrimEnds(List<Vector3> line, float a, float b)
+    {
+        List<Vector3> Cut(List<Vector3> l, float by)
+        {
+            if (by <= 0) return l;
+            float run = 0;
+            for (int i = 1; i < l.Count; i++)
+            {
+                float seg = (l[i] - l[i - 1]).Length();
+                if (run + seg >= by)
+                {
+                    var start = l[i - 1].Lerp(l[i], (by - run) / seg).Normalized();
+                    return new[] { start }.Concat(l.Skip(i)).ToList();
+                }
+                run += seg;
+            }
+            return l;
+        }
+        var cut = Cut(line, a);
+        cut.Reverse();
+        cut = Cut(cut, b);
+        cut.Reverse();
+        return cut;
+    }
+
     public static void BuildRoads(Node3D root, PlanetGen gen, PhysicsDirectSpaceState3D space)
     {
         float R = (float)gen.RadiusM;
@@ -427,6 +473,17 @@ public static class TownBuilder
                 for (int k = 0; k < 4; k++)
                     centre.Add((PlanetBuilder.ToGodot(road.Points[i]).Lerp(PlanetBuilder.ToGodot(road.Points[i + 1]), k / 4f)).Normalized());
             centre.Add(PlanetBuilder.ToGodot(road.Points[^1]));
+            // RD1: the asphalt starts at the road's gate: just past a street's last piece (so the two don't overlap and
+            // flicker), at the edge of the road it joins (a junction), or right at a point gate (the farm's yard)
+            float Trim(Vector3 end)
+            {
+                var g = gen.Gates.FirstOrDefault(g => g.Road == road.Id && gen.SiteById(g.Site) is { } s
+                    && (PlanetBuilder.ToGodot(gen.OffsetDir(s, g.East, g.South)) - end).Length() * R < 1);
+                if (g is null) return gen.Sites.FirstOrDefault(s => (PlanetBuilder.ToGodot(s.Dir) - end).Length() * R < s.RadiusM) is { } site ? (float)site.RadiusM * 0.75f : 0;
+                if (Streets.Any(st => st.Site == g.Site && st.Covers((float)g.East, (float)g.South))) return 3.1f;
+                return gen.Roads.Any(o => o != road && o.Points.Any(p => (PlanetBuilder.ToGodot(p) - end).Length() * R < 25)) ? 3.3f : 0;
+            }
+            centre = TrimEnds(centre, Trim(centre[0]) / R, Trim(centre[^1]) / R);
 
             Vector3? Ground(Vector3 dir)
             {
@@ -445,8 +502,7 @@ public static class TownBuilder
                 Vector3? vl = Ground((c * R - side * 5.4f).Normalized()), vr = Ground((c * R + side * 5.4f).Normalized());
                 if (l is { } el && vl is { } ovl && (ovl - el).Length() > 3.2f) vl = null;   // the ray hit something by the road (a pole): no verge there
                 if (r is { } er && vr is { } ovr && (ovr - er).Length() > 3.2f) vr = null;
-                bool skip = gen.Sites.Any(s => (PlanetBuilder.ToGodot(s.Dir) - c).Length() * R < s.RadiusM * 0.75f); // the drawn road starts where the streets end
-                if (!skip && l is { } L && r is { } Rr && m is { } M && pl is { } PL && pr is { } PR && pc is { } PC)
+                if (l is { } L && r is { } Rr && m is { } M && pl is { } PL && pr is { } PR && pc is { } PC)
                 {
                     from ??= c;
                     to = c;
@@ -500,6 +556,31 @@ public static class TownBuilder
 
         // the furniture is HouseRooms (ROOM1): one of four front rooms per lot, with its own collision
         return lp.Build();
+    }
+
+    /// <summary>Where Sol's counter stands, along the shop's depth (its front edge is 0.36 m nearer the street).</summary>
+    internal const float ShopCounterZ = -1.0f;
+
+    /// <summary>
+    /// Sol's walls and furniture (ROOM2, the shop.sols model): the back and side walls, the front either side of the door
+    /// (stall risers and glass), the counter and the shelves behind it, the TV shelves, the line-card case and the modem table.
+    /// You walk in by the door and up to the counter.
+    /// </summary>
+    private static IEnumerable<(Vector3 Pos, Vector3 Size)> ShopSolids(float w, float d)
+    {
+        const float h = 3.8f, t = 0.2f;
+        yield return (new Vector3(0, h / 2, -d / 2 + t / 2), new Vector3(w, h, t));
+        foreach (int side in new[] { -1, 1 }) yield return (new Vector3(side * (w / 2 - t / 2), h / 2, 0), new Vector3(t, h, d));
+        foreach (int side in new[] { -1, 1 }) yield return (new Vector3(side * 2.775f, h / 2, d / 2 - t / 2), new Vector3(4.45f, h, t));   // the front, the door gap x ±0.55
+        yield return (new Vector3(0, 3.2f, d / 2 - t / 2), new Vector3(1.2f, 1.2f, t));                                                      // over the door
+        yield return (new Vector3(2.9f, 0.5f, ShopCounterZ), new Vector3(3.5f, 1.0f, 0.72f));                                              // the counter
+        yield return (new Vector3(1.0f, 0.5f, ShopCounterZ), new Vector3(0.4f, 1.0f, 0.72f));                                              // its flap
+        yield return (new Vector3(2.7f, 1.2f, -d / 2 + 0.45f), new Vector3(3.6f, 2.4f, 0.5f));                                             // kit shelves
+        yield return (new Vector3(-2.6f, 1.1f, -d / 2 + 0.5f), new Vector3(3.8f, 2.2f, 0.6f));                                             // TVs and radios
+        yield return (new Vector3(-w / 2 + 0.5f, 1.0f, -0.4f), new Vector3(0.64f, 2.0f, 2.64f));                                          // the line-card case
+        yield return (new Vector3(-2.3f, 0.45f, 1.3f), new Vector3(1.4f, 0.9f, 0.9f));                                                     // the modem table
+        yield return (new Vector3(-3.0f, 0.5f, d / 2 - 0.45f), new Vector3(2.6f, 1.0f, 0.6f));                                             // the window displays
+        yield return (new Vector3(3.0f, 0.5f, d / 2 - 0.4f), new Vector3(2.6f, 1.0f, 0.5f));
     }
 
     private static Mesh ShopMesh()

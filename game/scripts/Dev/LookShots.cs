@@ -100,29 +100,23 @@ public partial class GameRoot
     }
 
     /// <summary>
-    /// --shots=roads: straight down on every place a road out of town meets a settlement, where its drawn asphalt starts
-    /// (0.75 of the site's radius from the centre), so you can see whether it meets a street. Saves x-road-&lt;road&gt;-&lt;site&gt;.png
-    /// and prints how far from the centre each starts. The check for the road work in docs/TOWNS_AND_ROADS.md.
+    /// --shots=roads: straight down on every road gate (RD1, places.json), from 70 m up, centred 20 m out along the road, so
+    /// you can see the road's asphalt carry on from the street. Saves x-road-&lt;road&gt;-&lt;site&gt;.png. The check for
+    /// docs/TOWNS_AND_ROADS.md. A road end with no gate (a slipway) isn't shot.
     /// </summary>
     private async Task RoadShots(Func<string, Vector3, Vector3, Vector3?, Task> shot)
     {
         float R = (float)_planet.RadiusM;
         At(10.5f);
-        foreach (var road in _planet.Roads)
-            foreach (var site in _planet.Sites)
-            {
-                var c = PlanetBuilder.ToGodot(site.Dir);
-                bool first = (PlanetBuilder.ToGodot(road.Points[0]) - c).Length() * R < 1, last = (PlanetBuilder.ToGodot(road.Points[^1]) - c).Length() * R < 1;
-                if (!first && !last) continue;
-                var pts = road.Points.Select(PlanetBuilder.ToGodot).ToList();
-                if (last) pts.Reverse();
-                var start = pts.First(p => (p - c).Length() * R >= site.RadiusM * 0.75f);
-                var mid = (start * 0.6f + c * 0.4f).Normalized();   // between the asphalt's start and the middle of the place
-                float h = R + Mathf.Max((float)_planet.Height(PlanetBuilder.ToSim(mid)), 0f);
-                var north = (TownBuilder.Place(_planet, site, 0, -10).Origin - TownBuilder.Place(_planet, site, 0, 0).Origin).Normalized();
-                GD.Print($"ROAD {road.Id} at {site.Id}: asphalt starts {(start - c).Length() * R:0} m from the centre");
-                await shot($"-road-{road.Id["road-".Length..]}-{site.Id}", mid * (h + 110f), mid * h, north);
-            }
+        foreach (var g in _planet.Gates)
+        {
+            if (_planet.SiteById(g.Site) is not { } site) continue;
+            var mid = TownBuilder.Place(_planet, site, (float)(g.East + g.FaceEast * 20), (float)(g.South + g.FaceSouth * 20)).Origin.Normalized();
+            float h = R + Mathf.Max((float)_planet.Height(PlanetBuilder.ToSim(mid)), 0f);
+            var north = (TownBuilder.Place(_planet, site, 0, -10).Origin - TownBuilder.Place(_planet, site, 0, 0).Origin).Normalized();
+            GD.Print($"ROAD {g.Road} at {g.Site}: gate ({g.East:0}, {g.South:0}) facing ({g.FaceEast:0.0}, {g.FaceSouth:0.0})");
+            await shot($"-road-{g.Road["road-".Length..]}-{g.Site}", mid * (h + 70f), mid * h, north);
+        }
         await SignShots(shot);
     }
 

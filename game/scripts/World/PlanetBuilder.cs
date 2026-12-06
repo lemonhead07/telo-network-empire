@@ -254,6 +254,7 @@ public static class PlanetBuilder
                 if ((dir - town).Length() * R < gen.Town.RadiusM * 1.25f) continue;
                 if (TownDressing.InField(gen, dir)) continue;  // no trees in the middle of a ploughed field
                 var sd = ToSim(dir);
+                if (gen.IsPaved(sd)) continue;  // RD1: nothing grows on a road (a road's flattened width, 9 m each side)
                 Mesh? pick = gen.BiomeAt(sd) switch
                 {
                     Biome.Forest => roll < 620 ? (roll % 4 == 0 ? oak : pine) : roll > 985 ? rock : null,

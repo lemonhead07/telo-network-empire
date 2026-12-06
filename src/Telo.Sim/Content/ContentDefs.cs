@@ -596,3 +596,67 @@ public sealed class DirectoryLine
     /// <summary>What stands in the number's place: what they did ("game, words, the planet"), or "member since 1/27".</summary>
     public string Line { get; set; } = "";
 }
+
+/// <summary>
+/// A settlement's layout (places.json, RD1): its streets, and its gates, the points where a road out of it begins. Offsets
+/// are metres east and south of the site's centre, in the frame the town is built in (<c>Act.Places.Offset</c>).
+/// </summary>
+public sealed record PlaceDef
+{
+    public string Site { get; init; } = "";
+    public List<StreetDef> Streets { get; init; } = new();
+    public List<GateDef> Gates { get; init; } = new();
+
+    /// <summary>A gate's point (east, south) and the way it faces out of the place (a unit vector, east and south). Null if it names no street end or point.</summary>
+    public (double East, double South, double FaceEast, double FaceSouth)? Resolve(GateDef g)
+    {
+        if (g.Street is { } name)
+        {
+            if (Streets.FirstOrDefault(s => s.Name == name) is not { } st) return null;
+            bool far = st.NorthSouth ? g.End == "south" : g.End == "east";
+            bool near = st.NorthSouth ? g.End == "north" : g.End == "west";
+            if (!far && !near) return null;
+            double along = far ? st.To : st.From, sign = far ? 1 : -1;
+            return st.NorthSouth ? (st.At, along, 0, sign) : (along, st.At, sign, 0);
+        }
+        if (g.At is not { Count: 2 } at || Compass(g.Facing) is not { } f) return null;
+        return (at[0], at[1], f.E, f.S);
+    }
+
+    /// <summary>The eight compass points as unit vectors (east, south).</summary>
+    public static (double E, double S)? Compass(string? word)
+    {
+        const double d = 0.70710678118654752;
+        return word switch
+        {
+            "east" => (1, 0), "west" => (-1, 0), "south" => (0, 1), "north" => (0, -1),
+            "northeast" => (d, -d), "northwest" => (-d, -d), "southeast" => (d, d), "southwest" => (-d, d),
+            _ => null,
+        };
+    }
+}
+
+/// <summary>A street: east-west at <see cref="At"/> metres south of the centre (or north-south at <see cref="At"/> east), from <see cref="From"/> to <see cref="To"/> along it.</summary>
+public sealed record StreetDef
+{
+    public string Name { get; init; } = "";
+    public bool NorthSouth { get; init; }
+    public double At { get; init; }
+    public double From { get; init; }
+    public double To { get; init; }
+}
+
+/// <summary>
+/// Where a road leaves a place: the end of one of its streets (<see cref="Street"/> and <see cref="End"/>: east, west, north or
+/// south), so the road carries straight on from it; or, where a place has no street (the farm, Halden Flats), a point
+/// (<see cref="At"/>, east and south) and the compass way it faces (<see cref="Facing"/>).
+/// </summary>
+public sealed record GateDef
+{
+    /// <summary>The road (a <c>PlanetGen</c> road id) that begins here.</summary>
+    public string Road { get; init; } = "";
+    public string? Street { get; init; }
+    public string? End { get; init; }
+    public List<double>? At { get; init; }
+    public string? Facing { get; init; }
+}

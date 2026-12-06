@@ -33,7 +33,7 @@ public sealed class RoadNet
         {
             if (gen.SiteById(st.Site) is not { } site) continue;
             var ids = new List<int>();
-            for (float x = st.From; x <= st.To + 0.01f; x += 6)
+            foreach (float x in st.Pieces())
             {
                 var p = (st.NorthSouth ? TownBuilder.Place(gen, site, st.At, x, 0, 0.3f) : TownBuilder.Place(gen, site, x, st.At, 0, 0.3f)).Origin;
                 int id = Add(p, hub: true); ids.Add(id); of[id] = st;
@@ -72,24 +72,41 @@ public sealed class RoadNet
             foreach (int r in ring) LinkIfClear(yard, r);
         }
 
-        // roads out of town: their points outside the settlements, joined end to end, and each end to the nearest clear street or yard point
+        // roads out of town: every point (RD1: a road starts at its gate, the end of a street, so none of it lies on the
+        // houses), joined end to end; an end at a gate joins the street end there, or the road it starts on (a junction)
+        var roadNodes = new List<(int Node, string Road)>();
+        var loose = new List<(int Node, string Road)>();
         foreach (var road in gen.Roads)
         {
             var ids = new List<int>();
+            var gated = gen.Gates.Where(g => g.Road == road.Id).Select(g => PlanetBuilder.ToGodot(gen.OffsetDir(gen.SiteById(g.Site)!, g.East, g.South))).ToList();
             foreach (var p in road.Points)
             {
-                if (gen.Sites.Any(s => (p - s.Dir).Length * gen.RadiusM < s.RadiusM * 0.75)) continue;
+                if (gated.Count == 0 && gen.Sites.Any(s => (p - s.Dir).Length * gen.RadiusM < s.RadiusM * 0.75)) continue;   // no gates: as before RD1
                 var d = PlanetBuilder.ToGodot(p).Normalized();
                 ids.Add(Add(d * (R + (float)gen.Height(p) + 0.3f)));
             }
             for (int i = 1; i < ids.Count; i++) Link(ids[i - 1], ids[i]);
             if (ids.Count == 0) continue;
+            roadNodes.AddRange(ids.Select(i => (i, road.Id)));
             foreach (int end in new[] { ids[0], ids[^1] })
             {
-                var near = _hubs.OrderBy(h => _nodes[h].DistanceSquaredTo(_nodes[end])).Take(12).ToList();
-                int best = near.FirstOrDefault(h => _nodes[h].DistanceTo(_nodes[end]) < 150 && Clear(_nodes[h], _nodes[end]), -1);
-                Link(end, best >= 0 ? best : near[0]);
+                // a street end right here (a street gate): drive straight on
+                int st = street.OrderBy(h => _nodes[h].DistanceSquaredTo(_nodes[end])).FirstOrDefault(-1);
+                if (st >= 0 && _nodes[st].DistanceTo(_nodes[end]) < 2) { Link(end, st); continue; }
+                loose.Add((end, road.Id));
             }
+        }
+        foreach (var (end, id) in loose)
+        {
+            // on another road (a junction): join it there
+            var other = roadNodes.Where(r => r.Road != id).OrderBy(r => _nodes[r.Node].DistanceSquaredTo(_nodes[end])).FirstOrDefault((Node: -1, Road: ""));
+            if (other.Node >= 0 && _nodes[other.Node].DistanceTo(_nodes[end]) < 15) { Link(end, other.Node); continue; }
+            // else (a farmyard, Halden, a slipway): the nearest clear street or yard point, as before
+            var near = _hubs.OrderBy(h => _nodes[h].DistanceSquaredTo(_nodes[end])).Take(12).ToList();
+            if (near.Count == 0) continue;
+            int best = near.FirstOrDefault(h => _nodes[h].DistanceTo(_nodes[end]) < 150 && Clear(_nodes[h], _nodes[end]), -1);
+            Link(end, best >= 0 ? best : near[0]);
         }
     }
 

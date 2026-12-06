@@ -19,7 +19,7 @@ public class TextSweep
         foreach (ulong seed in new[] { 1983, 42 })
         {
             var sim = Simulation.NewGame(TestContent.Db, seed);
-            var me = sim.Actor(); var gen = new PlanetGen(seed); var s = sim.State;
+            var me = sim.Actor(); var gen = TestContent.Planet(seed); var s = sim.State;
             Telo.Sim.Core.GameEvent? last = null;
             Bot.Play(sim, me, gen, () => s.ActIndex >= 6 || s.Day > Simulation.StartDate.Day + 365 * 30, 500000, (id, why) =>
             {

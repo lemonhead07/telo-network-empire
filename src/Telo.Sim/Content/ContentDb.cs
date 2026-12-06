@@ -27,6 +27,14 @@ public sealed class ContentDb
     public IReadOnlyList<CableDef> Cables { get; }
     /// <summary>The credits, as a page of the phone book (directory.json, LK1): who made the game and who chipped in.</summary>
     public DirectoryDef Credits { get; }
+    /// <summary>Each settlement's streets and road gates (places.json, RD1).</summary>
+    public IReadOnlyList<PlaceDef> Places { get; }
+    public PlaceDef? Place(string site) => Places.FirstOrDefault(p => p.Site == site);
+    /// <summary>Every gate, resolved to a point and a facing: what <see cref="Planet.PlanetGen"/> builds its roads from.</summary>
+    public IReadOnlyList<Planet.RoadGate> RoadGates =>
+        Places.SelectMany(p => p.Gates.Select(g => (p, g, at: p.Resolve(g))))
+            .Where(x => x.at is not null)
+            .Select(x => new Planet.RoadGate(x.g.Road, x.p.Site, x.at!.Value.East, x.at.Value.South, x.at.Value.FaceEast, x.at.Value.FaceSouth)).ToList();
     private readonly Dictionary<string, (CableDef Cable, int Pair)> _pairs = new();
     /// <summary>A lot's cable and pair (1-based) on the frame, or null (across the water, or not a home).</summary>
     public (CableDef Cable, int Pair)? PairOf(string? lotId) => lotId is not null && _pairs.TryGetValue(lotId, out var p) ? p : null;
@@ -45,8 +53,9 @@ public sealed class ContentDb
     public ContentDb(IEnumerable<ActDef> acts, IEnumerable<AnnouncementDef> announcements,
         IEnumerable<AlmanacEntryDef> almanac, IEnumerable<WorkKindDef> work, IEnumerable<PremiseDef> premises,
         IEnumerable<LotDef>? lots = null, IEnumerable<ProductDef>? products = null, IEnumerable<ChapterDef>? plot = null, IEnumerable<AssemblyDef>? assemblies = null,
-        IEnumerable<ProjectDef>? projects = null, TravelDef? travel = null, IEnumerable<QuestDef>? quests = null, IEnumerable<CableDef>? cables = null, DirectoryDef? directory = null)
+        IEnumerable<ProjectDef>? projects = null, TravelDef? travel = null, IEnumerable<QuestDef>? quests = null, IEnumerable<CableDef>? cables = null, DirectoryDef? directory = null, IEnumerable<PlaceDef>? places = null)
     {
+        Places = (places ?? Array.Empty<PlaceDef>()).ToList();
         Credits = directory ?? new DirectoryDef();
         Cables = (cables ?? Array.Empty<CableDef>()).ToList();
         foreach (var cab in Cables) for (int i = 0; i < cab.Lots.Count; i++) _pairs.TryAdd(cab.Lots[i], (cab, i + 1));
@@ -79,10 +88,11 @@ public sealed class ContentDb
         return new ContentDb(Load<ActDef>("acts"), Load<AnnouncementDef>("announcements"),
             Load<AlmanacEntryDef>("almanac"), Load<WorkKindDef>("work"), Load<PremiseDef>("premises"), Load<LotDef>("lots"), Load<ProductDef>("products"), Load<ChapterDef>("plot"), Load<AssemblyDef>("assemblies"), Load<ProjectDef>("projects"), travel, Load<QuestDef>("quests"),
             files.TryGetValue("cables.json", out var cj) ? JsonSerializer.Deserialize<List<CableDef>>(cj, Json) : null,
-            files.TryGetValue("directory.json", out var dj) && !dj.TrimStart().StartsWith('[') ? JsonSerializer.Deserialize<DirectoryDef>(dj, Json) : null);
+            files.TryGetValue("directory.json", out var dj) && !dj.TrimStart().StartsWith('[') ? JsonSerializer.Deserialize<DirectoryDef>(dj, Json) : null,
+            files.TryGetValue("places.json", out var pj) ? JsonSerializer.Deserialize<List<PlaceDef>>(pj, Json) : null);
     }
 
-    public static readonly string[] FileNames = { "acts.json", "announcements.json", "almanac.json", "work.json", "premises.json", "lots.json", "products.json", "plot.json", "assemblies.json", "projects.json", "travel.json", "quests.json", "cables.json", "directory.json" };
+    public static readonly string[] FileNames = { "acts.json", "announcements.json", "almanac.json", "work.json", "premises.json", "lots.json", "products.json", "plot.json", "assemblies.json", "projects.json", "travel.json", "quests.json", "cables.json", "directory.json", "places.json" };
 
     public ProjectDef? Project(string id) => Projects.FirstOrDefault(p => p.Id == id);
     public QuestDef? Quest(string id) => Quests.FirstOrDefault(q => q.Id == id);
@@ -93,6 +103,21 @@ public sealed class ContentDb
     public List<string> Validate()
     {
         var e = new List<string>();
+        // places (RD1): one per site, street names unique in a place, every gate a real street end or a point with a facing
+        foreach (var pl in Places)
+        {
+            if (Places.Count(o => o.Site == pl.Site) > 1) e.Add($"places: {pl.Site} twice");
+            foreach (var st in pl.Streets)
+            {
+                if (pl.Streets.Count(o => o.Name == st.Name) > 1) e.Add($"places {pl.Site}: street '{st.Name}' twice");
+                if (st.From >= st.To) e.Add($"places {pl.Site}: street '{st.Name}' runs backwards");
+            }
+            foreach (var g in pl.Gates)
+            {
+                if (pl.Resolve(g) is null) e.Add($"places {pl.Site}: the gate for {g.Road} is no street end (east/west, north/south) or point with a facing");
+                if (pl.Gates.Count(o => o.Road == g.Road) > 1) e.Add($"places {pl.Site}: two gates for {g.Road}");
+            }
+        }
         if (Travel.WalkFactor < 1 || Travel.DriveFactor < 1) e.Add($"travel: a route can't be shorter than the crow flies (walk {Travel.WalkFactor}, drive {Travel.DriveFactor})");
         if (Travel.ParkMinutes < 0) e.Add($"travel: parkMinutes {Travel.ParkMinutes} is negative");
         foreach (var a in Assemblies.Values)

@@ -16,6 +16,8 @@ public static class TestContent
     });
 
     public static ContentDb Db => _db.Value;
+    /// <summary>The planet as the game builds it: its roads laid from the gates in places.json (RD1).</summary>
+    public static Planet.PlanetGen Planet(ulong seed) => new(seed, Telo.Sim.Planet.PlanetGen.DefaultRadiusM, Db.RoadGates);
     /// <summary>Wire every waiting subscriber the proper way (read the tag, test the port, use a spare if it is bad), then throw the switch.</summary>
     public static void WireUp(Simulation sim)
     {
