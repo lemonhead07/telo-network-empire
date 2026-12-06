@@ -24,4 +24,13 @@ public class ContentTests
         files["almanac.json"] = """[{ "id": "x", "title": "x", "announcement": "nope" }]""";
         Assert.Throws<InvalidDataException>(() => ContentDb.FromJson(files));
     }
+
+    /// <summary>LK1: the directory ships with makers, and a blank line in it fails at load, never on the title letter.</summary>
+    [Fact] public void TheDirectoryHasNoBlankLines()
+    {
+        Assert.NotEmpty(TestContent.Db.Credits.Makers);
+        var files = ContentDb.FileNames.ToDictionary(f => f, _ => "[]");
+        files["directory.json"] = "// a comment, as the real file has\n{ \"makers\": [{ \"name\": \"OKAFOR Grace\", \"line\": \"\" }] }";
+        Assert.Throws<InvalidDataException>(() => ContentDb.FromJson(files));
+    }
 }

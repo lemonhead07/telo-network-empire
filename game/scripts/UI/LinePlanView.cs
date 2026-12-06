@@ -71,6 +71,10 @@ public partial class LinePlanView : Control
         // a tea ring over Hollow Farm, from a mug put down on it one wet afternoon
         if (at.TryGetValue("lot-hollow-farm", out var farm)) DrawArc(P(farm.X, farm.Y) + new Vector2(-30, 18), 62, 0.4f, 6.0f, 48, Tea, 7);
 
+        // who rings whom (DP1): soft pencil threads, bowed so they never lie along a row
+        foreach (var (ta, tb) in sheet.Ties ?? Array.Empty<(string, string)>())
+            if (at.TryGetValue(ta, out var na) && at.TryGetValue(tb, out var nb)) Thread(P(na.X, na.Y), P(nb.X, nb.Y));
+
         foreach (var l in sheet.Links)
             if (at.TryGetValue(l.From, out var a) && at.TryGetValue(l.To, out var b))
                 Link(l, End(a, true), End(b, false), b.Kind == PlanKind.Home);
@@ -83,6 +87,24 @@ public partial class LinePlanView : Control
 
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
         TitleBlock();
+    }
+
+    private static readonly Color ThreadC = new(0.48f, 0.48f, 0.5f, 0.45f);
+
+    /// <summary>A pencil thread between two homes that ring each other: a shallow arc, bowed by a fifth of its length.</summary>
+    private void Thread(Vector2 a, Vector2 b)
+    {
+        var d = b - a;
+        if (d.Length() < 4) return;
+        var bow = new Vector2(-d.Y, d.X).Normalized() * (d.Length() * 0.2f + 12);
+        var mid = (a + b) / 2 + bow;
+        var pts = new Vector2[13];
+        for (int i = 0; i <= 12; i++)
+        {
+            float t = i / 12f;
+            pts[i] = a * (1 - t) * (1 - t) + mid * 2 * t * (1 - t) + b * t * t;
+        }
+        DrawPolyline(pts, ThreadC, 1.6f, true);
     }
 
     /// <summary>Where a line meets a mark: a cable's line starts at its band and ends at its row's head.</summary>

@@ -6,7 +6,7 @@ namespace Telo.Game.World;
 /// Where a body can walk (AP1): a grid of half-metre squares laid on the ground around a walk, filled in only as the search
 /// reaches each square and remembered afterwards. Each square is tested the way the player's own body meets it: a ray down
 /// from just above the neighbouring square's ground finds this square's ground (indoors that's the floor, never the roof);
-/// the rise must be one a body can take (the slope's, plus a little step) and the slope within the body's 46°; then a capsule
+/// the rise must be one a body can take (the slope's, plus a little step) and the slope within the body's 58°; then a capsule
 /// the body's size must touch nothing solid there. A* finds the shortest way over standable squares (a little dearer beside a
 /// wall), and the path is straightened to its corners. Navigation only: it never decides what happens at the end.
 /// Squares sit on a flat frame laid at the start of a walk, but every ray runs along that square's own "down", so the curve of
@@ -20,7 +20,7 @@ public sealed class WalkMap
     /// <summary>Clear by this much, a straight line may cross the square (when straightening the path).</summary>
     private const float Roomy = 0.55f;
     private const float BodyHeight = 1.75f, Lift = 0.22f, StepUp = 0.12f;
-    private static readonly float MaxSlope = Mathf.DegToRad(46);
+    private static readonly float MaxSlope = Mathf.DegToRad(58);
     private const float ProbeAbove = 1.0f, ProbeBelow = 2.5f;
     private const int MaxExpand = 16000;
     /// <summary>How far round the start and the goal the search may go.</summary>
@@ -57,6 +57,10 @@ public sealed class WalkMap
 
     /// <summary>Drop everything remembered (a door opened or shut, a project's stage went up, the scene changed).</summary>
     public void Forget() { _frames.Clear(); _blocked.Clear(); }
+
+    /// <summary>Lay the frame a walk from <paramref name="from"/> to <paramref name="to"/> will use, so <see cref="Block"/> marks it
+    /// before the first <see cref="Route"/> (a block with no frame yet marks nothing).</summary>
+    public void Prepare(Vector3 from, Vector3 to) => FrameFor(from, to);
 
     /// <summary>Something is in the way here (a person, a parked van): don't plan through it for a few seconds.</summary>
     public void Block(Vector3 at, float seconds = 10f)
@@ -298,8 +302,13 @@ public sealed class WalkMap
         float slope = Mathf.RadToDeg(Mathf.Acos(Mathf.Clamp(hit["normal"].AsVector3().Dot(up), -1, 1)));
         Place(_body, at);
         var touch = _space.IntersectShape(_body, 4).Select(d => d["collider"].AsGodotObject() is Godot.Node n ? $"{n.GetParent()?.Name}/{n.Name}" : "?");
-        return $"ground {at.Length() - fromH:+0.00;-0.00} m, slope {slope:0}°, hit {((Godot.Node)hit["collider"].AsGodotObject()).Name}, touches [{string.Join(", ", touch)}]";
+        return $"ground {at.Length() - fromH:+0.00;-0.00} m, slope {slope:0}°, hit {Named((Godot.Node)hit["collider"].AsGodotObject())}, touches [{string.Join(", ", touch)}]";
     }
+
+    /// <summary>A collider's name, with its parent's when it has none of its own (unnamed bodies are "@StaticBody3D@1190").</summary>
+    private static string Named(Godot.Node n) => n.Name.ToString().StartsWith('@') && n.GetParent() is { } up
+        ? $"{up.Name}/{n.Name}{(n is Node3D b ? $" at {b.Position:0.0}" : "")}{(n.GetChildOrNull<CollisionShape3D>(0)?.Shape is BoxShape3D box ? $" size {box.Size:0.0}" : "")}"
+        : n.Name;
 
     // ---- frames: a flat grid laid on the planet at the start of a walk, kept for walks nearby ---------------------------
 

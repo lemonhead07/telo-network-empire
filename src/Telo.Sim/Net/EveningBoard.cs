@@ -319,8 +319,23 @@ public static class EveningBoard
     }
 
     // ---- words for PIP's phone -----------------------------------------------------------------------
-    public static string RingingText(GameState s, string customerId) => $"{Name(s, customerId)}'s ringing the Board.";
+    /// <summary>
+    /// The morning text's line for a cord left in overnight (from EV1's IDEAS line): it keeps its line busy tonight until
+    /// someone pulls it, and until now only the board itself showed it. Null when every cord is out or nobody minds by hand.
+    /// </summary>
+    public static string? Forgotten(GameState s, ContentDb c)
+    {
+        if (Who(s, c) == Minder.Auto || s.Evening.Cords.Count == 0) return null;
+        var (line, id) = s.Evening.Cords.OrderBy(kv => kv.Key).First();
+        string who = Who(s, c) == Minder.Grace ? "Grace left" : "You left";
+        return s.Evening.Cords.Count == 1
+            ? $"{who} line {line + 1}'s cord in {Whose(s, id)} port last night: that line's busy till it's pulled."
+            : $"{who} {s.Evening.Cords.Count} cords in last night: those lines are busy till they're pulled.";
+    }
+
+    public static string RingingText(GameState s, string customerId) => $"Ringing the Board: {Name(s, customerId)}.";
     public static string GaveUpText(GameState s, EveningCall call) =>
         call.Missed ? $"{Name(s, call.CustomerId)} gave up on the Board. Nobody answered." : $"{Name(s, call.CustomerId)} gave up on the Board: every line was busy.";
     private static string Name(GameState s, string id) => s.Customers.FirstOrDefault(x => x.Id == id)?.Name ?? "Someone";
+    private static string Whose(GameState s, string id) => s.Customers.FirstOrDefault(x => x.Id == id) is { } c ? Town.PeopleRules.Whose(null, c) : "someone's";
 }

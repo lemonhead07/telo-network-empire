@@ -61,7 +61,7 @@ public static class ServiceRules
             var h = TownRules.HouseholdOf(s, lot);
             h.Status = HouseholdStatus.Unknown; h.RetryDay = s.Day;
             s.MessagesWaiting = Math.Min(9, s.MessagesWaiting + 1);
-            string who = c.Lots.TryGetValue(lot, out var l) ? l.Resident : "Someone";
+            string who = c.Lots.TryGetValue(lot, out var l) ? Telo.Sim.Town.PeopleRules.NameOf(l) : "Someone";
             s.Emit(EventKind.Milestone, $"{who} is fed up with NezTel's {Percent(NezTelPpm)} and rang you. Your lines are up {Percent(ppm)} of the time.", lot);
         }
         // a VIP booking: someone waiting for a line who needs it by a set day
@@ -87,7 +87,7 @@ public static class ServiceRules
         s.Cash += VipBonus;
         cust.Satisfaction = 100;
         foreach (var x in s.Customers.Where(x => x.Live && x.Installed)) x.Satisfaction = Math.Min(100, x.Satisfaction + 2);   // word gets round
-        s.Emit(EventKind.Milestone, $"VIP job done right: {cust.Name}'s line, on the day, tested, not a wire out of place. ${VipBonus}, and the town noticed.", cust.LotId);
+        s.Emit(EventKind.Milestone, $"VIP job done right: {PeopleRules.Whose(c, cust)} line, on the day, tested, not a wire out of place. ${VipBonus}, and the town noticed.", cust.LotId);
     }
 
     private static void VipLost(GameState s, Content.ContentDb c, Customer cust, string why)

@@ -184,7 +184,18 @@ public partial class GameRoot
         if (OS.GetCmdlineUserArgs().Contains("--shots=day")) { await DayShots(path, cam); GetTree().Quit(); return; }
         // --shots=walkmap (AP1): where a body can walk, seen from above (WalkMapShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=walkmap")) { await WalkMapShots(path, cam); GetTree().Quit(); return; }
+        // --shots=screw (IN2): a terminal screw half seated, seated and left loose (ScrewShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=screw")) { await ScrewShots(Shot); GetTree().Quit(); return; }
+        // --shots=sheets (IN3): a signed job sheet by the door, and the spike on the desk (SheetShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=sheets")) { await SheetShots(Shot); GetTree().Quit(); return; }
+        // --shots=demo (DEMO1, with --demo): the demo's card on the desk and in your hands (DemoShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=demo")) { await DemoShots(path, Shot); GetTree().Quit(); return; }
+        // --shots=repair (HO4): a repair mid-way at a house, and an odd job on Sol's counter (RepairShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=repair")) { await RepairShots(Shot); GetTree().Quit(); return; }
+        // --shots=house (IN1): a house for each tell, and an install with the standard open and done (HouseTellsView.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=house")) { await HouseShots(Shot); GetTree().Quit(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--shots=roads")) { await RoadShots(Shot); GetTree().Quit(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--shots=signs")) { await SignShots(Shot); GetTree().Quit(); return; }
         // --shots=surfaces (LOOK2): things up close, and every model material with no surface (SurfaceShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=surfaces")) { await SurfaceShots(Shot); GetTree().Quit(); return; }
         // --shots=sol (OJ1, DP3): Sol's shop front, the repairs card (from Act 3) and the modem prices (from the 2400): use --from=act5
@@ -197,6 +208,10 @@ public partial class GameRoot
             await Shot("-sol-prices", sol.Body.ToGlobal(new Vector3(-1.92f, 1.48f, 4.55f)), sol.Body.ToGlobal(new Vector3(-1.98f, 1.4f, 4.08f)));   // DP3: the modem price card (from the 2400: use --from=act5 for all three)
             GetTree().Quit(); return;
         }
+        // --shots=storm (DP5): the town under a storm sky, the radio lit, and Millbrook's cable pit cut off, then mended (use --from=act3)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=nez")) { await NezShots(Shot); GetTree().Quit(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--shots=oldtowns")) { await OldTownShots(Shot); GetTree().Quit(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--shots=storm")) { await StormShots(Shot); GetTree().Quit(); return; }
         var hq = _town.Centre; var up = hq.Normalized();
         await Shot("-town", TownBuilder.Place(_planet, 22, 40, 0, 7).Origin, hq + up * 2);
         await Shot("-shop", TownBuilder.Place(_planet, 70, 20, 0, 2.2f).Origin, TownBuilder.Place(_planet, 76, 1, 0, 2).Origin);

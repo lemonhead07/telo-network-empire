@@ -106,10 +106,12 @@ public partial class GameRoot : Node3D
 
     public override void _Ready()
     {
+        if (!_booted && !IsDevRun(OS.GetCmdlineUserArgs())) SaveSlots.MoveFromOldFolder();   // LK1: before the settings are read
         InputSetup.Register();
         GameSettings.Apply();   // the player's window, graphics and volume (automated runs get the defaults)
         AddChild(new Telo.Game.Audio.Sfx());   // every sound, synthesised at startup (EA7, Audio/)
         InstallSite.HoldFor = minutes => Hold(minutes);
+        InstallSite.Shake = () => SleepRules.Level(Sim.State) switch { Tiredness.Tired => 0.0015f, Tiredness.Exhausted => 0.003f, Tiredness.Wrecked => 0.005f, _ => 0f };   // tired hands (IN2)
         _content = LoadContent();
         // developer flags count for the launch they came with; after Quit to title or a load the game starts as a player's would
         var args = _booted ? Array.Empty<string>() : OS.GetCmdlineUserArgs();
@@ -119,6 +121,7 @@ public partial class GameRoot : Node3D
         bool loaded = _pendingState is not null;
         Sim = _pendingState is { } saved ? new Simulation(_content, saved) : Simulation.NewGame(_content, seed);
         _pendingState = null;
+        SetUpDemo(args);   // DEMO1: the demo stops at Act 0 (never saved: the full game carries the same save on)
         _frontDoor = !_devRun && !loaded;   // the title comes up once the world behind it is built (FrontDoor.cs)
         Sim.Morning += WakeInBed;
         Sim.CalledOff += text => _phoneView?.Say(text, "pip.beep");   // walked off, slept on, or left for another job (D63)
@@ -140,6 +143,9 @@ public partial class GameRoot : Node3D
         _notebook = new NotebookView { Sim = Sim };
         _board = new BoardView { Sim = Sim };
         BuildRoom(_town.Hq);
+        BuildRadio(_town.Hq);   // the radio on the shelf of radio parts: the storm forecast (Storms.cs)
+        BuildLeaflet(_town.Hq); // NezTel's leaflet inside the door while a town is losing lines (OldTownsView.cs)
+        BuildCouncilNotice(_town.Hq);   // the council's notice by the door: the pole fee (NezMovesView.cs)
 
         _player = new FirstPersonController { SeaRadius = radius, FeetHeld = () => _frontDoor, StepSound = GroundSound };   // the pause stops the tree, so nothing else holds you
         AddChild(_player);
@@ -226,6 +232,7 @@ public partial class GameRoot : Node3D
     {
         for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
         TownBuilder.BuildRoads(_town.Root, _planet, GetWorld3D().DirectSpaceState);
+        Fingerposts.Build(_town.Root, _planet, GetWorld3D().DirectSpaceState);   // the way to each place, on a post by the road
         BuildQuays(GetWorld3D().DirectSpaceState);   // EA3b: the Farland ferry's slipways (Ferry.cs)
         TownDressing.Fields(_town.Root, _planet, GetWorld3D().DirectSpaceState);
         foreach (var p in _content.Premises.Values) BuildPoleLine(p);
@@ -404,6 +411,8 @@ public partial class GameRoot : Node3D
         Dress(notebook, "room.notebook");
         _notebookScreen = Screen(room, _notebook, 0.48f, new Vector3(1.85f, 0.758f, back + 0.5f), new Vector3(-90, 0, 0), glows: false);
         _notebookPaper = Paper(notebook, _notebookScreen, "the company notebook", () => WorkRules.InterfaceFor(Sim.State, Sim.Content, "billing"), new Color(0.42f, 0.1f, 0.08f), 0.02f);
+        BuildSpike(room, back);   // the job spike (IN3, JobSheetsView.cs)
+        BuildDemoCard(room, back);   // the demo's card, propped on the answering machine (DEMO1, DemoView.cs)
 
         // The Board's terminal, on a side table stood on two tea chests so its screen is read from standing (IW1). It turns up
         // with your first hire. Worked where it stands: look at a line and click, or type its number (Hands.cs).
@@ -536,56 +545,78 @@ public partial class GameRoot : Node3D
                 : !s.StaffMembers.Any(m => m.Does.Count > 0) ? ("TO LET: 1 Main Street. A yard and a workshop. (For when you have someone to put in it.)", null)
                 : ($"TO LET: 1 Main Street. ${StaffRules.DepotDeposit} down; you have ${s.Cash}", null);
         // people keep hours: nobody comes to the door when nobody is in (a job already under way carries on)
-        if (!_ignoreHours && !_installs.ContainsKey(lot.Id) && !_oddJobs.ContainsKey(lot.Id) && HomeRules.WhyNot(s, _content, lot) is { } away)
+        if (!_ignoreHours && !WorkUnderWay(lot.Id) && HomeRules.WhyNot(s, _content, lot) is { } away)
         {
             _pip.Once("hours");
             return ($"{lot.Resident}: {away}", null);
         }
         if (lot.Kind == LotKind.Yard) return YardAction(lot);
         // a day holds three jobs (D37): starting a fourth waits till tomorrow; work already under way carries on
-        bool capped = !BookingRules.CanStartJob(s, _content) && !_installs.ContainsKey(lot.Id) && !_oddJobs.ContainsKey(lot.Id);
+        bool capped = !BookingRules.CanStartJob(s, _content) && !WorkUnderWay(lot.Id);
         Action Job(Action start) => () => { start(); BookingRules.CountJob(s); };
         // a broken line comes before anything else at this door
         if (TownRules.FaultAt(s, lot.Id) is { } fault && TownRules.CustomerAt(s, lot.Id) is { } broken)
         {
             var missing = TownRules.RepairNeeds & ~KitOnSite();
-            if (capped) return ($"{broken.Name}'s line: {fault.Text}. {BookingRules.CapReason}", null);
+            if (capped) return ($"{Telo.Sim.Town.PeopleRules.Cap(Telo.Sim.Town.PeopleRules.Whose(_content, broken))} line: {fault.Text}. {BookingRules.CapReason}", null);
+            // HO4: at a house you go in and follow the line; a business's counter is still a hold at the door
+            if (_town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } broke)
+                return Sim.Repairs.TryGetValue(lot.Id, out var under) && under.FaultId == fault.Id
+                    ? ($"{Telo.Sim.Town.PeopleRules.Cap(Telo.Sim.Town.PeopleRules.Whose(_content, broken))} line: {fault.Text}. You're mending it: their handset, then the line", null)
+                    : ($"{Telo.Sim.Town.PeopleRules.Cap(Telo.Sim.Town.PeopleRules.Whose(_content, broken))} line: {fault.Text}. Go in and find it", Job(() => StartRepairAt(broke, fault, broken)));
+            var at = Telo.Sim.Minigames.Install.RepairJob.StageOf(fault);
             return missing == Tools.None
-                ? ($"Fix {broken.Name}'s line: {fault.Text}", Job(() => { if (Sim.Repair(fault.Id, KitOnSite())) Worked(TownRules.RepairMinutes); }))
+                ? ($"Fix {Telo.Sim.Town.PeopleRules.Whose(_content, broken)} line: {fault.Text}", Job(() => { if (Sim.RepairByTheBook(lot.Id, fault.Id, KitOnSite())) Worked(Telo.Sim.Minigames.Install.RepairJob.PlannedMinutes(at)); }))
                 : ($"{broken.Name} has a fault: {fault.Text}. You need {Cargo.Names(missing)} from the van", null);
+        }
+        // a job sheet's complaint (IN3): back to put it right before it breaks
+        if (JobSheets.CallbackAt(s, lot.Id) is { } sheet && TownRules.CustomerAt(s, lot.Id) is { } moaned)
+        {
+            var missing = JobSheets.Needs & ~KitOnSite();
+            string what = JobSheets.SpotOf(sheet.Callback!);
+            if (capped) return ($"{moaned.Name} wrote \"{sheet.Line}\" on the job sheet. {BookingRules.CapReason}", null);
+            if (_town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } home)   // HO4: at the spot
+                return _callingBack.Contains(lot.Id) ? ($"Callback at {Telo.Sim.Town.PeopleRules.WhereAt(_content, moaned)}: {what}, the pale mark", null)
+                    : ($"Callback: {moaned.Name} wrote \"{sheet.Line}\". Go in and put right {what}", Job(() => StartCallbackAt(home, sheet, moaned)));
+            if (missing == Tools.None)
+                return ($"Callback: put right {what} at {Telo.Sim.Town.PeopleRules.WhereAt(_content, moaned)}", Job(() => { if (Sim.CallBack(sheet.Id, KitOnSite())) Worked(sheet.CallbackMinutes); }));
+            return ($"{moaned.Name} wrote \"{sheet.Line}\" on the job sheet. You need {Cargo.Names(missing)} from the van", null);
         }
         if (QuestAtDoor(lot) is { } quest) return quest;   // a strange job: the giver waiting to tell you, or a part on their rug (QU1)
         if (OrderRules.OrderAt(s, lot.Id) is { } order && _content.Products.TryGetValue(order.ProductId, out var product)
             && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } orderHome)
         {
             if (_oddJobs.TryGetValue(lot.Id, out var fitting))
-                return ($"{fitting.Task.Title}: {(fitting.Task.Next is { } n ? n.Verb.ToLowerInvariant() : "show them how it works")} (indoors, on the rug)", null);
-            if (capped) return ($"{lot.Resident} ordered: {product.Name.ToLowerInvariant()}. {BookingRules.CapReason}", null);
-            return ($"{lot.Resident} ordered: {product.Name.ToLowerInvariant()} (+${product.Price}). They let you in", Job(() => StartOrder(orderHome, order, product)));
+                return ($"{fitting.Task.Title}: {(fitting.Task.Next is { } n ? Telo.Sim.Core.Words.Mid(n.Verb) : "show them how it works")} (indoors, on the rug)", null);
+            if (capped) return ($"{Telo.Sim.Town.PeopleRules.NameOf(lot)} ordered: {Telo.Sim.Core.Words.Mid(product.Name)}. {BookingRules.CapReason}", null);
+            return ($"{Telo.Sim.Town.PeopleRules.NameOf(lot)} ordered: {Telo.Sim.Core.Words.Mid(product.Name)} (+${product.Price}). They let you in", Job(() => StartOrder(orderHome, order, product)));
         }
         if (TownRules.JobAt(s, lot.Id) is { } job && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } jobHome)
         {
             // houses: the job is done by hand indoors
             if (_oddJobs.TryGetValue(lot.Id, out var doing))
-                return ($"{doing.Task.Title}: {(doing.Task.Next is { } nx ? nx.Verb.ToLowerInvariant() : "hand it back")} (indoors, on the rug)", null);
-            if (capped) return ($"{job.Title} for {lot.Resident}. {BookingRules.CapReason}", null);
-            return ($"{job.Title} for {lot.Resident} (+${job.Pay}): they let you in. Bring the toolbox", Job(() => StartOddJob(jobHome, job)));
+                return ($"{doing.Task.Title}: {(doing.Task.Next is { } nx ? Telo.Sim.Core.Words.Mid(nx.Verb) : "hand it back")} (indoors, on the rug)", null);
+            if (capped) return ($"{job.Title} for {Telo.Sim.Town.PeopleRules.NameOf(lot)}. {BookingRules.CapReason}", null);
+            return ($"{job.Title} for {Telo.Sim.Town.PeopleRules.NameOf(lot)} (+${job.Pay}): they let you in. Bring the toolbox", Job(() => StartOddJob(jobHome, job)));
         }
         if (TownRules.JobAt(s, lot.Id) is { } quick)
         {
-            // the shop and the farm aren't enterable yet: the job is still done at the door
-            if (capped) return ($"{quick.Title} for {lot.Resident}. {BookingRules.CapReason}", null);
-            return ($"{quick.Title} for {lot.Resident} (+${quick.Pay})", Job(() => { if (Sim.CompleteJob(quick.Id) is not null) Worked(quick.Hours * 60); SoundCue.Coins(DoorAt(lot)); }));
+            if (capped) return ($"{quick.Title} for {Telo.Sim.Town.PeopleRules.NameOf(lot)}. {BookingRules.CapReason}", null);
+            // HO4: on Sol's counter or in the farmyard, worked like a job on a house's rug
+            if (_town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { } there && BenchAt(there) is not null)
+                return _oddJobs.ContainsKey(lot.Id) ? ($"{quick.Title}: it's out {(lot.Kind == LotKind.Shop ? "on the counter" : "in the yard")}", null)
+                    : ($"{quick.Title} for {Telo.Sim.Town.PeopleRules.NameOf(lot)} (+${quick.Pay}): {(lot.Kind == LotKind.Shop ? "they set it on the counter" : "it's out in the yard")}. Bring the toolbox", Job(() => StartOddJob(there, quick)));
+            return ($"{quick.Title} for {Telo.Sim.Town.PeopleRules.NameOf(lot)} (+${quick.Pay})", Job(() => { if (Sim.CompleteJob(quick.Id) is not null) Worked(quick.Hours * 60); SoundCue.Coins(DoorAt(lot)); }));
         }
         var cust = TownRules.CustomerAt(s, lot.Id);
         if (cust is { SocketFitted: false } && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } view)
         {
             if (_installs.TryGetValue(lot.Id, out var running))
-                return ($"{cust.Name}'s install: {(running.NextStep is { } n ? running.VerbFor(n).ToLowerInvariant() +(InstallJob.Def(n).Outside ? " (outside wall, left of the window)" : " (indoors)") : "test the line, then sign the job sheet indoors")}", null);
+                return ($"{Telo.Sim.Town.PeopleRules.Cap(Telo.Sim.Town.PeopleRules.Whose(_content, cust))} install: {(running.NextStep is { } n ? Telo.Sim.Core.Words.Mid(running.VerbFor(n)) +(InstallJob.Def(n).Outside ? " (outside wall, left of the window)" : " (indoors)") : "test the line, then sign the job sheet indoors")}", null);
             return s.Modems > 0
                 ? (WorkRules.Current(s, _content, "install").Mode != WorkMode.Manual
                     ? $"{cust.Name} is booked in with your technician. Or do the install yourself now"
-                    : $"Start {cust.Name}'s install: they let you in (about an hour; bring the kit from the van)", capped ? null : Job(() => StartInstall(view, cust)))
+                    : $"Start {Telo.Sim.Town.PeopleRules.Whose(_content, cust)} install: they let you in (about an hour; bring the kit from the van)", capped ? null : Job(() => StartInstall(view, cust)))
                 : ($"{cust.Name} is waiting for their line. You have no modems (Sol's Electronics sells them)", null);
         }
         if (cust is { SocketFitted: false })
@@ -599,12 +630,12 @@ public partial class GameRoot : Node3D
             return ($"{lot.Resident}: \"A line out here? I've asked twice.\" (Promise Ledger, in your notebook)", null);
 
         // a new player isn't asked to sell door to door until they have seen one customer through
-        if (!Onboarding.CanKnock(s, _content)) return (lot.Kind == LotKind.House ? $"{lot.Resident}'s house" : lot.Resident, null);
+        if (!Onboarding.CanKnock(s, _content)) return (lot.Kind == LotKind.House ? $"{Telo.Sim.Town.PeopleRules.Cap(Telo.Sim.Town.PeopleRules.Possessive(lot))} house" : lot.Resident, null);
         var h = TownRules.HouseholdOf(s, lot.Id);
         if (s.Day < h.RetryDay)
             return (h.Status == HouseholdStatus.Declined ? $"{lot.Resident} said no. Try again in {h.RetryDay - s.Day} days" : $"Nobody home at {lot.Resident}'s. Try tomorrow", null);
         if (s.NezLots.Contains(lot.Id)) return ($"{lot.Resident} signed with the national phone monopoly. There's a plaque by the door", null);
-        return ($"Knock on {lot.Resident}'s door", () => { Sfx.Play("door.knock", DoorAt(lot)); Sim.Knock(lot.Id); });
+        return ($"Knock on {Telo.Sim.Town.PeopleRules.Possessive(lot)} door", () => { Sfx.Play("door.knock", DoorAt(lot)); Sim.Knock(lot.Id); });
     }
 
     // ---- the install at a customer's house: the sim owns the job, the house shows it -------------
@@ -614,20 +645,38 @@ public partial class GameRoot : Node3D
         Sim.StartJob(view.Lot.Id, job);   // _installs is Sim.Installs: the clock follows the job from now (D63)
         OpenDoor(view, true);
         _pip.Once("install");
+        if (Onboarding.Reached(Sim.State, _content, OnboardingStep.Free)) _pip.Once("standard");   // the first install past the first hour
+        _pip.Once("termination");
+        void Done()
+        {
+            Sim.RecordInstall(job);
+            // the modem is out of its box and on their table: the empty box goes back on the van
+            if (job.IsDone(InstallStep.Modem) && _cargo.Items.FirstOrDefault(i => i.Tool == Tools.ModemBox && i.Where != Carryable.Place.Van) is { } boxed) _cargo.Stow(boxed);
+            _cargo.Refresh();
+            view.Install!.Sync();
+        }
         view.Install!.Begin(job,
-            (step, rush) =>
+            step =>
             {
                 if (step == InstallStep.Test) { var r = job.Test(); view.Install.NoteTest(r); _pip.Once(r.DialTone ? "dial" : "nodial"); }
-                else if (rush) { if (job.Rush(step, KitOnSite())) _pip.Once("bodge"); }
-                else if (job.Do(step, KitOnSite()))
+                else if (job.Do(step, KitOnSite())) _pip.Once(step == InstallStep.Modem ? "modem" : "step");
+                Done();
+            },
+            (step, release, fast) =>
+            {
+                // a termination (IN2): the sim judges where E was let go; nobody says how it went (the test, or the weather, will)
+                var tired = SleepRules.Level(Sim.State);
+                if (job.Terminate(step, release, tired, fast, GameSettings.SteadyGenerous, KitOnSite()))
                 {
-                    _pip.Once(step == InstallStep.Modem ? "modem" : "step");
-                    if (Sim.TiredSlip()) { job.Slip(step); _pip.Once("slip"); } // tired hands: it went in crooked
+                    _pip.Once("termination-done");
+                    if (tired >= Tiredness.Tired) _pip.Once("shaky");
                 }
-                Sim.RecordInstall(job);
-                // the modem is out of its box and on their table: the empty box goes back on the van
-                if (job.IsDone(InstallStep.Modem) && _cargo.Items.FirstOrDefault(i => i.Tool == Tools.ModemBox && i.Where != Carryable.Place.Van) is { } boxed) _cargo.Stow(boxed);
-                _cargo.Refresh();
+                Done();
+            },
+            std =>
+            {
+                // the standard (IN1): a point this house needs, or one done anyway (the spare pair, a careful habit)
+                if (job.DoStandard(std, KitOnSite())) { Sim.RecordInstall(job); _pip.Once("standard-done"); }
                 view.Install.Sync();
             },
             () =>
@@ -635,6 +684,7 @@ public partial class GameRoot : Node3D
                 if (!Sim.ApplyInstallOutcome(job.Evaluate())) return;
                 _installs.Remove(view.Lot.Id);
                 view.Install.ShowFitted();
+                if (Sim.LastSheet is { } sheet) { view.Install.ShowSigned(sheet, cust.Name); _pip.Once("jobsheet"); }   // IN3: they look it over and sign
                 _cargo.Refresh();
                 _pip.Once("signed");
             },
@@ -642,7 +692,7 @@ public partial class GameRoot : Node3D
     }
 
     /// <summary>A job under way at this house: an install, or an odd job or order on their rug. They stay in for it.</summary>
-    private bool WorkUnderWay(string lotId) => _installs.ContainsKey(lotId) || _oddJobs.ContainsKey(lotId);
+    private bool WorkUnderWay(string lotId) => _installs.ContainsKey(lotId) || _oddJobs.ContainsKey(lotId) || Sim.Repairs.ContainsKey(lotId) || _callingBack.Contains(lotId);
 
     /// <summary>Kit in the player's hands or put down within a few metres of them.</summary>
     private Tools KitOnSite() => _kitEverywhere ? Tools.All : _cargo.OnSite(_player.GlobalPosition);
@@ -673,15 +723,23 @@ public partial class GameRoot : Node3D
             if (!v.DoorOpen && Indoors(v, playerPos, 0)) OpenDoor(v, true);
             // The door closes behind you: only once the job is signed off, you have stepped off the doorstep, and none of your kit is still indoors.
             if (_oddJobs.TryGetValue(v.Lot.Id, out var bench) && !bench.Wanted()) EndOddJob(v.Lot.Id); // they got someone else in
-            if (v.DoorOpen && !_devDoorsOpen.Contains(v.Lot.Id) && !_installs.ContainsKey(v.Lot.Id) && !_oddJobs.ContainsKey(v.Lot.Id) && !Indoors(v, playerPos, 1.1f)
-                && !_cargo.Items.Any(i => i.Where == Carryable.Place.Ground && Indoors(v, i.GlobalPosition, 0))) OpenDoor(v, false);
+            if (v.DoorOpen && !_devDoorsOpen.Contains(v.Lot.Id) && !WorkUnderWay(v.Lot.Id) && !Indoors(v, playerPos, 1.1f)
+                && !_cargo.Items.Any(i => i.Where == Carryable.Place.Ground && Indoors(v, i.GlobalPosition, 0))) { OpenDoor(v, false); v.Install.ClearSigned(); }
         }
     }
 
     // ---- odd jobs by hand: the thing to fix sits on the rug in their front room ------------------
     private void StartOddJob(LotView view, OddJob job) =>
         StartBenchJob(view, Sim.NewOddJobTask(job.Id), "job", job.Id, new Color(0.22f, 0.2f, 0.18f), $"Hand it back to {view.Lot.Resident} (+${job.Pay})",
-            bodged => Sim.CompleteJob(job.Id, bodged), () => TownRules.JobAt(Sim.State, view.Lot.Id)?.Id == job.Id, "oddstart");
+            bodged => Sim.CompleteJob(job.Id, bodged), () => TownRules.JobAt(Sim.State, view.Lot.Id)?.Id == job.Id, "oddstart", at: BenchAt(view));
+
+    /// <summary>Where a job is set out (HO4): a house's rug (null: the default); Sol's counter shelf; the farmyard by the door.</summary>
+    private static Vector3? BenchAt(LotView view) => view.Lot.Kind switch
+    {
+        LotKind.Shop => view.Door.Position + new Vector3(2.3f, -0.16f, 0.06f),
+        LotKind.Farm => view.Door.Position + new Vector3(1.6f, -0.88f, 1.1f),
+        _ => null,
+    };
 
     /// <summary>Something from the catalogue, fitted in the customer's front room.</summary>
     private void StartOrder(LotView view, Order order, ProductDef product) =>
@@ -690,15 +748,21 @@ public partial class GameRoot : Node3D
 
     /// <summary>A small job done by hand indoors: the thing sits on the rug, E works through its steps, R thumps it.</summary>
     /// <param name="thump">R gives it a thump and calls it done (odd jobs, orders); a strange job's rug is done properly (QU1).</param>
-    private void StartBenchJob(LotView view, OddJobTask? task, string kind, string refId, Color colour, string handBack, Action<bool> complete, Func<bool> wanted, string pipKey, bool thump = true)
+    private void StartBenchJob(LotView view, OddJobTask? task, string kind, string refId, Color colour, string handBack, Action<bool> complete, Func<bool> wanted, string pipKey, bool thump = true, Vector3? at = null)
     {
         if (task is null) return;
-        var bench = new Interactable { Position = new Vector3(1.5f, TownBuilder.HouseFloor + 0.17f, -0.9f), CollisionLayer = 2, CollisionMask = 0 };
+        var bench = new Interactable { Position = at ?? new Vector3(1.5f, TownBuilder.HouseFloor + 0.17f, -0.9f), CollisionLayer = 2, CollisionMask = 0 };
         bench.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.6f, 0.5f, 0.5f) } });
         bench.AddChild(new LowPoly().Box(Vector3.Zero, new Vector3(0.42f, 0.26f, 0.3f), colour)
             .Box(new Vector3(0, 0.14f, 0), new Vector3(0.3f, 0.03f, 0.2f), new Color(0.8f, 0.72f, 0.5f))
             .Box(new Vector3(0.12f, 0.05f, 0.155f), new Vector3(0.08f, 0.08f, 0.02f), new Color(0.85f, 0.2f, 0.15f)).Instance());
-        bench.AddChild(new Label3D { Text = task.Title, Position = new Vector3(0, 0.36f, 0), FontSize = 40, PixelSize = 0.002f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Modulate = new Color(0.98f, 0.95f, 0.85f), OutlineSize = 10 });
+        // the job's name on a paper tag tied to its front, read up close (it floated over the rug as a title: IW3, nothing floats)
+        bench.AddChild(new LowPoly().Box(new Vector3(-0.07f, 0.03f, 0.153f), new Vector3(0.24f, 0.12f, 0.004f), new Color(0.94f, 0.91f, 0.82f)).Instance());
+        bench.AddChild(new Label3D
+        {
+            Text = task.Title, Position = new Vector3(-0.07f, 0.03f, 0.156f), FontSize = 28, PixelSize = 0.0007f, Width = 310,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(0.2f, 0.16f, 0.1f), OutlineSize = 0, DoubleSided = false,
+        });
         bench.Prompt = () =>
         {
             if (task.Done) return handBack;
@@ -733,7 +797,7 @@ public partial class GameRoot : Node3D
         view.Body.AddChild(bench);
         _oddJobs[view.Lot.Id] = (task, bench, wanted);
         Sim.StartJob(view.Lot.Id, new Telo.Sim.Act.Bench(task, kind, refId));   // on the clock from now (D63)
-        OpenDoor(view, true);
+        if (view.SetDoor is not null) OpenDoor(view, true);   // Sol's counter and the farmyard have no door to open
         _pip.Once(pipKey);
     }
 
@@ -808,7 +872,8 @@ public partial class GameRoot : Node3D
                     SyncPaper();
                 };
             }
-            bool here = Clock.WorkingHours(s) || _ignoreHours;
+            // from first light on a working day (the sim lets a ticket be handed over before eight, so they are there to take it)
+            bool here = (Clock.IsWorkingDay(s.Day) && Clock.Hour(s) >= Clock.DayStartsAtHour && Clock.Hour(s) < Clock.WorkEndsHour) || _ignoreHours;
             fig.Visible = here;
             fig.Hot.CollisionLayer = here ? 2u : 0u;
             // at the job they are on; otherwise waiting where they collect tickets: your door, or the depot once there is one
@@ -975,8 +1040,10 @@ public partial class GameRoot : Node3D
     {
         var s = Sim.State;
         if (lot.Kind == LotKind.Yard) return Hold(Telo.Sim.Build.YardRules.BuyMinutes);
-        if (TownRules.FaultAt(s, lot.Id) is not null) return Hold(TownRules.RepairMinutes);
-        if (TownRules.JobAt(s, lot.Id) is { } job && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: null }) return Hold(job.Hours * 60);
+        bool house = _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null };   // HO4: a house's work is inside
+        if (TownRules.FaultAt(s, lot.Id) is { } fault) return house ? 0 : Hold(Telo.Sim.Minigames.Install.RepairJob.PlannedMinutes(Telo.Sim.Minigames.Install.RepairJob.StageOf(fault)));
+        if (JobSheets.CallbackAt(s, lot.Id) is { } sheet) return house ? 0 : Hold(sheet.CallbackMinutes);
+        if (TownRules.JobAt(s, lot.Id) is { } job && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: null } v && BenchAt(v) is null) return Hold(job.Hours * 60);
         if (TownRules.CustomerAt(s, lot.Id) is { SocketFitted: false } && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: null } && s.Modems > 0) return Hold(TownRules.SocketMinutes);
         return 0;
     }
@@ -1062,6 +1129,7 @@ public partial class GameRoot : Node3D
         if (!_frontDoor && !_holdClock) LiveTheDay(delta);   // reading or at a screen, the clock runs on (D23, IW1)
         UpdateHands((float)delta);   // the crosshair on a screen, paper in your hands (Hands.cs)
         _sky.SetHour(SkyHour(Hour));
+        UpdateStorm((float)delta);   // the sky greys and the gale rises on a storm day (Storms.cs)
         _wallClock.Show(Hour, _holdClock ? 0 : (float)delta);
         _phone.Visible = _deviceUp || !AnyScreenOpen;
         if (_autosaveDue) { _autosaveDue = false; Autosave(); }
@@ -1075,6 +1143,13 @@ public partial class GameRoot : Node3D
             _slowTick = 0.5f;
             SyncProjects();
             SyncQuests();   // strange jobs' sites, people and the keepsake shelf (Quests.cs)
+            WatchStorms();   // the radio's forecast, PIP on storms, the sites a storm cut off (Storms.cs)
+            WatchOldTowns(); // the leaflet on the floor, PIP on old towns (OldTownsView.cs)
+            WatchNezMoves(); // the council notice, NezTel's van on its street, PIP on NezTel's moves (NezMovesView.cs)
+            WatchHouseTells(); // what each house needs of the standard, on the house (HouseTellsView.cs, IN1)
+            WatchSheets();     // the job spike on the desk, PIP on callbacks (JobSheetsView.cs, IN3)
+            WatchRepairs();    // a repair or callback that went another way is put away (RepairsView.cs, HO4)
+            WatchDemo();       // the demo played out: its card on the desk (DemoView.cs, DEMO1)
             SyncQuays();
             if (SleepRules.PastBedtime(Sim.State)) _pip.Once("bedtime");
             if (Sim.State.Appointments.Count > 0) _pip.Once("booked");
@@ -1120,7 +1195,11 @@ public partial class GameRoot : Node3D
         }
 
         if (targetLot is not null && _town.Lots.FirstOrDefault(l => l.Lot.Id == targetLot) is { } t)
-            next += $"  ({(t.Position - who.GlobalPosition).Length():0} m)";
+        {
+            // in another place than where you stand: name it, as the road signs do (Fingerposts)
+            string other = t.Lot.Site != Fingerposts.SiteAt(_planet, who.GlobalPosition) && _planet.SiteById(t.Lot.Site) is not null ? Fingerposts.Said(t.Lot.Site) + ", " : "";
+            next += $"  ({other}{(t.Position - who.GlobalPosition).Length():0} m)";
+        }
 
         var biome = _planet.BiomeAt(PlanetBuilder.ToSim(who.GlobalPosition));
         string where = $"{biome}  alt {who.Altitude:0} m" + (_van.Driven ? $"  {Mathf.Abs(_van.Speed) * 3.6f:0} km/h{(_van.OnRoad ? "" : " (off-road)")}" : _player.Flying ? "  SURVEY FLIGHT" : "");

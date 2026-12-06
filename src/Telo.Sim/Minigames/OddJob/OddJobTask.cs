@@ -1,4 +1,7 @@
+using Telo.Sim.Content;
+using Telo.Sim.Core;
 using Telo.Sim.Town;
+using Telo.Sim.World;
 
 namespace Telo.Sim.Minigames.OddJob;
 
@@ -35,6 +38,16 @@ public sealed class OddJobTask
         JobId = jobId; Title = title; _scale = Math.Max(1, hours);
         Steps = steps is { Count: > 0 } ? steps : Repair;
         _progress = new int[Steps.Count];
+    }
+
+    /// <summary>The job as its assembly says (parts, fasteners, one seeded fault), or the general repair when there is no assembly
+    /// for it. Null for a job that isn't in the game.</summary>
+    public static OddJobTask? For(GameState s, ContentDb c, string jobId)
+    {
+        if (s.Jobs.FirstOrDefault(j => j.Id == jobId) is not { } job) return null;
+        var steps = Assembly.AssemblyRules.ForJob(c, job.Title) is { } asm
+            ? Assembly.AssemblyRules.Steps(asm, DetRng.Derive(s.Seed, $"fault:{job.Id}")).Steps : null;
+        return new OddJobTask(job.Id, job.Title, job.Hours, steps);
     }
 
     private int NextIndex => Bodged ? -1 : Enumerable.Range(0, Steps.Count).Where(i => _progress[i] < Steps[i].Clicks).DefaultIfEmpty(-1).First();

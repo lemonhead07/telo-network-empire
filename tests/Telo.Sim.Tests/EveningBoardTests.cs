@@ -107,6 +107,7 @@ public class EveningBoardTests
         Assert.NotEmpty(r.GaveUp);
         Assert.True(r.Engaged >= r.GaveUp.Count * 2);
         Assert.Equal(2, s.Evening.Cords.Count);                   // still in the next morning, until someone pulls them
+        Assert.Contains("2 cords in last night", EveningBoard.Forgotten(s, sim.Content));   // and the morning text says so
 
         Assert.Equal(quiet[0], EveningBoard.Pull(s, 0));
         Assert.Equal(0, EveningBoard.FreeLine(s));

@@ -17,6 +17,8 @@ namespace Telo.Sim.Build;
 public static class ProjectRules
 {
     public static bool Done(GameState s, string id) => s.ProjectsDone.Contains(id);
+    /// <summary>DP6: an optional town upgrade's id begins with this; it never counts as a project done for an act (ActRules).</summary>
+    public const string UpgradePrefix = "proj-up-";
     public static bool Started(GameState s, string id) => s.Projects.ContainsKey(id);
     public static ProjectProgress ProgressOf(GameState s, string id) => s.Projects.TryGetValue(id, out var p) ? p : new ProjectProgress();
 
@@ -50,11 +52,11 @@ public static class ProjectRules
 
     /// <summary>The next thing to build: the first project, in order, that is under way or open.</summary>
     public static ProjectDef? Next(GameState s, ContentDb c) =>
-        c.Projects.FirstOrDefault(p => !Done(s, p.Id) && (Started(s, p.Id) || Available(s, c, p)));
+        c.Projects.FirstOrDefault(p => p.Upgrades is null && !Done(s, p.Id) && (Started(s, p.Id) || Available(s, c, p)));   // a town's upgrade is never the next build (DP6)
 
     /// <summary>The next project in its act that waits only on something you can do yourself (recall a page, lease the depot).</summary>
     public static ProjectDef? Waiting(GameState s, ContentDb c) =>
-        c.Projects.FirstOrDefault(p => !Done(s, p.Id) && !Started(s, p.Id) && s.ActIndex >= p.Act
+        c.Projects.FirstOrDefault(p => p.Upgrades is null && !Done(s, p.Id) && !Started(s, p.Id) && s.ActIndex >= p.Act
             && p.RequiresProjects.All(r => Done(s, r)) && p.Requires.All(x => ActRules.Met(s, x))
             && ((p.RequiresEntry is { } e && s.Entries.GetValueOrDefault(e) is not (EntryStatus.Recalled or EntryStatus.Drifting)) || (p.RequiresDepot && !s.HasDepot)));
 
@@ -102,6 +104,35 @@ public static class ProjectRules
         if (!Started(s, p.Id)) return YardRules.UnloadMinutes;
         if (Step(s, p) is not { } st) return 0;
         return hurry && CanHurry(s, p) ? Math.Max(1, (st.Minutes + 1) / 2) : st.Minutes;
+    }
+
+    /// <summary>
+    /// A street box's two sides (HO3, THE_FRAME.md §6.5 option B): the main cable's pairs (the exchange side) and the street's.
+    /// <see cref="To"/>[k − 1] is the exchange pair street pair k is jumpered to: the next free, dry one, because some of the
+    /// main cable's pairs already serve other streets (<see cref="Taken"/>) and some test wet (<see cref="Wet"/>, red-tagged).
+    /// </summary>
+    public sealed record BoxPlan(int Pairs, IReadOnlyList<int> To, IReadOnlyList<int> Taken, IReadOnlyList<int> Wet);
+
+    /// <summary>The project's connect steps are cross-connects in a street box (the pillar's and cabinets' models).</summary>
+    public static bool InBox(ProjectDef p) =>
+        p.Model is "site.street-cabinet" or "site.dslam-cabinet" && p.Steps.Any(x => x.Kind == StepKind.Connect);
+
+    /// <summary>
+    /// Which exchange pair each street pair goes to in this project's box: the same for a seed and a project every time
+    /// (derived, never saved). Null for a project that isn't wired in a box.
+    /// </summary>
+    public static BoxPlan? Box(GameState s, ProjectDef p)
+    {
+        if (!InBox(p)) return null;
+        int street = p.Steps.Where(x => x.Kind == StepKind.Connect).Max(x => x.Clicks);
+        var rng = new DetRng(DetRng.Derive(s.Seed, "box:" + p.Id));
+        int pairs = Math.Max(10, street + 5);
+        var order = Enumerable.Range(1, pairs).ToList();
+        rng.Shuffle(order);
+        var taken = order.Take(2 + rng.Next(2)).OrderBy(x => x).ToList();
+        var wet = order.Skip(taken.Count).Take(1 + rng.Next(2)).OrderBy(x => x).ToList();
+        var to = Enumerable.Range(1, pairs).Where(x => !taken.Contains(x) && !wet.Contains(x)).Take(street).ToList();
+        return new BoxPlan(pairs, to, taken, wet);
     }
 
     /// <summary>Putting a crossed pair right: back at the connect step after a test found it, before the test again.</summary>
@@ -173,9 +204,12 @@ public static class ProjectRules
         foreach (var p in c.Projects.Where(p => p.Reward.Region > 0 && Done(s, p.Id)))
         {
             int signed = s.RegionSigned.GetValueOrDefault(p.Id);
-            if (signed >= p.Reward.Region) continue;
-            s.RegionSigned[p.Id] = Math.Min(p.Reward.Region, signed + Math.Max(1, (p.Reward.Region + 20) / 21));
-            if (s.RegionSigned[p.Id] >= p.Reward.Region && p.Reward.RegionName.Length > 0)
+            if (signed >= p.Reward.Region || Town.StormRules.IsDown(s, p.Id)) continue;   // cut off by a storm: nobody signs up (DP5)
+            if (Town.OldTowns.Restless(s, c, p) || Nez.NezMoves.Taking(s, p.Id)) continue;   // NezTel's cheaper there and you held your price (DP4)   // two steps behind: nobody comes back while NezTel has broadband there (DP6)
+            // the first signing takes about three weeks; lines lost after that come back slowly, by word of mouth (two months)
+            bool back = s.RegionFull.Contains(p.Id);
+            s.RegionSigned[p.Id] = Math.Min(p.Reward.Region, signed + Math.Max(1, back ? p.Reward.Region / 60 : (p.Reward.Region + 20) / 21));
+            if (s.RegionSigned[p.Id] >= p.Reward.Region && s.RegionFull.Add(p.Id) && p.Reward.RegionName.Length > 0)
                 s.Emit(EventKind.Milestone, $"{p.Reward.RegionName}: all {p.Reward.Region} signed up.", p.Id);
         }
     }
@@ -183,7 +217,8 @@ public static class ProjectRules
     /// <summary>What built projects bring in each month: a service on every line, flat income, and the towns they opened.</summary>
     public static long MonthlyRevenue(GameState s, ContentDb c) =>
         c.Projects.Where(p => Done(s, p.Id)).Sum(p =>
-            p.Reward.PerSubscriber * s.LiveSubscribers + p.Reward.MonthlyRevenue + s.RegionSigned.GetValueOrDefault(p.Id) * p.Reward.RegionFee);
+            p.Reward.PerSubscriber * s.LiveSubscribers + p.Reward.MonthlyRevenue
+            + s.RegionSigned.GetValueOrDefault(p.Id) * (p.Reward.RegionFee + Town.OldTowns.FeeRise(s, c, p) - Nez.NezMoves.FeeCut(s, p.Id)) * (30 - Math.Min(30, s.DownDays.GetValueOrDefault(p.Id))) / 30);   // a day cut off is a day unpaid (DP5)
 
     /// <summary>What built projects cost each month, except bills another built project has ended (your own link replaces the lease).</summary>
     public static long MonthlyCost(GameState s, ContentDb c)

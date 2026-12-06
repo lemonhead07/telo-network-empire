@@ -25,6 +25,8 @@ public sealed class ContentDb
     public IReadOnlyList<QuestDef> Quests { get; }
     /// <summary>The street cables that land on your frame, in their order on it (cables.json, SB1).</summary>
     public IReadOnlyList<CableDef> Cables { get; }
+    /// <summary>The credits, as a page of the phone book (directory.json, LK1): who made the game and who chipped in.</summary>
+    public DirectoryDef Credits { get; }
     private readonly Dictionary<string, (CableDef Cable, int Pair)> _pairs = new();
     /// <summary>A lot's cable and pair (1-based) on the frame, or null (across the water, or not a home).</summary>
     public (CableDef Cable, int Pair)? PairOf(string? lotId) => lotId is not null && _pairs.TryGetValue(lotId, out var p) ? p : null;
@@ -43,8 +45,9 @@ public sealed class ContentDb
     public ContentDb(IEnumerable<ActDef> acts, IEnumerable<AnnouncementDef> announcements,
         IEnumerable<AlmanacEntryDef> almanac, IEnumerable<WorkKindDef> work, IEnumerable<PremiseDef> premises,
         IEnumerable<LotDef>? lots = null, IEnumerable<ProductDef>? products = null, IEnumerable<ChapterDef>? plot = null, IEnumerable<AssemblyDef>? assemblies = null,
-        IEnumerable<ProjectDef>? projects = null, TravelDef? travel = null, IEnumerable<QuestDef>? quests = null, IEnumerable<CableDef>? cables = null)
+        IEnumerable<ProjectDef>? projects = null, TravelDef? travel = null, IEnumerable<QuestDef>? quests = null, IEnumerable<CableDef>? cables = null, DirectoryDef? directory = null)
     {
+        Credits = directory ?? new DirectoryDef();
         Cables = (cables ?? Array.Empty<CableDef>()).ToList();
         foreach (var cab in Cables) for (int i = 0; i < cab.Lots.Count; i++) _pairs.TryAdd(cab.Lots[i], (cab, i + 1));
         Quests = (quests ?? Array.Empty<QuestDef>()).ToList();
@@ -75,10 +78,11 @@ public sealed class ContentDb
         var travel = files.TryGetValue("travel.json", out var tj) && tj.TrimStart().StartsWith('{') ? JsonSerializer.Deserialize<TravelDef>(tj, Json) : null;
         return new ContentDb(Load<ActDef>("acts"), Load<AnnouncementDef>("announcements"),
             Load<AlmanacEntryDef>("almanac"), Load<WorkKindDef>("work"), Load<PremiseDef>("premises"), Load<LotDef>("lots"), Load<ProductDef>("products"), Load<ChapterDef>("plot"), Load<AssemblyDef>("assemblies"), Load<ProjectDef>("projects"), travel, Load<QuestDef>("quests"),
-            files.TryGetValue("cables.json", out var cj) ? JsonSerializer.Deserialize<List<CableDef>>(cj, Json) : null);
+            files.TryGetValue("cables.json", out var cj) ? JsonSerializer.Deserialize<List<CableDef>>(cj, Json) : null,
+            files.TryGetValue("directory.json", out var dj) && !dj.TrimStart().StartsWith('[') ? JsonSerializer.Deserialize<DirectoryDef>(dj, Json) : null);
     }
 
-    public static readonly string[] FileNames = { "acts.json", "announcements.json", "almanac.json", "work.json", "premises.json", "lots.json", "products.json", "plot.json", "assemblies.json", "projects.json", "travel.json", "quests.json", "cables.json" };
+    public static readonly string[] FileNames = { "acts.json", "announcements.json", "almanac.json", "work.json", "premises.json", "lots.json", "products.json", "plot.json", "assemblies.json", "projects.json", "travel.json", "quests.json", "cables.json", "directory.json" };
 
     public ProjectDef? Project(string id) => Projects.FirstOrDefault(p => p.Id == id);
     public QuestDef? Quest(string id) => Quests.FirstOrDefault(q => q.Id == id);
@@ -179,6 +183,12 @@ public sealed class ContentDb
                 if (!Projects.Take(i).Any(x => x.Id == r)) e.Add($"project {p.Id}: requires '{r}', which must be an earlier project");
             if (p.RequiresEntry is { } re && !Almanac.ContainsKey(re)) e.Add($"project {p.Id}: unknown entry '{re}'");
             if (p.Reward.Cancels is { } cx && Project(cx) is null) e.Add($"project {p.Id}: cancels unknown '{cx}'");
+            // DP6: a town's upgrade names an earlier town, has the prefix (so it never counts for an act), and gates nothing
+            if ((p.Upgrades is not null) != p.Id.StartsWith(Build.ProjectRules.UpgradePrefix, StringComparison.Ordinal))
+                e.Add($"project {p.Id}: an upgrade has an id beginning '{Build.ProjectRules.UpgradePrefix}' and only an upgrade does");
+            if (p.Upgrades is { } ut && !Projects.Take(i).Any(x => x.Id == ut && x.Reward.Region > 0)) e.Add($"project {p.Id}: upgrades '{ut}', which must be an earlier town project");
+            if (p.Upgrades is not null && (Projects.Any(x => x.RequiresProjects.Contains(p.Id) || x.Requires.Any(r => r.Id == p.Id)) || Acts.Any(a => a.ExitMilestone.Any(m => m.Id == p.Id))))
+                e.Add($"project {p.Id}: an upgrade gates nothing (no project or act may require it)");
             if (p.Act >= Acts.Count && Acts.Count > 0) e.Add($"project {p.Id}: act {p.Act} doesn't exist");
             foreach (var cond in p.Requires) CheckBuilt(cond, $"project {p.Id}");
             for (int k = 0; k < p.Steps.Count; k++)
@@ -195,6 +205,10 @@ public sealed class ContentDb
         }
         ValidatePlan(e);
         ValidateQuests(e);
+        // LK1: the directory's lines are names, never blanks
+        foreach (var (list, what) in new[] { (Credits.Makers, "makers"), (Credits.Supporters, "supporters") })
+            foreach (var l in list)
+                if (string.IsNullOrWhiteSpace(l.Name) || string.IsNullOrWhiteSpace(l.Line)) e.Add($"directory {what}: an entry with no name or no line ('{l.Name}')");
         return e;
 
         // a "built" condition names a real project
@@ -273,10 +287,11 @@ public sealed class ContentDb
                 if (part.Choice is { } ch)
                 {
                     Role(ch.Who, $"{part.Id}.choice.who");
-                    if (ch.Options.Count is < 2 or > 3) e.Add($"{pw}: a choice has two or three answers");
+                    if (ch.Options.Count != 2) e.Add($"{pw}: a choice has two answers (E and R)");
                     foreach (var o in ch.Options)
                     {
                         answers.Add(o.Id);
+                        if (o.Cost < 0) e.Add($"{pw}: answer {o.Id} costs less than nothing");
                         foreach (var l in o.Lots) if (!Lots.ContainsKey(l)) e.Add($"{pw}: answer {o.Id} names unknown lot '{l}'");
                     }
                 }

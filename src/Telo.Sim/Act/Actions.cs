@@ -97,6 +97,10 @@ public static class Actions
     private static void Project(Simulation sim, ActorState a, ProjectDef p, List<GameAction> list, Tools onSite)
     {
         var s = sim.State;
+        // storm damage at a site that's down (DP5): test, find it and make it good, test
+        if (StormRules.Step(s, p) is { } mend)
+            list.Add(new("storm:do", $"{mend.Verb} ({s.Down[p.Id].Prog.Click + 1} of {mend.Clicks})", mend.Minutes, StormRules.Blocked(s, p, onSite),
+                () => StormRules.Do(s, sim.Content, p, onSite), Pace: Pace.Work));
         if (ProjectRules.Step(s, p) is not { } st) return;
         bool start = !ProjectRules.Started(s, p.Id);
         list.Add(new("project:do", ProjectRules.NextVerb(s, p)!, start ? YardRules.UnloadMinutes : st.Minutes, ProjectRules.Blocked(s, sim.Content, p, onSite), () =>
@@ -144,7 +148,7 @@ public static class Actions
 
     /// <summary>Things at the desk, the Board's terminal and the switchboard: being at them isn't idling at home.</summary>
     private static bool DeskThing(string id) =>
-        id.StartsWith("switch:") || id.StartsWith("plan:") || id.StartsWith("board:") || id.StartsWith("invest:") || id.StartsWith("recall:") || id.StartsWith("ticket:")
+        id.StartsWith("switch:") || id.StartsWith("plan:") || id.StartsWith("board:") || id.StartsWith("invest:") || id.StartsWith("nez:") || id.StartsWith("recall:") || id.StartsWith("ticket:")
         || id.StartsWith("ads:") || id.StartsWith("card:") || id.StartsWith("evening:") || id == "messages";
 
     /// <summary>Why can't this be done? Null if it can (or if there is no such action here).</summary>
@@ -190,9 +194,9 @@ public static class Actions
             var at = SwitchRules.PairOf(s, c, cust);
             string pair = at is { } pa ? $"{pa.Cable.Code} {pa.Pair}" : "their pair";
             string? notLanded = SwitchRules.CableLanded(s, c, cust) ? null : $"the {at?.Cable.Name} cable isn't landed on the frame yet";
-            if (!p.TagRead) list.Add(new($"switch:read:{p.CustomerId}", $"Sweep the {at?.Cable.Name ?? "cable"} strip with the tone probe for {cust.Name}'s pair", 3, notLanded, () => SwitchRules.FindPair(s, p.CustomerId)));
+            if (!p.TagRead) list.Add(new($"switch:read:{p.CustomerId}", $"Sweep the {at?.Cable.Name ?? "cable"} strip with the tone probe for {Town.PeopleRules.Whose(c, cust)} pair", 3, notLanded, () => SwitchRules.FindPair(s, p.CustomerId)));
             if (at is { } wet && SwitchRules.KnownWet(s, wet.Cable, wet.Pair) && SwitchRules.SparePair(s, c, wet.Cable) >= 0)
-                list.Add(new($"switch:pairchange:{p.CustomerId}", $"Move {cust.Name} off wet {pair} to a spare pair", SwitchRules.PairChangeMinutes, null,
+                list.Add(new($"switch:pairchange:{p.CustomerId}", $"Move {Town.PeopleRules.Named(c, cust)} off wet {pair} to a spare pair", SwitchRules.PairChangeMinutes, null,
                     () => SwitchRules.PairChange(s, c, p.CustomerId), Pace: Pace.Work));
             if (p.Jumper < 0)
             {
@@ -206,10 +210,10 @@ public static class Actions
                     list.Add(new($"switch:mend:{dead}", $"Mend No. {dead + 1} (dead, and no spare left)", SwitchRules.MendMinutes, null, () => SwitchRules.Mend(s, dead)));
                 }
                 string? why = notLanded ?? (!p.TagRead ? "nobody wrote their pair down: sweep the strip with the probe first" : port < 0 ? "their number is dead and no spare is free" : null);
-                list.Add(new($"switch:jumper:{p.CustomerId}", $"Jumper {cust.Name}: {pair} to No. {(port < 0 ? "?" : SwitchRules.NumberName(port))}", 3, why, () => SwitchRules.Jumper(s, p.CustomerId, port)));
+                list.Add(new($"switch:jumper:{p.CustomerId}", $"Jumper {Town.PeopleRules.Named(c, cust)}: {pair} to No. {(port < 0 ? "?" : SwitchRules.NumberName(port))}", 3, why, () => SwitchRules.Jumper(s, p.CustomerId, port)));
             }
             else if (p.JumperPair >= 0 && at is { } off && p.JumperPair != off.Pair)
-                list.Add(new($"switch:pull:{p.CustomerId}", $"Pull {cust.Name}'s hurried jumper off {off.Cable.Code} {p.JumperPair}", 1, null, () => SwitchRules.Pull(s, p.CustomerId)));
+                list.Add(new($"switch:pull:{p.CustomerId}", $"Pull {Town.PeopleRules.Whose(c, cust)} hurried jumper off {off.Cable.Code} {p.JumperPair}", 1, null, () => SwitchRules.Pull(s, p.CustomerId)));
         }
         if (SwitchRules.Pending(s).Any(p => p.Jumper >= 0))
             list.Add(new("switch:throw", "Throw the test switch", 1, null, () => sim.ThrowSwitch()));
@@ -227,6 +231,10 @@ public static class Actions
                 var can = WorkRules.CanUpgrade(s, c, w);
                 list.Add(new($"invest:{w}", $"{c.Work[w].Name}: {next.Description} (${next.Cost})", 5, can == UpgradeResult.Ok ? null : can.ToString(), () => WorkRules.Upgrade(s, c, w)));
             }
+
+        // the notebook: match NezTel's price cut (DP4), a choice nobody makes for you
+        if (Nez.NezMoves.CanMatch(s))
+            list.Add(new("nez:match", $"Match NezTel's price in {c.Project(s.Campaign.CutTown!)?.Reward.RegionName}", 2, null, () => Nez.NezMoves.Match(s, c)));
 
         // tickets go from the rail into a person's hand
         foreach (var m in s.StaffMembers.Where(m => m.Does.Count > 0))
@@ -315,17 +323,22 @@ public static class Actions
 
         if (TownRules.FaultAt(s, lot.Id) is { } fault)
         {
-            list.Add(new($"repair:{fault.Id}", $"Fix the line: {fault.Text}", TownRules.RepairMinutes,
-                away ?? capped ?? ((onSite & TownRules.RepairNeeds) == TownRules.RepairNeeds ? null : "bring the toolbox from the van"),
-                () => { if (sim.Repair(fault.Id, onSite)) BookingRules.CountJob(s); }, Pace: Pace.Work));
+            // HO4: listen, follow the line to the part that's wrong, redo it, listen
+            list.Add(new($"repair:{fault.Id}", $"Fix the line: {fault.Text}", RepairJob.PlannedMinutes(RepairJob.StageOf(fault)),
+                away ?? capped ?? ((onSite & RepairJob.Needs) == RepairJob.Needs ? null : "bring the toolbox from the van"),
+                () => { if (sim.RepairByTheBook(lot.Id, fault.Id, onSite)) BookingRules.CountJob(s); }, Pace: Pace.Work));
             return;
         }
+        if (JobSheets.CallbackAt(s, lot.Id) is { } sheet)   // IN3: back to put right what the sheet complained of
+            list.Add(new($"callback:{sheet.Id}", $"Put right {JobSheets.SpotOf(sheet.Callback!)} (the job sheet's complaint)", sheet.CallbackMinutes,
+                away ?? capped ?? ((onSite & JobSheets.Needs) == JobSheets.Needs ? null : "bring the toolbox from the van"),
+                () => { if (sim.CallBack(sheet.Id, onSite)) BookingRules.CountJob(s); }, Pace: Pace.Work));
         if (house && OrderRules.OrderAt(s, lot.Id) is { } order && c.Products.TryGetValue(order.ProductId, out var product))
-            list.Add(new($"order:{order.Id}", $"Fit the {product.Name.ToLowerInvariant()} they ordered", 1, away ?? capped,
+            list.Add(new($"order:{order.Id}", $"Fit the {Telo.Sim.Core.Words.Mid(product.Name)} they ordered", 1, away ?? capped,
                 () => { sim.StartJob(lot.Id, new Bench(OrderRules.NewTask(c, order, s), "order", order.Id)); BookingRules.CountJob(s); }, Pace: Pace.Job));
         if (TownRules.JobAt(s, lot.Id) is { } odd)
-            list.Add(house
-                ? new($"oddjob:{odd.Id}", $"{odd.Title} (+${odd.Pay}): they let you in", 1, away ?? capped,
+            list.Add(house || lot.Kind is LotKind.Shop or LotKind.Farm   // HO4: on Sol's counter or in the farmyard, like a house's rug
+                ? new($"oddjob:{odd.Id}", $"{odd.Title} (+${odd.Pay}): {(house ? "they let you in" : "set out for you")}", 1, away ?? capped,
                     () => { if (sim.NewOddJobTask(odd.Id) is { } t) { sim.StartJob(lot.Id, new Bench(t, "job", odd.Id)); BookingRules.CountJob(s); } }, Pace: Pace.Job)
                 : new($"oddjob:{odd.Id}", $"{odd.Title} (+${odd.Pay})", odd.Hours * 60, away ?? capped, () => { sim.CompleteJob(odd.Id); BookingRules.CountJob(s); }, Pace: Pace.Work));
 
@@ -333,9 +346,9 @@ public static class Actions
         if (cust is { SocketFitted: false })
         {
             string? why = away ?? capped ?? (s.Modems <= 0 ? "you have no modems (Sol's Electronics sells them)" : null);
-            if (house) list.Add(new($"install:{cust.Id}", $"Start {cust.Name}'s install", 1, why,
+            if (house) list.Add(new($"install:{cust.Id}", $"Start {Town.PeopleRules.Whose(c, cust)} install", 1, why,
                 () => { if (sim.NewInstallJob(cust.Id) is { } j) { sim.StartJob(lot.Id, j); BookingRules.CountJob(s); } }, Pace: Pace.Job));
-            else list.Add(new($"socket:{cust.Id}", $"Fit the main socket for {cust.Name}", TownRules.SocketMinutes, why, () => { if (TownRules.FitSocket(s, cust.Id, c)) BookingRules.CountJob(s); }, Pace: Pace.Work));
+            else list.Add(new($"socket:{cust.Id}", $"Fit the main socket for {Town.PeopleRules.Named(c, cust)}", TownRules.SocketMinutes, why, () => { if (TownRules.FitSocket(s, cust.Id, c)) BookingRules.CountJob(s); }, Pace: Pace.Work));
         }
         if (cust is null && lot.Premise is null && lot.Kind != LotKind.Shop)
         {
@@ -343,21 +356,33 @@ public static class Actions
             string? why = s.NezLots.Contains(lot.Id) ? "they signed with the national phone monopoly"
                 : !Onboarding.CanKnock(s, c) ? "not yet: see one customer through first"
                 : s.Day < h.RetryDay ? (h.Status == HouseholdStatus.Declined ? "they said no; try again later" : "nobody home; try tomorrow") : away;
-            list.Add(new($"knock:{lot.Id}", $"Knock on {lot.Resident}'s door", 5, why, () => sim.Knock(lot.Id)));
+            list.Add(new($"knock:{lot.Id}", $"Knock on {Town.PeopleRules.Possessive(lot)} door", 5, why, () => sim.Knock(lot.Id)));
         }
     }
 
     private static void InstallSteps(Simulation sim, InstallJob job, List<GameAction> list, Tools onSite)
     {
+        // the standard's points (IN1): open once their stage is begun, until sign-off; listed first, as a careful hand does them
+        for (int i = 0; i < InstallJob.Standard.Count; i++)
+        {
+            if (!job.StandardOpen(i)) continue;
+            var p = InstallJob.Standard[i];
+            int at = i;
+            var lack = p.Needs & ~onSite;
+            list.Add(new($"install:std:{p.Id}", p.Verb, p.Minutes, lack == Tools.None ? null : $"you need the {Names(lack)} here",
+                () => { job.DoStandard(at, onSite); sim.RecordInstall(job); }, Pace: Pace.Step));
+        }
         if (job.NextStep is { } step)
         {
-            var d = InstallJob.Def(step);
             var missing = job.Missing(step, onSite);
             list.Add(new($"install:do:{step}", $"{job.VerbFor(step)} ({job.Progress(step) + 1} of {job.Clicks(step)})", job.MinutesFor(step),
-                missing == Tools.None ? null : $"you need the {Names(missing)} here", () => { if (job.Do(step, onSite) && sim.TiredSlip()) job.Slip(step); sim.RecordInstall(job); }, Pace: Pace.Step));
-            if (d.CanRush)
-                list.Add(new($"install:bodge:{step}", $"Bodge the {d.Title.ToLowerInvariant()}", InstallJob.RushMinutes,
-                    job.Missing(step, onSite, rush: true) == Tools.None ? null : "nothing to bodge it with", () => { job.Rush(step, onSite); sim.RecordInstall(job); }, Pace: Pace.Step));
+                missing == Tools.None ? null : $"you need the {Names(missing)} here", () =>
+                {
+                    // a termination: the bot aims at the seat with a person's hand (IN2); tired, it misses now and then
+                    if (job.TerminationNext(step)) job.Terminate(step, sim.SteadyHand(), SleepRules.Level(sim.State), onSite: onSite);
+                    else job.Do(step, onSite);
+                    sim.RecordInstall(job);
+                }, Pace: Pace.Step));
             return;
         }
         if (!job.Tested || job.KnownFault is not null)
@@ -383,7 +408,7 @@ public static class Actions
             list.Add(new("bench:thump", "Give it a thump and call it done", OddJobTask.BodgeMinutes, null, () => { t.Bodge(); sim.JobStep(lot.Id); }, Pace: Pace.Step));
             return;
         }
-        list.Add(new("bench:handback", $"Hand it back to {lot.Resident}", 2, null, () =>
+        list.Add(new("bench:handback", $"Hand it back to {Telo.Sim.Town.PeopleRules.NameOf(lot)}", 2, null, () =>
         {
             if (bench.Kind == "order") sim.CompleteOrder(bench.RefId, t.Bodged);
             else sim.CompleteJob(bench.RefId, t.Bodged);
@@ -424,7 +449,7 @@ public static class Actions
             if (line.Planted < n) yield return Places.Pole(p.Id, line.Planted);
             if (LineRules.CanString(sim.State, gen, p)) yield return Places.Pole(p.Id, LineRules.StringSite(line.Strung, n));
         }
-        foreach (var p in sim.Content.Projects.Where(p => ProjectRules.Available(sim.State, sim.Content, p))) yield return Places.Project(p.Id);
+        foreach (var p in sim.Content.Projects.Where(p => ProjectRules.Available(sim.State, sim.Content, p) || StormRules.IsDown(sim.State, p.Id))) yield return Places.Project(p.Id);
     }
 
     /// <summary>The boxed modem and line cards are only on the van while there is stock for them.</summary>
@@ -438,7 +463,7 @@ public static class Actions
     };
 
     public static string Name(ContentDb c, string place) =>
-        place == Places.Room ? "your room" : c.Lots.TryGetValue(place, out var l) ? $"{l.Resident}'s" : Places.IsPole(place, out var pid, out int k) ? $"pole site {k + 1}"
+        place == Places.Room ? "your room" : c.Lots.TryGetValue(place, out var l) ? PeopleRules.At(l) : Places.IsPole(place, out var pid, out int k) ? $"pole site {k + 1}"
         : Places.IsProject(place, out var proj) && c.Project(proj) is { } pd ? pd.Name : place;
 
     public static string Cargo(Tools t) => t switch

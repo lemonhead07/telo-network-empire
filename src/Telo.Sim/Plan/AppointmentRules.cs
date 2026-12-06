@@ -52,7 +52,7 @@ public static class AppointmentRules
         if (!clean || !onTime) return;
         s.Cash += BonusPay;
         if (s.Customers.FirstOrDefault(x => x.LotId == a.LotId) is { } cust) cust.Satisfaction = Math.Min(100, cust.Satisfaction + BonusSatisfaction);
-        s.Emit(EventKind.Money, $"A tidy job: {(c.Lots.TryGetValue(a.LotId, out var l) ? l.Resident : "they")} tipped you ${BonusPay}.", a.LotId);
+        s.Emit(EventKind.Money, $"A tidy job: {(c.Lots.TryGetValue(a.LotId, out var l) ? Telo.Sim.Town.PeopleRules.NameOf(l) : "they")} tipped you ${BonusPay}.", a.LotId);
     }
 
     /// <summary>Let down: they waited in for nothing, or watched you walk off half done (<see cref="Town.DayClock.CallOff"/>).</summary>
@@ -121,7 +121,7 @@ public static class AppointmentRules
         {
             s.Appointments.Remove(a);
             if (a.Status != AppointmentStatus.Confirmed || a.Begun is not null || !open.Contains(a.TicketKey) || !HouseWorkLeft(s, a.TicketKey)) continue;   // came, done, or never agreed
-            var who = c.Lots.TryGetValue(a.LotId, out var l) ? l.Resident : "A customer";
+            var who = c.Lots.TryGetValue(a.LotId, out var l) ? Telo.Sim.Town.PeopleRules.NameOf(l) : "A customer";
             LetDown(s, c, a.LotId);
             s.Emit(EventKind.Defect, $"{who} stayed in {PlanRules.Clock(a.Start)}-{PlanRules.Clock(a.End)} yesterday and nobody came.", a.LotId);
         }
@@ -132,7 +132,7 @@ public static class AppointmentRules
             if (lot is not null && CouldBeIn(s, c, lot, a.Day, a.Start) && !rng.ChancePermille(TimeOffPermille))
             {
                 a.Start = EveningStart; a.End = EveningStart + Window;
-                s.Emit(EventKind.Info, $"{lot.Resident} can't get the time off work. They'll be in {PlanRules.Clock(a.Start)}-{PlanRules.Clock(a.End)} instead.", a.LotId);
+                s.Emit(EventKind.Info, $"{Telo.Sim.Town.PeopleRules.NameOf(lot)} can't get the time off work. They'll be in {PlanRules.Clock(a.Start)}-{PlanRules.Clock(a.End)} instead.", a.LotId);
             }
             a.Status = AppointmentStatus.Confirmed;
         }

@@ -60,6 +60,7 @@ public partial class DataCentre : Node3D
     /// <summary>The early-access card on the night-shift desk (DC9): the screen goes on <see cref="CardAnchor"/>.</summary>
     public Interactable Card { get; }
     public Node3D CardAnchor { get; }
+    private readonly HashSet<Node3D> _ghosted = new();
     private readonly Node3D _pegs, _slab, _frame, _hall, _inside, _plant, _cooling, _meetme, _core, _racks, _cage, _litOnly;
     private readonly List<Node3D> _cabin = new(), _columns = new(), _rafters = new();
     private readonly StaticBody3D _walls, _cabinBody;
@@ -237,12 +238,17 @@ public partial class DataCentre : Node3D
         _hall.Visible = shellDone;
         _walls.CollisionLayer = shellDone ? 1u : 0u;
         LadderUp.CollisionLayer = LadderDown.CollisionLayer = shellDone ? 2u : 0u;
-        _plant.Visible = Done("proj-dc-power");
-        _cooling.Visible = Done("proj-dc-cooling");
-        _meetme.Visible = Done("proj-dc-meetme");
-        _core.Visible = Done("proj-dc-core");
-        _racks.Visible = Done("proj-migration");
-        _cage.Visible = Done("proj-peering");
+        // each room's kit: a see-through ghost while its project is under way (what the verbs work on, HO3), solid once built
+        Kit(_plant, "proj-dc-power"); Kit(_cooling, "proj-dc-cooling"); Kit(_meetme, "proj-dc-meetme");
+        Kit(_core, "proj-dc-core"); Kit(_racks, "proj-migration"); Kit(_cage, "proj-peering");
+        void Kit(Node3D group, string id)
+        {
+            group.Visible = Started(id);
+            bool ghost = group.Visible && !Done(id);
+            if (_ghosted.Contains(group) == ghost) return;
+            if (ghost) _ghosted.Add(group); else _ghosted.Remove(group);
+            Verbs.VerbKit.Ghost(group, ghost);
+        }
         _litOnly.Visible = lit;
         Card.CollisionLayer = lit ? 2u : 0u;
 

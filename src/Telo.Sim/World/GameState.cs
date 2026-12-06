@@ -8,6 +8,8 @@ public enum PromiseStatus { Unserved, Promised, Served, Broken }
 public sealed class Customer
 {
     public required string Id { get; set; }
+    /// <summary>v30 (IN1): only the pair in use was wired at the junction box, so an extension or second line starts with a visit to the box.</summary>
+    public bool OnePairOnly { get; set; }
     public required string Name { get; set; }
     public required string Archetype { get; set; }
     public long MonthlyFee { get; set; }
@@ -54,13 +56,20 @@ public sealed class OddJob
     public int ExpiresDay { get; set; }
 }
 
+/// <summary>What brings a latent defect out (IN1, D76): a storm finds the weather's, never wear or a hidden fault.</summary>
+public enum DefectKind { Weather, Wear, Hidden }
+
 public sealed class LatentDefect
 {
     public required string Id { get; set; }
+    /// <summary>v30 (IN1). Older defects are the weather's, as every defect was to a storm before.</summary>
+    public DefectKind Kind { get; set; }
     public int SurfaceDay { get; set; }
     public required string Source { get; set; }
     public string? CustomerId { get; set; }
     public string Text { get; set; } = "";
+    /// <summary>v33 (HO4): the part of the line it's in, where an install skimped it; null where nobody knows.</summary>
+    public Minigames.Install.InstallStep? Stage { get; set; }
 }
 
 /// <summary>A defect that has surfaced: the customer has a bad line until someone goes and fixes it.</summary>
@@ -87,6 +96,16 @@ public sealed class PartsOrder
     public int ArrivesDay { get; set; }
 }
 
+/// <summary>A site a storm took down (DP5): since when, what happened, and the repair under way there.</summary>
+public sealed class SiteDown
+{
+    public int Day { get; set; }
+    public string Damage { get; set; } = "";
+    /// <summary>Lines that went to NezTel while it was down.</summary>
+    public int Lost { get; set; }
+    public ProjectProgress Prog { get; set; } = new();
+}
+
 public sealed class Fault
 {
     public required string Id { get; set; }
@@ -94,6 +113,8 @@ public sealed class Fault
     public string Text { get; set; } = "";
     public string Source { get; set; } = "";
     public int OpenedDay { get; set; }
+    /// <summary>v33 (HO4): the part of the line the fault is in (from its defect); null: `RepairJob.StageOf` decides.</summary>
+    public Minigames.Install.InstallStep? Stage { get; set; }
     /// <summary>
     /// The strange job that planted it (QU1). A quest's fault is kept on its <see cref="QuestState"/>, never in
     /// <see cref="GameState.Faults"/>: nobody can be sent to fix it, and it goes when the job is done.
@@ -168,10 +189,31 @@ public sealed class InstallProgress
 {
     public int[] Progress { get; set; } = Array.Empty<int>();
     public bool[] Rushed { get; set; } = Array.Empty<bool>();
+    /// <summary>v30 (IN1): which of the standard's points are done.</summary>
+    public bool[] Standard { get; set; } = Array.Empty<bool>();
+    /// <summary>v31 (IN2): how each stage's termination went in (<c>Seat</c>: 0 seated, 1 loose, 2 nicked).</summary>
+    public int[] Seats { get; set; } = Array.Empty<int>();
     public int ElapsedMinutes { get; set; }
     public bool Tested { get; set; }
     public bool FaultFixed { get; set; }
     public int KnownFault { get; set; } = -1;
+}
+
+/// <summary>A signed job sheet (IN3): the customer's stars and line, and a callback if they complained of a point you skipped.</summary>
+public sealed class JobSheet
+{
+    public required string Id { get; set; }
+    public required string CustomerId { get; set; }
+    public int Day { get; set; }
+    public int Stars { get; set; }
+    public string Line { get; set; } = "";
+    /// <summary>Who did the job: null for you, else the staff member's name.</summary>
+    public string? By { get; set; }
+    /// <summary>The standard's point they complained of (clips, screw, staples), or null.</summary>
+    public string? Callback { get; set; }
+    public string? CallbackDefect { get; set; }
+    public int CallbackMinutes { get; set; }
+    public bool CalledBack { get; set; }
 }
 
 /// <summary>Something a subscriber has rung up to order and is waiting for.</summary>
@@ -262,7 +304,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 26;
+    public const int CurrentVersion = 33;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -273,6 +315,13 @@ public sealed class GameState
     /// <summary>How long last night was, in minutes.</summary>
     public int LastSleep { get; set; } = Town.SleepRules.Need;
     public int ActIndex { get; set; }
+    /// <summary>
+    /// DEMO1: the last act this copy of the game may reach (the demo: 0), or null for the full game. Set by the game at every
+    /// start, never saved, so a demo save loaded into the full game carries straight on into the next act.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore] public int? ActCap { get; set; }
+    /// <summary>DEMO1: the demo is played out: its last act's work is done and the cap holds the next one back.</summary>
+    public bool AtActCap(Content.ContentDb c) => ActCap is { } cap && ActIndex >= cap && c.Acts[ActIndex].ExitMilestone.All(m => ActRules.Met(this, m));
 
     /// <summary>Everyone who acts in the world, by id: where they are, what they hold, where their kit and van are (v8).</summary>
     public Dictionary<string, Act.ActorState> Actors { get; set; } = new();
@@ -335,6 +384,8 @@ public sealed class GameState
     public List<Customer> Customers { get; set; } = new();
     public Dictionary<string, PromiseRecord> Ledger { get; set; } = new();
     public List<LatentDefect> Defects { get; set; } = new();
+    /// <summary>v32 (IN3): the signed job sheets on the spike, newest last.</summary>
+    public List<JobSheet> Sheets { get; set; } = new();
     /// <summary>Surfaced faults waiting for a repair visit (v2).</summary>
     public List<Fault> Faults { get; set; } = new();
     /// <summary>Customers connected by staff without you (v2).</summary>
@@ -361,6 +412,18 @@ public sealed class GameState
     public List<Order> Calls { get; set; } = new();
     /// <summary>The day each step of the modem ladder arrived in your world, by product id (v26, DP3): its wave and its price count from it.</summary>
     public Dictionary<string, int> Arrived { get; set; } = new();
+    /// <summary>Sites a storm took down, by project id (v27, DP5): the town is cut off until the repair there is done.</summary>
+    public Dictionary<string, SiteDown> Down { get; set; } = new();
+    /// <summary>Storms lived through (v27, DP5): the lineman's line waits for the first.</summary>
+    public int StormsSeen { get; set; }
+    /// <summary>Days each town has been cut off this month (v27, DP5): a day cut off is a day its lines don't pay. Cleared when the month is billed.</summary>
+    public Dictionary<string, int> DownDays { get; set; } = new();
+    /// <summary>Towns that have once signed up in full (v28, DP6): lines lost after that come back slowly, by word of mouth.</summary>
+    public HashSet<string> RegionFull { get; set; } = new();
+    /// <summary>Towns NezTel has leafleted for being behind (v28, DP6): the leaflet comes once a town turns restless.</summary>
+    public HashSet<string> Leafleted { get; set; } = new();
+    /// <summary>NezTel's three moves (v29, DP4): the pole fee, the price cut, the loyalty offer.</summary>
+    public Telo.Sim.Nez.NezCampaign Campaign { get; set; } = new();
     public int OrdersDone { get; set; }
 
     // v5: running the Board

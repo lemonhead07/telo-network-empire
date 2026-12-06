@@ -18,6 +18,8 @@ public static class QuestRules
 {
     /// <summary>Roughly one day in this many, once its conditions hold, a waiting strange job is offered.</summary>
     public const int OfferEvery = 3;
+    /// <summary>Days an offer waits on the machine or at the door before it goes back in the pool.</summary>
+    public const int LapseDays = 7;
 
     public static QuestState? StateOf(GameState s, string id) => s.Quests.TryGetValue(id, out var q) ? q : null;
     public static bool Done(GameState s, string id) => StateOf(s, id)?.Stage == QuestStage.Done;
@@ -39,11 +41,25 @@ public static class QuestRules
 
     // ---- who and where ----------------------------------------------------------------------------------
 
+    /// <summary>
+    /// Is someone in this house waiting on a strange job's part under way (the one who tells it at the site, the one asked,
+    /// or the house whose rug it is done on)? They stay home for it, as for a booking (QU1's IDEAS line: the figure at the
+    /// site and a walk to Sol's at the same time).
+    /// </summary>
+    public static bool Keeping(GameState s, ContentDb c, string lotId)
+    {
+        foreach (var q in c.Quests)
+            if (Part(s, q) is { } part
+                && ((part.Person ?? part.Choice?.Who) is { } role && Lot(s, q, role) == lotId
+                    || part.Indoors && part.At is { } at && Lot(s, q, at) == lotId)) return true;
+        return false;
+    }
+
     public static string Lot(QuestDef q, int cast, string role) => q.Cast[Math.Clamp(cast, 0, q.Cast.Count - 1)].GetValueOrDefault(role, "");
     public static string Lot(GameState s, QuestDef q, string role) => Lot(q, StateOf(s, q.Id)?.Cast ?? 0, role);
 
     /// <summary>The person a role is (the resident of their house).</summary>
-    public static string Who(GameState s, ContentDb c, QuestDef q, string role) => c.Lots.TryGetValue(Lot(s, q, role), out var l) ? l.Resident : role;
+    public static string Who(GameState s, ContentDb c, QuestDef q, string role) => c.Lots.TryGetValue(Lot(s, q, role), out var l) ? Telo.Sim.Town.PeopleRules.NameOf(l) : role;
 
     /// <summary>A line with {role} put in as names ("{giver}" → "Gus Pike").</summary>
     public static string Words(GameState s, ContentDb c, QuestDef q, string text)
@@ -88,14 +104,20 @@ public static class QuestRules
     }
 
     /// <summary>
-    /// Each morning: while nothing is on offer or under way, the first strange job that fits is offered on a seeded day (one day in
-    /// <see cref="OfferEvery"/>, from the seed, not the game's dice). Done jobs' people come back as the ending said.
+    /// Each morning: while nothing is on offer or under way, the first strange job that fits (the latest act's first) is offered on a
+    /// seeded day (one day in <see cref="OfferEvery"/>, from the seed, not the game's dice); one not taken in <see cref="LapseDays"/>
+    /// goes back in the pool. Done jobs' people come back as the ending said.
     /// </summary>
     public static void Day(GameState s, ContentDb c)
     {
         foreach (var q in c.Quests) FollowUp(s, c, q);
-        if (Open(s, c) is not null) return;
+        // an offer nobody took goes back in the pool after a week (it blocked every other strange job for good: a player who
+        // never played the message heard no other for the rest of the game)
         foreach (var q in c.Quests)
+            if (StateOf(s, q.Id) is { Stage: QuestStage.Offered } st && s.Day - st.OfferedDay >= LapseDays) s.Quests.Remove(q.Id);
+        if (Open(s, c) is not null) return;
+        // the act you're in first (its own story), then file order (QU1's IDEAS line: the party line always came first)
+        foreach (var q in c.Quests.OrderByDescending(q => q.Act))
         {
             if (StateOf(s, q.Id) is not null) continue;
             int cast = Fits(s, c, q);
@@ -169,8 +191,10 @@ public static class QuestRules
     public static bool Choose(GameState s, ContentDb c, string id, string option)
     {
         if (c.Quest(id) is not { } q || !Asking(s, q) || Part(s, q)!.Choice!.Options.FirstOrDefault(o => o.Id == option) is not { } o) return false;
+        if (o.Cost > 0 && s.Cash < o.Cost) return false;   // only an answer that costs needs the money (in debt, a free one still goes)
         var st = StateOf(s, id)!;
         st.Choice = o.Id;
+        s.Cash -= o.Cost;
         if (o.WaitDays > 0) st.Prog.WaitUntil = s.Day + o.WaitDays;
         foreach (var lot in o.Lots) Goodwill(s, lot, o.Goodwill);
         return true;

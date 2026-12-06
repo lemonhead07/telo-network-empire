@@ -372,6 +372,10 @@ public sealed record ProjectRewardDef
     public long RegionFee { get; init; } = 15;
     /// <summary>What each of them costs a month to keep: support, power, leased capacity (EA1: towns pay a margin, not their whole fee).</summary>
     public long RegionCost { get; init; }
+    /// <summary>DP6: the step of the modem ladder a town's exchange is on (1 dial-up, 3 broadband); an upgrade raises it to its own.</summary>
+    public int Generation { get; init; }
+    /// <summary>DP6, on an upgrade: what each of the town's lines pays a month more once it's done.</summary>
+    public long FeeRise { get; init; }
 }
 
 /// <summary>
@@ -410,6 +414,11 @@ public sealed record ProjectDef
     public string? Word { get; init; }
     /// <summary>Where it is drawn on the line plan once built (MAP1). Looks only. A project that brings a cable needs none.</summary>
     public PlanHintDef? Plan { get; init; }
+    /// <summary>
+    /// DP6: an optional upgrade of the town this project opened (its id begins "proj-up-"). It gates nothing: never required by
+    /// another project or an act, never counted as a project done, never the "next build".
+    /// </summary>
+    public string? Upgrades { get; init; }
 }
 
 /// <summary>
@@ -472,6 +481,8 @@ public sealed record QuestOptionDef
     public string Says { get; init; } = "";
     /// <summary>Days lost before the work can go on (a night for the blessing).</summary>
     public int WaitDays { get; init; }
+    /// <summary>What it costs, paid when you answer (a steel guard, a line card); not answerable without it (QU2).</summary>
+    public long Cost { get; init; }
     /// <summary>Goodwill (permille on a knock) in each of <see cref="Lots"/>.</summary>
     public int Goodwill { get; init; }
     public List<string> Lots { get; init; } = new();
@@ -566,4 +577,22 @@ public sealed record QuestDef
     public string Keepsake { get; init; } = "";
     /// <summary>What you write up last, in the trade's words: what really happened (the notebook's page).</summary>
     public string FieldNote { get; init; } = "";
+}
+
+/// <summary>
+/// The directory (LK1): the credits, set as a page of a 1983 phone book. Makers first, then the people who chipped in on
+/// Ko-fi (members and early buyers, D60). Each line is a name and what stands where the number would be.
+/// </summary>
+public sealed class DirectoryDef
+{
+    public List<DirectoryLine> Makers { get; set; } = new();
+    public List<DirectoryLine> Supporters { get; set; } = new();
+}
+
+public sealed class DirectoryLine
+{
+    /// <summary>As the book lists it: surname first, in capitals, if they gave one ("OKAFOR Grace").</summary>
+    public string Name { get; set; } = "";
+    /// <summary>What stands in the number's place: what they did ("game, words, the planet"), or "member since 1/27".</summary>
+    public string Line { get; set; } = "";
 }

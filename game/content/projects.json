@@ -68,7 +68,7 @@
       { "kind": "test", "stage": 4, "verb": "Send a night's records as a test", "clicks": 1, "minutes": 30 }
     ] },
 
-  { "id": "proj-eastgate-trunk", "model": "site.street-cabinet", "name": "A second main cable to Eastgate", "word": "trunk", "plan": {"on": "proj-eastgate-cabinet", "from": "frame", "label": "second main"}, "act": 1, "site": "eastgate", "east": -62, "south": 2, "route": [[7, 0.5], [14, 0.5], [21, 0.5], [28, 0.5]], "cost": 150,
+  { "id": "proj-eastgate-trunk", "model": "site.street-cabinet", "name": "A second main cable to Eastgate", "word": "trunk", "plan": {"on": "proj-eastgate-cabinet", "from": "frame", "label": "second main"}, "act": 1, "site": "eastgate", "east": -44.6, "south": 2, "route": [[7, 0.5], [14, 0.5], [21, 0.5], [28, 0.5]], "cost": 150,
     "requiresProjects": ["proj-kettle-surgery"], "requires": [ { "kind": "subscribers", "value": 46 } ],
     "story": "The main pairs back from the Eastgate pillar are all taken, and Kettle Cross and Wrenfold both ride through it. A second main cable down the road, in NezTel's old conduit if they'll let you, or on your own poles if they won't.",
     "doneText": "The second main cable is in. NezTel let you use the conduit in the end, and then invoiced you for the privilege of being let.",
@@ -80,14 +80,14 @@
       { "kind": "test", "verb": "Test every new pair", "clicks": 1, "minutes": 15 }
     ] },
 
-  { "id": "proj-highmoor-poles", "model": "site.pole-stack", "name": "Poles up to Highmoor", "word": "Highmoor", "act": 2, "site": "highmoor", "east": -58, "south": 2, "cost": 600,
+  { "id": "proj-highmoor-poles", "model": "site.pole-stack", "name": "Poles up to Highmoor", "word": "Highmoor", "act": 2, "site": "highmoor", "east": -58, "south": 2, "route": [[-7, 1], [-14, 1.5], [-21, 2], [-28, 2.5], [-35, 3]], "cost": 600,
     "requiresProjects": ["proj-eastgate-trunk"],
     "story": "Highmoor is a mile up the hill, twelve doors and a weather station, and NezTel's only line up there is the one the weather station shares with the pub. It is the longest run of poles you've attempted, and the wind up there has opinions.",
     "doneText": "Highmoor has wire. The weather station recorded the moment, as a gust.",
     "reward": { "panels": 1 },
     "steps": [
-      { "verb": "Plant poles up the hill road", "clicks": 6, "minutes": 30, "needs": ["pole"] },
-      { "verb": "String the wire up the hill", "clicks": 5, "minutes": 15, "needs": ["cableDrum", "ladder"] },
+      { "kind": "carry", "verb": "Plant poles up the hill road", "clicks": 6, "minutes": 30, "needs": ["pole"] },
+      { "kind": "run", "verb": "String the aerial cable up the hill", "clicks": 5, "minutes": 15, "needs": ["cableDrum", "ladder"] },
       { "kind": "wait", "stage": -1, "verb": "Wait for a day calm enough to tension the span", "clicks": 1, "minutes": 10, "waitDays": 6, "waitText": "it's blowing a gale on Highmoor" },
       { "stage": 2, "verb": "Fit the village's pole terminal", "clicks": 2, "minutes": 20, "needs": ["toolbox"] }
     ] },
@@ -98,9 +98,9 @@
     "doneText": "Highmoor's readings go down the line on the hour. The coast forecast now says 'fresh' when it is fresh.",
     "reward": { "monthlyRevenue": 35 },
     "steps": [
-      { "stage": 2, "verb": "Run a pair up the mast to the hut", "clicks": 2, "minutes": 20, "needs": ["cableDrum", "ladder"] },
-      { "stage": 3, "verb": "Fit the modem and the timer", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
-      { "stage": 4, "verb": "Watch the first hour's readings go", "clicks": 1, "minutes": 30 }
+      { "kind": "climb", "stage": 2, "verb": "Run a pair up the mast to the hut", "clicks": 2, "minutes": 20, "needs": ["cableDrum", "ladder"] },
+      { "kind": "connect", "stage": 3, "verb": "Terminate the pair on the modem and the timer", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "test", "stage": 4, "verb": "Watch the first hour's readings come in", "clicks": 1, "minutes": 30 }
     ] },
 
   { "id": "proj-modem-bank", "model": "site.modem-bank", "name": "Rack the modem bank", "word": "modems", "plan": {"on": "frame", "label": "modem bank"}, "act": 2, "site": "town-start", "east": 57, "south": 27, "cost": 400,
@@ -109,10 +109,10 @@
     "doneText": "Eight modems in a rack at the depot, lamps blinking in a row. The Board answers eight more calls at once.",
     "reward": { "linesIn": 8 },
     "steps": [
-      { "verb": "Carry the rack into the depot", "clicks": 1, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "carry", "verb": "Carry the rack into the depot", "clicks": 1, "minutes": 20, "needs": ["toolbox"] },
       { "verb": "Bolt in the modems", "clicks": 4, "minutes": 10, "needs": ["toolbox"] },
-      { "verb": "Cable it to the hunt group", "clicks": 2, "minutes": 15, "needs": ["cableDrum"] },
-      { "verb": "Watch the lamps come up", "clicks": 1, "minutes": 10 }
+      { "kind": "connect", "verb": "Jumper it to the hunt group", "clicks": 2, "minutes": 15, "needs": ["cableDrum"] },
+      { "kind": "test", "verb": "Watch the lamps come up", "clicks": 1, "minutes": 10 }
     ] },
 
   { "id": "proj-leased-line", "model": "site.leased-line", "name": "Leased line from NezTel", "word": "leased", "plan": {"at": [0.60, 0.035], "from": "cable-ms", "label": "NezTel's trunk", "owner": "NezTel"}, "act": 2, "site": "town-start", "east": -9, "south": 9, "cost": 50, "parts": "none",
@@ -131,34 +131,34 @@
     "doneText": "The dish peaks, the link holds, and you cancel NezTel's leased line by letter. It is the most satisfying letter you have ever written.",
     "reward": { "cancels": "proj-leased-line" },
     "steps": [
-      { "verb": "Carry the mast sections up", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
-      { "verb": "Climb and bolt on the dish", "clicks": 2, "minutes": 20, "needs": ["ladder", "toolbox"] },
+      { "kind": "carry", "verb": "Carry the mast sections up", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "climb", "verb": "Climb and bolt on the dish", "clicks": 2, "minutes": 20, "needs": ["ladder", "toolbox"] },
       { "verb": "Aim it until the signal peaks", "clicks": 3, "minutes": 10 },
-      { "verb": "Test the hop end to end", "clicks": 1, "minutes": 10 }
+      { "kind": "test", "verb": "Test the hop end to end", "clicks": 1, "minutes": 10 }
     ] },
 
   { "id": "proj-millbrook", "model": "site.exchange-hut", "name": "Millbrook exchange", "word": "Millbrook", "plan": {"at": [0.76, 0.16], "from": "proj-microwave", "medium": "microwave", "label": "Millbrook hut"}, "act": 2, "site": "millbrook", "east": -24, "south": -44, "cost": 1200, "parts": "lorry",
     "requiresProjects": ["proj-microwave"],
     "story": "Millbrook, the market town on past the farm, has one NezTel exchange and a waiting list longer than Market Street. An exchange hut of your own on the hill at the top of Mill Lane, fed by the hop from the farm, puts it within your reach.",
     "doneText": "The Millbrook exchange is up. The town's waiting list is about to become your customer list, starting with Hester Pellow, who has been on it since 1974.",
-    "reward": { "region": 150, "regionName": "Millbrook", "regionFee": 15, "regionCost": 9, "panels": 1 },
+    "reward": { "region": 150, "generation": 1, "regionName": "Millbrook", "regionFee": 15, "regionCost": 9, "panels": 1 },
     "steps": [
       { "verb": "Survey the route from the farm", "clicks": 1, "minutes": 20 },
-      { "verb": "Raise the exchange hut's mast", "clicks": 2, "minutes": 25, "needs": ["ladder", "toolbox"] },
+      { "kind": "climb", "verb": "Raise the exchange hut's mast", "clicks": 2, "minutes": 25, "needs": ["ladder", "toolbox"] },
       { "verb": "Fit the exchange racks in the hut", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
       { "verb": "Cut Millbrook's lines over", "clicks": 2, "minutes": 20, "needs": ["cableDrum"] }
     ] },
 
-  { "id": "proj-cold-store", "model": "site.cold-store", "name": "Fit out the old cold store", "word": "cold store", "plan": {"at": [0.55, 0.36], "from": "cable-eg", "label": "cold store"}, "act": 3, "site": "eastgate", "east": -64, "south": -1, "cost": 1500, "parts": "lorry",
+  { "id": "proj-cold-store", "model": "site.cold-store", "name": "Fit out the old cold store", "word": "cold store", "plan": {"at": [0.55, 0.36], "from": "cable-eg", "label": "cold store"}, "act": 3, "site": "eastgate", "east": -64, "south": -1, "route": [[1.5, 3.5], [4.2, 4.2]], "cost": 1500, "parts": "lorry",
     "requiresProjects": ["proj-microwave"],
     "story": "The boom: everybody wants a web page and somewhere to keep it. Eastgate's old cold store is cold, has power, and nobody wants it. A datacentre, then.",
     "doneText": "Racks hum in the old cold store. Hosting pays $400 a month, and the first customer is Sol, who wants his shop on the web.",
     "reward": { "monthlyRevenue": 400, "monthlyCost": 150 },
     "steps": [
-      { "verb": "Clear out the old cold room", "clicks": 2, "minutes": 30 },
-      { "verb": "Rack the servers", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
-      { "verb": "Run power and cooling", "clicks": 2, "minutes": 25, "needs": ["cableDrum", "toolbox"] },
-      { "verb": "Pull the mains to test the generator", "clicks": 1, "minutes": 15 }
+      { "kind": "remove", "verb": "Clear out the old cold room", "clicks": 2, "minutes": 30 },
+      { "kind": "carry", "verb": "Rack the servers", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "run", "verb": "Run power and cooling", "clicks": 2, "minutes": 25, "needs": ["cableDrum", "toolbox"] },
+      { "kind": "test", "verb": "Pull the mains to test the generator", "clicks": 1, "minutes": 15 }
     ] },
 
   { "id": "proj-landing", "model": "site.cable-landing", "name": "Kestrel Point landing station", "word": "landing", "plan": {"at": [0.58, 0.50], "from": "cable-eg", "medium": "fibre", "label": "Kestrel Point"}, "act": 3, "site": "eastgate", "east": 0, "south": 62, "cost": 2000, "parts": "lorry",
@@ -176,12 +176,12 @@
     "requiresProjects": ["proj-landing"],
     "story": "A chartered ship lays your cable from Kestrel Point across to Farland's near coast. Take the ferry over to meet it: the last splice is on the beach below the harbour town, by hand, as the tide comes in.",
     "doneText": "The last fibre is spliced on the beach. Farland's coast towns are on your network, the harbour's front doors are yours to knock on (their lines are jumpered right here in the cable hut, not on your switchboard), and NezTel's ocean bill is the past.",
-    "reward": { "region": 260, "regionName": "the Farland coast", "regionFee": 18, "regionCost": 14, "monthlyCost": 400 },
+    "reward": { "region": 260, "generation": 1, "regionName": "the Farland coast", "regionFee": 18, "regionCost": 14, "monthlyCost": 400 },
     "steps": [
-      { "verb": "Haul the shore end up the beach", "clicks": 2, "minutes": 20, "needs": ["cableDrum"] },
+      { "kind": "run", "verb": "Haul the shore end up the beach", "clicks": 2, "minutes": 20, "needs": ["cableDrum"] },
       { "kind": "wait", "verb": "Wait for the ship to lay the cable", "clicks": 1, "minutes": 10, "waitDays": 7, "waitText": "the cable ship is at sea" },
-      { "verb": "Splice the last fibre on the beach", "clicks": 3, "minutes": 15, "needs": ["toolbox"] },
-      { "verb": "Light it up end to end", "clicks": 1, "minutes": 10 }
+      { "kind": "connect", "verb": "Splice the last fibres on the beach", "clicks": 3, "minutes": 15, "needs": ["toolbox"] },
+      { "kind": "test", "verb": "Light it up end to end", "clicks": 1, "minutes": 10 }
     ] },
 
   { "id": "proj-dslam", "model": "site.dslam-cabinet", "name": "Broadband in the exchange", "word": "broadband", "plan": {"on": "frame", "label": "broadband"}, "act": 4, "site": "town-start", "east": 66, "south": -22, "cost": 2500, "parts": "lorry",
@@ -190,19 +190,41 @@
     "doneText": "Broadband is on in the exchange. Now every house wants it, and each one is a visit: a line filter on every socket, the box, and $10 a month more.",
     "reward": { "monthlyCost": 300 },
     "steps": [
-      { "verb": "Install the broadband racks", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
-      { "verb": "Re-jumper the lines through them", "clicks": 3, "minutes": 15, "needs": ["cableDrum"] },
-      { "verb": "Test a line at every distance", "clicks": 2, "minutes": 10 }
+      { "kind": "carry", "verb": "Install the broadband racks", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "connect", "verb": "Re-jumper the lines through them", "clicks": 3, "minutes": 15, "needs": ["cableDrum"] },
+      { "kind": "test", "verb": "Test a line at every distance", "clicks": 2, "minutes": 10 }
+    ] },
+
+  { "id": "proj-up-millbrook", "upgrades": "proj-millbrook", "model": "site.dslam-cabinet", "name": "Broadband for Millbrook", "word": "Millbrook broadband", "plan": {"on": "proj-millbrook", "label": "broadband"}, "act": 4, "site": "millbrook", "east": -18, "south": -46, "cost": 1500,
+    "requiresProjects": ["proj-millbrook", "proj-dslam"],
+    "story": "Millbrook's exchange is still on dial-up. A broadband shelf in the hut, the lines re-jumpered through it, and a test at the far end of the village: they'll pay more for it, and stop listening to NezTel's leaflets.",
+    "doneText": "Millbrook has broadband. Each line pays $5 a month more, and the ones who went to NezTel may drift back.",
+    "reward": { "generation": 3, "feeRise": 3, "monthlyCost": 100 },
+    "steps": [
+      { "kind": "carry", "verb": "Rack the broadband shelf in the hut", "clicks": 2, "minutes": 15, "needs": ["toolbox"] },
+      { "kind": "connect", "verb": "Re-jumper the village's lines through it", "clicks": 3, "minutes": 10, "needs": ["cableDrum"] },
+      { "kind": "test", "verb": "Test a line at the far end of the village", "clicks": 1, "minutes": 10, "reads": "good: it syncs at the far end" }
+    ] },
+
+  { "id": "proj-up-farland-coast", "upgrades": "proj-ocean-cable", "model": "site.dslam-cabinet", "name": "Broadband for the Farland coast", "word": "coast broadband", "plan": {"on": "proj-ocean-cable", "label": "broadband"}, "act": 4, "site": "farland", "east": 19, "south": -51, "cost": 2000,
+    "requiresProjects": ["proj-ocean-cable", "proj-dslam"],
+    "story": "The Farland coast came in on dial-up over the ocean cable. A broadband shelf at the landing, its lines through it and a test at the harbour's far end, and the coast stops reading NezTel's leaflets.",
+    "doneText": "The Farland coast has broadband. Each line pays $5 a month more, and the ones who left may drift back.",
+    "reward": { "generation": 3, "feeRise": 3, "monthlyCost": 150 },
+    "steps": [
+      { "kind": "carry", "verb": "Rack the broadband shelf at the landing", "clicks": 2, "minutes": 15, "needs": ["toolbox"] },
+      { "kind": "connect", "verb": "Re-jumper the coast's lines through it", "clicks": 3, "minutes": 10, "needs": ["cableDrum"] },
+      { "kind": "test", "verb": "Test a line at the harbour's far end", "clicks": 1, "minutes": 10, "reads": "good: it syncs at the far end" }
     ] },
 
   { "id": "proj-fibre-ring", "model": "site.fibre-joint", "name": "Fibre ring round the bay", "word": "fibre", "plan": {"at": [0.60, 0.66], "from": "proj-landing", "medium": "fibre", "label": "the bay ring"}, "act": 4, "site": "eastgate", "east": -60, "south": -20, "cost": 4500, "parts": "lorry",
     "requiresProjects": ["proj-dslam"],
     "story": "Easthaven and the bay towns want broadband too. A ring of fibre round the bay reaches all of them, and if any one bit is cut the light goes the other way round.",
     "doneText": "The ring is closed. Easthaven and every town round the bay can sign up.",
-    "reward": { "region": 700, "regionName": "Easthaven and the bay", "regionFee": 20, "regionCost": 16, "monthlyCost": 500 },
+    "reward": { "region": 700, "generation": 3, "regionName": "Easthaven and the bay", "regionFee": 20, "regionCost": 16, "monthlyCost": 500 },
     "steps": [
       { "verb": "Trench the ring's first leg", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
-      { "verb": "Blow the fibre through the ducts", "clicks": 3, "minutes": 15, "needs": ["cableDrum"] },
+      { "kind": "run", "verb": "Blow the fibre through the ducts", "clicks": 3, "minutes": 15, "needs": ["cableDrum"] },
       { "kind": "wait", "verb": "Wait for the crews to finish the far side", "clicks": 1, "minutes": 10, "waitDays": 10, "waitText": "the crews are trenching round the bay" },
       { "verb": "Splice the ring closed", "clicks": 2, "minutes": 15, "needs": ["toolbox"] }
     ] },
@@ -211,9 +233,9 @@
     "requiresProjects": ["proj-fibre-ring"],
     "story": "Farland's capital, up the coast road from the harbour, has broadband from NezTel at twice your price and half your speed. An exchange of your own where the coast road leaves the harbour town, fed by the ocean cable, settles it.",
     "doneText": "Farland city is on your network. NezTel's local manager has asked to meet you for lunch.",
-    "reward": { "region": 1000, "regionName": "Farland city", "regionFee": 22, "regionCost": 18, "monthlyCost": 1200 },
+    "reward": { "region": 1000, "generation": 3, "regionName": "Farland city", "regionFee": 22, "regionCost": 18, "monthlyCost": 1200 },
     "steps": [
-      { "verb": "Ship the racks over", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "carry", "verb": "Ship the racks over", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
       { "kind": "wait", "verb": "Wait for the building to be fitted", "clicks": 1, "minutes": 10, "waitDays": 12, "waitText": "the Farland crew is fitting out the building" },
       { "verb": "Commission the exchange", "clicks": 3, "minutes": 15, "needs": ["cableDrum", "toolbox"] }
     ] },
@@ -236,8 +258,8 @@
     "doneText": "The hall stands on Halden Flats: a big grey shed with a roller door, empty and echoing. Somebody has already parked in front of the door.",
     "reward": { "monthlyCost": 250 },
     "steps": [
-      { "verb": "Bolt up the steel frame", "clicks": 4, "minutes": 25, "needs": ["ladder", "toolbox"] },
-      { "verb": "Clad the walls and the roof", "clicks": 3, "minutes": 20, "needs": ["ladder", "toolbox"] },
+      { "kind": "climb", "verb": "Bolt up the steel frame", "clicks": 4, "minutes": 25, "needs": ["ladder", "toolbox"] },
+      { "kind": "climb", "verb": "Clad the walls and the roof", "clicks": 3, "minutes": 20, "needs": ["ladder", "toolbox"] },
       { "kind": "wait", "verb": "Hang the roller door", "clicks": 1, "minutes": 25, "needs": ["toolbox"], "waitDays": 7, "waitText": "the roller door is on a lorry somewhere" },
       { "verb": "Mark out the rooms on the floor in chalk", "clicks": 2, "minutes": 15 }
     ] },
@@ -249,9 +271,9 @@
     "reward": { "monthlyCost": 600 },
     "steps": [
       { "verb": "Run the grid feed in from the substation", "clicks": 3, "minutes": 20, "needs": ["cableDrum"] },
-      { "verb": "Carry in the battery string", "clicks": 6, "minutes": 10, "needs": ["toolbox"] },
+      { "kind": "carry", "verb": "Carry in the battery string", "clicks": 6, "minutes": 10, "needs": ["toolbox"] },
       { "kind": "wait", "verb": "Bolt down and wire the generator", "clicks": 2, "minutes": 25, "needs": ["cableDrum", "toolbox"], "waitDays": 6, "waitText": "the generator is being delivered on a very slow lorry" },
-      { "verb": "Pull the mains on purpose", "clicks": 1, "minutes": 15 }
+      { "kind": "test", "verb": "Pull the mains on purpose", "clicks": 1, "minutes": 15 }
     ] },
 
   { "id": "proj-dc-cooling", "name": "The cold aisle", "word": "cold aisle", "plan": {"on": "proj-dc-slab", "label": "cold aisle"}, "act": 5, "site": "halden", "east": 3, "south": 9.6, "cost": 1500, "parts": "lorry",
@@ -260,7 +282,7 @@
     "doneText": "The hall is cold, loud and faintly smells of new carpet tiles. The racks face the right way. You checked twice.",
     "reward": { "monthlyCost": 300 },
     "steps": [
-      { "verb": "Lift the cooling units onto their plinths", "clicks": 2, "minutes": 25, "needs": ["ladder", "toolbox"] },
+      { "kind": "carry", "verb": "Lift the cooling units onto their plinths", "clicks": 2, "minutes": 25, "needs": ["ladder", "toolbox"] },
       { "verb": "Lay the raised floor tiles", "clicks": 3, "minutes": 15, "needs": ["toolbox"] },
       { "verb": "Set out the rack rows, cold side in front", "clicks": 2, "minutes": 15 }
     ] },
@@ -271,7 +293,7 @@
     "doneText": "The Meet-Me Room is in: trays on the wall, tags on every duct. Two customers have already asked to be joined to each other.",
     "reward": { "monthlyRevenue": 300 },
     "steps": [
-      { "verb": "Fix the fibre trays to the wall", "clicks": 3, "minutes": 20, "needs": ["ladder", "toolbox"] },
+      { "kind": "climb", "verb": "Fix the fibre trays to the wall", "clicks": 3, "minutes": 20, "needs": ["ladder", "toolbox"] },
       { "verb": "Lay the ducts in from outside", "clicks": 3, "minutes": 15, "needs": ["cableDrum"] },
       { "verb": "Label every tray and duct", "clicks": 2, "minutes": 10 }
     ] },
@@ -281,23 +303,23 @@
     "story": "The heart of it: one full rack with two routers (one is the spare), the switches, the patch panels, and power from both A and B. Everything else in the building will plug into this.",
     "doneText": "The core rack is up and every lamp on it is green. The big brass pin on the board is lit. Now bring the rest of the network home to it.",
     "steps": [
-      { "verb": "Wheel in the empty rack and bolt it down", "clicks": 1, "minutes": 20, "needs": ["toolbox"] },
-      { "verb": "Fit two routers (one is the spare)", "clicks": 2, "minutes": 15, "needs": ["toolbox"] },
-      { "verb": "Fit the switches and patch panels", "clicks": 3, "minutes": 15, "needs": ["toolbox"] },
+      { "kind": "carry", "verb": "Wheel in the empty rack and bolt it down", "clicks": 1, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "carry", "verb": "Fit two routers (one is the spare)", "clicks": 2, "minutes": 15, "needs": ["toolbox"] },
+      { "kind": "connect", "verb": "Patch the switches into the panels", "clicks": 3, "minutes": 15, "needs": ["toolbox"] },
       { "verb": "Run the A and B power leads", "clicks": 2, "minutes": 10, "needs": ["cableDrum"] },
-      { "verb": "Bring it up", "clicks": 1, "minutes": 15 }
+      { "kind": "test", "verb": "Bring it up", "clicks": 1, "minutes": 15 }
     ] },
 
-  { "id": "proj-home-valley", "name": "Bring the valley home", "word": "valley", "plan": {"on": "proj-dc-slab", "from": "cable-ms", "medium": "fibre", "label": "the valley home"}, "act": 5, "site": "town-start", "east": 92, "south": 40, "cost": 1500,
+  { "id": "proj-home-valley", "name": "Bring the valley home", "word": "valley", "plan": {"on": "proj-dc-slab", "from": "cable-ms", "medium": "fibre", "label": "the valley home"}, "act": 5, "site": "town-start", "east": 53.5, "south": 27, "cost": 1500,
     "requiresProjects": ["proj-dc-core"],
     "story": "The valley still runs off the modem bank behind 1 Main Street, where you started. Dig fibre from the old exchange down to Halden and patch it in at both ends. Your first room becomes a remote site.",
     "doneText": "The valley's string is lit on the board. The modem bank behind 1 Main Street is a remote site now, which it finds hurtful.",
     "reward": { "monthlyCost": 100 },
     "steps": [
-      { "verb": "Rack the valley end beside the modem bank", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "carry", "verb": "Rack the valley end beside the modem bank", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
       { "verb": "Dig the first stretch of trench out of Main Street", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
       { "kind": "wait", "verb": "Blow the fibre through to Halden", "clicks": 2, "minutes": 15, "needs": ["cableDrum"], "waitDays": 6, "waitText": "the trench crew is digging out to Halden Flats" },
-      { "verb": "Patch both ends and test end to end", "clicks": 1, "minutes": 20 }
+      { "kind": "test", "verb": "Patch both ends and test end to end", "clicks": 1, "minutes": 20 }
     ] },
 
   { "id": "proj-home-eastgate", "name": "Bring Eastgate home", "word": "home", "plan": {"on": "proj-dc-slab", "from": "cable-eg", "medium": "fibre", "label": "Eastgate home"}, "act": 5, "site": "eastgate", "east": 68, "south": -12, "cost": 2000,
@@ -306,10 +328,10 @@
     "doneText": "Eastgate is on two strings, and its pin on the board has stopped blinking. That's what a ring is for.",
     "reward": { "monthlyCost": 150 },
     "steps": [
-      { "verb": "Rack the Eastgate end in a cabinet by the pillar", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "carry", "verb": "Rack the Eastgate end in a cabinet by the pillar", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
       { "verb": "Trench from the pillar towards Halden", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
       { "kind": "wait", "verb": "Pull the second string back to the valley", "clicks": 2, "minutes": 15, "needs": ["cableDrum"], "waitDays": 6, "waitText": "the crew is trenching the ring round to the valley" },
-      { "verb": "Patch both strings and test each way round", "clicks": 2, "minutes": 15 }
+      { "kind": "test", "verb": "Patch both strings and test each way round", "clicks": 2, "minutes": 15 }
     ] },
 
   { "id": "proj-migration", "name": "Migration night", "word": "midnight", "plan": {"on": "proj-dc-slab", "from": "proj-cold-store", "label": "the hosting moved in"}, "act": 5, "site": "halden", "east": -2.5, "south": 4.6, "cost": 1000, "parts": "none",
@@ -320,8 +342,8 @@
     "steps": [
       { "verb": "Label a slot in the hall for every server", "clicks": 2, "minutes": 15, "needs": ["toolbox"] },
       { "kind": "wait", "verb": "Carry the servers into the hall", "clicks": 4, "minutes": 10, "waitDays": 2, "waitText": "waiting for a quiet night (Sol's page can only go dark between one and five)" },
-      { "verb": "Fasten and connect each one", "clicks": 4, "minutes": 10, "needs": ["toolbox", "cableDrum"] },
-      { "verb": "Check every customer's light before Sol opens", "clicks": 1, "minutes": 15 }
+      { "kind": "connect", "verb": "Fasten and connect each one", "clicks": 4, "minutes": 10, "needs": ["toolbox", "cableDrum"] },
+      { "kind": "test", "verb": "Check every customer's light before Sol opens", "clicks": 1, "minutes": 15 }
     ] },
 
   { "id": "proj-home-millbrook", "name": "Bring Millbrook home", "word": "Millbrook again", "plan": {"on": "proj-dc-slab", "from": "proj-millbrook", "medium": "microwave", "label": "Millbrook home"}, "act": 5, "site": "millbrook", "east": -8, "south": -46, "cost": 2000,
@@ -330,10 +352,10 @@
     "doneText": "Millbrook's pin is on two strings. The exchange hut's dish now points at Halden, and the sheep have moved to the other side of the hill.",
     "reward": { "monthlyCost": 300 },
     "steps": [
-      { "verb": "Bolt a second dish on the hut's mast", "clicks": 2, "minutes": 20, "needs": ["ladder", "toolbox"] },
+      { "kind": "climb", "verb": "Bolt a second dish on the hut's mast", "clicks": 2, "minutes": 20, "needs": ["ladder", "toolbox"] },
       { "verb": "Aim it at Halden until the signal peaks", "clicks": 3, "minutes": 10 },
       { "kind": "wait", "verb": "Splice the fibre back to the valley", "clicks": 2, "minutes": 20, "needs": ["toolbox"], "waitDays": 8, "waitText": "the fibre crew is going round the long way" },
-      { "verb": "Patch both ends and test each way round", "clicks": 1, "minutes": 15 }
+      { "kind": "test", "verb": "Patch both ends and test each way round", "clicks": 1, "minutes": 15 }
     ] },
 
   { "id": "proj-home-farland", "name": "Bring Farland home", "word": "across the sea", "plan": {"on": "proj-dc-slab", "from": "proj-landing", "medium": "fibre", "label": "Farland home"}, "act": 5, "site": "eastgate", "east": -20, "south": 60, "cost": 3000, "parts": "lorry",

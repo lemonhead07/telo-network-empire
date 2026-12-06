@@ -2,6 +2,112 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-05: things that did nothing, and the words (gameplay lane)
+
+- **Built:** the notebook's support, billing and later install stages now do something (`WorkRules.FaultDayCost`; billing's `UnpaidPermille`: by hand 3 bills in 100 never come in, the bookkeeper halves it, the platform collects all; a later stage raises the hired hand's accuracy, on load too) and say so; possessives from the customer's house (`PeopleRules.Whose`, `WhereAt`: never "The Achterbergs's"), names without "(pub)" (`NameOf`), a business's install "on their premises", titles mid-sentence keep their capitals (`Core/Words.Mid`: "TV"); Jory at the door from six (the sim took tickets before eight) and the line says which house he's at; the drip loop hides the straight lead-in; JOB SHEET above the printed lines (and the clipboard's last line back on the paper); a set-down ladder lies flat (it stood on its feet leaning on nothing). Q29: English only at early access.
+- **Also:** road signs where every road leaves a place (`Fingerposts.cs`, `--shots=signs`): nothing pointed the way to a village before, and the "what next" line names the place a job is in ("Eastgate, 485 m"); the line plan draws who rings whom (`PlanSheet.Ties`).
+- **Checked:** `tools/check.sh` (153 sim tests; `A_later_stage_does_something`); the first hour at speed 3 with 0 assists; `--shots=house`, `--shots=sheets` (`-sheet-blank`), the default `--shot`; a text sweep of two whole runs (`TextSweep.cs`, opt-in).
+- **Bar:** serves `POLISH.md` §1 (doing something is doing something: nothing in the notebook takes money for nothing) and DEPTH R1 (support is now a real choice); risks R-money: the script player takes the bookkeeper when the "what next" line suggests it; seeds 1983, 7 and 42 start every act inside their money bands (seed 7 was $1 under at Act 2 before), pace within half an hour of before.
+- **Left:** no line points at the bookkeeper but the notebook and the month's close ("$X of it never came in"); the Act 1 all-projects run plays the moved Eastgate pillar clean, with 2 walking assists (backlog).
+
+## 2026-12-05: the inbox by the standing rule (gameplay lane)
+
+- **Built:** PIP's long sayings in parts (`PhoneView.Parts`); a cord left in overnight named in the morning text (`EveningBoard.Forgotten`); the timesheet books odd jobs and orders at their own minutes (`OddJobTask.For`); a strange job's person stays home while their part waits (`QuestRules.Keeping`); an untaken strange job lapses after a week and the latest act's comes first (it blocked the rest for good); the notebook's street pages say who is "not yours yet"; *Bring the valley home* moved off the Yard's wall (its points were inside it: Act 5's four assists) and Eastgate's trunk cabinet off the cold store's front.
+- **Checked:** `tools/check.sh` (150 sim tests: `No_project_stands_inside_a_building`, the lapse, the cord, `Keeping`); `--from=act5` builds the valley with no assist; `--shot-projects` and `--shots=hands`.
+- **Bar:** serves `POLISH.md` §1 (every point reachable, nothing hiding another) and R5 (ties you can read); risks none. Q28 asks about the floating marks before the demo.
+- **Left:** the bot's walk home on foot at bedtime when the van is far (`--from=act1`).
+
+## 2026-12-05: the walking stops, and the phone pass (gameplay lane)
+
+- **Built:** `SphereBody.Unsnag`: a body that hits only floor and moves nowhere with walk held is lifted 3 cm free (the capsule caught on the ground's own mesh; a player would have stood there until they jumped). The bot walks into a house for an install's socket and inside staples (it pressed them through the wall), steps behind the van for kit on its tailboard and off the van before a walk; `SNAGS` and `take-miss`/`miss` pictures in the autoplay. PIP's phone: seven lines at most, the extra line only while PIP is quiet; it no longer scrolls.
+- **Checked:** `tools/check.sh`; `--from=act2`, `act3` and `act4` one act on each with 0 assists (lifted 7, 1 and 84 times); the demo at speed 3 to its end with 2; `--from=act5` 4 assists, all the yard's path map (backlog); `--shots=hands` and the default `--shot` set.
+- **Bar:** serves `POLISH.md` §1 (a player never freezes mid-walk) and IN_WORLD (the phone is a glance, not a page); no DEPTH rule, risks none. Nothing floats. No new trade words.
+- **Left:** the bot-only misses (tailboard takes in filmed runs, the yard's path map, a timesheet aim): engineering backlog.
+
+## 2026-12-05: HO3, every project hands-on, Acts 2–5 (gameplay lane)
+
+- **Built:** the climb (`ClimbVerb`: a ladder on the part, your head goes up it, the part turns solid; out from the spot where there's no model, as at Halden's frame); kinds and routes for Acts 2–5 (65 of 109 steps are verbs now: carry, run, connect, test, climb, remove, wait); street boxes as cross-connects from the job card (exchange side, street side, red-tagged wet pairs, from the seed); the data centre's kit ghosted while under way; storm damage mended at its site by the same verbs. The autoplay plays them all. A crash fixed: a screen's scrollbar coming and going flooded Godot's message queue in long runs (`ModalView`, `ScrollMode.Reserve`).
+- **Checked:** `tools/check.sh` (the Act 5 script player; `ProjectTests`: the box plan is the same for the same seed); `--from=act2` to Act 3 and `--from=act3` to Act 5 with no step done for the bot (the assists left are walking stops); `--shots=verbs` (climb, climb-top, climb-hall, connect).
+- **Bar:** serves `POLISH.md` §1 (doing something is doing something: no points-and-hold where a verb fits) and R8 (a verb in seconds inside a project in half an hour); risks R8 too (more walking per project), so clicks and minutes were kept and the pace is unchanged. Nothing floats: the ladder, the job card and the test lamp are things. Trade words: jumper and the pillar as a cross-connect, already in `GLOSSARY.md`.
+- **Left:** the walking stops (backlog); `wp-*` empties in the models (routes are in data).
+
+## 2026-12-05: QU2, the other seven strange jobs (gameplay lane)
+
+- **Built:** Gerald (a cockatoo chewing Kettle Cross's cable: climb, join, test, then a steel guard or an offcut on the pub sign), Dial-a-Story (the school's story line, the phone box engaged at seven, a line card or stories at half six), the Man with the Logbook (his set on the rug, the modem bank's case back on, ferrites and an earth), the Tree in the Way (the farm mast's afternoon sag, Ma Pruitt's gum: a free line for life or $300 of mast), the Bite (the OTDR's early echo, Brine & Sons' boat, three days for the cable ship, the splice), the Coils of 1961 (three pits on the Highmoor hill road, the tin) and the Box Nobody Owns (round the back of the cold store: a slot in the hall or the plug pulled). All data in `quests.json`; one new rule: an answer can cost money (`QuestOptionDef.Cost`). Their places and keepsakes are code-built boxes; nine keepsakes on the shelf in two rows. Quest verbs have the body, so a quest's climb is HO3's ladder.
+- **Checked:** `tools/check.sh` (148 sim tests: `QuestTests` has Gerald's guard paid for, refused without the money, and a free answer given in debt, which the pictures caught failing); `--shots=quests` walks all nine and the shelf.
+- **Bar:** serves DEPTH R1 (a real choice: money, goodwill or a day, no single right answer) and `STRANGE_JOBS.md`; risks the pace, which it leaves alone (optional, the script player never takes one, the Act 5 run unchanged). Nothing floats: deliveries are the machine and the door, readings on PIP's phone. Trade words used: busy hour, line of sight, OTDR, loading coil, earth, ferrite (`GLOSSARY.md` has them, or the field notes say them in plain words).
+- **Left:** three-way choices were cut to two (E and R); letters and a note under the wiper as deliveries; Dial-a-Story's callers aren't on the Board's lamps; the modem case is a plain box.
+
+## 2026-12-05: DEMO1, the demo (gameplay lane)
+
+- **Built:** an act cap (`GameState.ActCap`, never saved): a build exported with the `demo` feature, or run with `--demo`, stops at the end of Act 0, and nothing offers Act 1 early; the quiet line says so. A card turns up propped on the answering machine (`DemoView.cs`, `CardView` with its own sides): that's the demo, the save carries on in the full game, wishlist it on Steam; PIP's phone says where. The title letter says DEMO. Presets *Linux Demo* and *Windows Demo*; `release.yml` zips them beside the full game.
+- **Checked:** `tools/check.sh` (146 sim tests: `DemoTests`); `--demo --shots=demo` (the card on the desk and both sides in your hands); `--demo --autoplay --autoplay-until=demo` played to the end at normal speed: the card on 7 Jan 12:48 (`demo:card`), 2 assists, both stalls about 3 m short with nothing in the way (backlog); the first hour alone plays with 0 assists; sped up (speed 3) it still hits the 7 Jan message-queue crash (backlog).
+- **Bar:** serves `LAUNCH.md` §2 (the Next Fest demo) and `POLISH.md` §1 (the demo ends on a thing in the room, not a screen); no DEPTH rule. Nothing floats: the card is paper read in your hands. No new trade words.
+- **Left:** the walking stops (engineering backlog, now with what the body bumps into); the export presets untried until the first release run; the Steamworks upload (the owner's).
+
+## 2026-12-04: LK1, the launch kit (gameplay lane)
+
+- **Built:** the game's files in a plain `TELO` folder (`use_custom_user_dir`: `%APPDATA%/TELO`, `~/.local/share/TELO`); a player's saves and settings come across from the engine's old folder once, never over a game (`SaveSlots.MoveFromOldFolder`). Settings' last line, *Saves and logs*, shows the path, opens it and says what to send with a report (the newest save and `logs/godot.log`). The title letter's **The directory**: the credits as a 1983 phone-book page (`directory.json`, `UI/DirectoryView.cs`), the engine's licence and its parts' notices overleaf. `LAUNCH.md` §5 names the Auto-Cloud roots. `--autoplay-until=fixed` (with `--autoplay-fault`) plays a planted repair to the end.
+- **Checked:** `tools/check.sh` (145 sim tests: `TheDirectoryHasNoBlankLines`); `--shots=title` (`directory=True oldFolderMoves=True`, both pages photographed); `--smoke` unchanged.
+- **Bar:** serves `POLISH.md` §1 for a stranger's copy (saves findable and synced, a way to report a problem, credits and the licence a shipped game must carry); no DEPTH rule. Nothing floats: the directory is paper on the title letter. No new trade words.
+- **Left:** the owner's listing (Q27); Ko-fi supporters added by hand before each build; DEMO1 next.
+
+## 2026-12-04: HO4, no jobs done at the door (gameplay lane)
+
+- **Built:** repairs at the spot (`RepairJob`): lift their handset (dead), check the line out from the socket (socket, skirting cable, junction box, lead-in: green when fine, red where it is), redo that part, listen again; the fault closes only then. Faults know their part (`Fault.Stage`, from what the install skimped; saves v33). A job sheet's callback is its one pale mark. Odd jobs at Sol's counter and the farmyard are a bench like a house's rug. The bot repairs by the same book; its minutes vary by part (22–48).
+- **Checked:** `tools/check.sh` (144 sim tests: `RepairTests` ×2); `--smoke` (`REPAIR OK`); seeds 1983, 7, 42: 21.8 / 23.5 / 21.9 h, $298.9k a year into Act 6; `--shots=repair`; autoplay to Act 2.
+- **Bar:** serves `POLISH.md` §1 (doing something is doing something: no door holds left at houses) and R10 (the fault is where it was skimped); risks R8 (a repair is more walking: measured, the run is unchanged). Nothing floats: marks on the parts, the handset, PIP's phone. No new trade words.
+- **Left:** a business's fault worked inside, a half-done repair saved, the bench's floating title (IDEAS); LK1 next.
+
+## 2026-12-04: IN3, the job sheet: stars and callbacks (gameplay lane)
+
+- **Built:** from the end of the first hour the customer signs your sheet (`Town/JobSheets.cs`): 1–5 stars and a line, judged only on what they can see (`Seen` from `InstallJob.Evaluate`: skipped clips, second screw, staples; untested; over 30 minutes late), never a loose termination or a damp box. A complaint is a callback: back at their door with the toolbox before it breaks, the defect goes and a star comes back. Stars move their mood and, gently, their ties' (Q25); staff sheets from their own dice. The clipboard by the door shows the signed sheet; the spike on the desk stacks them (`JobSpike`). Saves v32.
+- **Checked:** `tools/check.sh` (142 sim tests: `JobSheetTests` ×2); seeds 1983, 7, 42: 22.4 / 23.7 / 21.9 h, $298.8k a year into Act 6 on the test seed (cap $300k); seeds 7 and 42 start Act 4 at $846 and $537 (band $1,500, a note); `--shots=sheets`; IN2's autoplay to the end of the first hour.
+- **Bar:** serves R10 (a skipped clip is a named person's complaint, in their words) and R5 (Q25: stars travel along ties); risks R8 (callbacks are short door holds until HO4) and the cap. Nothing floats: the clipboard, the spike, PIP's phone. Words: job sheet, callback (PIP `w.jobsheet`, `w.callback`).
+- **Left:** the top sheet read in your hands, callback tickets for staff, a twist's mess on the sheet (IDEAS); HO4 next.
+
+## 2026-12-04: IN2, a steady hand at the terminations (gameplay lane)
+
+- **Built:** the junction box's and the socket's first action is a termination: hold E and let go as the screw seats (`InstallJob.Judge`, pure: seat at 750‰ of the hold, window 75/55/40/25‰ by tiredness, doubled by Settings → Steady hands: generous). Early is loose (passes the test, breaks later), late or held through is a nicked wire (the test sends you back); both `hidden`. Shift+E: half the hold and the minutes. `TiredSlip` is gone. The bot aims with a person's hand (`Simulation.SteadyHand`, ±60‰). In the world: a let-go hold (`Interactable.LetsGo`), the brass screw turning in, flush with a click, the driver quiet, shaking when tired; PIP's `termination` and `shaky`; the standard's words moved into `PipTips.Words`. Saves v31.
+- **Checked:** `tools/check.sh` (140 sim tests: `TerminationTests` ×3); seeds 1983, 7, 42: 22.0 / 23.8 / 20.6 h, $298.5k a year into Act 6 on the test seed (cap $300k: the perfect bot broke it at $300.8k); `--shots=screw`.
+- **Bar:** serves R10 (a hurried or tired hand is a named person's crackling line later) and R1 (Shift: quicker or surer); risks the first hour (a new feel on the first install: the generous setting and PIP's line) and fairness for players with slow hands. Nothing on the glass: the screw and its sound are the gauge. New trade word: termination.
+- **Left:** the box model's own terminals beside the one you turn; a chewed slot seen, not only heard (IDEAS); IN3 next.
+
+## 2026-12-04: IN1, the standard and the house (gameplay lane)
+
+- **Built:** R no longer hurries an install (`Rush` gone). Seven points of the standard beyond the job (`InstallJob.Standard`: clips, drip loop, seal, wall plugs, spare pair, second screw, staples), open once their stage begins; each house needs 0–2 of wind, rain, soft render, children from the seed (`HouseNeeds`; none in the first hour, `Simulation.HouseOf`). A needed point skipped is a defect of its kind (`LatentDefect.Kind`, saves v30); storms find only `weather` ones. No spare pair: the next extension starts at the box. In the world: pale marks and their pieces (`InstallSite.Std`), the tells on every house (bent aerial, damp stain, cracked render, trike), PIP's `standard` line; drip loop, wall plug and spare pair in `GLOSSARY.md`.
+- **Checked:** `tools/check.sh` (137 sim tests: `StandardTests` ×5, seven old tests moved off `Rush`); seeds 1983, 7, 42: 22.8 / 23.2 / 22.1 h; `--shots=house` (a house per tell, the standard open and done, inside).
+- **Bar:** serves R1 (read the house: do it or save the time) and R10 (a skipped point is a named person's bad line when the weather or the children find it); risks R8 (a few more minutes on some installs) and the first hour's pace (kept plain). Nothing floats: the tells are on the house, PIP's phone teaches it once. New trade words: drip loop, wall plug, spare pair, each in PIP's line.
+- **Left:** the straight lead-in beside the drip loop, standard pieces after a load, the twist's unused defect text, models for the tells (IDEAS); IN2 next.
+
+## 2026-12-04: DP4, NezTel answers back (gameplay lane)
+
+- **Built:** NezTel's three moves (`Nez/NezMoves.cs`, `GameState.Campaign`: saves v29), each on a day from the seed: the pole fee (Act 3; a notice outside your door, the council's vote four weeks on, its councillors the businesses you serve, re-voted monthly), the price cut (Act 4; your biggest town, $3 a line for twelve weeks: hold and lose 4% a week, or match in the notebook and they give up in four), the loyalty offer (Act 5; the van on your best street, the unhappiest under 60 leaves each week). The written plan judged the vote by nines; Act 3 runs at 89–94%, so it could never be won: the council is the readable answer.
+- **Checked:** `tools/check.sh` (132 sim tests: `NezMovesTests` ×5); seeds 1983, 7, 42: 23.9 / 24.1 / 20.9 h, every vote won 14–16 of 17; `--shots=nez`.
+- **Bar:** serves R9 (NezTel acts, readably: each move has a thing in the world and an answer) and R1 (match or hold); risks R8 (moves are choices, not hours: Acts 4–5 still idle). Nothing floats: the notice, the leaflet, the van, PIP's phone, the notebook. No new trade words.
+- **Left:** a notice in the paper, the bot ever matching, NezTel after Act 5 (IDEAS); IN1 next.
+
+## 2026-12-04: DP6, old towns (gameplay lane)
+
+- **Built:** towns on the modem ladder (`Town/OldTowns.cs`): Millbrook and the Farland coast are on dial-up; a month after broadband comes they're restless, NezTel leaflets them and takes 4% of their lines a week. Each has a small optional upgrade at its exchange (`proj-up-millbrook`, `proj-up-farland-coast`: rack, re-jumper, test) that gates nothing, raises its fee $3 a line and brings lost lines back by word of mouth (`RegionFull`, `Leafleted`: saves v28). The what-next line offers it; the bot buys the parts the line names. In the world: the leaflet on your floor, PIP's line, the line plan's pencil note.
+- **Checked:** `tools/check.sh` (127 sim tests: `OldTownsTests` ×3); seeds 1983, 7, 42: 23.8 / 24.1 / 20.8 h, both towns upgraded in Act 4; a year into Act 6 $296k on the test seed (the $300k cap: $5 a line broke it, so $3); `--shots=oldtowns`.
+- **Bar:** serves R4 (towns age, not only houses) and R1 (which town first, now or after the next build); risks R8 (Act 4's idle days unchanged: the upgrades are short). Nothing floats: the leaflet, PIP's phone, the plan's pencil. No new trade words (dial-up and broadband are plain words; the test step reads "sync", already in `GLOSSARY.md`).
+- **Left:** a leaflet you pick up and read (IW3); Act 4's idle days (DP4 next).
+
+## 2026-12-04: mistakes and installs, an idea session (docs only)
+
+- **Asked:** how mistakes are made and whether they can be refined; then the owner: replace R with real fast-or-careful work, plan the install, and customer reviews after the tutorial, with fix-it-later-or-it-breaks.
+- **Found:** every mistake ends as the same fault and the same hold-E fix; staff mistakes are dice you can't touch; from Act 3 your own work can't go wrong unseen; storms surface everything at once.
+- **Decided (owner):** plan + steady hand, and a signed job sheet with a star rating (D76). Written: IN1 (the standard and the house), IN2 (terminations), IN3 (stars and callbacks) in `BUILD_PLAN.md`, HO4 amended, Q25 (stars travel along ties), Q26 (before the demo), IDEAS shaped.
+- **Left:** the player laying the lead-in's route, the standard for odd jobs, fittings and projects, stars on orders (IDEAS).
+
+## 2026-12-04: DP5, storm days, with PT1, the playtest's Act 3 hour (gameplay lane)
+
+- **Built:** storms from the seed (`Town/StormRules.cs`): two to five an act from Act 1, forecast in the morning text and on the radio at 17:00. That night every hidden defect surfaces, lines two modems behind lose their modem one in four, and from Act 3 a linked town can go down (`GameState.Down`, saves v27): it loses lines to NezTel daily and pays nothing until mended at its cable pit (test, make good, test). The morning after lists what's down by importance. Merv the lineman (`repair` stage 1) takes house faults at 85%. In the world: a grey sky without sun or stars, thick haze, a synthesised gale, the radio's dial lit, the pit with a branch across it (`Storms.cs`). PT1: `release.yml`'s *playtest* box adds Act 3 starters (they never save).
+- **Checked:** `tools/check.sh` (124 sim tests: `StormTests` ×4); seeds 1983, 7, 42: 23.7 / 24.0 / 20.7 h, repairs in every act from 1, Act 4 starts $5,410 / $1,949 / $5,385; `--from=act3` under xvfb; the starters run.
+- **Bar:** serves R8 (a rush then quiet), R4 (old kit breaks first), R10 (hurried work comes back) and R1 (which first is yours); risks R8 (the first storm can bring 18 faults: a wall, not a rush? IDEAS). Nothing floats: the radio, the sky, the pit, PIP's phone. No new trade words. Pictures looked at: `-storm-clear`, `-storm-town`, `-storm-radio`, `-storm-pit`, `-storm-mended`, `a3-room-desk`.
+- **Left:** the owner runs the playtest release by hand; rain, lightning, the window pane, a branch on each broken lead-in (IDEAS); DP6 next.
+
 ## 2026-12-04: DP3, old kit, houses (gameplay lane)
 
 - **Built:** the modem ladder (`Town/Upgrades.cs`): the first modem, the 2400, a new 14.4k and broadband (`proj-dslam` now costs $300 a month and pays per house upgraded). A step arrives when its page or project does; its calls come as a wave on their own dice (the keen first, then word of mouth along DP1's ties and the town) and wait on the answering machine; Sol's price for it falls every few weeks from its arrival day; a house two behind for a month loses 3 a week and goes to NezTel under 40 until an upgrade visit. Saves v26. Sol's price card in his window, the walker's "on a 2400, two behind", PIP's morning text. Fixed: the bot stood three weeks at a Millbrook door with no modems.

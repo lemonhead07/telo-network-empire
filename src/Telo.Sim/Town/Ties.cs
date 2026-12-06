@@ -58,7 +58,7 @@ public static class Ties
     public static string? HeardFrom(GameState s, ContentDb c, string lotId)
     {
         foreach (var t in Of(s, c, lotId))
-            if (TownRules.CustomerAt(s, t) is { Installed: true, Satisfaction: >= 60 }) return c.Lots[t].Resident;
+            if (TownRules.CustomerAt(s, t) is { Installed: true, Satisfaction: >= 60 }) return PeopleRules.NameOf(c.Lots[t]);
         return null;
     }
 
@@ -76,13 +76,24 @@ public static class Ties
         return Math.Sign(yours - theirs);
     }
 
-    /// <summary>"rings the Feeneys and Sol's Electronics": the notebook's line under a household. Empty when they ring nobody.</summary>
+    /// <summary>
+    /// "rings the Feeneys and Sol's Electronics; not yours yet: Iggy Novak": the notebook's line under a household, the people
+    /// on your line first (DP1's IDEAS line: which of them are yours is what makes the next good door). Empty when they ring nobody.
+    /// </summary>
     public static string Line(GameState s, ContentDb c, string lotId)
     {
-        var names = Of(s, c, lotId).Select(id => c.Lots.TryGetValue(id, out var l) ? l.Resident : id).ToList();
-        if (names.Count == 0) return "";
-        return "rings " + (names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1]);
+        var ids = Of(s, c, lotId).ToList();
+        if (ids.Count == 0) return "";
+        string Name(string id) => c.Lots.TryGetValue(id, out var l) ? l.Resident : id;
+        var yours = ids.Where(id => TownRules.CustomerAt(s, id) is not null).Select(Name).ToList();
+        var not = ids.Where(id => TownRules.CustomerAt(s, id) is null).Select(Name).ToList();
+        if (yours.Count == 0) return "rings " + And(not);
+        if (not.Count == 0) return "rings " + And(yours) + (yours.Count > 1 ? ", all yours" : ", yours");
+        return "rings " + And(yours) + "; not yours yet: " + And(not);
     }
+
+    private static string And(List<string> names) =>
+        names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
 
     // ---- the web, worked out once per seed and content ------------------------------------------------------------
     private static readonly ConditionalWeakTable<ContentDb, Dictionary<ulong, Dictionary<string, string[]>>> Cache = new();

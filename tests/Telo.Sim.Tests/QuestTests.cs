@@ -59,6 +59,9 @@ public class QuestTests
 
             WorkPart(sim, Ghost, answer);
             Assert.Equal(1, s.Quests[Ghost].Part);
+            // the one asked at the churchyard waits there for you, and isn't off to Sol's as well; Mrs. Feeney is free again
+            Assert.True(QuestRules.Keeping(s, c, "lot-cl-n1"));
+            Assert.False(QuestRules.Keeping(s, c, "lot-cl-s2"));
             // saved at the churchyard, before the question: it loads back to the same part, still asking
             var back = new Simulation(c, SaveCodec.FromJson(SaveCodec.ToJson(s), c));
             Assert.Equal(1, back.State.Quests[Ghost].Part);
@@ -82,6 +85,21 @@ public class QuestTests
     }
 
     [Fact]
+    public void An_offer_nobody_takes_goes_back_in_the_pool_and_doesn_t_block_the_others()
+    {
+        var sim = FeeneyOnTheLine();
+        var s = sim.State; var c = sim.Content;
+        for (int d = 0; d < 30 && QuestRules.Open(s, c) is null; d++) sim.Sleep();
+        var first = QuestRules.Open(s, c)!;
+        int offered = s.Quests[first.Id].OfferedDay;
+        for (int d = 0; d < 40 && QuestRules.StateOf(s, first.Id) is { } st && st.OfferedDay == offered; d++) sim.Sleep();
+        Assert.True(QuestRules.StateOf(s, first.Id) is null || s.Quests[first.Id].OfferedDay > offered);
+        Assert.True(s.Day - offered >= QuestRules.LapseDays);
+        for (int d = 0; d < 60 && (QuestRules.Open(s, c)?.Id ?? first.Id) == first.Id; d++) sim.Sleep();
+        Assert.NotEqual(first.Id, QuestRules.Open(s, c)?.Id);   // another one gets its turn
+    }
+
+    [Fact]
     public void The_party_line_goes_to_the_pair_across_the_street_when_the_first_pair_is_yours_and_ends_with_two_new_customers()
     {
         var sim = TestContent.NewGame(9);
@@ -100,5 +118,37 @@ public class QuestTests
         Assert.NotNull(TownRules.CustomerAt(s, "lot-s5"));
         Assert.NotNull(TownRules.CustomerAt(s, "lot-s6"));
         Assert.True(st.FollowedUp);
+    }
+
+    [Fact]
+    public void Gerald_s_steel_guard_is_paid_for_when_you_answer_and_can_t_be_chosen_without_the_money()
+    {
+        var sim = TestContent.NewGame(9);
+        var s = sim.State; var c = sim.Content;
+        while (!Onboarding.Reached(s, c, OnboardingStep.Free)) sim.GodNextStage(null);
+        var q = c.Quest("quest-gerald")!;
+        QuestRules.Offer(s, c, q, 0);
+        Assert.True(sim.TakeQuest(q.Id));
+        WorkPart(sim, q.Id, "guard");   // the pole: heard out, climbed, joined, tested
+        Assert.True(QuestRules.Asking(s, q));
+        s.Cash = -50;
+        Assert.False(sim.QuestChoose(q.Id, "guard"));   // $120: not in debt
+        s.Cash = 100;
+        Assert.False(sim.QuestChoose(q.Id, "guard"));   // nor with $100
+        Assert.Equal(100, s.Cash);
+        s.Cash = 500;
+        Assert.True(sim.QuestChoose(q.Id, "guard"));
+        Assert.Equal(380, s.Cash);
+        WorkPart(sim, q.Id, "guard");
+        Assert.Contains("guard holds", sim.QuestWriteUp(q.Id)!.Text);
+
+        // a free answer goes even in debt (the box nobody owns, with the books in the red)
+        var box = c.Quest("quest-box")!;
+        QuestRules.Offer(s, c, box, 0);
+        Assert.True(sim.TakeQuest(box.Id));
+        Assert.True(sim.QuestHear(box.Id));
+        s.Cash = -5000;
+        Assert.True(sim.QuestChoose(box.Id, "keep"));
+        Assert.Equal(-5000, s.Cash);
     }
 }

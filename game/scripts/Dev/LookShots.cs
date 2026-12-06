@@ -123,6 +123,15 @@ public partial class GameRoot
                 GD.Print($"ROAD {road.Id} at {site.Id}: asphalt starts {(start - c).Length() * R:0} m from the centre");
                 await shot($"-road-{road.Id["road-".Length..]}-{site.Id}", mid * (h + 110f), mid * h, north);
             }
+        await SignShots(shot);
+    }
+
+    /// <summary>--shots=signs: the road signs (Fingerposts.cs) from the driver's seat, 14 m before each, on the road.</summary>
+    private async Task SignShots(Func<string, Vector3, Vector3, Vector3?, Task> shot)
+    {
+        At(10.5f);
+        foreach (var post in _town.Root.GetChildren().OfType<Node3D>().Where(n => n.Name.ToString().StartsWith("Fingerpost-")))
+            await shot($"-{post.Name.ToString().ToLowerInvariant().Replace(' ', '-')}", post.ToGlobal(new Vector3(-14f, 1.7f, 6.6f)), post.ToGlobal(new Vector3(0, 1.9f, 1.3f)), null);
     }
 
     /// <summary>Sets the clock (and so the sun) to this hour for a picture.</summary>

@@ -59,7 +59,7 @@ public partial class GameRoot
                 await Physics(10);
                 from = _player.GlobalPosition;
                 _walkMap.Route(from, from, 1f);   // lays the frame here, so the van's squares can be marked on it
-                BlockVan();
+                BlockVan(to, within);
             }
             long q0 = _walkMap.Queries;
             ulong t0 = Time.GetTicksUsec();

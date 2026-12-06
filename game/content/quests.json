@@ -86,5 +86,762 @@
     ],
     "keepsake": "keep.party-bell",
     "fieldNote": "TWO LONGS AND A SHORT\nA party line is one pair shared by several houses. Each house gets its own ring, and on a two-party line its own leg: one bell from the A leg to earth, the other from the B leg.\nWire both bells to one leg and everyone rings for everyone.\nNezTel's man did both from the A leg. Hers is on the B leg now."
+  },
+  {
+    "id": "quest-gerald",
+    "name": "Gerald",
+    "act": 1,
+    "cast": [
+      {
+        "giver": "lot-kx-s3",
+        "regular": "lot-kx-s2"
+      }
+    ],
+    "opens": {
+      "built": [
+        "proj-kettle-poles"
+      ]
+    },
+    "delivery": "machine",
+    "message": "{giver}, Kettle Cross: \"It's about the lines. Every few weeks the whole village goes dead, and it's always the pole outside the pub. Now. Before you come out: I know who it is, and nobody is to touch him. He's called Gerald. He's a cockatoo. He was here before the phones were. Come and see.\"",
+    "parts": [
+      {
+        "id": "the-pole",
+        "where": "the pole outside {giver}, Kettle Cross",
+        "at": "giver",
+        "east": 3.6,
+        "south": 6.0,
+        "model": "site.chewed-pole",
+        "person": "giver",
+        "story": "The landlord points up. On the crossarm sits a white cockatoo with a yellow crest, looking pleased with himself. The cable's sheath under him is chewed through to the copper. \"That's Gerald,\" says the landlord. \"He likes the taste.\"",
+        "gives": "Pinned behind the bar, in the landlord's hand:\nGERALD\nDo not feed him crisps.\nDo not let him near the darts.\nDo not let anyone from the phone company hurt him.\nHe is 41.",
+        "steps": [
+          {
+            "verb": "Climb the pole and look at the chewed sheath",
+            "kind": "climb",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Join the chewed pair in a new sleeve",
+            "kind": "connect",
+            "minutes": 12,
+            "clicks": 2,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Test the village's lines from the pole",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "good: Kettle Cross is back. Gerald watches you from the pub sign, thinking"
+          }
+        ]
+      },
+      {
+        "id": "the-sign",
+        "where": "{giver}'s sign, Kettle Cross: where Gerald sits when he isn't on the pole",
+        "at": "giver",
+        "east": -2.2,
+        "south": 4.2,
+        "choice": {
+          "who": "regular",
+          "question": "{regular}, from the bench by the door: \"He'll be back on it by Thursday. You want to guard the cable, or give him something better to chew?\"",
+          "options": [
+            {
+              "id": "guard",
+              "text": "Fit a steel guard round the cable at the pole",
+              "says": "A steel guard: Gerald tries it once, says something unprintable, and flies off to sulk on the church.",
+              "cost": 120
+            },
+            {
+              "id": "offcut",
+              "text": "Hang an old offcut of cable on the pub sign for Gerald",
+              "says": "An offcut on the sign. Gerald inspects it, approves, and settles in to chew. The regulars start a book on how long it lasts.",
+              "goodwill": 80,
+              "lots": [
+                "lot-kx-s3",
+                "lot-kx-s2",
+                "lot-kx-n1",
+                "lot-kx-n3"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Fit it, with Gerald watching every move",
+            "kind": "fasten",
+            "minutes": 10,
+            "clicks": 2,
+            "needs": [
+              "toolbox"
+            ]
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "guard",
+        "text": "The guard holds. Kettle Cross hasn't dropped since, and Gerald has taken up the church's lead flashing instead. The vicar has written to you about it.",
+        "reward": {
+          "satisfaction": 10,
+          "goodwill": 30
+        }
+      },
+      {
+        "choice": "offcut",
+        "text": "Gerald chews the offcut on the sign every afternoon and leaves your cable alone, mostly. The pub has painted his name over it. Four weeks in five, nobody in Kettle Cross notices anything at all.",
+        "reward": {
+          "goodwill": 60
+        }
+      }
+    ],
+    "keepsake": "keep.crest-feather",
+    "fieldNote": "GERALD\nAerial cable lives outside with everything else. Birds chew the sheath, water gets in, and the pair goes noisy and then dead.\nGuard it, bury it, or give the bird something better to do.\nGerald is 41 and has outlived two landlords."
+  },
+  {
+    "id": "quest-dial-a-story",
+    "name": "Dial-a-Story",
+    "act": 1,
+    "cast": [
+      {
+        "giver": "lot-wf-n5",
+        "shop": "lot-wf-n1",
+        "doctor": "lot-wf-s5"
+      }
+    ],
+    "opens": {
+      "built": [
+        "proj-wrenfold-room"
+      ]
+    },
+    "delivery": "door",
+    "message": "Miss Penhaligon, at the door of {giver}: \"You're the phone person. I want a number the children can ring at bedtime and hear a story. I'll read one a week into a machine. Could you put one on a spare line? I'll bake.\"",
+    "parts": [
+      {
+        "id": "the-machine",
+        "where": "{giver}: the junction box on the school's front wall",
+        "at": "giver",
+        "east": -1.4,
+        "south": 3.2,
+        "story": "Miss Penhaligon has already recorded the first one: The Hedgehog Who Rang the Wrong Number. Put the answering machine on the school's spare line and see that it answers.",
+        "steps": [
+          {
+            "verb": "Wire the answering machine to the spare pair at the school's box",
+            "kind": "connect",
+            "minutes": 10,
+            "clicks": 2,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Ring the number from the test set",
+            "kind": "test",
+            "minutes": 6,
+            "reads": "good: a click, a hiss, and Miss Penhaligon: \"Once upon a time there was a hedgehog\""
+          }
+        ]
+      },
+      {
+        "id": "seven-oclock",
+        "where": "the phone box outside {shop}, Wrenfold, at seven in the evening",
+        "at": "shop",
+        "east": 2.6,
+        "south": 4.4,
+        "model": "site.phone-box",
+        "story": "A week on, {doctor} stops you in the street: at seven every evening nobody can ring out of Wrenfold. Half the village is ringing the hedgehog at once. Try it yourself at seven.",
+        "steps": [
+          {
+            "verb": "Ring the surgery from the phone box at seven",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "bad: engaged. Engaged again. Every line out of Wrenfold is busy with the hedgehog"
+          }
+        ]
+      },
+      {
+        "id": "the-busy-hour",
+        "where": "{giver}: Miss Penhaligon, about the busy hour",
+        "at": "giver",
+        "east": 1.6,
+        "south": 3.4,
+        "choice": {
+          "who": "giver",
+          "question": "Miss Penhaligon: \"I had no idea they'd all ring at once. What do we do? I won't stop the stories.\"",
+          "options": [
+            {
+              "id": "card",
+              "text": "Buy another line card, just for the stories",
+              "says": "Another line card on the board: the stories get their own lines, and the surgery gets its own back.",
+              "cost": 200
+            },
+            {
+              "id": "ration",
+              "text": "Stories at half past six only, before the busy hour",
+              "says": "Half past six it is. Miss Penhaligon is unimpressed, and so are the children, but the doctor can be rung at seven.",
+              "goodwill": -40,
+              "lots": [
+                "lot-wf-n5",
+                "lot-wf-n2"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Do as agreed on the board's side of Wrenfold's lines",
+            "kind": "fasten",
+            "minutes": 15,
+            "clicks": 2,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Ring the surgery at seven again",
+            "kind": "test",
+            "minutes": 6,
+            "reads": "good: it rings, and the doctor answers"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "card",
+        "text": "Dial-a-Story has its own lines now. Wrenfold's children ring it at seven, all at once, every night, and the doctor never notices. Miss Penhaligon sent a drawing one of them did of your switchboard. It has a face.",
+        "reward": {
+          "goodwill": 80
+        }
+      },
+      {
+        "choice": "ration",
+        "text": "The stories go out at half past six. The children ring then instead, mostly. Miss Penhaligon has forgiven you, she says. She sent a drawing anyway: your switchboard, frowning.",
+        "reward": {
+          "goodwill": 20
+        }
+      }
+    ],
+    "keepsake": "keep.child-drawing",
+    "fieldNote": "DIAL-A-STORY\nA network is built for its busiest hour, not its average.\nThirty people ringing at seven need more lines than three hundred spread across the day.\nCount the busy hour, then decide. In Wrenfold it is seven o'clock and has a hedgehog in it."
+  },
+  {
+    "id": "quest-logbook",
+    "name": "The Man with the Logbook",
+    "act": 2,
+    "cast": [
+      {
+        "giver": "lot-s3"
+      }
+    ],
+    "opens": {
+      "built": [
+        "proj-modem-bank"
+      ]
+    },
+    "delivery": "machine",
+    "message": "{giver}, Main Street, reading: \"Six weeks of entries. Nineteen hundred hours: whistle, 1.8 kilohertz, strength five. Twenty hundred hours: whistle. Twenty-one hundred: whistle, and a sort of warble. It began the day your modem bank arrived. I have a carbon copy for you. Come at seven.\"",
+    "parts": [
+      {
+        "id": "his-set",
+        "where": "{giver}'s front room: his radio set, at seven",
+        "at": "giver",
+        "indoors": true,
+        "story": "{giver}'s front room is all radio: two sets, a map with pins, a clock set to Greenwich. He hands you the logbook, turns up the set, and waits. At seven exactly, there it is.",
+        "gives": "A carbon of {giver}'s logbook (six weeks of it):\n19:00 whistle, S5. 20:00 whistle. 21:00 whistle + warble.\n22:00 whistle. 23:00 whistle, fainter. 00:00 gone.\n\"Began the day the modem bank came. I am not accusing anyone. I am noting.\"",
+        "steps": [
+          {
+            "verb": "Listen at his set at seven",
+            "kind": "test",
+            "minutes": 10,
+            "reads": "bad: a thin whistle across the band. Strong, steady, from somewhere near"
+          }
+        ]
+      },
+      {
+        "id": "the-depot",
+        "where": "your modem bank by the depot, Main Street",
+        "site": "town-start",
+        "east": 55.4,
+        "south": 29.6,
+        "model": "site.modem-case",
+        "story": "Walk with the test set's radio held up: the whistle grows louder all the way to the depot. The modem bank's case is still off, leaning on the wall, where it was left to save time.",
+        "steps": [
+          {
+            "verb": "Fasten the case back on the modem bank",
+            "kind": "fasten",
+            "minutes": 10,
+            "clicks": 2,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Fit ferrite rings to the cables",
+            "kind": "fasten",
+            "minutes": 8,
+            "clicks": 2,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Bond the rack to the earth",
+            "kind": "connect",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Listen with the test set's radio",
+            "kind": "test",
+            "minutes": 6,
+            "reads": "good: quiet. Just the band's own hiss"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "text": "The whistle is gone and {giver} has entered it in the log: '19:00, silence. Phone company attended.' Now he rings you the moment anything on the air sounds wrong, usually before you know. Your first monitoring system is a man with a logbook.",
+        "reward": {
+          "goodwill": 60
+        }
+      }
+    ],
+    "keepsake": "keep.logbook-page",
+    "fieldNote": "THE MAN WITH THE LOGBOOK\nElectronics leak radio noise. A metal case, ferrite rings on the cables and a good earth keep it in.\nThe modem bank ran with its case off to save five minutes. It cost Marek six weeks.\nSomeone listening carefully is the oldest monitoring there is."
+  },
+  {
+    "id": "quest-tree",
+    "name": "The Tree in the Way",
+    "act": 2,
+    "cast": [
+      {
+        "giver": "lot-hm-n5",
+        "owner": "lot-hm-n6"
+      }
+    ],
+    "opens": {
+      "built": [
+        "proj-microwave"
+      ]
+    },
+    "delivery": "machine",
+    "message": "{giver}: \"Highmoor here. It's probably nothing. Every afternoon this week our readings have come in slow, from about two o'clock until dusk. In the mornings they're fine. We've checked our end twice. Is something wrong with your radio link over the ridge?\"",
+    "parts": [
+      {
+        "id": "the-mast",
+        "where": "the microwave mast at the farm",
+        "site": "farm-hollow",
+        "east": 25.5,
+        "south": 29.5,
+        "story": "Test the hop at both ends, in the morning and again in the afternoon. Then climb up and check the dish's aim.",
+        "steps": [
+          {
+            "verb": "Watch the hop's signal through the afternoon",
+            "kind": "test",
+            "minutes": 30,
+            "reads": "bad: strong all morning, then from two o'clock it sags and flutters until dusk"
+          },
+          {
+            "verb": "Climb the mast and check the dish's aim",
+            "kind": "climb",
+            "minutes": 15,
+            "needs": [
+              "toolbox"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "the-gum",
+        "where": "{owner}'s garden, Highmoor: the gum tree",
+        "at": "owner",
+        "east": -4.2,
+        "south": 5.2,
+        "model": "site.gum-tree",
+        "person": "owner",
+        "story": "Walk the path between the dishes with binoculars. Halfway, in {owner}'s garden, a gum tree has grown up into the beam, and in the afternoon breeze its new leaves sway right across it. {owner} is on the step with a cup of tea, watching you look at her tree.",
+        "choice": {
+          "who": "owner",
+          "question": "{owner}: \"That's my tree. Planted it the year I married. You want it cut, you'll pay me. And I don't want money.\"",
+          "options": [
+            {
+              "id": "lop",
+              "text": "Pay her to lop it: a free line, for life",
+              "says": "{owner} shakes on it. A free line for life, and the top branch comes off. She keeps the branch.",
+              "goodwill": 60,
+              "lots": [
+                "lot-hm-n6"
+              ]
+            },
+            {
+              "id": "raise",
+              "text": "Raise your dish three metres over it instead",
+              "says": "An extra mast section from the Yard, here in the morning. {owner} says that's very sensible, and a shame.",
+              "cost": 300,
+              "waitDays": 1
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Clear the beam: the lopping, or the dish up the new section",
+            "kind": "fasten",
+            "minutes": 20,
+            "clicks": 3,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Watch the hop at two in the afternoon",
+            "kind": "test",
+            "minutes": 20,
+            "reads": "good: steady through the afternoon. The leaves sway below the beam now"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "lop",
+        "text": "The beam is clear, and {owner} has a free line for life, which she uses to ring the weather station and tell them what the weather is doing. They say she's usually right.",
+        "reward": {
+          "signUp": [
+            "owner"
+          ],
+          "signUpDays": 2,
+          "goodwill": 40
+        }
+      },
+      {
+        "choice": "raise",
+        "text": "The dish sits three metres higher and the afternoons are fast again. {owner}'s tree keeps growing. In about eight years you'll be back.",
+        "reward": {
+          "goodwill": 20
+        }
+      }
+    ],
+    "keepsake": "keep.branch-slice",
+    "fieldNote": "THE TREE IN THE WAY\nLine of sight isn't a line. A radio beam needs a fat, cigar-shaped space clear between the dishes, widest in the middle.\nTrees grow into it, and leaves are wet: they soak up the signal.\nThe aim was perfect. The tree was the problem."
+  },
+  {
+    "id": "quest-bite",
+    "name": "The Bite",
+    "act": 3,
+    "cast": [
+      {
+        "giver": "lot-fl-n3"
+      }
+    ],
+    "opens": {
+      "built": [
+        "proj-ocean-cable"
+      ]
+    },
+    "delivery": "machine",
+    "message": "{giver}, Farland: \"Brine and Sons. Your cable. Something's been at it. We saw it from the boat Tuesday, a big grey back right over where your cable goes down, and since then the lights on your box keep flickering. Young Tom says it's a shark. Old Tom says he's never been wrong about a shark.\"",
+    "parts": [
+      {
+        "id": "the-echo",
+        "where": "the cable landing station on the Eastgate shore",
+        "site": "eastgate",
+        "east": 4.5,
+        "south": 58.5,
+        "story": "Clip the OTDR on at the landing station and send a pulse of light down the ocean cable. A clean fibre echoes back from Farland. A broken one echoes back early.",
+        "steps": [
+          {
+            "verb": "Shoot a pulse down the fibre with the OTDR",
+            "kind": "test",
+            "minutes": 15,
+            "needs": [
+              "toolbox"
+            ],
+            "reads": "bad: an echo comes back early, from 3.2 km out. Something has bitten the cable there"
+          }
+        ]
+      },
+      {
+        "id": "the-boat",
+        "where": "{giver}'s jetty, Farland: out on their boat",
+        "at": "giver",
+        "east": 3.0,
+        "south": 6.5,
+        "model": "site.buoy",
+        "person": "giver",
+        "story": "Old Tom takes you out to 3.2 km by his own reckoning, which agrees with the OTDR's to the metre. You drop a buoy on the spot. The cable ship can come when the weather turns.",
+        "steps": [
+          {
+            "verb": "Go out on the boat and drop a buoy at 3.2 km",
+            "kind": "fasten",
+            "minutes": 90,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Wait for the cable ship (its date is on the harbour board)",
+            "kind": "wait",
+            "minutes": 10,
+            "waitDays": 3
+          },
+          {
+            "verb": "Splice the repaired length in at the beach",
+            "kind": "connect",
+            "minutes": 20,
+            "clicks": 2,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Shoot the OTDR again",
+            "kind": "test",
+            "minutes": 15,
+            "reads": "good: one clean echo, all the way from the far end"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "text": "The cable ship lifted the bitten length: there's a tooth in the sheath, still. Old Tom is unbearable. The new length has a tougher jacket, and {giver} have offered to keep an eye on the buoy for the price of a free crate of ice now and then.",
+        "reward": {
+          "goodwill": 80
+        }
+      }
+    ],
+    "keepsake": "keep.shark-tooth",
+    "fieldNote": "THE BITE\nLight down a fibre bounces back from a break. Time the echo and you know how far out the damage is, to a few metres.\nThis one came back from 3.2 km.\nSharks do bite cables. New ones get a tougher jacket."
+  },
+  {
+    "id": "quest-coils",
+    "name": "The Coils of 1961",
+    "act": 4,
+    "cast": [
+      {
+        "giver": "lot-hm-n2"
+      }
+    ],
+    "opens": {
+      "built": [
+        "proj-highmoor-poles",
+        "proj-dslam"
+      ]
+    },
+    "delivery": "door",
+    "message": "{giver}: \"Everyone on the hill's got the broadband now except us. The Co-op has it. Ma Pruitt has it. We're only one house further. NezTel's papers say our line's perfectly ordinary. Well it isn't, is it?\"",
+    "parts": [
+      {
+        "id": "too-long",
+        "where": "the broadband racks in the exchange",
+        "site": "town-start",
+        "east": 69.5,
+        "south": -18.5,
+        "story": "Test the Garroways' line from the broadband rack. The records say it's an ordinary pair, 3 km of it.",
+        "steps": [
+          {
+            "verb": "Measure the Garroways' line from the rack",
+            "kind": "test",
+            "minutes": 10,
+            "reads": "bad: it looks far too long for its length. Something on it is holding back everything faster than a voice"
+          }
+        ]
+      },
+      {
+        "id": "pit-one",
+        "where": "the first pit on the hill road to Highmoor",
+        "site": "highmoor",
+        "east": -68,
+        "south": 6.5,
+        "model": "site.pit-lid",
+        "story": "Walk the hill road lifting the pit lids. The first one has something cast-iron in it, the size of a loaf, that no record mentions.",
+        "steps": [
+          {
+            "verb": "Lift the lid and take out the loading coil",
+            "kind": "remove",
+            "minutes": 20,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Test the line from the pit",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "better: faster, but still not right. There's more"
+          }
+        ]
+      },
+      {
+        "id": "pit-two",
+        "where": "the second pit on the hill road",
+        "site": "highmoor",
+        "east": -82,
+        "south": 7.5,
+        "model": "site.pit-lid",
+        "story": "Another lid, another coil, stamped 1961.",
+        "steps": [
+          {
+            "verb": "Take out the second loading coil",
+            "kind": "remove",
+            "minutes": 20,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Test the line from the pit",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "better again. One more, somewhere up the hill"
+          }
+        ]
+      },
+      {
+        "id": "pit-three",
+        "where": "the third pit, near the top of the hill road",
+        "site": "highmoor",
+        "east": -91,
+        "south": 8.5,
+        "model": "site.pit-lid",
+        "story": "The third pit has a coil, and beside it a tin: the 1961 crew's. A thermos, a newspaper from that spring, and a note about the job. The handwriting is yours.",
+        "gives": "The note in the tin (pencil, a little faded):\n\"Coils in at 3 pits, hill road. Nobody will write this down. Whoever finds this: take them out when the time comes.\"\nThe handwriting is yours. You were not born in 1961.",
+        "steps": [
+          {
+            "verb": "Take out the last loading coil",
+            "kind": "remove",
+            "minutes": 20,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Test the Garroways' line end to end",
+            "kind": "test",
+            "minutes": 10,
+            "reads": "good: the line looks its real length, and broadband comes up first time"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "text": "The Garroways have broadband. The coils are in the Yard, labelled at last, and the hill road's pits are in the records with a note: 'Coils removed. See tin.' Nobody at NezTel can say who wrote the 1961 job sheet.",
+        "reward": {
+          "goodwill": 60
+        }
+      }
+    ],
+    "keepsake": "keep.crew-thermos",
+    "fieldNote": "THE COILS OF 1961\nLoading coils made long phone lines sound clearer, and block everything faster than a voice.\nIf the records don't say they're there, only walking the route will find them.\nThree pits on the hill road. The fourth thing in the third pit, nobody can explain."
+  },
+  {
+    "id": "quest-box",
+    "name": "The Box Nobody Owns",
+    "act": 5,
+    "cast": [
+      {
+        "giver": "lot-n4",
+        "player": "lot-eg-n6"
+      }
+    ],
+    "opens": {
+      "built": [
+        "proj-cold-store",
+        "proj-dc-core"
+      ]
+    },
+    "delivery": "machine",
+    "message": "{giver}: \"Hi. Sorry. Are you clearing out the old cold store? There's a small beige box behind the servers, says DO NOT TURN OFF, T.O. That's me. Well, it was me, in 1987. It's a game. About forty people still play it every night. Please don't turn it off without talking to me.\"",
+    "parts": [
+      {
+        "id": "behind-the-servers",
+        "where": "the old cold store, Eastgate: round the back, where the servers' cables come out",
+        "site": "eastgate",
+        "east": -64,
+        "south": -4.6,
+        "yaw": 180,
+        "model": "site.beige-box",
+        "person": "giver",
+        "story": "Round the back of the cold store, where the servers' cables come out through the wall, a small beige box hums on a shelf of its own under a tin roof: DO NOT TURN OFF, T.O. Its lamp has been on since 1987. {giver} is there, holding a printout of the forty players' names.",
+        "gives": "The players' list, as {giver} printed it:\nIggy Novak. Riya Kapoor. Dev Rattan. Sunny Okafor-Bell. Tamsin Wey.\n...and thirty-five more.\n\"They're mostly in their forties now. They still meet at the inn at the end of the second dungeon every Thursday.\"",
+        "choice": {
+          "who": "giver",
+          "question": "{giver}: \"So. Does it go to the new hall with everything else? Or is this where it ends?\"",
+          "options": [
+            {
+              "id": "keep",
+              "text": "Give it a slot in the hall, a label and two power leads",
+              "says": "{giver} carries it like a cake. It gets a shelf in the hall, its own label and two power leads, like any customer."
+            },
+            {
+              "id": "off",
+              "text": "Switch it off: it isn't on anyone's books",
+              "says": "{giver} nods, very politely, and pulls the plug himself. The forty find out by Thursday.",
+              "goodwill": -120,
+              "lots": [
+                "lot-n4",
+                "lot-eg-n6",
+                "lot-wf-n4",
+                "lot-hm-n4",
+                "lot-kx-n4"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Label it and write it into the records: what it is, whose, since when",
+            "kind": "fasten",
+            "minutes": 10,
+            "clicks": 2,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Do as agreed with the box",
+            "kind": "fasten",
+            "minutes": 15,
+            "clicks": 2,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Walk the records against the racks: every box on them",
+            "kind": "test",
+            "minutes": 12,
+            "reads": "good: every box in the records is in the racks, and every box in the racks is in the records"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "keep",
+        "text": "The box hums on in the new hall, with a label at last: T.O. GAME. 1987. ASK BEFORE YOU PULL THE PLUG. The forty still play every night. Someone has made you a character in it: the Phone Wizard, who mends things and is never thanked.",
+        "reward": {
+          "goodwill": 100
+        }
+      },
+      {
+        "choice": "off",
+        "text": "The box is off, and forty people lost the inn at the end of the second dungeon. The records are right, at least. {giver} sent you the brass plate off its front, with no note.",
+        "reward": {}
+      }
+    ],
+    "keepsake": "keep.name-plate",
+    "fieldNote": "THE BOX NOBODY OWNS\nEvery network has a box nobody remembers and somebody depends on.\nKnow what you run: label it, write it down, and ask before you pull the plug.\nThis one ran a game for forty people from 1987."
   }
 ]

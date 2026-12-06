@@ -24,10 +24,9 @@ public class ServiceTests
     {
         var job = sim.NewInstallJob(c.Id)!;
         foreach (var d in InstallJob.Steps.Where(d => d.Step != InstallStep.Test))
-        {
-            if (bodge && d.CanRush && job.Rush(d.Step)) { bodge = false; continue; }
             for (int k = 0; k < d.Clicks; k++) job.Do(d.Step);
-        }
+        if (bodge) job.Slip(InstallStep.DropWire);
+        else for (int i = 0; i < InstallJob.Standard.Count; i++) job.DoStandard(i);   // to the standard (IN1)
         if (test) for (int k = 0; k < 3 && !job.Do(InstallStep.Test); k++) foreach (var d in InstallJob.Steps) job.Do(d.Step);   // fix what the test finds
         return job;
     }

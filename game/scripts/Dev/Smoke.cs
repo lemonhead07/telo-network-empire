@@ -208,13 +208,26 @@ public partial class GameRoot
         Sim.State.Defects.Add(new LatentDefect { Id = "defect-smoke", SurfaceDay = Sim.State.Day + 1, Source = "technician", CustomerId = next!.Id, Text = "a loose terminal" });
         Sim.AdvanceDay();
         var faultLot = _town.Lots.First(l => l.Lot.Id == next.LotId);
-        bool needsKit = TownRules.FaultAt(Sim.State, faultLot.Lot.Id) is not null && !faultLot.Door.CanUse();
-        _kitEverywhere = true;
+        bool needsKit = TownRules.FaultAt(Sim.State, faultLot.Lot.Id) is not null;
+        // HO4: in at the door, the handset, the line out from the socket to the part at fault (the toolbox from here), redo it, listen
         faultLot.Door.OnUse!();
+        bool atTheSpot = false;
+        if (faultLot.Install is { } rs && Sim.Repairs.TryGetValue(faultLot.Lot.Id, out var rj))
+        {
+            rs.Phone.OnUse!();
+            needsKit &= !rs.CheckSpotFor(RepairJob.Line[0])!.CanUse();
+            _kitEverywhere = true;
+            foreach (var step in RepairJob.Line) { if (rj.Found) break; rs.CheckSpotFor(step)!.OnUse!(); }
+            bool early = Sim.State.Faults.Count == 0;
+            rs.CheckSpotFor(rj.At)!.OnUse!();
+            rs.Phone.OnUse!();
+            atTheSpot = !early && rj.Fixed;
+        }
         _kitEverywhere = false;
+        GD.Print($"REPAIR {(atTheSpot ? "OK" : "FAIL")}: mended at the part that was wrong");
         await ToSignal(GetTree().CreateTimer(0.8), SceneTreeTimer.SignalName.Timeout);
         bool roadGate = roadShut && _roadBarrier is null;
-        bool auto = hired && techDid && needsKit && roadGate && Sim.State.Faults.Count == 0;
+        bool auto = hired && techDid && needsKit && roadGate && atTheSpot && Sim.State.Faults.Count == 0;
         GD.Print($"AUTOMATION {(auto ? "OK" : "FAIL")}: hired={hired} techDid={techDid} faultNeedsKit={needsKit} roadGate={roadGate} faultsLeft={Sim.State.Faults.Count}");
         // --- new infrastructure: build the whole pole line to the farm, pole by span ---
         Sim.State.Cash += 2000;
