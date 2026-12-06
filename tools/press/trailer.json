@@ -6,6 +6,8 @@
     {"src": "evening-rush", "from": 3.0, "to": 7.0},
     {"src": "jory", "from": 2.4, "to": 5.2},
     {"src": "poles", "from": 8.5, "to": 13.0},
-    {"src": "dusk", "from": 4.0, "to": 28.0, "speed": 2, "mute": true, "fadeout": 0.4}
+    {"src": "dusk", "from": 4.0, "to": 28.0, "speed": 2, "mute": true, "fadeout": 0.4},
+    {"src": "age2-microwave", "from": 3.5, "to": 8.0},
+    {"src": "age2-microwave", "from": 14.5, "to": 19.0}
   ]
 }
