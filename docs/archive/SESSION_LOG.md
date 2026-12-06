@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-06: MK2, clips and the trailer (geometry lane)
+
+- **Built:** clips at 1920×1080 (`make_clip.sh` sets the viewport in `game/override.cfg` for the run) and 1080×1920 for phones (`PHONE=1`, `--clip-phone`); a clip can hand the body to the bot (`bot` steps through `Autoplay.Do`, filmed by `Film.cs`'s easing camera, a beat after each action) and start at a moment (`setup`: `frame`, `ticket`, `evening`); `pass` (dusk falls, the windows come on), `cut … air`, places `pole:<n>` and `front:<thing>:<m>`. Nine new clips (the first customer at the frame, Jory's ticket, the evening's caller, Main Street at dusk, the pole line, the planet from the air, the ferry, the desk in 1983 and 2008) and `tools/press/trailer.json`, cut by `edit_film.py` (clip names, times from a clip's end).
+- **Checked:** every new clip previewed (`FPS=10 GFX=low`) and looked at; the finals at 30 fps and high graphics; the trailer and three clips (with phone versions) sent to the owner; `--smoke` unchanged; `tools/check.sh quick`.
+- **Bar:** POLISH.md §1 and LAUNCH.md §6: the clips are the real game (the bot's own hands, no staged results), hands doing the work in the trailer's first five seconds, no logo first. In the world (D51): developer flags only; nothing floats in a clip. No new trade words.
+- **Left:** clip 2 ("bodge it") and a ferry crossing can't be shown honestly yet; the pole-line ride is weak; the other six dreams to stage (IDEAS). Every geometry item on the launch path is done.
+
 ## 2026-12-06: DR1, the night and dreams (geometry lane, with the gameplay checks)
 
 - **Built:** the bed shows the night (`TheNight.cs`): you lie down facing the window, the lamps go out, the sky and the street's windows run on to the morning in 3–5 s; any key wakes you. The first sleep of each act dreams (`content/dreams.json`, seven; `DreamRules.Tonight`; `GameState.Dreamt`, saves v34; PIP's morning text opens with its line): its work shown finished, one ghost of what's next, every window lit, the dream light, `dream.pad`, ending close on its card, which gets a pencil moon. Clips and dreams share one step player (`Dream.cs`, new `drift` step). Settings → Dreams: on/off; `--clip=dream:<id>`, `--shots=dreams`, `--shots=night`.

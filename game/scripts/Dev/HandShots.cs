@@ -176,6 +176,7 @@ public partial class GameRoot
     private async Task PressOnBoard(string key)
     {
         LookAtPoint(_switch.WorldPointFor(key));
+        if (_clipBotOn) await Seconds(0.5f);   // in a clip, the film camera's eye catches up first, so the press is seen
         for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);   // the look ray finds the board
         await Frames(1);                                                                              // and the hand is aimed there
         foreach (bool down in new[] { true, false })

@@ -34,11 +34,13 @@ public partial class GameRoot
             if (Str("walk") is { } w) await ClipWalk(ClipPlace(w), Str("look") is { } lk ? ClipPlace(lk) : null, Num("speed", 1.6f), Num("gaze", 0.55f));
             else if (Str("turn") is { } t) await ClipTurn(ClipPlace(t), Num("seconds", 2.5f));
             else if (step["wait"] is { } wt) await ClipTurn(null, (float)wt);
-            else if (Str("cut") is { } c) ClipCut(ClipPlace(c), Str("face") is { } f ? ClipPlace(f) : null);
+            else if (Str("cut") is { } c) ClipCut(ClipPlace(c), Str("face") is { } f ? ClipPlace(f) : null, step["air"] is not null);
             else if (Str("drive") is { } d) await ClipDrive(d);
             else if (Str("fly") is { } fl) await ClipFly(ClipPlace(fl), Num("height", 120), Num("seconds", 12));
             else if (Str("drift") is { } dr) await ClipDrift(ClipPlace(dr), Num("height", 6), Str("look") is { } lk2 ? ClipPlace(lk2) : null, Num("seconds", 6));
             else if (step["hour"] is { } hr) { At((float)hr); await Frames(2); }
+            else if (step["bot"] is not null) await ClipBot(step);
+            else if (step["pass"] is { } pass) await ClipPass((float)pass, Num("seconds", 8), Str("look") is { } lk3 ? ClipPlace(lk3) : null);
             if (_afterStep is { } after) await after(steps.IndexOf(node));
         }
     }
@@ -64,7 +66,7 @@ public partial class GameRoot
     /// <summary>The camera clips and dreams look through (made once; the player's own camera is put back after).</summary>
     private void EyeCamera()
     {
-        if (_clipCam is null || !IsInstanceValid(_clipCam)) { _clipCam = new Camera3D { Fov = 72, Near = 0.08f, Far = 60000 }; AddChild(_clipCam); }
+        if (_clipCam is null || !IsInstanceValid(_clipCam)) { _clipCam = new Camera3D { Fov = ClipFov(72), Near = 0.08f, Far = 60000 }; AddChild(_clipCam); }
         _clipCam.Current = true;
     }
 

@@ -3,6 +3,8 @@ using Godot;
 using Telo.Game.Audio;
 using Telo.Game.World;
 using Telo.Sim.Act;
+using Telo.Sim.Town;
+using Telo.Sim.Build;
 
 namespace Telo.Game;
 
@@ -14,14 +16,24 @@ namespace Telo.Game;
 ///   {"walk": place, "look": place?, "speed": m/s?, "gaze": 0..1?}  on foot along the walk map, looking where it goes (or at "look")
 ///   {"turn": place, "seconds": s}                                    stand and turn to look at it
 ///   {"wait": s}                                                       stand there
-///   {"cut": place, "face": place}                                    start somewhere else (a new shot)
+///   {"cut": place, "face": place, "air": true?}                      start somewhere else (a new shot); "air" stays off the ground
 ///   {"drive": place}                                                  into the van, the game's own driving view, out again
 ///   {"fly": place, "height": m, "seconds": s}                         the player's fly mode (F), up and over towards it
 ///   {"hour": h}                                                       the light at that hour (the clock is held still)
 ///   {"drift": place, "height": m, "look": place, "seconds": s}        float slowly to over it, looking at "look" (a dream's camera, Dream.cs)
+///   {"pass": minutes, "seconds": s, "look": place?}                    the town's clock runs that many minutes in s seconds (the light,
+///                                                                      the windows, people coming home), the eye turning to "look"
+///   {"bot": n | action, "while": prefix?, "seconds": s?}              the bot plays, as a person does (Dev/Autoplay.cs's Do): n of its own
+///                                                                      choices, or that action (an id, or the first ready one starting so);
+///                                                                      then on while its choice starts with "while". The clock runs; the
+///                                                                      steady film camera (Dev/Film.cs) eases after the body's own eye;
+///                                                                      "beat": s waits after each action (0.8).
+/// A clip's "setup" puts the game at its moment first (ClipSetup): frame (the first customer's card waiting at the frame),
+/// evening (callers ringing at the board), ticket (a slip on the rail and Jory at the door).
+/// --clip-phone frames it for a 1080x1920 phone video (make_clip.sh PHONE=1): a wider eye, the title wrapped.
 /// Places: a lot id, proj:&lt;project&gt;, room, switchboard, rack, board, van, vanside, door:&lt;lot&gt;, in:&lt;lot&gt; (the front room, door
 /// opened), hero:&lt;project&gt;[:lift] (the site itself), site:&lt;site&gt;:&lt;east&gt;:&lt;south&gt;[:lift], dc:&lt;x&gt;:&lt;y&gt;:&lt;z&gt; (the data centre's
-/// own frame), quay:&lt;land&gt;[:boat | :x:y:z] (a ferry jetty), card:&lt;project&gt;[:m] (its card on the memory wall; with m, the feet
+/// own frame), front:&lt;board|switchboard|rack&gt;:&lt;m&gt; (standing m metres in front of it), pole:&lt;n&gt;[:lift] (the farm pole line's nth pole; -1 the last), quay:&lt;land&gt;[:boat | :x:y:z] (a ferry jetty), card:&lt;project&gt;[:m] (its card on the memory wall; with m, the feet
 /// that put your eyes m in front of it). The eye is the player's: 1.62 m up, the player's field of view, a footstep every stride.
 /// </summary>
 public partial class GameRoot
@@ -33,6 +45,12 @@ public partial class GameRoot
     private List<Label3D> _captions = new();
 
     private const float Eye = 1.62f;
+    /// <summary>A clip's bot step is playing: presses wait for the film camera's eye, and each action gets a beat after it.</summary>
+    private bool _clipBotOn;
+    private static readonly bool ClipPhone = OS.GetCmdlineUserArgs().Contains("--clip-phone");
+
+    /// <summary>The eye's field of view: a phone's tall frame keeps its height, so it is opened up to show as much of the side.</summary>
+    private static float ClipFov(float fov) => ClipPhone ? Mathf.Min(fov * 1.3f, 100f) : fov;
 
     private async Task PlayClip(string id)
     {
@@ -42,6 +60,7 @@ public partial class GameRoot
         if (clip is null) { GD.PrintErr($"--clip={id}: no such clip in {file}"); GetTree().Quit(1); return; }
         // the age it shows: the world you'd have built by then (DevStart.cs), unless --from was given on the command line
         if ((string?)clip["from"] is { Length: > 0 } from && !OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--from="))) StartFrom(from);
+        if ((string?)clip["setup"] is { Length: > 0 } setup) ClipSetup(setup);
         Input.MouseMode = Input.MouseModeEnum.Visible;   // stray mouse motion must not turn the player
         _hud.Visible = false;
         await Physics(30);   // roads, jetties, every building's collision
@@ -138,6 +157,15 @@ public partial class GameRoot
         return hit.Count > 0 ? hit["position"].AsVector3() : up * feetH;
     }
 
+    /// <summary>The ground under a point anywhere from 60 m below to 80 m above it.</summary>
+    private Vector3 GroundFar(Vector3 at)
+    {
+        var u = at.Normalized();
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(at + u * 80, at - u * 60, 1,
+            new Godot.Collections.Array<Rid> { _van.GetRid(), _player.GetRid() }));
+        return hit.Count > 0 ? hit["position"].AsVector3() : at;
+    }
+
     private float Dt => (float)GetProcessDeltaTime();
 
     // ---- steps --------------------------------------------------------------------------------------------------------
@@ -192,9 +220,9 @@ public partial class GameRoot
         }
     }
 
-    private void ClipCut(Vector3 at, Vector3? face)
+    private void ClipCut(Vector3 at, Vector3? face, bool air = false)
     {
-        _clipFeet = Ground(at, at.Length());
+        _clipFeet = air ? at : Ground(at, at.Length());   // "air": true leaves the eye up there (a drift or a fly starts from it)
         _clipHeight = _clipFeet.Length();
         if (_clipHeight < _player.SeaRadius) GD.Print($"CLIP WARNING: a cut starts {_player.SeaRadius - _clipHeight:0.0} m under the sea");
         var up = _clipFeet.Normalized();
@@ -277,11 +305,7 @@ public partial class GameRoot
                 {
                     var site = _planet.SiteById(p[1])!;
                     var at = TownBuilder.Place(_planet, site, F(2, 0), F(3, 0), 0, 0).Origin;
-                    var u = at.Normalized();
-                    var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(at + u * 80, at - u * 60, 1,
-                        new Godot.Collections.Array<Rid> { _van.GetRid(), _player.GetRid() }));
-                    var g = hit.Count > 0 ? hit["position"].AsVector3() : at;
-                    return g + u * F(4, 0);
+                    return GroundFar(at) + at.Normalized() * F(4, 0);
                 }
             case "card":
                 {
@@ -290,6 +314,21 @@ public partial class GameRoot
                     if (p.Length < 3) return card;
                     var up = card.Normalized();
                     return card + _wall.GlobalBasis.Z.Normalized() * F(2, 0.7f) - up * Eye;
+                }
+            case "front":
+                {
+                    // front:<board|switchboard|rack>:<m> where your feet go to stand m metres in front of it, on the floor
+                    Node3D thing = p[1] switch { "switchboard" => _switch, "rack" => _rack, _ => _terminal };
+                    var at = thing.GlobalPosition + thing.GlobalBasis.Z.Normalized() * F(2, 1.2f);
+                    return Ground(at, at.Length());
+                }
+            case "pole":
+                {
+                    // pole:<n>[:lift] the farm pole line's nth pole (negative counts from the farm end)
+                    var sites = LineRules.PoleSites(_planet, _lines[0].Premise);
+                    int n = (int)F(1, 0); if (n < 0) n += sites.Count;
+                    var at = PlanetBuilder.ToGodot(sites[Math.Clamp(n, 0, sites.Count - 1)]) * (float)_planet.RadiusM;
+                    return GroundFar(at) + at.Normalized() * F(2, 0);
                 }
             case "dc": return _dc!.ToGlobal(new Vector3(F(1, 0), F(2, 1.5f), F(3, 0)));
             case "quay":
@@ -349,10 +388,130 @@ public partial class GameRoot
         _clipTitle.AddThemeColorOverride("font_outline_color", new Color(0.08f, 0.07f, 0.06f, 0.85f));
         _clipTitle.AddThemeConstantOverride("outline_size", 12);
         layer.AddChild(_clipTitle);
-        _clipTitle.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft);
-        _clipTitle.Position = new Vector2(64, GetViewport().GetVisibleRect().Size.Y - 120);
+        var screen = GetViewport().GetVisibleRect().Size;
+        _clipTitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _clipTitle.VerticalAlignment = VerticalAlignment.Bottom;
+        _clipTitle.Position = new Vector2(64, screen.Y - (ClipPhone ? 520 : 320));
+        _clipTitle.Size = new Vector2(screen.X - 128, 200);
         var tw = CreateTween();
         tw.TweenProperty(_clipTitle, "modulate:a", 1f, 0.8f).SetDelay(0.3f);
         tw.TweenProperty(_clipTitle, "modulate:a", 0f, 1.0f).SetDelay(3.4f);
+    }
+
+    /// <summary>The game's own day runs on, quickly: the sim a minute at a time, the sky with it, the eye turning to <paramref name="look"/>.</summary>
+    private async Task ClipPass(float minutes, float seconds, Vector3? look)
+    {
+        int from = Sim.State.Minute;
+        for (float t = 0; t < seconds && !_stepsStop; t += Dt)
+        {
+            int want = from + (int)(minutes * Mathf.Clamp(t / seconds, 0, 1));
+            while (Sim.State.Minute < want) Sim.AdvanceMinutes(1);
+            At(Clock.DayStartsAtHour + (Sim.State.Minute + (minutes * t / seconds) % 1) / 60f);
+            if (look is { } at) TurnEye(at - (_clipFeet + _clipFeet.Normalized() * Eye), 1.4f, Dt);
+            PlaceEye();
+            await Frames(1);
+        }
+        RefreshViews();
+    }
+
+    // ---- the bot's own hands (MK2) -----------------------------------------------------------------------------------
+
+    /// <summary>Put the game at a clip's moment (its "setup"), the way the god keys do: nothing here is a rule.</summary>
+    private void ClipSetup(string setup)
+    {
+        var s = Sim.State;
+        switch (setup)
+        {
+            case "frame":
+                // the first hour up to the frame: the first customer's house done, their card waiting in the clip
+                for (int i = 0; i < 12 && Onboarding.Current(s, _content) < OnboardingStep.Frame; i++) Sim.GodNextStage(_planet);
+                break;
+            case "ticket":
+                // a slip on the rail for Jory, who waits at the door from six on a working day
+                if (Telo.Sim.Work.StaffRules.Tickets(s, _content).Count == 0 && Telo.Sim.Town.TownRules.Prospects(s, _content).FirstOrDefault() is { } lot)
+                    Telo.Sim.Town.TownRules.SignUp(s, lot);
+                break;
+            case "evening":
+                // the evening at the board (EV1): run on to the first callers ringing; the room has four lines in (as it does by Act 1)
+                Telo.Sim.Net.BoardRules.Home(s).LinesIn = Math.Max(4, Telo.Sim.Net.BoardRules.Home(s).LinesIn);
+                s.Evening = new Telo.Sim.Net.EveningState();
+                s.Minute = Telo.Sim.Net.EveningBoard.Start - 1;
+                for (int i = 0; i < 90 && !Telo.Sim.Net.EveningBoard.RingingNow(s).Skip(2).Any(); i++) Sim.AdvanceMinutes(1);
+                At(Clock.DayStartsAtHour + s.Minute / 60f);
+                break;
+            default: GD.PrintErr($"CLIP: no setup called {setup}"); break;
+        }
+        RefreshViews();
+        SyncProjects();
+        _switch.Sync();
+        GD.Print($"CLIP SETUP {setup}: {Sim.State.Date} {Clock.Text(Sim.State)} step={Onboarding.Current(s, _content)}");
+    }
+
+    /// <summary>
+    /// The bot plays inside a clip (see the header): the body stands where the eye was and works as a person does, the clock
+    /// runs, and the film camera follows its eye with a steady hand; afterwards the clip's eye carries on from where that left off.
+    /// </summary>
+    private async Task ClipBot(JsonObject step)
+    {
+        var up = _clipFeet.Normalized();
+        var flat = _clipLook - up * _clipLook.Dot(up);
+        _player.SetActive(true);
+        _player.PlaceAt(_clipFeet + up * 0.05f, flat.LengthSquared() > 1e-4f ? flat.Normalized() : _player.Forward);
+        _player.Camera.Transform = new Transform3D(Basis.Identity, new Vector3(0, Eye, 0));
+        await Physics(4);
+        if (_film is null) StartFilm();
+        _filmOn = true;
+        _film!.GlobalTransform = _clipCam.GlobalTransform;
+        _film.MakeCurrent();
+        bool held = _holdClock;
+        _holdClock = false;
+        _clipBotOn = true;
+        float beat = step["beat"] is { } bt ? (float)bt : 0.8f;
+        Me.OnSiteOverride = KitInWorkArea;
+        _walkMap ??= new WalkMap(GetWorld3D().DirectSpaceState, new Godot.Collections.Array<Rid> { _van.GetRid(), _player.GetRid() }, _player.SeaRadius);
+
+        var want = step["bot"]!;
+        string? keepOn = (string?)step["while"];
+        int count = want.GetValueKind() == System.Text.Json.JsonValueKind.Number ? (int)want : 0;
+        string? first = count == 0 ? (string)want! : null;
+        float limit = step["seconds"] is { } sec ? (float)sec : 120f;
+        ulong t0 = Time.GetTicksMsec();
+        double v0 = _filmSeconds;
+        for (int n = 0; n < 40 && !_stepsStop; n++)
+        {
+            if (_filmSeconds - v0 > limit) break;
+            SyncActor();
+            string id;
+            if (n == 0 && first is not null)
+            {
+                var ready = Actions.For(Sim, Me, _planet).Where(a => a.Ready).Select(a => a.Id).ToList();
+                id = ready.FirstOrDefault(a => a == first) ?? ready.FirstOrDefault(a => a.StartsWith(first)) ?? first;
+            }
+            else
+            {
+                // n of the bot's own choices, then (or straight away) on while its choice still starts with "while"
+                id = Bot.Choose(Sim, Me, _planet).ActionId;
+                bool counted = count > 0 && n < count;
+                if (!counted && (keepOn is null || !id.StartsWith(keepOn))) break;
+            }
+            GD.Print($"CLIP BOT {id} ({Sim.State.Date} {Clock.Text(Sim.State)})");
+            await Do(id);
+            RefreshViews();
+            await Seconds(beat);   // let it be seen before the next thing
+        }
+        GD.Print($"CLIP BOT done after {(Time.GetTicksMsec() - t0) / 1000f:0} s, {_filmSeconds - v0:0.0} s of video");
+        await Seconds(0.6f);
+
+        // the clip's eye carries on from the film camera
+        _filmOn = false;
+        _clipBotOn = false;
+        _holdClock = held;
+        _clipFeet = Ground(_player.GlobalPosition, _player.GlobalPosition.Length());
+        _clipHeight = _clipFeet.Length();
+        _clipLook = -_film.GlobalBasis.Z;
+        _player.SetActive(false);
+        _clipCam.Current = true;
+        FindCaptions();
+        PlaceEye();
     }
 }

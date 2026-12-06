@@ -21,7 +21,7 @@
 - G5. ✅ **ROOM2** the last boxes, done 2026-12-06 (`archive/BUILD_PLAN_DONE.md`): Sol's is a shop you walk into, the Yard, its bay and the van's crate, the ferry and its hut, NezTel's plaque, the title letter's cork board and the held handset are models; staff wear name badges; `--shots=boxes` and the `FALLBACK` list.
 - G5b. ✅ **RD1** roads that meet the streets, done 2026-12-06 (`archive/BUILD_PLAN_DONE.md`): streets and road gates in `places.json`; every road carries straight on from a street end (or a lane, or a junction), drawn from there; the van's road map joins them.
 - G5c. ✅ **DR1** the night and dreams, done 2026-12-06 (`archive/BUILD_PLAN_DONE.md`; `DREAMS.md`, D75): you lie down and the night goes by in the window; the first sleep of each act dreams its work finished and one ghost of what's next, ending on its card (now with a pencil moon); PIP's morning text has the line. Saves v34.
-- G6. **MK2** clips and the trailer (below): after EA7 and IW1; the trailer is on the store page by **Mon 8 Feb**.
+- G6. ✅ **MK2** clips and the trailer, done 2026-12-06 (`archive/BUILD_PLAN_DONE.md`): clips at 1920×1080 and 1080×1920, the bot's own hands in a clip (`bot` steps), the ten clips of `LAUNCH.md` §6 that the game can show, and a trailer cut from them (`tools/press/trailer.json`). The owner puts the trailer on the store page by **Mon 8 Feb**.
 
 *Gameplay lane (what you do):*
 
@@ -61,7 +61,7 @@
 
 ### Launch kit and marketing (idea session 2026-11-26, D52–D55 proposed; plan, calendar and the owner's jobs in `docs/LAUNCH.md`, page text in `docs/marketing/`)
 
-MK2. **[Dev, geometry lane] Clips and the trailer** (after EA7 and IW1). *Started 2026-11-29 (the owner asked for a five-minute reel of the ages): `Dev/Clips.cs`, `tools/press/clips.json` (seven clips, one per age) and `tools/press/make_clip.sh` exist (`SYSTEMS.md` → Developer tools); left: 1080p and the phone version, the bot's actions as a clip step, `LAUNCH.md` §6's ten clips, the trailer.* *DR1's dreams are clips too (`--clip=dream:<id>`): record them with the rest.* *Goal:* one command records a smooth 20–40 second clip of a scripted moment, with the game's sound, at 1920×1080 and as a 1080×1920 version for phones; the ten clips listed in `LAUNCH.md` §6; then a 60–90 second trailer cut from them with three short title cards. *Where:* new `game/scripts/Dev/Clips.cs` (`--clip=<id>`: a start, a camera path or the bot's actions through the `--autoplay` brain, a length); the clip list as data in `tools/press/clips.json`; `tools/press/make_clip.sh` runs Godot's Movie Maker (`--write-movie` at a fixed 30 fps: frames are rendered one at a time, so the cloud's slow software renderer still gives smooth video) under `xvfb-run`, then `ffmpeg` (installed) to mp4; the trailer's cut list in `tools/press/trailer.json`. Clips are sent to the owner with the session's send-file tool and never committed (D55); a still of each goes in `docs/marketing/press/`. *Done when:* three clips and the trailer sent to the owner; `--smoke` unchanged. *Not in scope:* music, voice-over, new animations. *In the world:* developer flag only. *Props:* none. *Size:* one session; the trailer may split into a second.
+*MK2 is done (archived). Nothing waits here.*
 
 ## Engineering backlog
 

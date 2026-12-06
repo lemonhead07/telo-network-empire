@@ -1,5 +1,54 @@
 [
-  { "id": "age0-room", "title": "1983  ·  The Cover: a rented room, a switchboard and a van", "hour": 8.4, "steps": [
+  {"id": "first-line", "title": "1983  ·  Your first customer, wired by hand", "setup": "frame", "hour": 11, "steps": [
+    {"turn": "switchboard", "seconds": 1.5},
+    {"bot": "switch", "while": "switch:", "seconds": 45},
+    {"turn": "switchboard", "seconds": 2}
+  ] },
+  {"id": "jory", "title": "1983  ·  Hand the job to Jory", "from": "hire", "setup": "ticket", "hour": 8.4, "steps": [
+    {"wait": 0.6},
+    {"bot": "ticket", "seconds": 40},
+    {"wait": 1.5}
+  ] },
+  {"id": "evening-rush", "title": "1983  ·  Half past seven: the Board's lines ring", "from": "hire", "setup": "evening", "steps": [
+    {"turn": "switchboard", "seconds": 1.5},
+    {"bot": "evening", "while": "evening", "seconds": 35}
+  ] },
+  {"id": "dusk", "title": "1986  ·  Main Street at dusk", "from": "act2", "hour": 20.0, "steps": [
+    {"cut": "site:town-start:70:15", "face": "site:town-start:0:15:3"},
+    {"pass": 100, "seconds": 14, "look": "site:town-start:0:15:3"},
+    {"walk": "site:town-start:58:15", "look": "site:town-start:0:15:3", "gaze": 0.4, "speed": 1.1},
+    {"turn": "door:lot-n4", "seconds": 2.5}
+  ] },
+  {"id": "poles", "title": "1983  ·  A pole line out to the farm", "from": "act2", "hour": 20.3, "steps": [
+    {"cut": "pole:0:5", "face": "pole:3:6", "air": true},
+    {"wait": 1},
+    {"drift": "pole:6", "height": 6, "look": "pole:9:6", "seconds": 16},
+    {"wait": 1.5}
+  ] },
+  {"id": "ferry", "title": "1997  ·  The ferry to Farland", "from": "act4", "hour": 18.8, "steps": [
+    {"cut": "quay:mainland:4:0:-14", "face": "quay:mainland:boat"},
+    {"wait": 1},
+    {"walk": "quay:mainland", "look": "quay:mainland:boat", "gaze": 0.4, "speed": 1.2},
+    {"turn": "quay:mainland:boat", "seconds": 3},
+    {"turn": "quay:mainland:0:2:-60", "seconds": 4}
+  ] },
+  {"id": "planet", "title": "One small planet: you can fly round it in five minutes", "from": "act2", "hour": 11.5, "steps": [
+    {"cut": "site:town-start:40:15", "face": "site:town-start:0:15:6"},
+    {"wait": 1},
+    {"fly": "lot-fl-n1", "height": 420, "seconds": 22},
+    {"wait": 2}
+  ] },
+  {"id": "desk-1983", "title": "1983  ·  The desk", "hour": 9.5, "steps": [
+    {"cut": "front:board:1.5", "face": "switchboard"},
+    {"wait": 3},
+    {"turn": "rack", "seconds": 3}
+  ] },
+  {"id": "desk-2008", "title": "2008  ·  The same desk", "from": "act5", "hour": 9.5, "steps": [
+    {"cut": "front:board:1.5", "face": "switchboard"},
+    {"wait": 3},
+    {"turn": "rack", "seconds": 3}
+  ] },
+  {"id": "age0-room", "title": "1983  ·  The Cover: a rented room, a switchboard and a van", "hour": 8.4, "steps": [
     {"turn": "switchboard", "seconds": 3.5},
     {"turn": "board", "seconds": 2.5},
     {"turn": "rack", "seconds": 2.5},
@@ -7,14 +56,14 @@
     {"walk": "site:town-start:40:21", "look": "door:lot-s6", "gaze": 0.35},
     {"turn": "door:lot-s6", "seconds": 2.5}
   ] },
-  { "id": "age1-eastgate", "title": "1986  ·  The Bulletin Board: out in the van, a cabinet for Eastgate", "from": "act2", "hour": 10.5, "steps": [
+  {"id": "age1-eastgate", "title": "1986  ·  The Bulletin Board: out in the van, a cabinet for Eastgate", "from": "act2", "hour": 10.5, "steps": [
     {"cut": "vanside", "face": "van"},
     {"wait": 0.8},
     {"drive": "lot-eg-s6"},
     {"walk": "proj:proj-eastgate-cabinet", "look": "hero:proj-eastgate-cabinet:1.2", "gaze": 0.5},
     {"turn": "hero:proj-eastgate-cabinet:1", "seconds": 3}
   ] },
-  { "id": "age2-microwave", "title": "1991  ·  Dial-Up Frontier: a microwave hop, an exchange for Millbrook", "from": "act3", "hour": 15.5, "steps": [
+  {"id": "age2-microwave", "title": "1991  ·  Dial-Up Frontier: a microwave hop, an exchange for Millbrook", "from": "act3", "hour": 15.5, "steps": [
     {"cut": "site:farm-hollow:4:46", "face": "hero:proj-microwave:10"},
     {"walk": "site:farm-hollow:12:37", "look": "hero:proj-microwave:12", "gaze": 0.55, "speed": 1.4},
     {"turn": "hero:proj-microwave:17", "seconds": 3},
@@ -23,7 +72,7 @@
     {"turn": "hero:proj-millbrook:2.5", "seconds": 1.5},
     {"turn": "site:millbrook:0:0:3", "seconds": 3.5}
   ] },
-  { "id": "age3-boom", "title": "1997  ·  The Boom: servers in the old cold store, a ferry to Farland", "from": "act4", "hour": 11, "steps": [
+  {"id": "age3-boom", "title": "1997  ·  The Boom: servers in the old cold store, a ferry to Farland", "from": "act4", "hour": 11, "steps": [
     {"cut": "site:eastgate:-30:8", "face": "hero:proj-cold-store:3"},
     {"walk": "site:eastgate:-56:5", "look": "hero:proj-cold-store:3", "gaze": 0.45},
     {"turn": "hero:proj-cold-store:2.5", "seconds": 2.5},
@@ -32,13 +81,13 @@
     {"walk": "quay:mainland", "look": "quay:mainland:boat", "gaze": 0.4},
     {"turn": "quay:mainland:boat", "seconds": 3}
   ] },
-  { "id": "age4-broadband", "title": "2003  ·  Broadband Wars: evening on Main Street", "from": "act5", "hour": 20.25, "steps": [
+  {"id": "age4-broadband", "title": "2003  ·  Broadband Wars: evening on Main Street", "from": "act5", "hour": 20.25, "steps": [
     {"cut": "site:town-start:86:15", "face": "door:lot-shop"},
     {"turn": "door:lot-shop", "seconds": 2.5},
     {"walk": "site:town-start:34:15", "look": "site:town-start:0:15:2", "gaze": 0.1},
     {"turn": "door:lot-n4", "seconds": 3}
   ] },
-  { "id": "age5-core", "title": "2008  ·  The Core: a data centre on Halden Flats", "from": "act6", "hour": 16.5, "steps": [
+  {"id": "age5-core", "title": "2008  ·  The Core: a data centre on Halden Flats", "from": "act6", "hour": 16.5, "steps": [
     {"cut": "dc:-22:0:24", "face": "dc:0:6:0"},
     {"wait": 1.5},
     {"walk": "proj:proj-dc-core", "look": "dc:0:2:4", "gaze": 0.15},
@@ -47,7 +96,7 @@
     {"walk": "proj:proj-peering", "look": "dc:0:1.2:2", "gaze": 0.3},
     {"turn": "dc:0:1.3:3", "seconds": 3}
   ] },
-  { "id": "age5-night", "title": "2010  ·  Fly up at night, and the sun comes back over the edge of the world", "from": "act6", "hour": 21.6, "steps": [
+  {"id": "age5-night", "title": "2010  ·  Fly up at night, and the sun comes back over the edge of the world", "from": "act6", "hour": 21.6, "steps": [
     {"cut": "dc:-30:0:40", "face": "dc:0:5:0"},
     {"wait": 3.5},
     {"fly": "room", "height": 160, "seconds": 16},

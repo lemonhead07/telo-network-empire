@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-06, after DR1 (the night and dreams: `dreams.json`), RD1 (roads that meet the streets: `places.json`), ROOM2 (the last boxes) and, on the gameplay lane, the inbox passes, HO3, QU2, DEMO1 (the demo), LK1, HO4, IN1–IN3, DP4, DP6, DP5 with PT1, DP3 and earlier. 157 sim tests and `--smoke` pass. Saves are v34. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+*Left off: 2026-12-06, after MK2 (clips and the trailer), DR1 (the night and dreams: `dreams.json`), RD1 (roads that meet the streets: `places.json`), ROOM2 (the last boxes) and, on the gameplay lane, the inbox passes, HO3, QU2, DEMO1 (the demo), LK1, HO4, IN1–IN3, DP4, DP6, DP5 with PT1, DP3 and earlier. 157 sim tests and `--smoke` pass. Saves are v34. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
 
 ## Start here
 
@@ -14,9 +14,9 @@
 
 ## Where things stand
 
-**Geometry lane:**
-1. **Next: MK2**, clips and the trailer (`docs/BUILD_PLAN.md`). DR1 is done (6 Dec): the bed shows the night (`TheNight.cs`) and the first sleep of each act plays its dream (`content/dreams.json`, `Dream.cs`); dreams are clips too (`--clip=dream:<id>`), and only `dream-act0` is staged, so stage the other six with MK2's clips (`--shots=dreams --dream=<id>`, IDEAS). RD1 (6 Dec): streets and road gates are `game/content/places.json`.
-2. MK2 was started: `--clip` (`Dev/Clips.cs`) and `tools/press/make_clip.sh` made the owner's reel. `Dev/PressShots.cs`'s stagings are the clips' opening frames.
+**Geometry lane:** every geometry item on the launch path is done (MK2, 6 Dec).
+1. **Next:** the IDEAS inbox by the standing rule, geometry first: **stage the other six dreams** (DR1's leftovers: only `dream-act0` is looked at; `--shots=dreams --dream=<id>`, then record them with `make_clip.sh dream:<id>`), the street box's inside if Q21 says B (`THE_FRAME.md` §6.5), the code stand-ins (`--smoke`'s FALLBACK list). New pictures for the page are the owner's call (Q12).
+2. **Clips** (MK2, 6 Dec): `tools/press/make_clip.sh <dir> <ids>` records at 1920×1080 (`PHONE=1`: 1080×1920); a clip can hand the body to the bot (`bot` steps) and start at a moment (`setup`). The trailer: `python3 tools/press/edit_film.py tools/press/trailer.json <out.mp4> <clips-dir>`. Rendering here is about 75 s per second of video at high graphics, 4.5 GB each, two at once; `FPS=10 GFX=low` previews paths first. Each session that builds something to look at ends with a clip and a caption in `docs/marketing/POSTS.md` (D55).
 
 **Gameplay lane:** every gameplay item on the launch path is done, three months early.
 1. **Next:** until the playtest, the IDEAS inbox and the after-launch list (`AFTER_LAUNCH.md`) by the standing rule: what gets a good early access into players' hands sooner. The demo: a `demo` build stops at the end of Act 0 (`--demo` plays it here); the owner submits it by 1 Feb (`LAUNCH.md` §2). The run is 21.8–23.5 h on seeds 1983, 42 and 7; a year into Act 6 the test seed has $298.9k against the $300k cap: anything that adds money needs a lever. Saves are v33 (DR1 takes the next).
@@ -25,6 +25,7 @@
 3. **The pace** (engineering backlog, Q14): after HO4 the run is 22–24 h.
 
 **Recent work, newest first** (details in `docs/archive/SESSION_LOG.md` and `docs/archive/BUILD_PLAN_DONE.md`):
+- **2026-12-06, MK2, clips and the trailer:** clips at 1080p and for phones, the bot's own hands in a clip, nine new clips beside the seven ages, and a trailer cut from them (sent to the owner).
 - **2026-12-06, DR1, the night and dreams:** you lie down and the night goes by in the window; the first sleep of each act dreams its work finished with one ghost of what's next, ending on its card (a pencil moon); PIP's morning text has the line; Settings → Dreams.
 - **2026-12-06, RD1, roads that meet the streets:** every road carries straight on from a street end (three new lanes, Eastgate's ferry road a junction off the town road); streets and gates are data; trees keep off roads.
 - **2026-12-06, ROOM2, the last boxes:** Sol's Electronics is a shop you walk into (counter, his kit on the shelves, TVs and radios, a case of line cards; the door shuts when he does); the Yard, its loading bay and the crate on the van, the ferry and its ticket hut, NezTel's enamel plaque, the title letter's cork board and the handset at the pause are models; staff wear name badges instead of names over their heads.
