@@ -10,7 +10,7 @@
 -->
 
 ## 2026-12-06 · The trailer (MK2)
-**Clip:** sent to the owner as `trailer.mp4` (about 75 s, 1920×1080), cut from the clips below by `tools/press/trailer.json`. For the store page (Steam's trailer slot) once the page is live; then pinned on Ko-fi.
+**Clip:** sent to the owner as `trailer.mp4` (1 min 30 s, 1920×1080), cut from the clips below by `tools/press/trailer.json`. For the store page (Steam's trailer slot) once the page is live; then pinned on Ko-fi.
 **Caption:** Start with a screwdriver. End with a data centre. / Wishlist TELO: Network Empire on Steam.
 **Posted:**
 
