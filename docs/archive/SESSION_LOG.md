@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-06: DR1, the night and dreams (geometry lane, with the gameplay checks)
+
+- **Built:** the bed shows the night (`TheNight.cs`): you lie down facing the window, the lamps go out, the sky and the street's windows run on to the morning in 3–5 s; any key wakes you. The first sleep of each act dreams (`content/dreams.json`, seven; `DreamRules.Tonight`; `GameState.Dreamt`, saves v34; PIP's morning text opens with its line): its work shown finished, one ghost of what's next, every window lit, the dream light, `dream.pad`, ending close on its card, which gets a pencil moon. Clips and dreams share one step player (`Dream.cs`, new `drift` step). Settings → Dreams: on/off; `--clip=dream:<id>`, `--shots=dreams`, `--shots=night`.
+- **Checked:** `DreamTests` and all 157 sim tests (the Act 5 script player); `--smoke`; `--shots=dreams` for `dream-act0` and `--shots=night` looked at; `tools/inworld-check.sh` (the night's fade allowed); `dream-act0` recorded with `make_clip.sh` and sent to the owner.
+- **Bar:** POLISH.md §1 "it looks finished" and D75: sleeping is something you see, and the first night of the demo has its dream. In the world (D51): rule 7's second exception, the dream has the camera while you sleep; no words on screen, the mouse turns your head 20°, the morning line is on PIP's phone. No new trade words.
+- **Left:** the other six dreams staged with MK2; street lamps, the fuller sound and the tower's red light (IDEAS). MK2 next.
+
 ## 2026-12-06: RD1, roads that meet the streets (geometry lane, with the gameplay checks)
 
 - **Built:** streets and road gates are data (`game/content/places.json`, `ContentDb.Places`, `RoadGates`); `PlanetGen` finds every place as before and then lays each road again from gate to gate (`Regate`: 40 m straight out of the street end, a smooth curve between, heights smoothed to each end). The asphalt starts at the gate; the van's road map joins road ends to their street end or to the road they leave (Eastgate's ferry road, the first junction). New lanes (Flats Lane, Cross Lane, Chapel Lane), gardens stopping at them, trees off the roads. The gameplay tests build the planet with the gates (`TestContent.Planet`).
