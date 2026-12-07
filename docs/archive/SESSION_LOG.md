@@ -2,7 +2,7 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
-## 2026-12-07: JOB1, install types (gameplay lane)
+## 2026-12-07: JOB1, install types, and FIT1's cable tags made readable (gameplay lane)
 
 - **Built:** `content/installs.json`: eight install types (extension wiring, ringer load, key system, fax line, data line, alarm line, ISDN, ADSL with a filter on every socket), each a procedure with its year and the thing on the rug; products name their type. New orders: data line, key system, alarm line and ISDN (a business rings for one; boxes by post) and the ringer booster at Sol's (only for a line with four bells; it takes the load, FIT1's lever). A placeholder of what's being fitted sits on the job's box. FIT1's cable tags moved up beside the strips' names, where they read.
 - **Checked:** `InstallTypeTests` (steps from the type, a line landed per socket; one business line; the booster); the script player on seeds 1983, 7, 42: 25.8, 24.5, 23.6 h (23.5, 23.4, 22.9 before), every type fitted; with all four business lines open to every business it was 28.1 h and Act 2 11.9 h, so one each; `tools/check.sh`; `--shots=installs` and `--shots=readings` looked at.
