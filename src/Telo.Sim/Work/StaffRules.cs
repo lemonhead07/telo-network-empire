@@ -141,6 +141,7 @@ public static class StaffRules
         var fault = s.Faults.FirstOrDefault(f => $"repair:{f.Id}" == t.Key);
         s.Assigned.Remove(t.Key);
         if (fault is null) return false;
+        Net.LineReadings.Mended(s, c, fault.Id);
         s.Faults.Remove(fault);
         s.FaultsFixed++;
         m.JobsToday++; m.JobsThisWeek++;

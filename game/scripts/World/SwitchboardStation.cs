@@ -81,6 +81,10 @@ public partial class SwitchboardStation : Node3D
     private Vector2 _at;
     private bool _aimed;
     private Hot? _hover;
+    /// <summary>FIT1: the loop the test set reads now (-1: nothing), its needle, and the ohms at full scale.</summary>
+    private float _needleOhms = -1;
+    private Node3D? _needle;
+    private const float NeedleFullOhms = 1500;
     private MeshInstance3D _hoverMark = null!, _cueMark = null!;
     /// <summary>Where the hand is drawn when the crosshair is off the frame: in front of the eye (world), else null.</summary>
     private Vector3? _heldAt;
@@ -317,8 +321,12 @@ public partial class SwitchboardStation : Node3D
             }
             else if (st >= LandStage.Dressed)
                 AddWire(_static, EntryAt(cab), new Vector3(StripX(_firstSlot[cab.Id]), PairY(10) - 0.04f, Face + 0.03f), band * 0.75f, 0.01f);
-            if (st is not null)   // where it comes up through the shelf
+            if (st is not null)   // where it comes up through the shelf, with its tag: what it is and its ohms a kilometre (FIT1)
+            {
                 Part("frame.cable-entry", EntryAt(cab), () => new LowPoly().Box(new Vector3(0, 0.02f, 0), new Vector3(0.04f, 0.006f, 0.04f), Dark).Instance());
+                _static.AddChild(new LowPoly().Box(EntryAt(cab) + new Vector3(0, -0.05f, 0.03f), new Vector3(0.15f, 0.055f, 0.002f), Paper).Instance());
+                Text(_static, $"{LineReadings.Tag(cab)}\n{cab.LengthM / 1000:0.0} km to the street", EntryAt(cab) + new Vector3(0, -0.05f, 0.0315f), 0.0085f, Ink);
+            }
         }
         // the jumper's road: rings down the middle, a trough along the bottom
         for (float y = 0.42f; y > TroughY; y -= 0.17f)   // round the jumpers' lanes (Route), the trough is each bay's
@@ -581,7 +589,13 @@ public partial class SwitchboardStation : Node3D
         _hover = focused && hit is { } h ? _hots.FirstOrDefault(x => x.Area.HasPoint(new Vector2(h.X, h.Y))) : null;
         if (hit is { } on && focused) { _at = new Vector2(on.X, on.Y); _heldAt = null; }
         else _heldAt = cam.GlobalTransform * new Vector3(0.16f, -0.17f, -0.42f);   // looking away: it's in your hand, low and to the right
+        _needleOhms = -1;
         HoverText = _hover is not null ? Describe(_hover) : HandText();
+        if (_needle is not null && IsInstanceValid(_needle))   // the test set's needle swings to the loop's ohms (FIT1)
+        {
+            float want = _needleOhms < 0 ? -0.9f : Mathf.Lerp(-0.9f, 0.9f, Mathf.Clamp(_needleOhms / NeedleFullOhms, 0, 1));
+            _needle.Rotation = new Vector3(0, 0, Mathf.Lerp(_needle.Rotation.Z, -want, 0.2f));
+        }
         if (_hover is { } hv)
         {
             var c = hv.Area.GetCenter();
@@ -898,6 +912,13 @@ public partial class SwitchboardStation : Node3D
                 string name = $"{cab?.Code} {hot.Index}";
                 var owner = SwitchRules.OnPair(s, C, hot.Cable, hot.Index);
                 if (_hand == Hand.Probe) return $"{name}: {Warmth(SwitchRules.ProbeDistance(s, C, hot.Cable, hot.Index))}";
+                // the test set on a pair (FIT1): the needle reads the loop, the meter says what's on the line
+                if (_hand == Hand.TestSet && owner is not null && SwitchRules.Who(s, owner) is { } onLine && LineReadings.For(s, C, onLine) is { } rd)
+                {
+                    _needleOhms = rd.LoopOhms;
+                    Tip("reading");
+                    return $"{name}, {Person(owner)}: {LineReadings.Words(rd)}";
+                }
                 if (_hand == Hand.Empty && SwitchRules.StrayOn(s, C, hot.Cable, hot.Index) is { } stray)
                     return $"{name}: {Person(stray)}'s hurried jumper went on this pair, not theirs. Click to pull it";
                 bool wet = cab is not null && SwitchRules.KnownWet(s, cab, hot.Index);
@@ -985,7 +1006,15 @@ public partial class SwitchboardStation : Node3D
                 Held("tool.tone-probe", new Vector3(0.13f, 0, 0), () => new LowPoly().Box(Vector3.Zero, new Vector3(0.2f, 0.045f, 0.045f), new Color(0.95f, 0.8f, 0.15f)).Box(new Vector3(0.12f, 0, 0), new Vector3(0.05f, 0.018f, 0.018f), new Color(0.7f, 0.7f, 0.72f)).Instance());
                 break;
             case Hand.TestSet:
-                Held("tool.test-set", new Vector3(0.11f, -0.02f, 0), () => new LowPoly().Box(Vector3.Zero, new Vector3(0.16f, 0.06f, 0.06f), new Color(0.1f, 0.1f, 0.11f)).Instance());
+                var set = Held("tool.test-set", new Vector3(0.11f, -0.02f, 0), () => new LowPoly().Box(Vector3.Zero, new Vector3(0.16f, 0.06f, 0.06f), new Color(0.1f, 0.1f, 0.11f)).Instance());
+                // its meter (FIT1): a cream face, a scale of ohms, and the needle that swings to the loop's resistance
+                var face = new Node3D { Name = "Meter", Position = new Vector3(-0.02f, 0.032f, 0.031f) };
+                face.AddChild(new LowPoly().Box(Vector3.Zero, new Vector3(0.07f, 0.04f, 0.002f), new Color(0.93f, 0.9f, 0.8f)).Instance("Face"));
+                face.AddChild(new Label3D { Text = $"0   Ω   {NeedleFullOhms:0}", Position = new Vector3(0, 0.012f, 0.0015f), FontSize = 32, PixelSize = 0.00028f, Modulate = Ink, OutlineSize = 0 });
+                _needle = new Node3D { Name = "Needle", Position = new Vector3(0, -0.016f, 0.002f), Rotation = new Vector3(0, 0, 0.9f) };
+                _needle.AddChild(new LowPoly().Box(new Vector3(0, 0.014f, 0), new Vector3(0.0015f, 0.028f, 0.001f), new Color(0.7f, 0.1f, 0.08f)).Instance("Pointer"));
+                face.AddChild(_needle);
+                set.AddChild(face);
                 break;
             default:
                 int row = _wireFrom is null ? -1 : B.Positions.FindIndex(p => p.CustomerId == _wireFrom);

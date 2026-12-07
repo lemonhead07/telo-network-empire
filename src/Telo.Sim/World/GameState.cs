@@ -323,7 +323,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 36;
+    public const int CurrentVersion = 37;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -397,6 +397,10 @@ public sealed class GameState
     public List<string> Known { get; set; } = new();
     /// <summary>This month's trade magazine, on the mat.</summary>
     public Issue? Magazine { get; set; }
+    /// <summary>Pairs whose loading coil was cut out at its pit, "HM:4" (FIT1, v37).</summary>
+    public List<string> Deloaded { get; set; } = new();
+    /// <summary>Pairs a repair cleared of a bridge tap or a wet joint, "KX:2" (FIT1, v37).</summary>
+    public List<string> Cleared { get; set; } = new();
     public Dictionary<string, Household> Households { get; set; } = new();
     public List<OddJob> Jobs { get; set; } = new();
     public int JobsDone { get; set; }

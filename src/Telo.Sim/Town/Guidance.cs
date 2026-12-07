@@ -102,6 +102,9 @@ public static class Guidance
         // someone is waiting for something they ordered
         // a parcel from the trade catalogue on your step (CAL1): bring it in, it's what an order is waiting for
         if (Stock.OnStep(s).Any()) return (ParcelText, null);
+        // a box that won't sync through a loading coil, for a line that has one (FIT1): cut the coil out at its pit first
+        if (LineReadings.WantsDeload(s, c) is { } coiled && SwitchRules.PairOf(s, c, coiled) is { } coilPair)
+            return ($"{DeloadPrefix} {coiled.Name}'s pair at the {coilPair.Cable.Name} coil pit: broadband won't sync through a loading coil.", null);
         if (s.Orders.FirstOrDefault(o => c.Products.TryGetValue(o.ProductId, out var op) && Stock.HaveFor(s, c, op)) is { } order
             && s.Customers.FirstOrDefault(x => x.Id == order.CustomerId) is { } buyer && c.Products.TryGetValue(order.ProductId, out var wanted))
             return ($"Order: fit {Telo.Sim.Core.Words.Mid(wanted.Name)} at {AtLot(c, buyer.LotId, buyer.Name)} (${wanted.Price}).", buyer.LotId);
@@ -285,6 +288,8 @@ public static class Guidance
     private static string OfLot(ContentDb c, string? lotId, string name) => lotId is not null && c.Lots.TryGetValue(lotId, out var l) ? PeopleRules.Possessive(l) : name + "'s";
 
     // ---- the catalogue (CAL1) ----
+    /// <summary>FIT1: the line that sends you to a coil pit.</summary>
+    public const string DeloadPrefix = "Order: de-load";
     public const string ParcelText = "A parcel on your step: bring it in.";
     public const string BuyBoxPrefix = "Order: buy";
     public const string PostPrefix = "Order: post for";

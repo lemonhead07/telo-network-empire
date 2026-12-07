@@ -301,6 +301,7 @@ public sealed class Simulation
     /// <see cref="RepairJob"/> at the house (<see cref="FinishRepair"/>); this is the closing of it, and the bot's whole repair.</summary>
     public bool Repair(string faultId, Tools onSite)
     {
+        if ((onSite & TownRules.RepairNeeds) == TownRules.RepairNeeds) Net.LineReadings.Mended(State, Content, faultId);
         if (!TownRules.Repair(State, faultId, onSite)) return false;
         FinishJob($"repair:{faultId}", clean: true);
         return true;
@@ -498,7 +499,7 @@ public sealed class Simulation
                 SwitchRules.AutoWire(s, c, cust, sloppy: false, decree: true);
                 cust.HasAccount = true;
                 break;
-            case Work.TicketKind.Repair: TownRules.Repair(s, id, Tools.All); break;
+            case Work.TicketKind.Repair: Net.LineReadings.Mended(s, c, id); TownRules.Repair(s, id, Tools.All); break;
             case Work.TicketKind.Order: CompleteOrder(id, false); break;
             case Work.TicketKind.OddJob: TownRules.CompleteJob(s, c, id); break;
         }

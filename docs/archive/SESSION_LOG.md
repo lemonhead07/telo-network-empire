@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-07: FIT1, lines have readings, kit has a spec (gameplay lane)
+
+- **Built:** `Net/LineReadings.cs`: each line's reading derived from cables.json's new length, gauge and kind, and what's on it (loading coils on Highmoor and Millbrook, seeded bridge taps on old paper, pair gain on Wrenfold's and Kettle Cross's last houses, wet pairs, bells). A box's `fits` checked when an order is fitted: a slow line costs the customer's pleasure, anything worse is a callback days later, and mending it clears the pair. The coil pit by the road (hold E, 25 minutes) and a guidance line to go there before broadband. At the frame: the test set's meter and needle on a pair, the reading on PIP's phone, the cables' tags. Saves v37.
+- **Checked:** `FitTests` (14.4k on pair gain connects slow; broadband through a coil won't sync until de-loaded, and the save; bells); the script player on seeds 1983, 7, 42: 23.5, 23.4, 22.9 h (22.4, 23.4, 21.5 before), the bot de-loads; the bell limit moved from three to four after the first run (29 callbacks with nothing to buy against them); `tools/check.sh`; `--shots=readings` looked at.
+- **Bar:** DEPTH R1 (which line gets which box), R3 (de-load now or eat the callback), R10 (a wrong fit shows days later, never a refusal); POLISH: a meter with a needle, a pit with a lid, tags, nothing floats (D51). New words in `GLOSSARY.md` (ohms per kilometre, bridge tap, REN, de-load) with PIP's lines "reading" and "deload".
+
 ## 2026-12-07: CAL1, the catalogue and its shops (gameplay lane)
 
 - **Built:** `content/catalogue.json` (99 dated things, each with its store, price, stock and the words on its box) and `Town/Stock.cs`: Sol's shelf unit of boxes (kit for fitting at eye level, the town's phones below), bought down by you and the town, a yellow SOLD OUT card till Monday or his re-order; the trade catalogue on the desk (number keys post the order, the parcel on your step days later); *The Linesman* on the mat each month. An order now waits for its box in the van. Saves v36.

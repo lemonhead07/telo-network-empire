@@ -467,6 +467,7 @@ public partial class GameRoot
             case "install" or "oddjob" or "knock" or "repair" or "callback" or "order" or "socket" or "lease" or "yard" when lot is not null: await Use(lot.Door); break;
             case "buy" when parts[1] == "item" && _shelfPiles.TryGetValue(parts[2], out var pile): await Use(pile); break;   // a box off Sol's shelf (CAL1)
             case "parcel" when _parcel is not null: await Use(_parcel); break;
+            case "deload" when Sim.State.Customers.FirstOrDefault(x => x.Id == parts[1]) is { } dl && Telo.Sim.Net.SwitchRules.PairOf(Sim.State, _content, dl) is { } dp && _pits.TryGetValue(dp.Cable.Id, out var pit): await Use(pit); break;   // a coil pit (FIT1)
             case "post" when _catalogueProp is not null: await AtDesk(_catalogueProp, () => Lift(_cataloguePaper!), () => PutDownPaper(_cataloguePaper!), id); break;
             case "buy" when lot?.Counter is { } counter: await Use(counter, alt: parts[1] is "card" or "module"); break;
             case "bench" when lot is not null && _oddJobs.TryGetValue(lot.Lot.Id, out var bench): await Use(bench.Bench, alt: parts[1] == "thump"); break;

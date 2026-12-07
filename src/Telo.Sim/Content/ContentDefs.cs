@@ -266,6 +266,20 @@ public sealed record CableDef
     public string? Via { get; init; }
     /// <summary>Its 10-pair strips on the frame.</summary>
     public int Strips => (Pairs + 9) / 10;
+    /// <summary>FIT1: metres of cable from the frame to its first house (each house adds its way along the street).</summary>
+    public double LengthM { get; init; } = 200;
+    /// <summary>FIT1: the copper's thickness, millimetres (0.4, 0.5 or 0.64; thinner is more ohms a kilometre).</summary>
+    public double Gauge { get; init; } = 0.5;
+    /// <summary>FIT1: what's round the pairs: old paper and lead sheath, or new jelly-filled.</summary>
+    public string Kind { get; init; } = "paper";
+    /// <summary>FIT1: loading coils in a pit along it (good for voice on a long line, and an ADSL line won't sync through one).</summary>
+    public bool Loaded { get; init; }
+    /// <summary>FIT1: the last this many houses on it share a pair gain unit (the cable was short of pairs): voice only, slow modems.</summary>
+    public int PairGain { get; init; }
+    /// <summary>FIT1: where its loading coil pit is, east/south of its project's site (only for a loaded cable).</summary>
+    public List<double> Pit { get; init; } = new();
+    /// <summary>Loop resistance, ohms per kilometre of pair, printed on its tag.</summary>
+    public int OhmsPerKm => Gauge <= 0.4 ? 280 : Gauge <= 0.5 ? 180 : 110;
 }
 
 /// <summary>How a project's parts reach its site (EA2b, D43): a crate on your van, the Yard's lorry, or no parts at all (a form, a handshake).</summary>
@@ -710,6 +724,8 @@ public sealed record CatalogueItemDef
     public bool Town { get; init; }
     /// <summary>What's printed on the box: what it needs from the line or the house (FIT1 reads <see cref="Fits"/>).</summary>
     public string Spec { get; init; } = "";
+    /// <summary>FIT1: its ringer equivalence: the bells it adds to a line (over <c>LineReadings.MaxRen</c> and none of them ring).</summary>
+    public int Ren { get; init; }
     /// <summary>What it needs from a line, as words FIT1 checks (quiet, dry, under3km, noPairGain, …).</summary>
     public List<string> Fits { get; init; } = new();
     /// <summary>Where a news-only item is seen (NezTel's window, Dunn's Disposals).</summary>

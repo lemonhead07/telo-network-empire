@@ -100,6 +100,7 @@ public static class OrderRules
         var order = s.Orders.FirstOrDefault(o => o.Id == orderId);
         if (order is null || s.Customers.FirstOrDefault(x => x.Id == order.CustomerId) is not { } cust) return false;
         var p = c.Products[order.ProductId];
+        var misfits = Net.LineReadings.CheckOrder(s, c, cust, p);   // FIT1: the box's spec against the line, before it goes on
         s.Orders.Remove(order);
         // the box was paid for at Sol's or by post (CAL1); a product with no box in the catalogue (a bare test) is Sol's bill, as before
         long cost = Stock.Box(c, p) is null ? Upgrades.Cost(s, p) : 0;
@@ -114,12 +115,30 @@ public static class OrderRules
         s.OrdersDone++;
         if (bodged)
             s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + rng.Range(5, 30), Source = "order", CustomerId = cust.Id, Text = p.BodgeDefect });
-        else cust.Satisfaction = Math.Min(100, Math.Max(cust.Satisfaction + 5, restless ? Upgrades.RestoredTo : 0));
+        else cust.Satisfaction = Math.Min(100, Math.Max(cust.Satisfaction + (misfits.Count > 0 ? -5 : 5), restless ? Upgrades.RestoredTo : 0));
+        // a wrong fit shows later (FIT1): a slow line is only slow; a line that drops, won't sync or won't ring is a callback
+        if (misfits.FirstOrDefault(m => m.Effect != Net.FitEffect.Slow) is { } worst && !bodged)
+            s.Defects.Add(new LatentDefect
+            {
+                Id = s.NewId("defect"), Kind = DefectKind.Hidden, Source = Net.LineReadings.FitSource, CustomerId = cust.Id,
+                SurfaceDay = s.Day + (worst.Effect == Net.FitEffect.Drops ? rng.Range(5, 20) : rng.Range(1, 4)),
+                Text = $"{Telo.Sim.Core.Words.Mid(p.Name)} {Effect(worst.Effect)}: {worst.Why}",
+            });
         long margin = p.Price - cost;
         string paid = Stock.Box(c, p) is null ? (margin >= 0 ? $"${margin} after Sol's bill" : $"${-margin} out of pocket after Sol's bill") : $"${p.Price} for the job";
-        s.Emit(EventKind.Money, $"{p.Name} fitted at {PeopleRules.WhereAt(c, cust)}: {paid}{(more > 0 ? $", and ${more} more a month" : "")}.", cust.LotId);
+        var slows = misfits.Where(m => m.Effect == Net.FitEffect.Slow).Select(m => m.Why).ToList();
+        string slow = slows.Count > 0 ? $" It connects slow: {string.Join(" and ", slows)}." : "";
+        s.Emit(EventKind.Money, $"{p.Name} fitted at {PeopleRules.WhereAt(c, cust)}: {paid}{(more > 0 ? $", and ${more} more a month" : "")}.{slow}", cust.LotId);
         return true;
     }
+
+    private static string Effect(Net.FitEffect e) => e switch
+    {
+        Net.FitEffect.Drops => "keeps dropping out",
+        Net.FitEffect.NoSync => "won't sync",
+        Net.FitEffect.NoRing => "and the phones don't ring",
+        _ => "is slow",
+    };
 
     public static void Tick(GameState s, ContentDb c)
     {

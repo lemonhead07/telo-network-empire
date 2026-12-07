@@ -204,6 +204,8 @@ public static class Bot
             return (lotId, new[] { $"buy:item:{shelfBox.Id}" });
         if (text.StartsWith(Guidance.PostPrefix) && Guidance.BoxNeeded(s, c) is var (postBox, _)) return (Places.Room, new[] { $"post:{postBox.Id}" });
         if (text == Guidance.ParcelText) return (Places.Room, new[] { "parcel:take" });
+        if (text.StartsWith(Guidance.DeloadPrefix) && Net.LineReadings.WantsDeload(s, c) is { } coiled && Net.SwitchRules.PairOf(s, c, coiled) is { } cp)
+            return (Places.Pit(cp.Cable.Id), new[] { $"deload:{coiled.Id}" });
         if (lotId is not null)
             return (lotId, text.Contains("modem") && text.Contains("Buy") ? new[] { "buy:modem" }
                 // the Yard sells every open project's parts: buy the one the line names (DP6: two upgrades can be on sale at once)

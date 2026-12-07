@@ -65,6 +65,10 @@ public static class Actions
             }, Pace: Pace.Travel, Seconds: Places.Seconds(c, route, drive, a.Vehicle), Jump: by is null ? 0 : Ferries.Minutes(by)));
         }
 
+        // ---- the coil pit (FIT1): cut the loading coil out of a pair and joint it through ---------------
+        if (Places.IsPit(here, out var pitCable) && c.Cable(pitCable) is { } loaded && LineReadings.NextToDeload(s, c, loaded) is { } dl)
+            list.Add(new($"deload:{dl.Id}", $"Cut the loading coil out of {dl.Name}'s pair", LineReadings.DeloadMinutes, null, () => LineReadings.Deload(s, c, dl)));
+
         // ---- kit: one thing in your hands at a time ---------------------------------------------
         foreach (var t in ActorState.AllKit)
         {
@@ -470,6 +474,7 @@ public static class Actions
             if (LineRules.CanString(sim.State, gen, p)) yield return Places.Pole(p.Id, LineRules.StringSite(line.Strung, n));
         }
         foreach (var p in sim.Content.Projects.Where(p => ProjectRules.Available(sim.State, sim.Content, p) || StormRules.IsDown(sim.State, p.Id))) yield return Places.Project(p.Id);
+        foreach (var k in sim.Content.Cables.Where(k => k.Loaded && LineReadings.NextToDeload(sim.State, sim.Content, k) is not null)) yield return Places.Pit(k.Id);
     }
 
     /// <summary>The boxed modem and line cards are only on the van while there is stock for them.</summary>
@@ -484,7 +489,8 @@ public static class Actions
 
     public static string Name(ContentDb c, string place) =>
         place == Places.Room ? "your room" : c.Lots.TryGetValue(place, out var l) ? PeopleRules.At(l) : Places.IsPole(place, out var pid, out int k) ? $"pole site {k + 1}"
-        : Places.IsProject(place, out var proj) && c.Project(proj) is { } pd ? pd.Name : place;
+        : Places.IsProject(place, out var proj) && c.Project(proj) is { } pd ? pd.Name
+        : Places.IsPit(place, out var cid) && c.Cable(cid) is { } kc ? $"the {kc.Name} coil pit" : place;
 
     public static string Cargo(Tools t) => t switch
     {

@@ -137,6 +137,8 @@ public sealed class PipTips
         ["shelf"] = "Bought. It's in the van now, ready for the job. Sol has a few of each; when a pile's gone the card says when he'll have more. Mondays, mostly.",
         ["catalogue"] = "Brannock & Hale's trade catalogue. Anything Sol doesn't stock comes by post: a number key fills in the order form, you pay now, the parcel's on your step in a few days.",
         ["parcel"] = "A parcel on your step. Bring it in and it goes in the van.",
+        ["reading"] = "That's the line's reading. Ohms are how long it is: the cable's tag says how many a kilometre. A loading coil helps voice on a long line and stops broadband dead. Pair gain shares one pair between houses: fine for talking, slow for modems. A bridge tap is the old party line's leftover wire. REN is bells: more than four on one line and none of them ring.",
+        ["deload"] = "Coil's out of that pair. Voice is a bit quieter on a long line now, and broadband will sync.",
         ["parcel-in"] = "In the van. The customer who's waiting for it doesn't know yet. Ring the bell.",
         ["magazine-in"] = "The trade magazine's on the mat. It comes on the first of the month: what's new this month, and what's on its way out.",
         ["magazine"] = "The Linesman. Whatever's new in it is in the shops now, or will be when somebody stocks it. Nobody can have all of it at once.",

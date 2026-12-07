@@ -99,6 +99,10 @@ public static class SaveCodec
             s.Shelf ??= new(); s.SolOrdered ??= new(); s.Boxes ??= new(); s.Parcels ??= new(); s.Known ??= new();
             if (content is not null) Town.Stock.Start(s, content);
         }
+        if (s.Version < 37)   // v37 (FIT1): every coil still in, no pair cleared
+        {
+            s.Deloaded ??= new(); s.Cleared ??= new();
+        }
         s.Version = GameState.CurrentVersion;
         return s;
     }
