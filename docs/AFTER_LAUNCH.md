@@ -68,7 +68,7 @@ SD4–SD10 (today's list and walk-ins; the counter at a biscuit tin; 1 Main Stre
 
 *The kinds of play strange jobs show off once become systems here, in whichever order players liked them.*
 
-- [ ] **FX1 Faults in the street.** Faults on shared cable, not only at a house: a wet joint in a pit takes out the whole street below it (`NetPlan`). Test from the frame says what it is (dis, short, cross, earth, wet, noisy) and how far away (loop resistance per metre); sectionalise at the pillar and the terminal; fix; prove it. The Fix chain (`JOB_CHAINS.md` §3.2). Needs MAP1.
+- [ ] *(Pulled forward before launch, 2026-12-07, D79: `BUILD_PLAN.md` FX1, `THE_CALENDAR.md` §6.)* **FX1 Faults in the street.** Faults on shared cable, not only at a house: a wet joint in a pit takes out the whole street below it (`NetPlan`). Test from the frame says what it is (dis, short, cross, earth, wet, noisy) and how far away (loop resistance per metre); sectionalise at the pillar and the terminal; fix; prove it. The Fix chain (`JOB_CHAINS.md` §3.2). Needs MAP1.
 - [ ] **BH1 The busy hour.** A tally sheet by the board at seven, a call counter later; count the traffic, pick a grade of service, buy the lines it says. The Carry chain (§3.4).
 - [ ] **RC1 Records that drift.** Delegated work at 85% sometimes writes down the wrong pair; the line plan grows pencil crosses; a records audit walk on quiet afternoons (handed to staff later). The Keep-track chain (§3.5). Needs MAP1.
 - [ ] **QU3 More strange jobs.** `STRANGE_JOBS.md` §5, two per update, plus whatever QU2 didn't reach.

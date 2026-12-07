@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-07: the calendar (idea session, D79)
+
+- **Asked (owner):** fill the calendar with technology (install types, cable types, stores, appliances, technician problem-solving) so the player has lots to choose from and can't buy everything (not fit for purpose, not available), more connections to "have to" manage, every task a procedure on a thing in the world; about a week of work.
+- **Found:** 8 products, 16 announcements and 13 Almanac pages; the clock reaches about February 1984 by the end of early access, so a calendar could never arrive without a fix (Q31).
+- **Decided (D79):** the world year follows progress (YR1); about 90 dated items in six kinds; eight stores with stock you can see; lines with readings and kit with specs (the wrong fit is a slow line or a callback); twelve technician procedures; pairs, ports, stock and what's on each line to manage. `THE_CALENDAR.md`; items YR1, CAL1, FIT1, JOB1, FX1 (pulled forward), NET1, SHOP1, gameplay first and now (Q33). The playtest's questions moved under P5 in `BUILD_PLAN.md`.
+- **Bar:** `DEPTH.md` §1 (R1 choices, R3 levers, R4 old kit ages, R7 dear then cheap, R10 shows later), D51 (things, not lists), the script player must play every item. No trade words added yet: each item adds its own with a PIP line.
+
 ## 2026-12-06: the world grows (idea session, D78)
 
 - **Asked (owner):** "When you think of gameplay think of in-game animations to show how the world is developing and how we can build on this over the timeline of the game, to increase population over towns and things getting more modern."
