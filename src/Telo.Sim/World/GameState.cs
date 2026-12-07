@@ -87,6 +87,25 @@ public sealed class ProjectProgress
     public int? Back { get; set; }
 }
 
+/// <summary>A parcel from the trade catalogue (CAL1, Town/Stock.cs): on its way until <see cref="Day"/>, then on your step until brought in.</summary>
+public sealed class Parcel
+{
+    public string ItemId { get; set; } = "";
+    public int Count { get; set; } = 1;
+    public int Day { get; set; }
+}
+
+/// <summary>This month's trade magazine on the mat (CAL1): what came into the world since the last one, and what's going.</summary>
+public sealed class Issue
+{
+    public int Day { get; set; }
+    public int Year { get; set; }
+    public int Number { get; set; }
+    public List<string> New { get; set; } = new();
+    public List<string> Going { get; set; } = new();
+    public bool Read { get; set; }
+}
+
 /// <summary>A project's parts, bought at the Yard (v20, see Build/YardRules) and not yet unloaded at the site.</summary>
 public sealed class PartsOrder
 {
@@ -304,7 +323,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 35;
+    public const int CurrentVersion = 36;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -365,6 +384,19 @@ public sealed class GameState
     public int MessagesWaiting { get; set; }
     /// <summary>Modems in stock. One goes into every new customer's house.</summary>
     public int Modems { get; set; } = 1;
+    // ---- the catalogue and its shops (v36, CAL1, Town/Stock.cs) ----
+    /// <summary>Boxes left on a shop's shelf, by item id; an item not here has a full shelf.</summary>
+    public Dictionary<string, int> Shelf { get; set; } = new();
+    /// <summary>Shelves Sol sold out of and rang for, by item id: the day they're filled again.</summary>
+    public Dictionary<string, int> SolOrdered { get; set; } = new();
+    /// <summary>Boxes in the van for orders, by item id (the line's modems are <see cref="Modems"/>).</summary>
+    public Dictionary<string, int> Boxes { get; set; } = new();
+    /// <summary>Parcels from the trade catalogue, on their way or on your step.</summary>
+    public List<Parcel> Parcels { get; set; } = new();
+    /// <summary>Items the trade magazine has told you of (and the first year's, which you knew).</summary>
+    public List<string> Known { get; set; } = new();
+    /// <summary>This month's trade magazine, on the mat.</summary>
+    public Issue? Magazine { get; set; }
     public Dictionary<string, Household> Households { get; set; } = new();
     public List<OddJob> Jobs { get; set; } = new();
     public int JobsDone { get; set; }

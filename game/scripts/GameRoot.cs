@@ -147,6 +147,7 @@ public partial class GameRoot : Node3D
         BuildRoom(_town.Hq);
         BuildRadio(_town.Hq);   // the radio on the shelf of radio parts: the storm forecast (Storms.cs)
         BuildLeaflet(_town.Hq); // NezTel's leaflet inside the door while a town is losing lines (OldTownsView.cs)
+        BuildSolShelf();        // Sol's shelf of boxes (CAL1, Shops.cs)
         BuildCouncilNotice(_town.Hq);   // the council's notice by the door: the pole fee (NezMovesView.cs)
 
         _player = new FirstPersonController { SeaRadius = radius, FeetHeld = () => _frontDoor, StepSound = GroundSound };   // the pause stops the tree, so nothing else holds you
@@ -415,6 +416,7 @@ public partial class GameRoot : Node3D
         _notebookPaper = Paper(notebook, _notebookScreen, "the company notebook", () => WorkRules.InterfaceFor(Sim.State, Sim.Content, "billing"), new Color(0.42f, 0.1f, 0.08f), 0.02f);
         BuildSpike(room, back);   // the job spike (IN3, JobSheetsView.cs)
         BuildDemoCard(room, back);   // the demo's card, propped on the answering machine (DEMO1, DemoView.cs)
+        BuildPost(room, back);       // the trade catalogue on the desk, the magazine on the mat, the parcel on the step (CAL1, Shops.cs)
 
         // The Board's terminal, on a side table stood on two tea chests so its screen is read from standing (IW1). It turns up
         // with your first hire. Worked where it stands: look at a line and click, or type its number (Hands.cs).
@@ -595,6 +597,8 @@ public partial class GameRoot : Node3D
             if (_oddJobs.TryGetValue(lot.Id, out var fitting))
                 return ($"{fitting.Task.Title}: {(fitting.Task.Next is { } n ? Telo.Sim.Core.Words.Mid(n.Verb) : "show them how it works")} (indoors, on the rug)", null);
             if (capped) return ($"{Telo.Sim.Town.PeopleRules.NameOf(lot)} ordered: {Telo.Sim.Core.Words.Mid(product.Name)}. {BookingRules.CapReason}", null);
+            if (Telo.Sim.Act.Actions.NoBox(s, _content, product) is { } nobox)   // CAL1: fitted from its box
+                return ($"{Telo.Sim.Town.PeopleRules.NameOf(lot)} ordered: {Telo.Sim.Core.Words.Mid(product.Name)}. There's {nobox}", null);
             return ($"{Telo.Sim.Town.PeopleRules.NameOf(lot)} ordered: {Telo.Sim.Core.Words.Mid(product.Name)} (+${product.Price}). They let you in", Job(() => StartOrder(orderHome, order, product)));
         }
         if (TownRules.JobAt(s, lot.Id) is { } job && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } jobHome)
@@ -1065,11 +1069,14 @@ public partial class GameRoot : Node3D
         if (view.Counter is { } counter)
         {
             bool Shut() => !_ignoreHours && HomeRules.ShopShut(Sim.State, _content, view.Lot);
-            counter.Prompt = () => Shut() ? $"The counter is {HomeRules.WhyNot(Sim.State, _content, view.Lot)}" : Sim.State.Cash >= TownRules.ModemPrice
-                ? $"Buy a modem at the counter: ${TownRules.ModemPrice} (you have {Sim.State.Modems})"
-                : $"A modem is ${TownRules.ModemPrice}. You have ${Sim.State.Cash}";
-            counter.CanUse = () => !Shut() && Sim.State.Cash >= TownRules.ModemPrice;
-            counter.OnUse = () => { if (!Shut() && TownRules.BuyModem(Sim.State)) Sfx.Play("cash.till", counter.GlobalPosition); };
+            // the modems on his table (CAL1: a shelf of ten, filled on Mondays, or when he's rung for more)
+            var modemBox = Stock.Item(_content, Stock.ModemId);
+            string? NoModem() => modemBox is null ? (Sim.State.Cash >= TownRules.ModemPrice ? null : $"a modem is ${TownRules.ModemPrice}; you have ${Sim.State.Cash}") : Stock.CantBuy(Sim.State, _content, modemBox);
+            counter.Prompt = () => Shut() ? $"The counter is {HomeRules.WhyNot(Sim.State, _content, view.Lot)}" : NoModem() is { } why
+                ? $"Modems, ${TownRules.ModemPrice}: {why} (you have {Sim.State.Modems})"
+                : $"Buy a modem at the counter: ${TownRules.ModemPrice}, {(modemBox is null ? "" : $"{Stock.Count(Sim.State, _content, modemBox)} on his table, ")}you have {Sim.State.Modems}";
+            counter.CanUse = () => !Shut() && NoModem() is null;
+            counter.OnUse = () => { if (!Shut() && TownRules.BuyModem(Sim.State, _content)) Sfx.Play("cash.till", counter.GlobalPosition); };
             // a second thing on Sol's counter: a module of numbers when the frame is nearly full (SB2), else a line card once the
             // Board has started filling up
             bool ModuleWanted() => SwitchRules.CanBuyModule(Sim.State) && Sim.State.Switch.ModuleBoxes == 0 && SwitchRules.Size(Sim.State.Switch) - Sim.State.Switch.Positions.Count <= 2
@@ -1152,6 +1159,7 @@ public partial class GameRoot : Node3D
             SyncQuests();   // strange jobs' sites, people and the keepsake shelf (Quests.cs)
             WatchStorms();   // the radio's forecast, PIP on storms, the sites a storm cut off (Storms.cs)
             WatchOldTowns(); // the leaflet on the floor, PIP on old towns (OldTownsView.cs)
+            WatchShops();    // Sol's shelf, the parcel on the step, the magazine on the mat (Shops.cs, CAL1)
             WatchNezMoves(); // the council notice, NezTel's van on its street, PIP on NezTel's moves (NezMovesView.cs)
             WatchHouseTells(); // what each house needs of the standard, on the house (HouseTellsView.cs, IN1)
             WatchSheets();     // the job spike on the desk, PIP on callbacks (JobSheetsView.cs, IN3)

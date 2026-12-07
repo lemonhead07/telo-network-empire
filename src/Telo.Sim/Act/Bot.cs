@@ -115,6 +115,10 @@ public static class Bot
         if (acts.FirstOrDefault(x => x.Id == "buy:modem" && x.Ready) is { } modem && s.Modems < Math.Min(4, s.PendingInstalls) && s.Cash >= 100)
             return (modem.Id, "stock up on modems while you're here");
 
+        // at the shop anyway: every box the waiting orders need (CAL1), not one a trip
+        if (acts.FirstOrDefault(x => x.Id.StartsWith("buy:item:") && x.Ready && Stock.Wanted(s, c, x.Id["buy:item:".Length..]) > 0) is { } box)
+            return (box.Id, "buy the boxes the orders need while you're here");
+
         // three jobs done today: an odd job or a knock keeps till tomorrow (don't walk to the door just to be told so)
         if (!BookingRules.CanStartJob(s, c) && (text.StartsWith("Odd job") || text.StartsWith("Knock")) && sim.Installs.Count + sim.Benches.Count == 0)
             return (a.Place == Places.Room ? "sleep" : Go(Places.Room), $"{text} (done for today)");
@@ -195,6 +199,11 @@ public static class Bot
         var s = sim.State; var c = sim.Content;
         // a quiet day names what it waits for (OJ1): whatever words it uses, the answer is bed
         if (text.StartsWith(Guidance.QuietPrefix)) return (Places.Room, new[] { "sleep" });
+        // the catalogue (CAL1): the box an order waits for, off Sol's shelf; by post from the desk; a parcel on the step
+        if (text.StartsWith(Guidance.BuyBoxPrefix) && lotId is not null && Guidance.BoxNeeded(s, c) is var (shelfBox, _))
+            return (lotId, new[] { $"buy:item:{shelfBox.Id}" });
+        if (text.StartsWith(Guidance.PostPrefix) && Guidance.BoxNeeded(s, c) is var (postBox, _)) return (Places.Room, new[] { $"post:{postBox.Id}" });
+        if (text == Guidance.ParcelText) return (Places.Room, new[] { "parcel:take" });
         if (lotId is not null)
             return (lotId, text.Contains("modem") && text.Contains("Buy") ? new[] { "buy:modem" }
                 // the Yard sells every open project's parts: buy the one the line names (DP6: two upgrades can be on sale at once)
@@ -242,6 +251,7 @@ public static class Bot
         // weeks on a Millbrook doorstep, waiting for a modem nobody was going to buy)
         if (t is { Kind: Work.TicketKind.Install } && sim.State.Modems == 0
             && sim.State.Customers.FirstOrDefault(x => $"install:{x.Id}" == t.Key) is { SocketFitted: false }) t = null;
+        if (t is not null && !HasBox(sim.State, sim.Content, t)) t = null;   // an order whose box isn't in the van yet (CAL1)
         if (t is { AssignedTo: null, LotId: { } lot } && Plan.AppointmentRules.HouseWorkLeft(sim.State, t.Key)
             && (a.IgnoreHours || !sim.Content.Lots.TryGetValue(lot, out var def) || HomeRules.WhyNot(sim.State, sim.Content, def) is null || BackSoon(sim.State, sim.Content, def)))
             return t;
@@ -267,9 +277,13 @@ public static class Bot
         return Work.StaffRules.Tickets(s, c)
             .Where(t => t.AssignedTo is null && t.LotId is { } l && l != notAt && c.Lots.TryGetValue(l, out var lot)
                         && HomeRules.WhyNot(s, c, lot) is null && Plan.AppointmentRules.HouseWorkLeft(s, t.Key)
-                        && (t.Kind != Work.TicketKind.Install || s.Modems > 0))
+                        && (t.Kind != Work.TicketKind.Install || s.Modems > 0) && HasBox(s, c, t))
             .OrderBy(t => Rank(t.Kind)).ThenByDescending(t => t.WaitingDays).FirstOrDefault();
     }
+
+    /// <summary>An order's box is in the van (CAL1); any other ticket needs none.</summary>
+    private static bool HasBox(GameState s, ContentDb c, Work.Ticket t) =>
+        t.Kind != Work.TicketKind.Order || s.Orders.FirstOrDefault(o => $"order:{o.Id}" == t.Key) is not { } o || !c.Products.TryGetValue(o.ProductId, out var p) || Stock.HaveFor(s, c, p);
 
     // ---- kit ---------------------------------------------------------------------------------------
     /// <summary>The first missing piece of kit named in a "what's stopping it" line, if that's the problem.</summary>

@@ -31,6 +31,8 @@ public sealed class ContentDb
     public IReadOnlyList<PlaceDef> Places { get; }
     /// <summary>The dreams (dreams.json, DR1): one per act's first sleep, and one after the board is lit.</summary>
     public IReadOnlyList<DreamDef> Dreams { get; }
+    /// <summary>Every dated thing the world sells or talks about, by id (catalogue.json, CAL1). Product boxes share their product's id.</summary>
+    public IReadOnlyDictionary<string, CatalogueItemDef> Catalogue { get; }
     public PlaceDef? Place(string site) => Places.FirstOrDefault(p => p.Site == site);
     /// <summary>Every gate, resolved to a point and a facing: what <see cref="Planet.PlanetGen"/> builds its roads from.</summary>
     public IReadOnlyList<Planet.RoadGate> RoadGates =>
@@ -55,8 +57,9 @@ public sealed class ContentDb
     public ContentDb(IEnumerable<ActDef> acts, IEnumerable<AnnouncementDef> announcements,
         IEnumerable<AlmanacEntryDef> almanac, IEnumerable<WorkKindDef> work, IEnumerable<PremiseDef> premises,
         IEnumerable<LotDef>? lots = null, IEnumerable<ProductDef>? products = null, IEnumerable<ChapterDef>? plot = null, IEnumerable<AssemblyDef>? assemblies = null,
-        IEnumerable<ProjectDef>? projects = null, TravelDef? travel = null, IEnumerable<QuestDef>? quests = null, IEnumerable<CableDef>? cables = null, DirectoryDef? directory = null, IEnumerable<PlaceDef>? places = null, IEnumerable<DreamDef>? dreams = null)
+        IEnumerable<ProjectDef>? projects = null, TravelDef? travel = null, IEnumerable<QuestDef>? quests = null, IEnumerable<CableDef>? cables = null, DirectoryDef? directory = null, IEnumerable<PlaceDef>? places = null, IEnumerable<DreamDef>? dreams = null, IEnumerable<CatalogueItemDef>? catalogue = null)
     {
+        Catalogue = (catalogue ?? Array.Empty<CatalogueItemDef>()).ToDictionary(i => i.Id);
         Dreams = (dreams ?? Array.Empty<DreamDef>()).ToList();
         Places = (places ?? Array.Empty<PlaceDef>()).ToList();
         Credits = directory ?? new DirectoryDef();
@@ -93,10 +96,11 @@ public sealed class ContentDb
             files.TryGetValue("cables.json", out var cj) ? JsonSerializer.Deserialize<List<CableDef>>(cj, Json) : null,
             files.TryGetValue("directory.json", out var dj) && !dj.TrimStart().StartsWith('[') ? JsonSerializer.Deserialize<DirectoryDef>(dj, Json) : null,
             files.TryGetValue("places.json", out var pj) ? JsonSerializer.Deserialize<List<PlaceDef>>(pj, Json) : null,
-            files.TryGetValue("dreams.json", out var drj) ? JsonSerializer.Deserialize<List<DreamDef>>(drj, Json) : null);
+            files.TryGetValue("dreams.json", out var drj) ? JsonSerializer.Deserialize<List<DreamDef>>(drj, Json) : null,
+            files.TryGetValue("catalogue.json", out var caj) ? JsonSerializer.Deserialize<List<CatalogueItemDef>>(caj, Json) : null);
     }
 
-    public static readonly string[] FileNames = { "acts.json", "announcements.json", "almanac.json", "work.json", "premises.json", "lots.json", "products.json", "plot.json", "assemblies.json", "projects.json", "travel.json", "quests.json", "cables.json", "directory.json", "places.json", "dreams.json" };
+    public static readonly string[] FileNames = { "acts.json", "announcements.json", "almanac.json", "work.json", "premises.json", "lots.json", "products.json", "plot.json", "assemblies.json", "projects.json", "travel.json", "quests.json", "cables.json", "directory.json", "places.json", "dreams.json", "catalogue.json" };
 
     public ProjectDef? Project(string id) => Projects.FirstOrDefault(p => p.Id == id);
     public QuestDef? Quest(string id) => Quests.FirstOrDefault(q => q.Id == id);
@@ -107,6 +111,20 @@ public sealed class ContentDb
     public List<string> Validate()
     {
         var e = new List<string>();
+        // the catalogue (CAL1): a real year, a shop and a price for what's sold, every product's box sold somewhere
+        foreach (var i in Catalogue.Values)
+        {
+            if (i.Arrives is < 1983 or > 2035) e.Add($"catalogue {i.Id}: arrives {i.Arrives}");
+            if (i.Goes != 0 && i.Goes <= i.Arrives) e.Add($"catalogue {i.Id}: goes {i.Goes}, before it arrives");
+            if (i.Store is not null && i.Price <= 0) e.Add($"catalogue {i.Id}: sold with no price");
+            if (i.Store is Store.Sols or Store.Yard && i.Stock <= 0) e.Add($"catalogue {i.Id}: a shelf of no boxes");
+            if (i.Store is Store.Post && i.LeadDays <= 0) e.Add($"catalogue {i.Id}: by post in {i.LeadDays} days");
+            if (i.Town && i.Store != Store.Sols) e.Add($"catalogue {i.Id}: the town buys only from Sol's");
+            if (Products.ContainsKey(i.Id) && (i.Store is null || i.Town)) e.Add($"catalogue {i.Id}: a product's box nobody sells you");
+            if (string.IsNullOrWhiteSpace(i.Spec)) e.Add($"catalogue {i.Id}: nothing printed on the box");
+        }
+        if (Catalogue.Count > 0)
+            foreach (var p in Products.Values) if (!Catalogue.ContainsKey(p.Id)) e.Add($"product {p.Id}: no box in catalogue.json");
         // dreams (DR1): a real act or project to come after, real projects to show, one dream per moment, words for the morning
         foreach (var d in Dreams)
         {

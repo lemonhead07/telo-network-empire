@@ -162,6 +162,16 @@ public static class Actions
         list.Add(new("messages", s.MessagesWaiting > 0 ? $"Play messages ({s.MessagesWaiting} waiting)" : "No new messages", 2,
             s.MessagesWaiting > 0 ? null : "no messages", () => sim.TakeEnquiry()));
 
+        // the catalogue (CAL1): a parcel on the step to bring in; the trade catalogue's order form, for what comes by post
+        if (Stock.OnStep(s).Any())
+            list.Add(new("parcel:take", "Bring in the parcel on your step", 2, null, () => Stock.TakeIn(s)));
+        foreach (var i in c.Catalogue.Values.Where(i => i.Store == Content.Store.Post && Stock.Sold(s, c, i)).OrderBy(i => i.Id, StringComparer.Ordinal))
+        {
+            int n = Math.Max(1, Stock.Wanted(s, c, i.Id));
+            list.Add(new($"post:{i.Id}", $"Order {n} {i.Name} from the trade catalogue (${Stock.Price(s, c, i) * n})", 3, Stock.CantPost(s, c, i, n),
+                () => Stock.Post(s, c, i.Id, n)));
+        }
+
         // the timesheet: evening is for planning tomorrow (D63: one or two jobs, each customer asked to be in)
         if (Onboarding.Reached(s, c, OnboardingStep.Free) && !s.Plans.Any(p => p.Day == s.Day + 1 && p.Who == "player"))
             list.Add(new("plan:tomorrow", "Plan tomorrow on the timesheet", 5, Clock.Hour(s) >= 17 || Clock.Hour(s) < 6 ? null : "plan in the evening, when the day's done",
@@ -292,8 +302,13 @@ public static class Actions
         if (lot.Kind == LotKind.Shop)
         {
             string? shut = !a.IgnoreHours && HomeRules.ShopShut(s, c, lot) ? HomeRules.WhyNot(s, c, lot) : null;
-            list.Add(new("buy:modem", $"Buy a modem (${TownRules.ModemPrice})", 5, shut ?? (s.Cash < TownRules.ModemPrice ? $"a modem is ${TownRules.ModemPrice}; you have ${s.Cash}" : null),
-                () => TownRules.BuyModem(s)));
+            list.Add(new("buy:modem", $"Buy a modem (${TownRules.ModemPrice})", 5,
+                shut ?? (Stock.Item(c, Stock.ModemId) is { } modemBox ? Stock.CantBuy(s, c, modemBox) : s.Cash < TownRules.ModemPrice ? $"a modem is ${TownRules.ModemPrice}; you have ${s.Cash}" : null),
+                () => TownRules.BuyModem(s, c)));
+            // the boxes on his shelf that orders are fitted from (CAL1)
+            foreach (var i in c.Catalogue.Values.Where(i => i.Store == Content.Store.Sols && i.Id != Stock.ModemId && Stock.Sold(s, c, i)).OrderBy(i => i.Id, StringComparer.Ordinal))
+                list.Add(new($"buy:item:{i.Id}", $"Buy the {Telo.Sim.Core.Words.Mid(i.Name)} off the shelf (${Stock.Price(s, c, i)}, {Stock.Count(s, c, i)} left)", Stock.BuyMinutes,
+                    shut ?? Stock.CantBuy(s, c, i), () => Stock.Buy(s, c, i.Id)));
             if (BoardRules.CanAddLine(s))
                 list.Add(new("buy:card", $"Buy a line card for the Board (${BoardRules.CardPrice})", 5, shut ?? (s.Cash < BoardRules.CardPrice ? "not enough cash" : null),
                     () => BoardRules.BuyCard(s)));
@@ -334,7 +349,7 @@ public static class Actions
                 away ?? capped ?? ((onSite & JobSheets.Needs) == JobSheets.Needs ? null : "bring the toolbox from the van"),
                 () => { if (sim.CallBack(sheet.Id, onSite)) BookingRules.CountJob(s); }, Pace: Pace.Work));
         if (house && OrderRules.OrderAt(s, lot.Id) is { } order && c.Products.TryGetValue(order.ProductId, out var product))
-            list.Add(new($"order:{order.Id}", $"Fit the {Telo.Sim.Core.Words.Mid(product.Name)} they ordered", 1, away ?? capped,
+            list.Add(new($"order:{order.Id}", $"Fit the {Telo.Sim.Core.Words.Mid(product.Name)} they ordered", 1, away ?? capped ?? NoBox(s, c, product),
                 () => { sim.StartJob(lot.Id, new Bench(OrderRules.NewTask(c, order, s), "order", order.Id)); BookingRules.CountJob(s); }, Pace: Pace.Job));
         if (TownRules.JobAt(s, lot.Id) is { } odd)
             list.Add(house || lot.Kind is LotKind.Shop or LotKind.Farm   // HO4: on Sol's counter or in the farmyard, like a house's rug
@@ -415,6 +430,11 @@ public static class Actions
             sim.Benches.Remove(lot.Id);
         }, Pace: Pace.Job));
     }
+
+    /// <summary>Why an order can't be fitted yet: its box isn't in the van (CAL1). Null when it is.</summary>
+    public static string? NoBox(GameState s, ContentDb c, ProductDef p) =>
+        Stock.HaveFor(s, c, p) || Stock.Box(c, p) is not { } b ? null
+        : $"no {Telo.Sim.Core.Words.Mid(b.Name)} in the van ({(b.Store == Content.Store.Post ? "it comes by post" : "Sol's sells them")})";
 
     // ---- a pole site along a road -------------------------------------------------------------
     private static void Pole(Simulation sim, PlanetGen gen, PremiseDef p, int k, List<GameAction> list, Tools onSite, ActorState a)

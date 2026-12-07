@@ -100,8 +100,21 @@ public static class Guidance
         // the morning's upgrade calls before going out (DP3): played one at a time, each would send you out and back for the next
         if (s.MessagesWaiting > 0 && s.Calls.Count > 0) return ($"Play the answering machine in your room ({s.MessagesWaiting} waiting).", null);
         // someone is waiting for something they ordered
-        if (s.Orders.FirstOrDefault() is { } order && s.Customers.FirstOrDefault(x => x.Id == order.CustomerId) is { } buyer && c.Products.TryGetValue(order.ProductId, out var wanted))
+        // a parcel from the trade catalogue on your step (CAL1): bring it in, it's what an order is waiting for
+        if (Stock.OnStep(s).Any()) return (ParcelText, null);
+        if (s.Orders.FirstOrDefault(o => c.Products.TryGetValue(o.ProductId, out var op) && Stock.HaveFor(s, c, op)) is { } order
+            && s.Customers.FirstOrDefault(x => x.Id == order.CustomerId) is { } buyer && c.Products.TryGetValue(order.ProductId, out var wanted))
             return ($"Order: fit {Telo.Sim.Core.Words.Mid(wanted.Name)} at {AtLot(c, buyer.LotId, buyer.Name)} (${wanted.Price}).", buyer.LotId);
+        // an order whose box isn't in the van: off Sol's shelf, or from the trade catalogue by post (CAL1)
+        if (BoxNeeded(s, c) is var (box, forWhom))
+        {
+            long price = Stock.Price(s, c, box);
+            // only while Sol's is open: shut, the line moves on to other work rather than wait on his step (as the Yard's does)
+            if (box.Store == Store.Sols && s.Cash >= price && c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop) is { } sols && !HomeRules.ShopShut(s, c, sols))
+                return ($"{BuyBoxPrefix} the {Telo.Sim.Core.Words.Mid(box.Name)} for {forWhom}'s order at {SolsName(c)} (${price}).", sols.Id);
+            if (box.Store == Store.Post && s.Cash >= price * Stock.Wanted(s, c, box.Id))
+                return ($"{PostPrefix} {Stock.Wanted(s, c, box.Id)} {Telo.Sim.Core.Words.Mid(box.Name)} from the trade catalogue on your desk for {forWhom}'s order (${price} each, {box.LeadDays} days by post).", null);
+        }
 
         // the sysop's terminal: callers to let in, uploads to look through, tonight's mail
         if (BoardService.TerminalOpen(s) && !BoardService.Delegated(s, c))
@@ -270,4 +283,22 @@ public static class Guidance
     private static string AtLot(ContentDb c, string? lotId, string name, string home = "") =>
         lotId is not null && c.Lots.TryGetValue(lotId, out var l) ? PeopleRules.At(l) + (l.Kind == LotKind.House && !l.Business ? home : "") : name + "'s" + home;
     private static string OfLot(ContentDb c, string? lotId, string name) => lotId is not null && c.Lots.TryGetValue(lotId, out var l) ? PeopleRules.Possessive(l) : name + "'s";
+
+    // ---- the catalogue (CAL1) ----
+    public const string ParcelText = "A parcel on your step: bring it in.";
+    public const string BuyBoxPrefix = "Order: buy";
+    public const string PostPrefix = "Order: post for";
+
+    /// <summary>The first order whose box you have to get (not in the van, not in the post), and whose: Sol's shelf has one, or it comes by post.</summary>
+    public static (CatalogueItemDef Box, string ForWhom)? BoxNeeded(GameState s, ContentDb c)
+    {
+        foreach (var o in s.Orders)
+            if (c.Products.TryGetValue(o.ProductId, out var p) && Stock.Box(c, p) is { } box && Stock.Wanted(s, c, box.Id) > 0
+                && (box.Store == Store.Post || box.Store == Store.Sols && Stock.Count(s, c, box) > 0)
+                && s.Customers.FirstOrDefault(x => x.Id == o.CustomerId) is { } who)
+                return (box, PeopleRules.Named(c, who));
+        return null;
+    }
+
+    private static string SolsName(ContentDb c) => c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop)?.Resident ?? "the electronics shop";
 }

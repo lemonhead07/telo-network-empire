@@ -143,7 +143,11 @@ public class ScriptPlayerTests
         // through the acts' own work, not around it: The Core is built, every data-centre project in it
         Assert.All(sim.Content.Projects.Where(p => p.Act == 5 && p.Id != "proj-peering"), p => Assert.Contains(p.Id, s.ProjectsDone));
         int act6 = s.Day;
-        Bot.Play(sim, me, gen, () => s.Day > act6 + 365, 200000);
+        // a year, ending on the last day of a month (CAL1, 2026-12-07): the window used to end wherever 365 days fell, so a start
+        // three days later took one more month's revenue (about $31k) and read $300.6k against $269k on the same game
+        int end = act6 + 365;
+        while (!new Core.GameDate(end + 1).IsFirstOfMonth) end--;
+        Bot.Play(sim, me, gen, () => s.Day >= end, 200000);
         _out.WriteLine($"a year into act 6: {s.Date} subs={s.TotalSubscribers} cash={s.Cash}");
         Assert.InRange(s.Cash, 0, 300_000);
         Assert.Contains("proj-first-mast", s.ProjectsDone.Concat(s.Projects.Keys).Append(Telo.Sim.Build.ProjectRules.Next(s, sim.Content)?.Id ?? ""));

@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-07: CAL1, the catalogue and its shops (gameplay lane)
+
+- **Built:** `content/catalogue.json` (99 dated things, each with its store, price, stock and the words on its box) and `Town/Stock.cs`: Sol's shelf unit of boxes (kit for fitting at eye level, the town's phones below), bought down by you and the town, a yellow SOLD OUT card till Monday or his re-order; the trade catalogue on the desk (number keys post the order, the parcel on your step days later); *The Linesman* on the mat each month. An order now waits for its box in the van. Saves v36.
+- **Checked:** `StockTests` (arrival, sell-out and restock, the town buying, gone; the parcel; the save); the script player on seeds 1983, 7, 42: 22.4, 23.4, 21.5 h (21.8, 23.9, 21.7 before), the bot buys, posts and brings parcels in; the Act 6 money check's year now ends on a month's last day ($243k); `tools/check.sh`; `--shots=shops` looked at (shelf, a pile, sold out, 1991, the parcel, the catalogue's pages, the magazine), the shelf regrouped after the first look.
+- **Bar:** DEPTH R1 (choose what to stock), R3 (pay now or wait for the post), R6 and R7 (a thing arrives dear and the shelf changes by year), R10 (an empty shelf costs a day); risk to pace measured, not felt. POLISH: boxes with price cards, nothing floats (D51). New words: trade catalogue, parcel, *The Linesman*, sold out, each with a PIP line.
+
 ## 2026-12-07: YR1, the world year follows progress (gameplay lane)
 
 - **Built:** `Act/WorldYear.cs`: the year shown moves through each act's years as its projects are built (a year short of the next act's first, which the act brings), never goes back, and the clock's New Year's Day adds one; saved (v35). Every printed date uses it (`s.Date`, `s.DateOf`: the phone, the wall calendar, due dates, votes, the Yard's lorry, save slots); day, month and weekday stay the clock's. Announcements, "years early" and head starts count in it.

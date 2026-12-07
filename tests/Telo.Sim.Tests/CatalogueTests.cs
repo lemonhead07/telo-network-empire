@@ -20,6 +20,7 @@ public class CatalogueTests
         var sim = WholeTown();
         var s = sim.State; var c = sim.Content;
         var seen = new HashSet<string>();
+        s.WorldYear = 1986;   // the second line (1985) and the fax (1986) are made by then (CAL1)
         for (int i = 0; i < 12; i++)
         {
             var order = sim.OfferOrder();
@@ -31,9 +32,12 @@ public class CatalogueTests
             var task = OrderRules.NewTask(c, order);
             Assert.Equal(product.Steps.Count, task.Steps.Count);
             while (!task.Done) Assert.True(task.Do());
+            // its box off Sol's shelf or by post first (CAL1): paid for then, and used up by the fitting
             long cash = s.Cash, fee = cust.MonthlyFee;
+            s.Boxes[product.Id] = s.Boxes.GetValueOrDefault(product.Id) + 1;
             Assert.True(sim.CompleteOrder(order.Id, task.Bodged));
-            Assert.Equal(cash + product.Price - product.Cost, s.Cash);
+            Assert.Equal(cash + product.Price, s.Cash);
+            Assert.False(s.Boxes.ContainsKey(product.Id));
             Assert.Equal(fee + product.MonthlyExtra, cust.MonthlyFee);
             Assert.Contains(product.Id, cust.Products);
         }

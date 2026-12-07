@@ -94,6 +94,11 @@ public static class SaveCodec
             s.Dreamt ??= new();
             if (content is not null) foreach (var d in Town.DreamRules.Past(s, content)) s.Dreamt.Add(d.Id);
         }
+        if (s.Version < 36)   // v36 (CAL1): full shelves, nothing in the post; the magazine knows what this year has made
+        {
+            s.Shelf ??= new(); s.SolOrdered ??= new(); s.Boxes ??= new(); s.Parcels ??= new(); s.Known ??= new();
+            if (content is not null) Town.Stock.Start(s, content);
+        }
         s.Version = GameState.CurrentVersion;
         return s;
     }

@@ -97,8 +97,15 @@ public static class TownRules
                                  && HouseholdOf(s, l.Id).Status != HouseholdStatus.Signed && !s.NezLots.Contains(l.Id)).OrderBy(l => l.Id);
 
     // ---- installing ------------------------------------------------------------------------------
-    public static bool BuyModem(GameState s)
+    /// <summary>A modem off Sol's shelf (CAL1: while he has one; pass the content), or, in a bare test, from an endless one.</summary>
+    public static bool BuyModem(GameState s, ContentDb? c = null)
     {
+        if (c is not null && Stock.Item(c, Stock.ModemId) is not null)
+        {
+            if (!Stock.Buy(s, c, Stock.ModemId)) return false;
+            s.Emit(EventKind.Money, $"Bought a modem for ${ModemPrice}. In stock: {s.Modems}.");
+            return true;
+        }
         if (s.Cash < ModemPrice) return false;
         s.Cash -= ModemPrice; s.Modems++;
         s.Emit(EventKind.Money, $"Bought a modem for ${ModemPrice}. In stock: {s.Modems}.");

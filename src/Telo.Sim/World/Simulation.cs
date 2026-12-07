@@ -63,6 +63,7 @@ public sealed class Simulation
         foreach (var w in content.Work.Keys) s.WorkStage[w] = 0;
         s.Emit(EventKind.Info, "PIP: \"…signal. Low battery. Year reads 1983. That can't be right.\"");
         Net.SwitchRules.FitModule(s, 0);   // the frame's first module (SB1)
+        Stock.Start(s, content);            // what 1983 already makes (CAL1): the first magazine brings only what's new
         var sim = new Simulation(content, s);
         Phone.PhoneRules.Morning(s, content);   // the first text: the first chapter
         return sim; // no odd jobs yet: a new player meets one thing at a time (see Town/Onboarding)
@@ -83,6 +84,7 @@ public sealed class Simulation
         if (s.Day % 7 == 0) { BoardService.Week(s, Content, _rng); Nez.NezRules.Week(s, Content); BookingRules.Week(s); }
         TownRules.Tick(s, Content, _rng);
         OrderRules.Tick(s, Content);
+        Stock.Morning(s, Content);            // shelves filled on Mondays, the town's shopping, the magazine on the 1st (CAL1)
         SwitchRules.Tidy(s);
         StaffRules.EndOfDay(s, Content, _rng, s.Day - 1);
         StormRules.Night(s, Content);         // last night's storm (DP5): the weak things break first, a town may be cut off
