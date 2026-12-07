@@ -44,9 +44,9 @@ public partial class GameRoot
         _switch.EmptyHand();
         if (_content.Cables.LastOrDefault(k => SwitchRules.Stage(s, k) is not null) is { } shown)
         {
-            StandAtSwitchboard(0.45f, _switch.ToLocal(_switch.WorldPointFor($"pair:{shown.Code}:{Math.Min(10, shown.Pairs)}")).X);
+            StandAtSwitchboard(0.5f, _switch.ToLocal(_switch.WorldPointFor($"pair:{shown.Code}:1")).X);
             await Physics(6);
-            LookAtPoint(_switch.WorldPointFor($"pair:{shown.Code}:{Math.Min(10, shown.Pairs)}") + _switch.GlobalBasis.Y * -0.45f);
+            LookAtPoint(_switch.WorldPointFor($"pair:{shown.Code}:1") + _switch.GlobalBasis.Y * 0.15f);
             await Physics(4);
             await Save("-reading-tags", string.Join(" | ", _content.Cables.Where(k => SwitchRules.Stage(s, k) is not null).Select(LineReadings.Tag)));
         }

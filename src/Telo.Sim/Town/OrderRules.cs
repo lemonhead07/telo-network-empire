@@ -28,7 +28,9 @@ public static class OrderRules
 
     /// <summary>What this customer could still be sold by a call out of the blue. Steps on the modem ladder come in waves instead (<see cref="Upgrades"/>).</summary>
     public static IEnumerable<ProductDef> Sellable(GameState s, ContentDb c, Customer cust) =>
-        c.Products.Values.Where(p => !Upgrades.OnLadder(p) && OnSale(s, p, c) && !cust.Products.Contains(p.Id) && (p.Archetypes.Count == 0 || p.Archetypes.Contains(cust.Archetype))).OrderBy(p => p.Id, StringComparer.Ordinal);
+        c.Products.Values.Where(p => !Upgrades.OnLadder(p) && OnSale(s, p, c) && !cust.Products.Contains(p.Id) && (p.Archetypes.Count == 0 || p.Archetypes.Contains(cust.Archetype))
+                                     && (p.Group is null || !cust.Products.Any(h => c.Products.TryGetValue(h, out var hp) && hp.Group == p.Group))
+                                     && (!p.RingerLoad || Net.LineReadings.For(s, c, cust) is { Ren: >= Net.LineReadings.MaxRen })).OrderBy(p => p.Id, StringComparer.Ordinal);
 
     public static Order? OrderAt(GameState s, string lotId) =>
         TownRules.CustomerAt(s, lotId) is { } cust ? s.Orders.FirstOrDefault(o => o.CustomerId == cust.Id) : null;

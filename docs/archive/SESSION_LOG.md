@@ -2,6 +2,12 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-07: JOB1, install types (gameplay lane)
+
+- **Built:** `content/installs.json`: eight install types (extension wiring, ringer load, key system, fax line, data line, alarm line, ISDN, ADSL with a filter on every socket), each a procedure with its year and the thing on the rug; products name their type. New orders: data line, key system, alarm line and ISDN (a business rings for one; boxes by post) and the ringer booster at Sol's (only for a line with four bells; it takes the load, FIT1's lever). A placeholder of what's being fitted sits on the job's box. FIT1's cable tags moved up beside the strips' names, where they read.
+- **Checked:** `InstallTypeTests` (steps from the type, a line landed per socket; one business line; the booster); the script player on seeds 1983, 7, 42: 25.8, 24.5, 23.6 h (23.5, 23.4, 22.9 before), every type fitted; with all four business lines open to every business it was 28.1 h and Act 2 11.9 h, so one each; `tools/check.sh`; `--shots=installs` and `--shots=readings` looked at.
+- **Bar:** DEPTH R1 (which business line), R3 (the booster against five bells), R6 (new jobs by year: data 1984, key 1985, alarm and booster 1988, ISDN 1989); POLISH: what's fitted is a thing you see, nothing floats. INTEREST: the run is about an hour longer, all of it in fitting jobs (noted in `IDEAS.md`). New words (key system, NT box, S-bus, ringer booster) are in the steps; `GLOSSARY.md` has REN.
+
 ## 2026-12-07: FIT1, lines have readings, kit has a spec (gameplay lane)
 
 - **Built:** `Net/LineReadings.cs`: each line's reading derived from cables.json's new length, gauge and kind, and what's on it (loading coils on Highmoor and Millbrook, seeded bridge taps on old paper, pair gain on Wrenfold's and Kettle Cross's last houses, wet pairs, bells). A box's `fits` checked when an order is fitted: a slow line costs the customer's pleasure, anything worse is a callback days later, and mending it clears the pair. The coil pit by the road (hold E, 25 minutes) and a guidance line to go there before broadband. At the frame: the test set's meter and needle on a pair, the reading on PIP's phone, the cables' tags. Saves v37.

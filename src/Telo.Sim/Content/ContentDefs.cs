@@ -193,7 +193,13 @@ public sealed record ProductDef
     public string? RequiresEntry { get; init; }
     /// <summary>Which kinds of household want it. Empty means anyone.</summary>
     public List<string> Archetypes { get; init; } = new();
-    public required List<ProductStepDef> Steps { get; init; }
+    public List<ProductStepDef> Steps { get; init; } = new();
+    /// <summary>JOB1: its install type (installs.json): the procedure it's fitted by, when it has no steps of its own.</summary>
+    public string? Install { get; init; }
+    /// <summary>JOB1: a house has one product of a group at most (a business needs one kind of business line: the pub its key system, the bank its alarm).</summary>
+    public string? Group { get; init; }
+    /// <summary>JOB1: only rung for by a house whose line has as many bells as it can ring (the ringer booster).</summary>
+    public bool RingerLoad { get; init; }
     /// <summary>How it changes the length of their evening calls to the Board (1000 = no change; a fast modem halves it).</summary>
     public int CallLengthPermille { get; init; } = 1000;
     public string BodgeDefect { get; init; } = "something fitted in a hurry";
@@ -730,4 +736,18 @@ public sealed record CatalogueItemDef
     public List<string> Fits { get; init; } = new();
     /// <summary>Where a news-only item is seen (NezTel's window, Dunn's Disposals).</summary>
     public string? Where { get; init; }
+}
+
+/// <summary>
+/// An install type (JOB1, `THE_CALENDAR.md` §6): a procedure on things, its steps by verb, the year it arrives in the trade,
+/// and the thing that sits on the customer's rug while it's done (<c>socket</c>, <c>keysystem</c>, <c>router</c> …).
+/// A product names one (<see cref="ProductDef.Install"/>) and is fitted by its steps.
+/// </summary>
+public sealed record InstallDef
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    public int Arrives { get; init; } = 1983;
+    public string Thing { get; init; } = "box";
+    public List<ProductStepDef> Steps { get; init; } = new();
 }

@@ -279,6 +279,12 @@ public partial class SwitchboardStation : Node3D
                 _static.AddChild(new LowPoly().Box(new Vector3(x, PairY(1) + 0.105f, Face + 0.012f), new Vector3(0.08f, 0.05f, 0.004f), Paper)
                     .Box(new Vector3(x, PairY(1) + 0.068f, Face + 0.022f), new Vector3(0.07f, 0.018f, 0.004f), band).Instance());
                 Text(_static, $"{cab.Code} {first}-{last}", new Vector3(x, PairY(1) + 0.105f, Face + 0.016f), 0.022f, Ink);
+                if (t == 0)   // the cable's tag above its first strip (FIT1): its copper, its ohms a kilometre, how far to the street
+                {
+                    _static.AddChild(new LowPoly().Box(new Vector3(x, PairY(1) + 0.175f, Face + 0.012f), new Vector3(0.078f, 0.075f, 0.003f), new Color(0.98f, 0.95f, 0.78f)).Instance());
+                    Text(_static, $"{cab.Gauge:0.0#} mm {cab.Kind}\n{cab.OhmsPerKm} Ω/km\n{cab.LengthM / 1000:0.0} km{(cab.Loaded ? "\nLOADED" : "")}",
+                        new Vector3(x, PairY(1) + 0.175f, Face + 0.0145f), 0.0105f, Ink);
+                }
                 if (st < LandStage.Punched)
                 {
                     _hots.Add(new Hot(outline, Spot.Land, t, $"land:{cab.Code}", cab.Id));   // mounted: the tail next, then the pairs
@@ -321,11 +327,9 @@ public partial class SwitchboardStation : Node3D
             }
             else if (st >= LandStage.Dressed)
                 AddWire(_static, EntryAt(cab), new Vector3(StripX(_firstSlot[cab.Id]), PairY(10) - 0.04f, Face + 0.03f), band * 0.75f, 0.01f);
-            if (st is not null)   // where it comes up through the shelf, with its tag: what it is and its ohms a kilometre (FIT1)
+            if (st is not null)   // where it comes up through the shelf
             {
                 Part("frame.cable-entry", EntryAt(cab), () => new LowPoly().Box(new Vector3(0, 0.02f, 0), new Vector3(0.04f, 0.006f, 0.04f), Dark).Instance());
-                _static.AddChild(new LowPoly().Box(EntryAt(cab) + new Vector3(0, -0.05f, 0.03f), new Vector3(0.15f, 0.055f, 0.002f), Paper).Instance());
-                Text(_static, $"{LineReadings.Tag(cab)}\n{cab.LengthM / 1000:0.0} km to the street", EntryAt(cab) + new Vector3(0, -0.05f, 0.0315f), 0.0085f, Ink);
             }
         }
         // the jumper's road: rings down the middle, a trough along the bottom

@@ -755,11 +755,12 @@ public partial class GameRoot : Node3D
     /// <summary>Something from the catalogue, fitted in the customer's front room.</summary>
     private void StartOrder(LotView view, Order order, ProductDef product) =>
         StartBenchJob(view, OrderRules.NewTask(_content, order, Sim.State), "order", order.Id, new Color(0.78f, 0.72f, 0.58f), $"Show {view.Lot.Resident} how it works (+${product.Price})",
-            bodged => Sim.CompleteOrder(order.Id, bodged), () => Sim.State.Orders.Any(o => o.Id == order.Id), "order");
+            bodged => Sim.CompleteOrder(order.Id, bodged), () => Sim.State.Orders.Any(o => o.Id == order.Id), "order",
+            thing: product.Install is { } inst && _content.Installs.TryGetValue(inst, out var def) ? InstallThing(def) : null);
 
     /// <summary>A small job done by hand indoors: the thing sits on the rug, E works through its steps, R thumps it.</summary>
     /// <param name="thump">R gives it a thump and calls it done (odd jobs, orders); a strange job's rug is done properly (QU1).</param>
-    private void StartBenchJob(LotView view, OddJobTask? task, string kind, string refId, Color colour, string handBack, Action<bool> complete, Func<bool> wanted, string pipKey, bool thump = true, Vector3? at = null)
+    private void StartBenchJob(LotView view, OddJobTask? task, string kind, string refId, Color colour, string handBack, Action<bool> complete, Func<bool> wanted, string pipKey, bool thump = true, Vector3? at = null, Node3D? thing = null)
     {
         if (task is null) return;
         var bench = new Interactable { Position = at ?? new Vector3(1.5f, TownBuilder.HouseFloor + 0.17f, -0.9f), CollisionLayer = 2, CollisionMask = 0 };
@@ -767,6 +768,7 @@ public partial class GameRoot : Node3D
         bench.AddChild(new LowPoly().Box(Vector3.Zero, new Vector3(0.42f, 0.26f, 0.3f), colour)
             .Box(new Vector3(0, 0.14f, 0), new Vector3(0.3f, 0.03f, 0.2f), new Color(0.8f, 0.72f, 0.5f))
             .Box(new Vector3(0.12f, 0.05f, 0.155f), new Vector3(0.08f, 0.08f, 0.02f), new Color(0.85f, 0.2f, 0.15f)).Instance());
+        if (thing is not null) { thing.Position += new Vector3(0, 0.155f, 0); bench.AddChild(thing); }   // what's being fitted, on top (JOB1)
         // the job's name on a paper tag tied to its front, read up close (it floated over the rug as a title: IW3, nothing floats)
         bench.AddChild(new LowPoly().Box(new Vector3(-0.07f, 0.03f, 0.153f), new Vector3(0.24f, 0.12f, 0.004f), new Color(0.94f, 0.91f, 0.82f)).Instance());
         bench.AddChild(new Label3D
