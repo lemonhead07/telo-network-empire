@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-07: YR1, the world year follows progress (gameplay lane)
+
+- **Built:** `Act/WorldYear.cs`: the year shown moves through each act's years as its projects are built (a year short of the next act's first, which the act brings), never goes back, and the clock's New Year's Day adds one; saved (v35). Every printed date uses it (`s.Date`, `s.DateOf`: the phone, the wall calendar, due dates, votes, the Yard's lorry, save slots); day, month and weekday stay the clock's. Announcements, "years early" and head starts count in it.
+- **Checked:** `WorldYearTests` (start, end, the next act, never back, New Year, the save and an old save); the script player on seeds 1983, 7, 42 before and after: the same hours (21.7, 23.9, 21.7 h), dates now 1985 → 2010; `tools/check.sh` (160 tests, smoke).
+- **Changed with it:** ADSL (1999) is now announced inside Act 3, so Act 4 begins the day Act 3's last build is paid for: its money floor back to $500 (D41). Act 1's recall is months early, not 18 months (`CarryTests`).
+- **Bar:** THE_CALENDAR.md §1 (dated things can arrive), R4/R7 need a year that moves; no new trade words, nothing on screen beyond the dates.
+
 ## 2026-12-07: the calendar (idea session, D79)
 
 - **Asked (owner):** fill the calendar with technology (install types, cable types, stores, appliances, technician problem-solving) so the player has lots to choose from and can't buy everything (not fit for purpose, not available), more connections to "have to" manage, every task a procedure on a thing in the world; about a week of work.

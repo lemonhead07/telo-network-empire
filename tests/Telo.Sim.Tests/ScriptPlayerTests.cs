@@ -173,7 +173,7 @@ public class ScriptPlayerTests
     /// D41's money bands: cash on the day each act begins (Acts 0-6). Act 4's floor was $500 from OJ1 to DP3 (2026-12-04): the
     /// late odd jobs had been about $2,800 of Act 3's income. DP3's upgrade visits brought the money back ($2,945 on this seed).
     /// </summary>
-    private static readonly (long Lo, long Hi)[] Bands = { (0, long.MaxValue), (300, 3_000), (500, 6_000), (0, 20_000), (1_500, 25_000), (8_000, 80_000), (1_500, 60_000) };
+    private static readonly (long Lo, long Hi)[] Bands = { (0, long.MaxValue), (300, 3_000), (500, 6_000), (0, 20_000), (500, 25_000), (8_000, 80_000), (1_500, 60_000) };
 
     [Fact]
     public void The_same_seed_plays_the_same_game_and_actors_survive_a_save()

@@ -88,6 +88,7 @@ public static class SaveCodec
             foreach (var p in s.Installs.Values) p.Seats ??= Array.Empty<int>();
         if (s.Version < 32) s.Sheets ??= new();   // IN3: no sheets before the job sheet
         // v33 (HO4): defects and faults say which part of the line they're in; older ones don't (null: RepairJob.StageOf decides)
+        if (s.Version < 35) s.WorldYear = new Core.GameDate(s.Day).ToDate().Year;   // YR1: the clock's year; the simulation catches it up with progress on load
         if (s.Version < 34)   // v34 (DR1): dreams; an older save has dreamt every dream up to its act (and after what it has built)
         {
             s.Dreamt ??= new();

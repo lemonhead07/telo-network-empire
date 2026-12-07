@@ -65,7 +65,7 @@ public static class NezMoves
             n.PoleVote = s.Day + VoteAfterDays;
             var (_, seats) = Vote(s, c);
             s.Emit(EventKind.Defect, $"A council notice on the wall outside your door: a fee of ${PoleFeePerMonth} a month on private telephone poles, \"proposed by a concerned party\". "
-                + $"The vote is on {new GameDate(n.PoleVote)}. The {seats} councillors are the pubs, shops and surgeries you've reached: a councillor on your line with nothing to complain about votes no.", Pole);
+                + $"The vote is on {s.DateOf(n.PoleVote)}. The {seats} councillors are the pubs, shops and surgeries you've reached: a councillor on your line with nothing to complain about votes no.", Pole);
         }
         if (n.PoleVote > 0 && s.Day == n.PoleVote)
         {
@@ -166,8 +166,8 @@ public static class NezMoves
     /// <summary>The line on the notebook's first page while a cut runs.</summary>
     public static string? Notebook(GameState s, ContentDb c) =>
         s.Campaign.CutTown is { } t && c.Project(t) is { } p
-            ? s.Campaign.Matched > 0 ? $"Matching NezTel's price in {p.Reward.RegionName} until {new GameDate(s.Campaign.CutUntil)}."
-              : $"NezTel has cut its price in {p.Reward.RegionName} until {new GameDate(s.Campaign.CutUntil)}. Holding yours: it loses lines each week."
+            ? s.Campaign.Matched > 0 ? $"Matching NezTel's price in {p.Reward.RegionName} until {s.DateOf(s.Campaign.CutUntil)}."
+              : $"NezTel has cut its price in {p.Reward.RegionName} until {s.DateOf(s.Campaign.CutUntil)}. Holding yours: it loses lines each week."
             : null;
 
     /// <summary>The street NezTel's van is working, if any (for the van in the world and the walker).</summary>

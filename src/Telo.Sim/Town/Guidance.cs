@@ -57,8 +57,8 @@ public static class Guidance
         // a VIP booking: by their day, no bodges, test the line
         if (s.Customers.FirstOrDefault(x => x.Live && x.VipDay is not null && !x.SocketFitted) is { } vip)
             return (s.Modems > 0
-                ? $"VIP: connect {vip.Name} by {new Core.GameDate(vip.VipDay!.Value)}. No bodges, and test the line before you sign."
-                : $"VIP: {vip.Name} needs a line by {new Core.GameDate(vip.VipDay!.Value)}. Buy a modem at the electronics shop first.",
+                ? $"VIP: connect {vip.Name} by {s.DateOf(vip.VipDay!.Value)}. No bodges, and test the line before you sign."
+                : $"VIP: {vip.Name} needs a line by {s.DateOf(vip.VipDay!.Value)}. Buy a modem at the electronics shop first.",
                 s.Modems > 0 ? vip.LotId : c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop)?.Id);
 
         // a storm (DP5): a whole town cut off first, then the lines by importance (the surgery, the pub, the shop, the farm, homes)
@@ -200,7 +200,7 @@ public static class Guidance
     /// </summary>
     public static string Quiet(GameState s, ContentDb c)
     {
-        string When(int day) => day - s.Day <= 1 ? "tomorrow" : day - s.Day < 7 ? Clock.Weekday(day).ToString() : new Core.GameDate(day).ToString();
+        string When(int day) => day - s.Day <= 1 ? "tomorrow" : day - s.Day < 7 ? Clock.Weekday(day).ToString() : s.DateOf(day).ToString();
         long net = World.Simulation.MonthBilled(s, c) - World.Simulation.MonthUnpaid(s, c) - World.Simulation.MonthBills(s, c);
         string money = net > 0 ? $"about ${net} comes in on the 1st" : "the month's bills take all that comes in";
         if (Build.ProjectRules.Next(s, c) is { } p)

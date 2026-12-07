@@ -262,7 +262,7 @@ public static class NetPlan
                 string pid = n.Id["ledger/".Length..];
                 var prem = c.Premises[pid];
                 int day = s.Ledger.TryGetValue(pid, out var rec) ? rec.DueDay : s.Day;
-                return $"{prem.Name}: connected {new GameDate(day)}, by arrangement (the Ledger).{(n.Fault ? " A fault is reported on it." : "")}";
+                return $"{prem.Name}: connected {s.DateOf(day)}, by arrangement (the Ledger).{(n.Fault ? " A fault is reported on it." : "")}";
             }
         }
     }
@@ -276,12 +276,12 @@ public static class NetPlan
         string where = on is { } a ? $", {a.Cable.Name}" : "";
         string fault = "";
         if (cust is not null && OpenFaults(s).FirstOrDefault(f => f.CustomerId == cust.Id) is { } f)
-            fault = $" Fault reported {new GameDate(f.OpenedDay)}: {f.Text.TrimEnd('.')}.";
+            fault = $" Fault reported {s.DateOf(f.OpenedDay)}: {f.Text.TrimEnd('.')}.";
 
         if (lot.Kind == LotKind.Farm)
         {
             var line = lot.Premise is { } pid ? LineRules.ProgressOf(s, pid) : new LineProgress();
-            if (ink == PlanInk.Ink) return $"{who}: on your own pole line off the end of {on?.Cable.Name ?? "the cable"}, yours since {new GameDate(cust!.JoinedDay)}.{fault}";
+            if (ink == PlanInk.Ink) return $"{who}: on your own pole line off the end of {on?.Cable.Name ?? "the cable"}, yours since {s.DateOf(cust!.JoinedDay)}.{fault}";
             return line.Planted > 0 ? $"{who}: your pole line, {line.Planted} pole{(line.Planted == 1 ? "" : "s")} planted, {line.Strung} span{(line.Strung == 1 ? "" : "s")} strung."
                 : $"{who}: no line out there yet. NezTel calls it uneconomic.";
         }
@@ -296,11 +296,11 @@ public static class NetPlan
         string pairName = SwitchRules.PairOf(s, c, cust) is { } at
             ? $"pair {at.Cable.Code} {at.Pair}{(s.Switch.PairMoves.ContainsKey(cust.Id) ? " (moved off a wet one)" : "")}" : "their line";
         string term = on is { } o ? $"terminal {TerminalName(o.Cable, (o.Pair - 1) / PerTerminal)}" : "the shore";
-        if (!cust.SocketFitted) return $"{who}{where}: signed {new GameDate(cust.JoinedDay)}. No lead-in yet: the install is still to do.";
+        if (!cust.SocketFitted) return $"{who}{where}: signed {s.DateOf(cust.JoinedDay)}. No lead-in yet: the install is still to do.";
         if (pos is null && !cust.Installed) return $"{who}{where}: lead-in from {term}; no number free on the frame yet.";
         if (!cust.Installed) return $"{who}{where}: lead-in from {term}; number {SwitchRules.NumberName(pos!.AssignedPort)} waits for its jumper on {pairName}.{fault}";
         string number = pos is null ? "" : $"number {SwitchRules.NumberName(pos.AssignedPort)} on ";
-        return $"{who}{where}: {number}{pairName}, lead-in from {term}. Yours since {new GameDate(cust.JoinedDay)}.{fault}";
+        return $"{who}{where}: {number}{pairName}, lead-in from {term}. Yours since {s.DateOf(cust.JoinedDay)}.{fault}";
     }
 
     private static (CableDef, int) TerminalOf(ContentDb c, string id)

@@ -69,7 +69,7 @@ public static class ServiceRules
             && !s.Customers.Any(x => x.VipDay is not null) && rng.ChancePermille(VipChancePermille))
         {
             next.VipDay = s.Day + VipLeadDays;
-            s.Emit(EventKind.Milestone, $"VIP: {next.Name} needs their line in by {new GameDate(next.VipDay.Value)}. On the day, no bodges, tested. ${VipBonus} if it's right; NezTel if it isn't.", next.LotId);
+            s.Emit(EventKind.Milestone, $"VIP: {next.Name} needs their line in by {s.DateOf(next.VipDay.Value)}. On the day, no bodges, tested. ${VipBonus} if it's right; NezTel if it isn't.", next.LotId);
         }
     }
 

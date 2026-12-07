@@ -848,7 +848,7 @@ public partial class GameRoot : Node3D
         _clipboard.RemoveWhere(k => tickets.All(t => t.Key != k || t.AssignedTo is not null));
         _rail.Show(tickets, TicketLine);
 
-        var today = new Telo.Sim.Core.GameDate(s.Day).ToDate();
+        var today = s.Date.Shown;   // the world year (YR1)
         var lines = StaffRules.WeekAhead(s, _content).Select(d =>
         {
             var date = new Telo.Sim.Core.GameDate(d.Day).ToDate();
@@ -1026,7 +1026,7 @@ public partial class GameRoot : Node3D
         {
             var lorry = s.Parts.FirstOrDefault(o => o.Value.Lorry && o.Value.ArrivesDay > s.Day);
             return lorry.Key is { } due && _content.Project(due) is { } dp
-                ? ($"{lot.Resident}: your order for {dp.Name} goes out on the lorry on {new Telo.Sim.Core.GameDate(lorry.Value.ArrivesDay)}", null)
+                ? ($"{lot.Resident}: your order for {dp.Name} goes out on the lorry on {s.DateOf(lorry.Value.ArrivesDay)}", null)
                 : ($"{lot.Resident}: poles, cable, pillars, racks. \"Nothing on order for you, love. Come back when you're building something.\"", null);
         }
         bool byLorry = p.Parts == PartsBy.Lorry;

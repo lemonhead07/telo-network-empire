@@ -54,5 +54,5 @@ What the town and villages look like at the start of each act (the dream's morni
 
 ## 7. Questions (`OWNER_QUESTIONS.md`)
 
-- **Q31: does the date follow the act?** Today the phone's date stays in 1983–84 for all of early access while the acts say 1983 to 2010, so flat TVs would show up in 1984. Default: the look follows the act and the date is left alone for now; moving the date with the acts touches the Almanac's "years early" rule and needs its own gameplay session.
+- **Q31: does the date follow the act?** Answered by D79: yes, by progress. YR1 (2026-12-07) built it: the year moves through each act's years as its projects are built (`SYSTEMS.md` → "The world year").
 - **Q32: GROW1 before or after EA4 crews?** Default: before, right after the playtest's fix pass, because it shows the world developing and fills the same idle days.

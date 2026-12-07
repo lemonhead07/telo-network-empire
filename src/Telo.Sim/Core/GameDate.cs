@@ -5,8 +5,13 @@ public readonly record struct GameDate(int Day) : IComparable<GameDate>
 {
     public static readonly DateOnly Epoch = new(1983, 1, 1);
 
+    /// <summary>The clock's date (weekdays, months and the rules run on this).</summary>
     public DateOnly ToDate() => Epoch.AddDays(Day);
-    public int Year => ToDate().Year;
+    /// <summary>Years added when it is shown: the world year (YR1) runs ahead of the clock. Zero for dates from content.</summary>
+    public int Shift { get; init; }
+    /// <summary>The date as the world reads it: the clock's day and month in the world year.</summary>
+    public DateOnly Shown => ToDate().AddYears(Shift);
+    public int Year => Shown.Year;
     public bool IsFirstOfMonth => ToDate().Day == 1;
 
     public static GameDate From(int year, int month, int day) =>
@@ -23,5 +28,5 @@ public readonly record struct GameDate(int Day) : IComparable<GameDate>
     public static bool operator <=(GameDate a, GameDate b) => a.Day <= b.Day;
     public static bool operator >=(GameDate a, GameDate b) => a.Day >= b.Day;
 
-    public override string ToString() => ToDate().ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture);
+    public override string ToString() => Shown.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture);
 }

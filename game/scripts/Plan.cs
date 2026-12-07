@@ -19,7 +19,7 @@ public partial class GameRoot
         _plan = new LinePlan { Position = new Vector3(1.3f, 1.6f, -RoomBuilder.D / 2 + 0.052f) };
         _plan.Lay = () => NetPlan.Lay(Sim.State, _content);
         _plan.Line = n => NetPlan.Line(Sim.State, _content, n);
-        _plan.Asof = () => $"as at {new GameDate(Sim.State.Day)}";
+        _plan.Asof = () => $"as at {Sim.State.Date}";
         room.AddChild(_plan);
     }
 }

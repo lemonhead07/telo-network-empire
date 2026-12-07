@@ -53,6 +53,7 @@ public sealed class Simulation
         Content = content;
         State = state;
         _rng = new DetRng(state.RngState);
+        Act.WorldYear.Refresh(State, Content);   // derived from progress, so a load catches up (YR1)
         AlmanacRules.RefreshStatuses(State, Content, quiet: State.Entries.Count == 0); // derived state is recomputed, never trusted from disk
     }
 
@@ -73,6 +74,7 @@ public sealed class Simulation
     {
         var s = State;
         s.Day++;
+        Act.WorldYear.Day(s, Content);   // the year follows the acts' progress (YR1); New Year's Day adds one
         AlmanacRules.Tick(s, Content);
         LedgerRules.Tick(s, Content);
         BoardRules.ApplyEvening(s, Content, s.Day - 1);   // last night at the Board
@@ -96,7 +98,7 @@ public sealed class Simulation
         Nez.NezMoves.Day(s, Content);         // NezTel answers back: the pole fee, the price cut, the loyalty offer (DP4)
         Build.ProjectRules.Day(s, Content);   // towns your projects opened sign up
         if (s.Date.IsFirstOfMonth) MonthEnd();
-        while (ActRules.TryAdvance(s, Content)) AlmanacRules.RefreshStatuses(s, Content);
+        while (ActRules.TryAdvance(s, Content)) { AlmanacRules.RefreshStatuses(s, Content); Act.WorldYear.Refresh(s, Content); }
         TownRules.HandOver(s, Content, Benches.Values.Where(b => b.Kind != "order").Select(b => b.RefId));   // from Act 3 odd jobs go to Sol's (OJ1)
         Plan.AppointmentRules.Overnight(s, Content, _rng);   // missed windows remembered; today's requests answered
         QuestRules.Day(s, Content);   // a strange job on the machine or at a door (QU1: seeded from the seed, not the dice)

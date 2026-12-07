@@ -170,7 +170,7 @@ public static class QuestRules
         if (Listening(s, q)) return $"{Who(s, c, q, part.Person!)} wants to tell you about it first";
         if (Asking(s, q)) return $"{Who(s, c, q, part.Choice!.Who)} has a question first";
         var st = StateOf(s, q.Id)!;
-        if (st.Prog.WaitUntil > s.Day) return $"not till {new GameDate(st.Prog.WaitUntil)}";
+        if (st.Prog.WaitUntil > s.Day) return $"not till {s.DateOf(st.Prog.WaitUntil)}";
         if (Step(s, q) is not { } step) return "done";
         var missing = Build.ProjectRules.NeedsOf(step) & ~onSite;
         return missing == Tools.None ? null : $"bring the {Act.Actions.Names(missing)} from the van";

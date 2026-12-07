@@ -304,7 +304,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 34;
+    public const int CurrentVersion = 35;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -453,7 +453,12 @@ public sealed class GameState
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;
 
-    public GameDate Date => new(Day);
+    /// <summary>Today, shown in the world year (YR1). Rules that need the clock's own calendar use <c>new GameDate(Day)</c>.</summary>
+    public GameDate Date => DateOf(Day);
+    /// <summary>A day shown in the world year (a due date, a vote): the clock's day and month, the year moved with today's.</summary>
+    public GameDate DateOf(int day) => new(day) { Shift = WorldYear - new GameDate(Day).ToDate().Year };
+    /// <summary>The world year (YR1, `Act/WorldYear.cs`): follows the acts' progress, never goes back. Saved (v35) because New Year's Days add to it.</summary>
+    public int WorldYear { get; set; } = 1983;
     public int Archive => (int)(ArchiveMilli / 1000);
     public int LiveSubscribers => Customers.Count(c => c.Live && c.Installed);
     /// <summary>Everyone on your network: the people you connected one by one, and the towns your projects opened.</summary>
