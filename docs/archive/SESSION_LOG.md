@@ -2,6 +2,14 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-10: FX1 part 1, the street's fault sum (gameplay lane)
+
+- **Built:** `Net/StreetFaults.cs`, pure rules: a cable pit's distance from the frame (`PitM`: the cable's run plus the walk to its terminal's first house), the houses a wet joint takes out (`BelowJoint`: that terminal's and the rest of the cable's row), the trade's sum (loop ohms ÷ ohms per km = metres) and `Sectionalise` (the frame's near reading and the pillar's far reading). Nothing in the game changes yet: no fault is opened.
+- **Found:** the cables list houses in pair order, not by distance, so the farthest house is a maximum, not the last one. Branch start brought in YR1, CAL1, FIT1 and JOB1 (done on the lane), so FX1 was the next item.
+- **Checked:** `StreetFaultTests` (4 tests): near + far = the whole run at every terminal of every cable in the content, a pit lies between the frame and the farthest house, the reading turns back into the same metres, a joint takes out its terminal and everything after it. `tools/check.sh quick`, `tools/check.sh docs`.
+- **Bar:** DEPTH §1 R10 (a wrong or skipped test shows later, as a fault); nothing on screen, so no picture (D51 and POLISH §1 apply once FX2 shows it). No new trade words; FX2 adds their PIP lines.
+- **Left:** FX2, the street's fault found and fixed (the trigger, the test set's "wet" at the frame, the pit, the pillar); tone and probe (FX3). The split is in `BUILD_PLAN.md` P4f.
+
 ## 2026-12-07: JOB1, install types (five new boxes for sale in CAL1's catalogue), and FIT1's cable tags made readable (gameplay lane)
 
 - **Built:** `content/installs.json`: eight install types (extension wiring, ringer load, key system, fax line, data line, alarm line, ISDN, ADSL with a filter on every socket), each a procedure with its year and the thing on the rug; products name their type. New orders: data line, key system, alarm line and ISDN (a business rings for one; boxes by post) and the ringer booster at Sol's (only for a line with four bells; it takes the load, FIT1's lever). A placeholder of what's being fitted sits on the job's box. FIT1's cable tags moved up beside the strips' names, where they read.
@@ -26,14 +34,6 @@
 - **Checked:** `WorldYearTests` (start, end, the next act, never back, New Year, the save and an old save); the script player on seeds 1983, 7, 42 before and after: the same hours (21.7, 23.9, 21.7 h), dates now 1985 → 2010; `tools/check.sh` (160 tests, smoke).
 - **Changed with it:** ADSL (1999) is now announced inside Act 3, so Act 4 begins the day Act 3's last build is paid for: its money floor back to $500 (D41). Act 1's recall is months early, not 18 months (`CarryTests`).
 - **Bar:** THE_CALENDAR.md §1 (dated things can arrive), R4/R7 need a year that moves; no new trade words, nothing on screen beyond the dates.
-
-## 2026-12-10: FX1 part 1, the street's fault sum (gameplay lane)
-
-- **Built:** `Net/StreetFaults.cs`, pure rules: a cable pit's distance from the frame (`PitM`: the cable's run plus the walk to its terminal's first house), the houses a wet joint takes out (`BelowJoint`: that terminal's and the rest of the cable's row), the trade's sum (loop ohms ÷ ohms per km = metres) and `Sectionalise` (the frame's near reading and the pillar's far reading). Nothing in the game changes yet: no fault is opened.
-- **Found:** the cables list houses in pair order, not by distance, so the farthest house is a maximum, not the last one. Branch start brought in YR1, CAL1, FIT1 and JOB1 (done on the lane), so FX1 was the next item.
-- **Checked:** `StreetFaultTests` (4 tests): near + far = the whole run at every terminal of every cable in the content, a pit lies between the frame and the farthest house, the reading turns back into the same metres, a joint takes out its terminal and everything after it. `tools/check.sh quick`, `tools/check.sh docs`.
-- **Bar:** DEPTH §1 R10 (a wrong or skipped test shows later, as a fault); nothing on screen, so no picture (D51 and POLISH §1 apply once FX2 shows it). No new trade words; FX2 adds their PIP lines.
-- **Left:** FX2, the street's fault found and fixed (the trigger, the test set's "wet" at the frame, the pit, the pillar); tone and probe (FX3). The split is in `BUILD_PLAN.md` P4f.
 
 ## 2026-12-07: the calendar (idea session, D79)
 
