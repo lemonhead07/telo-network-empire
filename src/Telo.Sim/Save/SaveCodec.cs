@@ -103,6 +103,7 @@ public static class SaveCodec
         {
             s.Deloaded ??= new(); s.Cleared ??= new();
         }
+        // v38 (FX1): street faults; an older save has none open and has fixed none (the fields' defaults)
         s.Version = GameState.CurrentVersion;
         return s;
     }

@@ -89,6 +89,8 @@ public sealed class Simulation
         StaffRules.EndOfDay(s, Content, _rng, s.Day - 1);
         StormRules.Night(s, Content);         // last night's storm (DP5): the weak things break first, a town may be cut off
         StormRules.Day(s, Content);           // a town cut off loses lines to NezTel
+        Net.StreetFaults.Morning(s, Content); // a wet joint in a pit takes out the street below it (FX1; its own dice)
+        Net.StreetFaults.Day(s, Content);     // a day dead is remembered
         SurfaceDefects();
         DriftSatisfaction();
         // Word of mouth: happy subscribers bring enquiries.

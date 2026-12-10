@@ -125,6 +125,21 @@ public sealed class SiteDown
     public ProjectProgress Prog { get; set; } = new();
 }
 
+/// <summary>A wet joint in the pit at one of a cable's terminals (FX1, v38): what the trade has done about it so far.</summary>
+public sealed class StreetFault
+{
+    public required string CableId { get; set; }
+    /// <summary>The terminal whose pit has the joint (four pairs a terminal, <c>NetPlan.PerTerminal</c>).</summary>
+    public int Terminal { get; set; }
+    public int Day { get; set; }
+    /// <summary>A dead pair tested at the frame: the distance is on the job card.</summary>
+    public bool Tested { get; set; }
+    /// <summary>The pits lifted and tested each way, by terminal.</summary>
+    public List<int> Opened { get; set; } = new();
+    /// <summary>The joint cut out and re-made; testing it each way proves it.</summary>
+    public bool Remade { get; set; }
+}
+
 public sealed class Fault
 {
     public required string Id { get; set; }
@@ -323,7 +338,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 37;
+    public const int CurrentVersion = 38;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -424,6 +439,12 @@ public sealed class GameState
     public List<JobSheet> Sheets { get; set; } = new();
     /// <summary>Surfaced faults waiting for a repair visit (v2).</summary>
     public List<Fault> Faults { get; set; } = new();
+    /// <summary>A wet joint in a cable's pit (FX1, v38, <c>Net/StreetFaults.cs</c>): the homes from its terminal out are dead until it's found and re-made.</summary>
+    public StreetFault? StreetFault { get; set; }
+    /// <summary>The day the last street fault was proved good (FX1, v38): the next waits a while.</summary>
+    public int StreetFaultClosedDay { get; set; }
+    /// <summary>Street faults found and fixed (FX1, v38).</summary>
+    public int StreetFaultsFixed { get; set; }
     /// <summary>Customers connected by staff without you (v2).</summary>
     public int TechInstalls { get; set; }
     public int FaultsFixed { get; set; }

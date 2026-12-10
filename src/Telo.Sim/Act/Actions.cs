@@ -69,6 +69,21 @@ public static class Actions
         if (Places.IsPit(here, out var pitCable) && c.Cable(pitCable) is { } loaded && LineReadings.NextToDeload(s, c, loaded) is { } dl)
             list.Add(new($"deload:{dl.Id}", $"Cut the loading coil out of {dl.Name}'s pair", LineReadings.DeloadMinutes, null, () => LineReadings.Deload(s, c, dl)));
 
+        // ---- a joint pit on a cable (FX1): lift the lid and test each way; re-make the wet joint; test it again ----------
+        if (Places.IsJoint(here, out var jCable, out int jT) && StreetFaults.Open(s) is { } sf && sf.CableId == jCable && c.Cable(jCable) is { } jk)
+        {
+            string pit = StreetFaults.PitName(jk, jT);
+            if (!sf.Opened.Contains(jT))
+                list.Add(new($"fault:open:{jCable}:{jT}", $"Lift the lid of pit {pit} and test each way", StreetFaults.OpenMinutes, null,
+                    () => StreetFaults.OpenPit(s, jCable, jT), Pace: Pace.Work));
+            else if (jT == sf.Terminal && !sf.Remade)
+                list.Add(new("fault:remake", $"Re-make the wet joint in pit {pit}", StreetFaults.RemakeMinutes, StreetFaults.RemakeBlocked(s, onSite),
+                    () => StreetFaults.Remake(s, onSite), Pace: Pace.Work));
+            else if (jT == sf.Terminal)
+                list.Add(new("fault:prove", $"Test the re-made joint in pit {pit} each way", StreetFaults.ProveMinutes, null,
+                    () => StreetFaults.Prove(s, c), Pace: Pace.Work));
+        }
+
         // ---- kit: one thing in your hands at a time ---------------------------------------------
         foreach (var t in ActorState.AllKit)
         {
@@ -163,6 +178,9 @@ public static class Actions
     private static void Room(Simulation sim, ActorState a, PlanetGen gen, List<GameAction> list, Tools onSite)
     {
         var s = sim.State; var c = sim.Content;
+        // a street fault (FX1): the test set on one of the dead pairs at the frame says what it is and how far
+        if (StreetFaults.Open(s) is { Tested: false })
+            list.Add(new("fault:test", "Clip the test set on a dead pair at the frame", StreetFaults.TestMinutes, null, () => StreetFaults.TestAtFrame(s)));
         list.Add(new("messages", s.MessagesWaiting > 0 ? $"Play messages ({s.MessagesWaiting} waiting)" : "No new messages", 2,
             s.MessagesWaiting > 0 ? null : "no messages", () => sim.TakeEnquiry()));
 
@@ -475,6 +493,8 @@ public static class Actions
         }
         foreach (var p in sim.Content.Projects.Where(p => ProjectRules.Available(sim.State, sim.Content, p) || StormRules.IsDown(sim.State, p.Id))) yield return Places.Project(p.Id);
         foreach (var k in sim.Content.Cables.Where(k => k.Loaded && LineReadings.NextToDeload(sim.State, sim.Content, k) is not null)) yield return Places.Pit(k.Id);
+        if (StreetFaults.CableOf(sim.State, sim.Content) is { } wet)
+            for (int t = 0; t < StreetFaults.Terminals(wet); t++) yield return Places.Joint(wet.Id, t);
     }
 
     /// <summary>The boxed modem and line cards are only on the van while there is stock for them.</summary>
@@ -490,7 +510,8 @@ public static class Actions
     public static string Name(ContentDb c, string place) =>
         place == Places.Room ? "your room" : c.Lots.TryGetValue(place, out var l) ? PeopleRules.At(l) : Places.IsPole(place, out var pid, out int k) ? $"pole site {k + 1}"
         : Places.IsProject(place, out var proj) && c.Project(proj) is { } pd ? pd.Name
-        : Places.IsPit(place, out var cid) && c.Cable(cid) is { } kc ? $"the {kc.Name} coil pit" : place;
+        : Places.IsPit(place, out var cid) && c.Cable(cid) is { } kc ? $"the {kc.Name} coil pit"
+        : Places.IsJoint(place, out var jc, out int jt) && c.Cable(jc) is { } jk ? $"pit {StreetFaults.PitName(jk, jt)}" : place;
 
     public static string Cargo(Tools t) => t switch
     {

@@ -30,6 +30,19 @@ public static class Places
         cableId = place.StartsWith("pit:") ? place[4..] : "";
         return cableId.Length > 0;
     }
+    /// <summary>The joint pit at one of a cable's terminals (FX1): on the pavement in front of the terminal's first house.</summary>
+    public static string Joint(string cableId, int terminal) => $"joint:{cableId}:{terminal}";
+    public static bool IsJoint(string place, out string cableId, out int terminal)
+    {
+        cableId = ""; terminal = -1;
+        if (!place.StartsWith("joint:")) return false;
+        int at = place.LastIndexOf(':');
+        cableId = place[6..at];
+        return int.TryParse(place[(at + 1)..], out terminal) && cableId.Length > 0;
+    }
+    /// <summary>The lot a joint pit stands in front of (its terminal's first house).</summary>
+    public static string? JointLot(ContentDb c, string cableId, int terminal) =>
+        c.Cable(cableId) is { } k && terminal >= 0 && terminal * Net.NetPlan.PerTerminal < k.Lots.Count ? k.Lots[terminal * Net.NetPlan.PerTerminal] : null;
     /// <summary>The pit's spot: east/south of its cable's project site (or the town's centre).</summary>
     public static (Site Site, double East, double South) PitSpot(PlanetGen gen, ContentDb c, CableDef k)
     {
@@ -62,6 +75,8 @@ public static class Places
             var sites = LineRules.PoleSites(gen, p);
             if (sites.Count > 0) return sites[Math.Clamp(k, 0, sites.Count - 1)].Normalized();
         }
+        if (IsJoint(place, out var jc, out int jt) && JointLot(c, jc, jt) is { } jl && c.Lots.TryGetValue(jl, out var jlot))
+            return Offset(gen, gen.SiteById(jlot.Site) ?? gen.Town, jlot.East, jlot.South);
         if (IsPit(place, out var cid) && c.Cable(cid) is { } kc) { var (ps, pe, pso) = PitSpot(gen, c, kc); return Offset(gen, ps, pe, pso); }
         if (IsProject(place, out var proj) && c.Project(proj) is { } pd) return Offset(gen, gen.SiteById(pd.Site) ?? gen.Town, pd.East, pd.South);
         return gen.Town.Dir;

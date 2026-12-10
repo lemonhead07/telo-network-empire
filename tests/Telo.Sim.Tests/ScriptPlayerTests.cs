@@ -119,6 +119,9 @@ public class ScriptPlayerTests
         Assert.True(s.ActIndex >= 6,
             $"stuck in act {s.ActIndex} on {s.Date}: subs={s.TotalSubscribers} cash={s.Cash} archive={s.Archive} projects={string.Join(",", s.ProjectsDone)}\n" +
             $"next: {Guidance.Next(s, sim.Content).Text}\n" + string.Join("\n", acts) + "\nLast actions:\n" + string.Join("\n", log.TakeLast(12)));
+        // FX1: the street's faults are found and fixed by the procedure (the frame, the pits, the joint, the proof), no step done for it
+        _out.WriteLine($"STREET FAULTS fixed: {s.StreetFaultsFixed}, pits lifted: {log.Count(l => l.Contains(" fault:open:"))}");
+        Assert.True(s.StreetFaultsFixed >= 1, "no street fault found and fixed on the way to Act 6");
         // EA2e/EA2f: the pace (D42). The goal for a perfect player: no act drags past 8 real hours and the whole run stays in
         // 20-30, with no shortcut skipping the work (the floor). Acts 1-2 fill with hand work in Wrenfold, Kettle Cross and Highmoor.
         // EV1 (2026-11-30) measured the unchanged game on six seeds: 29.4 h on this one, 32-36 h on the other five, single acts
@@ -157,7 +160,7 @@ public class ScriptPlayerTests
         foreach (var extra in (Environment.GetEnvironmentVariable("TELO_SEEDS") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(ulong.Parse).Where(x => x != 1983))
         {
             var other = PlayToAct6(extra);
-            _out.WriteLine($"INTEREST seed {extra}: {other.Hours[^1]:0.0} h to act 6");
+            _out.WriteLine($"INTEREST seed {extra}: {other.Hours[^1]:0.0} h to act 6, street faults fixed {other.Sim.State.StreetFaultsFixed}");
             _out.WriteLine(string.Join("\n", other.Acts));
             foreach (var line in other.Meter.Lines()) _out.WriteLine($"INTEREST {line}");
             foreach (var line in other.Acts)

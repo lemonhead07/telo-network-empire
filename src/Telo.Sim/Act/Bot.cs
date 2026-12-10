@@ -206,6 +206,9 @@ public static class Bot
         if (text == Guidance.ParcelText) return (Places.Room, new[] { "parcel:take" });
         if (text.StartsWith(Guidance.DeloadPrefix) && Net.LineReadings.WantsDeload(s, c) is { } coiled && Net.SwitchRules.PairOf(s, c, coiled) is { } cp)
             return (Places.Pit(cp.Cable.Id), new[] { $"deload:{coiled.Id}" });
+        // a street fault (FX1): the frame first, then the pit the line names
+        if (text.StartsWith(Guidance.StreetPrefix))
+            return lotId is null ? (Places.Room, new[] { "fault:test" }) : (lotId, new[] { "fault:open:", "fault:remake", "fault:prove" });
         if (lotId is not null)
             return (lotId, text.Contains("modem") && text.Contains("Buy") ? new[] { "buy:modem" }
                 // the Yard sells every open project's parts: buy the one the line names (DP6: two upgrades can be on sale at once)

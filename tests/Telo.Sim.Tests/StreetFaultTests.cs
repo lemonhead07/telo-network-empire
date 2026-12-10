@@ -1,56 +1,120 @@
 using Telo.Sim.Net;
+using Telo.Sim.Save;
+using Telo.Sim.Town;
+using Telo.Sim.World;
 using Xunit;
 
 namespace Telo.Sim.Tests;
 
-/// <summary>FX1: a wet joint in a pit takes out the street below it; the trade's distance sum adds up to the whole run.</summary>
+/// <summary>FX1: a wet joint in a pit takes out the street below it, and the trade's procedure finds and fixes it.</summary>
 public class StreetFaultTests
 {
-    [Fact]
-    public void Frame_and_pillar_readings_add_up_to_the_whole_run_at_every_terminal()
+    /// <summary>A game with a live line in every house on the cable, and a wet joint at terminal <paramref name="t"/>.</summary>
+    private static Simulation WetAt(string cableId, int t)
     {
-        var c = TestContent.NewGame(1983).Content;
-        int checkedTerminals = 0;
+        var sim = TestContent.NewGame(1983);
+        var s = sim.State;
+        foreach (var lot in sim.Content.Cable(cableId)!.Lots)
+            s.Customers.Add(new Customer { Id = s.NewId("cust"), Name = lot, Archetype = "family", LotId = lot, Satisfaction = 60 });
+        s.StreetFault = new StreetFault { CableId = cableId, Terminal = t, Day = s.Day };
+        return sim;
+    }
+
+    [Fact]
+    public void The_frame_reading_points_at_the_wet_pit_and_the_trade_finds_it_in_a_few_lifts()
+    {
+        var c = TestContent.Db;
         foreach (var k in c.Cables.Where(k => k.Lots.Count > 0))
-            for (int t = 0; t * NetPlan.PerTerminal < k.Lots.Count; t++, checkedTerminals++)
+            for (int t = 0; t < StreetFaults.Terminals(k); t++)
             {
-                var (near, far) = StreetFaults.Sectionalise(c, k, t);
-                Assert.Equal(StreetFaults.FarM(c, k), near + far, 6);
-                Assert.Equal(StreetFaults.PitM(c, k, t), near, 6);
+                var s = WetAt(k.Id, t).State;
+                // the sum: the needle's ohms ÷ ohms per km is the pit's distance, to the tenth of a kilometre the needle reads
+                var r = StreetFaults.Reading(s, c)!.Value;
+                Assert.Equal(StreetFaults.OhmsAt(k, StreetFaults.PitM(c, k, t)), r.Ohms);
+                Assert.InRange(r.Km * 1000, StreetFaults.PitM(c, k, t) - 51, StreetFaults.PitM(c, k, t) + 51);
+                // every lift says which way, so following the tests it's found in no more lifts than halving the pits takes
+                StreetFaults.TestAtFrame(s);
+                int lifts = 0;
+                while (!StreetFaults.Found(s))
+                {
+                    int next = StreetFaults.NextPit(s, c)!.Value;
+                    var side = StreetFaults.OpenPit(s, k.Id, next)!.Value;
+                    Assert.Equal(next < t ? JointSide.Further : next > t ? JointSide.Nearer : JointSide.Here, side);
+                    Assert.True(++lifts <= StreetFaults.Terminals(k), $"{k.Id} terminal {t}: lost");
+                }
+                Assert.True(lifts <= 1 + (int)Math.Ceiling(Math.Log2(StreetFaults.Terminals(k))), $"{k.Id} terminal {t}: {lifts} lifts");
             }
-        Assert.True(checkedTerminals > 0, "the content has cables with houses");
     }
 
     [Fact]
-    public void Every_pit_lies_between_the_frame_and_the_farthest_house()
+    public void A_joint_takes_out_its_terminal_and_every_house_further_out_until_it_is_remade_and_proved()
     {
-        var c = TestContent.NewGame(1983).Content;
-        foreach (var k in c.Cables.Where(k => k.Lots.Count > 0))
-            for (int t = 0; t * NetPlan.PerTerminal < k.Lots.Count; t++)
+        var sim = WetAt("cable-cl", 1);
+        var s = sim.State; var c = sim.Content;
+        var k = c.Cable("cable-cl")!;
+        var dead = StreetFaults.Dead(s, c);
+        Assert.Equal(k.Lots.Skip(NetPlan.PerTerminal).OrderBy(x => x), dead.Select(x => x.LotId!).OrderBy(x => x));   // the first four homes stay on
+        Assert.DoesNotContain(s.Customers.Where(x => x.LotId == k.Lots[0]), x => StreetFaults.IsDead(s, c, x));
+
+        // a day dead is remembered; the homes nearer the frame don't notice
+        int before = dead[0].Satisfaction;
+        StreetFaults.Day(s, c);
+        Assert.Equal(before - StreetFaults.DeadDayCost, dead[0].Satisfaction);
+
+        // no re-making a joint you haven't found, nor without the toolbox
+        Assert.False(StreetFaults.Remake(s, Tools.Toolbox));
+        Assert.Equal(JointSide.Here, StreetFaults.OpenPit(s, k.Id, 1));
+        Assert.False(StreetFaults.Remake(s, Tools.None));
+        Assert.False(StreetFaults.Prove(s, c));
+        Assert.True(StreetFaults.Remake(s, Tools.Toolbox));
+        Assert.True(StreetFaults.Prove(s, c));
+        Assert.Null(s.StreetFault);
+        Assert.Empty(StreetFaults.Dead(s, c));
+        Assert.Equal(1, s.StreetFaultsFixed);
+    }
+
+    [Fact]
+    public void A_street_fault_half_found_survives_a_save()
+    {
+        var sim = WetAt("cable-eg", 2);
+        var s = sim.State;
+        StreetFaults.TestAtFrame(s);
+        StreetFaults.OpenPit(s, "cable-eg", 0);
+        var back = SaveCodec.FromJson(SaveCodec.ToJson(s), sim.Content);
+        Assert.Equal("cable-eg", back.StreetFault!.CableId);
+        Assert.Equal(2, back.StreetFault.Terminal);
+        Assert.True(back.StreetFault.Tested);
+        Assert.Equal(new[] { 0 }, back.StreetFault.Opened);
+        Assert.Equal(StreetFaults.Dead(s, sim.Content).Count, StreetFaults.Dead(back, sim.Content).Count);
+    }
+
+    [Fact]
+    public void Wet_joints_come_from_the_seed_from_Act_2_and_never_in_the_demo()
+    {
+        static List<(int, string, int)> Faults(int act)
+        {
+            var sim = WetAt("cable-cl", 0);
+            var s = sim.State;
+            s.StreetFault = null;
+            while (!Onboarding.Reached(s, sim.Content, OnboardingStep.Free)) sim.GodNextStage(null);
+            s.ActIndex = act;
+            foreach (var k in sim.Content.Cables) { if (k.Project is { } p && !s.ProjectsDone.Contains(p)) s.ProjectsDone.Add(p); s.Switch.Landing[k.Id] = LandStage.Tested; }
+            var seen = new List<(int, string, int)>();
+            for (int d = 0; d < 400; d++)
             {
-                double pit = StreetFaults.PitM(c, k, t);
-                Assert.True(pit >= k.LengthM - 1e-9 && pit <= StreetFaults.FarM(c, k) + 1e-9, $"{k.Id} terminal {t}");
+                s.Day++;
+                StreetFaults.Morning(s, sim.Content);
+                if (s.StreetFault is not { } f) continue;
+                Assert.True(StreetFaults.Dead(s, sim.Content).Count >= StreetFaults.MinDead);   // only where there are homes to take out
+                seen.Add((s.Day, f.CableId, f.Terminal));
+                s.StreetFault = null; s.StreetFaultClosedDay = s.Day;
             }
-    }
-
-    [Fact]
-    public void The_loop_reading_turns_back_into_the_same_distance()
-    {
-        var c = TestContent.NewGame(1983).Content;
-        var k = c.Cables.First(x => x.Lots.Count > 0);
-        foreach (double metres in new[] { 0, 250, 1234.5, 4000 })
-            Assert.Equal(metres, StreetFaults.MetresFromOhms(k, StreetFaults.OhmsAt(k, metres)), 6);
-    }
-
-    [Fact]
-    public void A_joint_takes_out_its_terminal_and_every_house_further_out_and_no_nearer_one()
-    {
-        var c = TestContent.NewGame(1983).Content;
-        var k = c.Cables.First(x => x.Lots.Count > NetPlan.PerTerminal);
-        var first = StreetFaults.BelowJoint(k, 0);
-        Assert.Equal(k.Lots, first);                               // the first pit takes out the whole cable
-        var second = StreetFaults.BelowJoint(k, 1);
-        Assert.Equal(k.Lots.Skip(NetPlan.PerTerminal), second);    // a pit at the second terminal leaves the first four homes on
-        Assert.Empty(StreetFaults.BelowJoint(k, k.Lots.Count));    // past the last house: nothing below it
+            return seen;
+        }
+        Assert.Empty(Faults(0));
+        Assert.Empty(Faults(1));
+        var a = Faults(2);
+        Assert.InRange(a.Count, 2, 12);               // about one every five or six weeks, with three weeks' rest after each
+        Assert.Equal(a, Faults(2));                    // the same seed, the same wet joints
     }
 }

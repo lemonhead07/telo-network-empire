@@ -74,6 +74,15 @@ public partial class GameRoot
             Sim.State.Faults.Add(new Fault { Id = _planted = Sim.State.NewId("fault"), CustomerId = broken.Id, Text = "a damp terminal in the junction box", Source = "install", OpenedDay = Sim.State.Day, Stage = InstallStep.JunctionBox });
             Note($"   PLANTED a fault at {broken.Name}'s ({broken.LotId})");
         }
+        // --autoplay-wetjoint (development, FX1): a wet joint at the second terminal of the busiest landed cable, to see it found and fixed
+        if (args.Contains("--autoplay-wetjoint") && Telo.Sim.Net.SwitchRules.Landed(Sim.State, _content)
+                .Where(k => Telo.Sim.Net.StreetFaults.Terminals(k) >= 2)
+                .OrderByDescending(k => Sim.State.Customers.Count(c => c.Live && Telo.Sim.Net.SwitchRules.PairOf(Sim.State, _content, c)?.Cable.Id == k.Id)).FirstOrDefault() is { } wetCable)
+        {
+            Sim.State.StreetFault = new StreetFault { CableId = wetCable.Id, Terminal = 1, Day = Sim.State.Day };
+            _wetPlanted = true;
+            Note($"   PLANTED a wet joint at {Telo.Sim.Net.StreetFaults.PitName(wetCable, 1)} ({Telo.Sim.Net.StreetFaults.Dead(Sim.State, _content).Count} dead)");
+        }
         // --autoplay-build=<project>[,<project>...] (development, the long video): those projects built by decree before the run,
         // to film the act past one the bot can't get through (the cold store, beside Eastgate's second trunk: IDEAS)
         if (args.FirstOrDefault(a => a.StartsWith("--autoplay-build=")) is { } pre)
@@ -370,12 +379,15 @@ public partial class GameRoot
         "demo" => _demoRead,
         // --autoplay-until=fixed (HO4): the fault --autoplay-fault planted is mended
         "fixed" => _planted is not null && Sim.State.Faults.All(f => f.Id != _planted),
+        // --autoplay-until=dry (FX1): the wet joint --autoplay-wetjoint planted is found, re-made and proved
+        "dry" => _wetPlanted && Sim.State.StreetFault is null,
         _ => Onboarding.Current(Sim.State, _content) == OnboardingStep.Free && Sim.State.LiveSubscribers >= 2 && Sim.Installs.Count == 0 && Sim.Benches.Count == 0,
     };
 
     // ---- TIME2: the clock against the timesheet ------------------------------------------------------
     private int _plannedDay = -1;
     private string? _planted;
+    private bool _wetPlanted;
     private string? _assistLast;
     private int _assistRun;
     private string? _clockKey;
@@ -472,6 +484,12 @@ public partial class GameRoot
             case "buy" when lot?.Counter is { } counter: await Use(counter, alt: parts[1] is "card" or "module"); break;
             case "bench" when lot is not null && _oddJobs.TryGetValue(lot.Lot.Id, out var bench): await Use(bench.Bench, alt: parts[1] == "thump"); break;
             case "switch": await SwitchWork(parts); break;
+            case "fault" when parts[1] == "test" && Telo.Sim.Net.StreetFaults.Dead(Sim.State, _content).FirstOrDefault() is { } deadLine:   // FX1: the test set on a dead pair
+                await WalkTo(_switch.GlobalPosition + _switch.GlobalBasis.Z * 1.0f, 0.4f);
+                foreach (var key in new[] { "testset", _switch.PairKey(deadLine.Id), "testset" }) { await PressOnBoard(key); await Seconds(0.35f); }
+                await Snap("fault-test", force: true);
+                break;
+            case "fault" when _joints.TryGetValue(Me.Place, out var joint): await Use(joint.Body); await Snap("fault-" + parts[1], force: true); break;   // a joint pit (FX1)
             case "evening" when parts[1] == "mind": await MindTheBoard(); break;
             case "evening": await EveningWork(); break;
             case "pole":
@@ -1275,6 +1293,13 @@ public partial class GameRoot
         }
         if (near is not null) return Places.Project(near);
         if ((_town.Hq.GlobalPosition - p).Length() < 13) return Places.Room;
+        // a pit with work at it (FX1's joints on the wet cable, FIT1's coil pits): standing by it is being there, not at the house behind
+        if (Telo.Sim.Net.StreetFaults.CableOf(Sim.State, _content) is { } wet)
+            foreach (var (jid, jp) in _joints)
+                if (jp.Cable.Id == wet.Id && jp.Body.Visible && (jp.Body.GlobalPosition - p).Length() < 2.5f) return jid;
+        foreach (var (cid, cp) in _pits)
+            if (cp.Visible && (cp.GlobalPosition - p).Length() < 2.5f && _content.Cable(cid) is { } ck
+                && Telo.Sim.Net.LineReadings.NextToDeload(Sim.State, _content, ck) is not null) return Places.Pit(cid);
         var lot = _town.Lots.OrderBy(v => (v.Body.GlobalPosition - p).Length()).FirstOrDefault();
         if (lot is not null && (lot.Body.GlobalPosition - p).Length() < 13) return lot.Lot.Id;
         foreach (var (premise, view) in _lines)
@@ -1297,6 +1322,7 @@ public partial class GameRoot
             return proj.Spot.GlobalPosition + proj.GlobalBasis.Z * 2.5f;   // in front of the work spot
         if (Places.IsPole(place, out var pid, out int k) && _lines.FirstOrDefault(l => l.Premise.Id == pid) is { View: { } view })
             return view.PolePosition(k) + view.PolePosition(k).Normalized().Cross(Vector3.Up).Normalized() * 2.5f;
+        if (_joints.TryGetValue(place, out var jp)) return jp.Body.GlobalPosition - jp.Body.GlobalBasis.Z * 1.3f;   // FX1: on the pavement behind the pit
         return _player.GlobalPosition;
     }
 

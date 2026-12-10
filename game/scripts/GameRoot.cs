@@ -417,6 +417,7 @@ public partial class GameRoot : Node3D
         BuildSpike(room, back);   // the job spike (IN3, JobSheetsView.cs)
         BuildDemoCard(room, back);   // the demo's card, propped on the answering machine (DEMO1, DemoView.cs)
         BuildPits();                 // the loaded cables' coil pits (Fit.cs, FIT1)
+        BuildJoints();               // a joint pit at every terminal, for street faults (StreetFaultsView.cs, FX1)
         BuildPost(room, back);       // the trade catalogue on the desk, the magazine on the mat, the parcel on the step (CAL1, Shops.cs)
 
         // The Board's terminal, on a side table stood on two tea chests so its screen is read from standing (IW1). It turns up
@@ -1163,6 +1164,7 @@ public partial class GameRoot : Node3D
             WatchStorms();   // the radio's forecast, PIP on storms, the sites a storm cut off (Storms.cs)
             WatchOldTowns(); // the leaflet on the floor, PIP on old towns (OldTownsView.cs)
             WatchPits();     // a coil pit shows once its cable is in service (Fit.cs, FIT1)
+            WatchJoints();   // joint pits: shown once landed, lids up where tested, the wet sleeve (StreetFaultsView.cs, FX1)
             WatchShops();    // Sol's shelf, the parcel on the step, the magazine on the mat (Shops.cs, CAL1)
             WatchNezMoves(); // the council notice, NezTel's van on its street, PIP on NezTel's moves (NezMovesView.cs)
             WatchHouseTells(); // what each house needs of the standard, on the house (HouseTellsView.cs, IN1)

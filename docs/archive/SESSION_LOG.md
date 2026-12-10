@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-10: FX1, fault finding (gameplay lane)
+
+- **Built:** the rest of FX1, with part 1's split-off FX2 folded back in. From Act 2, about one every six weeks on its own dice, rain gets into a joint and a cable's homes from that terminal out go dead. The test set on a dead pair at the frame reads WET, with the loop to the water and the sum (km to the tenth). Joint pits on the pavements (lids stencilled TELEPHONES MS 5–8): lift and test each way to find which side; re-make the joint with the toolbox; test it again. The line plan pins the dead homes. Saves v38. Part 1's "near + far = whole run" test could never fail; replaced.
+- **Checked:** `StreetFaultTests` (the reading points at the pit and halving finds it, in every terminal of every cable; the reach; toolbox; the save; seeded from Act 2, never in Acts 0–1). Script player on 1983, 7, 42: Act 6 in 25.5, 24.7, 24.4 h, 5–7 street faults fixed each. `--autoplay-wetjoint --autoplay-until=dry`: found and fixed in the world, 0 assists, 0 hold bars, the clock covering each hold. `tools/check.sh`.
+- **Bar:** DEPTH R10 (a street's dead lines are named people until you go) and R8 (a fault, then the hunt); risks R1 (the line always names the right pit: the choice is only how far to trust the needle). POLISH §1: doing is doing (each step a hold with work points on the pit, the lid stays up, water in the sleeve); placeholder pit in code, no model yet. Trade words: wet, loop resistance, sectionalise, joint, with PIP lines `streetfault`, `sectionalise`, `joint`, `proved`. Nothing floats (PIP's phone, the plan's pins). Pictures: `--shots=streetfault` (the frame's reading, the pit shut, wrong, wet, the plan).
+- **Left:** other fault kinds, tone and probe, the Eastgate pillar, the lineman on street faults (`IDEAS.md`); the coil pit's bare hold (engineering backlog).
+
 ## 2026-12-10: FX1 part 1, the street's fault sum (gameplay lane)
 
 - **Built:** `Net/StreetFaults.cs`, pure rules: a cable pit's distance from the frame (`PitM`: the cable's run plus the walk to its terminal's first house), the houses a wet joint takes out (`BelowJoint`: that terminal's and the rest of the cable's row), the trade's sum (loop ohms ÷ ohms per km = metres) and `Sectionalise` (the frame's near reading and the pillar's far reading). Nothing in the game changes yet: no fault is opened.

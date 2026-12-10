@@ -60,10 +60,10 @@ Jobs 3–7 are the "other styles of network management" the owner asked for. Str
 | Step | Real words | 1983 | 1990s | 2000s | 2035 | Now |
 |---|---|---|---|---|---|---|
 | Hear about it | fault report | the customer rings, or you notice | helpdesk ticket | monitoring alarm | predicted before it happens | ✅ |
-| Test from the exchange | loop test, insulation test | you, test set on the frame | remote line test | automated test | continuous | ☐ FX1 |
-| Say what it is | dis (open), short, cross, earth, wet, noisy | you, read the meter | tech | the test system names it | automatic | ☐ FX1 |
-| Say where it is | distance to fault (resistance per metre; later TDR, OTDR) | you, a sum on paper | tech with a TDR | OTDR | automatic | ◐ strange jobs |
-| Sectionalise | test at the pillar, then the terminal | you, drive and test | tech | gone (distance is enough) | gone | ☐ FX1 |
+| Test from the exchange | loop test, insulation test | you, test set on the frame | remote line test | automated test | continuous | ◐ FX1 (wet only) |
+| Say what it is | dis (open), short, cross, earth, wet, noisy | you, read the meter | tech | the test system names it | automatic | ◐ FX1 (wet only) |
+| Say where it is | distance to fault (resistance per metre; later TDR, OTDR) | you, a sum on paper | tech with a TDR | OTDR | automatic | ✅ FX1 |
+| Sectionalise | test at the pillar, then the terminal | you, drive and test | tech | gone (distance is enough) | gone | ◐ FX1 (the terminals' pits) |
 | Fix it | re-make the joint, replace the lead-in, re-jumper | you | linesman, jointer (85%) | crew | crew | ◐ HO4 |
 | Prove it | test again | you | tech | automatic | automatic | ✅ HO2's test |
 | Close it, fix the records | | you, the notebook | the ticket book | database | automatic | ☐ |

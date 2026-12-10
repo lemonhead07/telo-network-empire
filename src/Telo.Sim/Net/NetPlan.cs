@@ -192,6 +192,8 @@ public static class NetPlan
                 if (cu.LotId is { } l) set.Add(l);
                 else if (cu.PremiseId is { } pid) foreach (var lot in c.Lots.Values.Where(x => x.Premise == pid)) set.Add(lot.Id);
             }
+        // a street fault (FX1): every home the wet joint took out gets its pin
+        foreach (var cu in StreetFaults.Dead(s, c)) { set.Add(cu.Id); if (cu.LotId is { } l) set.Add(l); }
         return set;
     }
 

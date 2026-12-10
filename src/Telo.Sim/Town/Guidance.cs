@@ -64,6 +64,8 @@ public static class Guidance
         // a storm (DP5): a whole town cut off first, then the lines by importance (the surgery, the pub, the shop, the farm, homes)
         if (s.Down.Keys.Select(c.Project).OfType<ProjectDef>().FirstOrDefault() is { } cut)
             return ($"Storm damage: {cut.Reward.RegionName} is cut off. Mend it at {cut.Name} (take the toolbox).", Act.Places.Project(cut.Id));
+        // a street fault (FX1): a whole street dead comes before any one house
+        if (StreetLine(s, c) is { } street) return street;
         // after the first storm: a lineman takes the house faults (DP5, the repair ladder's first hire)
         if (s.StormsSeen > 0 && s.Faults.Count >= LinemanFaults && c.Work.ContainsKey(RepairWork) && WorkRules.CanUpgrade(s, c, RepairWork) == UpgradeResult.Ok && WorkRules.Next(s, c, RepairWork) is { Hire: { } lineman } fix)
             return ($"Hire {lineman.Name}, a lineman, for the house faults (${fix.Cost}), in the company notebook in your room.", null);
@@ -290,6 +292,23 @@ public static class Guidance
     // ---- the catalogue (CAL1) ----
     /// <summary>FIT1: the line that sends you to a coil pit.</summary>
     public const string DeloadPrefix = "Order: de-load";
+    /// <summary>FX1: the street fault's lines all start so (the bot answers them by <see cref="StreetFaults.NextPit"/>).</summary>
+    public const string StreetPrefix = "Street fault:";
+
+    /// <summary>The street fault's next move: test at the frame, lift the pit nearest the reading, re-make the joint, prove it.</summary>
+    public static (string Text, string? LotId)? StreetLine(GameState s, ContentDb c)
+    {
+        if (StreetFaults.Open(s) is not { } f || c.Cable(f.CableId) is not { } k) return null;
+        if (!f.Tested)
+            return ($"{StreetPrefix} {StreetFaults.Count(StreetFaults.Dead(s, c).Count)} homes on the {k.Name} cable are dead. Clip the test set on one of their pairs at the frame in your room.", null);
+        if (StreetFaults.NextPit(s, c) is not int t) return null;
+        string pit = StreetFaults.PitName(k, t), place = Act.Places.Joint(k.Id, t);
+        if (!StreetFaults.Found(s))
+            return ($"{StreetPrefix} the frame reads wet {StreetFaults.Km(StreetFaults.Reading(s, c)!.Value.Km)} km out on {k.Name}. Lift the lid of pit {pit} and test each way.", place);
+        return f.Remade
+            ? ($"{StreetPrefix} test the re-made joint in pit {pit} each way.", place)
+            : ($"{StreetPrefix} the joint in pit {pit} is full of water. Re-make it (take the toolbox).", place);
+    }
     public const string ParcelText = "A parcel on your step: bring it in.";
     public const string BuyBoxPrefix = "Order: buy";
     public const string PostPrefix = "Order: post for";

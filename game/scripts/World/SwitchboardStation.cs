@@ -767,6 +767,11 @@ public partial class SwitchboardStation : Node3D
                 var owner = SwitchRules.OnPair(s, C, hot.Cable, hot.Index);
                 if (_hand == Hand.Empty && SwitchRules.StrayOn(s, C, hot.Cable, hot.Index) is { } stray) { Sfx.Play("sw.jumper.out", at); SwitchRules.Pull(s, stray.CustomerId); Tip("stray"); }
                 else if (_hand == Hand.Probe) Probe(hot, at);
+                else if (_hand == Hand.TestSet && owner is not null && StreetFaults.IsDead(s, C, SwitchRules.Who(s, owner)))
+                {
+                    Sfx.Play("sw.test.bad", at);
+                    if (StreetFaults.TestAtFrame(s)) Tip("streetfault");
+                }
                 else if (_hand == Hand.Wire && _wireFrom is null)
                 {
                     if (owner is null) Sfx.Play("ui.error", at, db: -12);   // nobody's line is on this pair: nothing to punch it to
@@ -916,6 +921,12 @@ public partial class SwitchboardStation : Node3D
                 string name = $"{cab?.Code} {hot.Index}";
                 var owner = SwitchRules.OnPair(s, C, hot.Cable, hot.Index);
                 if (_hand == Hand.Probe) return $"{name}: {Warmth(SwitchRules.ProbeDistance(s, C, hot.Cable, hot.Index))}";
+                // a street fault (FX1): on a dead pair the needle swings to WET, and the loop to the water says how far out it is
+                if (_hand == Hand.TestSet && owner is not null && StreetFaults.IsDead(s, C, SwitchRules.Who(s, owner)) && StreetFaults.Reading(s, C) is { } wr)
+                {
+                    _needleOhms = wr.Ohms;
+                    return $"{name}, {Person(owner)}: {StreetFaults.Words(s, C)}" + (s.StreetFault!.Tested ? " (on the job card)" : ". Click: write it on the job card");
+                }
                 // the test set on a pair (FIT1): the needle reads the loop, the meter says what's on the line
                 if (_hand == Hand.TestSet && owner is not null && SwitchRules.Who(s, owner) is { } onLine && LineReadings.For(s, C, onLine) is { } rd)
                 {
