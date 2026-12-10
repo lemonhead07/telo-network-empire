@@ -27,6 +27,14 @@
 - **Changed with it:** ADSL (1999) is now announced inside Act 3, so Act 4 begins the day Act 3's last build is paid for: its money floor back to $500 (D41). Act 1's recall is months early, not 18 months (`CarryTests`).
 - **Bar:** THE_CALENDAR.md §1 (dated things can arrive), R4/R7 need a year that moves; no new trade words, nothing on screen beyond the dates.
 
+## 2026-12-10: FX1 part 1, the street's fault sum (gameplay lane)
+
+- **Built:** `Net/StreetFaults.cs`, pure rules: a cable pit's distance from the frame (`PitM`: the cable's run plus the walk to its terminal's first house), the houses a wet joint takes out (`BelowJoint`: that terminal's and the rest of the cable's row), the trade's sum (loop ohms ÷ ohms per km = metres) and `Sectionalise` (the frame's near reading and the pillar's far reading). Nothing in the game changes yet: no fault is opened.
+- **Found:** the cables list houses in pair order, not by distance, so the farthest house is a maximum, not the last one. Branch start brought in YR1, CAL1, FIT1 and JOB1 (done on the lane), so FX1 was the next item.
+- **Checked:** `StreetFaultTests` (4 tests): near + far = the whole run at every terminal of every cable in the content, a pit lies between the frame and the farthest house, the reading turns back into the same metres, a joint takes out its terminal and everything after it. `tools/check.sh quick`, `tools/check.sh docs`.
+- **Bar:** DEPTH §1 R10 (a wrong or skipped test shows later, as a fault); nothing on screen, so no picture (D51 and POLISH §1 apply once FX2 shows it). No new trade words; FX2 adds their PIP lines.
+- **Left:** FX2, the street's fault found and fixed (the trigger, the test set's "wet" at the frame, the pit, the pillar); tone and probe (FX3). The split is in `BUILD_PLAN.md` P4f.
+
 ## 2026-12-07: the calendar (idea session, D79)
 
 - **Asked (owner):** fill the calendar with technology (install types, cable types, stores, appliances, technician problem-solving) so the player has lots to choose from and can't buy everything (not fit for purpose, not available), more connections to "have to" manage, every task a procedure on a thing in the world; about a week of work.
