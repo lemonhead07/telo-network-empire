@@ -60,8 +60,9 @@ public partial class Sfx : Node
     {
         _warming ??= Task.Run(() =>
         {
-            foreach (var r in Sounds.All.ToList())
-                if (!Samples.ContainsKey(r.Id)) Samples.TryAdd(r.Id, Build(r));
+            // build ambience loops first so background beds fade in promptly without ever stalling the main thread
+            foreach (var r in Sounds.All.OrderByDescending(x => x.Loop).ToList())
+                if (!Streams.ContainsKey(r.Id) && !Samples.ContainsKey(r.Id)) Samples.TryAdd(r.Id, Build(r));
         });
     }
 
@@ -79,6 +80,17 @@ public partial class Sfx : Node
         }
     }
 
+    /// <summary>The streams for an id if already built or warmed, without blocking the main thread to synthesise them.</summary>
+    public static AudioStreamWav[]? TryStreamsFor(string id)
+    {
+        if (Streams.TryGetValue(id, out var have)) return have;
+        if (Sounds.Get(id) is not { } r) return null;
+        if (!Samples.TryRemove(id, out var samples)) return null;
+        var made = samples.Select(s => ToWav(s, r.Loop)).ToArray();
+        Streams[id] = made;
+        return made;
+    }
+
     /// <summary>The streams for an id (built now if the background thread hasn't got to it yet), or null if there's no such sound.</summary>
     public static AudioStreamWav[]? StreamsFor(string id)
     {
@@ -88,7 +100,7 @@ public partial class Sfx : Node
             if (OS.IsDebugBuild() && Warned.Add(id)) GD.Print($"Sfx: no sound called \"{id}\" yet");
             return null;
         }
-        var samples = Samples.GetOrAdd(id, _ => Build(r));
+        if (!Samples.TryRemove(id, out var samples)) samples = Build(r);
         var made = samples.Select(s => ToWav(s, r.Loop)).ToArray();
         Streams[id] = made;
         return made;
@@ -179,12 +191,18 @@ public partial class SfxLoop : Node
     public float Slew { get; set; } = 40f;
     private float _db = -80f;
 
+    private bool _attached;
+
     public SfxLoop() { _id = ""; }
     public SfxLoop(string id, Node3D? follow, float db) { _id = id; _follow = follow; Db = db; }
 
-    public override void _Ready()
+    public override void _Ready() => TryAttach();
+
+    private void TryAttach()
     {
-        if (Sfx.StreamsFor(_id) is not { Length: > 0 } s) return;
+        if (_attached || string.IsNullOrEmpty(_id)) return;
+        if (Sfx.TryStreamsFor(_id) is not { Length: > 0 } s) return;
+        _attached = true;
         var r = Sounds.Get(_id)!;
         _base = r.GainDb;
         if (_follow is not null)
@@ -198,6 +216,7 @@ public partial class SfxLoop : Node
 
     public override void _Process(double delta)
     {
+        if (!_attached) { TryAttach(); if (!_attached) return; }
         _db = Slew <= 0 ? Db : Mathf.MoveToward(_db, Db, Slew * (float)delta);
         float vol = _db <= -79f ? -80f : _base + _db;
         if (_p3 is not null)

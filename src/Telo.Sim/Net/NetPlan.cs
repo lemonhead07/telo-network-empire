@@ -157,7 +157,11 @@ public static class NetPlan
         }
         // who rings whom: a thread from each of your homes to everyone it rings, and from everyone who rings one of yours
         var homes = nodes.Where(n => n.Kind == PlanKind.Home).ToDictionary(n => n.Id);
-        var ties = new SortedSet<(string, string)>();
+        var ties = new SortedSet<(string, string)>(Comparer<(string, string)>.Create((a, b) =>
+        {
+            int cmp = string.CompareOrdinal(a.Item1, b.Item1);
+            return cmp != 0 ? cmp : string.CompareOrdinal(a.Item2, b.Item2);
+        }));
         foreach (var h in homes.Values)
             foreach (var other in Town.Ties.Of(s, c, h.Id))
                 if (homes.TryGetValue(other, out var o) && (h.Ink == PlanInk.Ink || o.Ink == PlanInk.Ink))

@@ -535,6 +535,10 @@ public sealed class Simulation
             if (c.Satisfaction < 20 && _rng.ChancePermille(100))
             {
                 c.Live = false;
+                State.Orders.RemoveAll(o => o.CustomerId == c.Id);
+                State.Calls.RemoveAll(o => o.CustomerId == c.Id);
+                State.Installs.Remove(c.Id);
+                if (c.LotId is { } lot) State.NezLots.Add(lot);
                 State.Emit(EventKind.Info, $"{c.Name} cancelled. The letter is polite, which is worse.", c.Id);
             }
         }

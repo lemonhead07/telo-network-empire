@@ -295,10 +295,10 @@ public static class TownBuilder
             var open = new LowPoly().Box(new Vector3(-0.52f, HouseFloor + 1.02f, front - 0.7f), new Vector3(0.08f, 2.04f, 1.04f), brown).Instance();
             open.Visible = false;
             body.AddChild(open);
-            setDoor = isOpen => { closed.Visible = !isOpen; open.Visible = isOpen; shape.SetDeferred(CollisionShape3D.PropertyName.Disabled, isOpen); };
-
             HouseRooms.Furnish(body, lot, look);   // the front room's furniture and wallpaper (ROOM1)
-            body.AddChild(new OmniLight3D { Position = new Vector3(0, wallH - 0.6f, 0), LightColor = new Color(1f, 0.86f, 0.68f), LightEnergy = 1.0f, OmniRange = 7 });
+            var ceiling = new OmniLight3D { Position = new Vector3(0, wallH - 0.6f, 0), LightColor = new Color(1f, 0.86f, 0.68f), LightEnergy = 1.0f, OmniRange = 7, Visible = false, DistanceFadeEnabled = true, DistanceFadeBegin = 18f, DistanceFadeLength = 6f };
+            body.AddChild(ceiling);
+            setDoor = isOpen => { closed.Visible = !isOpen; open.Visible = isOpen; ceiling.Visible = isOpen; shape.SetDeferred(CollisionShape3D.PropertyName.Disabled, isOpen); };
             install = new InstallSite(wallH, HouseFloor, poleDist);
             body.AddChild(install);
 
@@ -357,7 +357,7 @@ public static class TownBuilder
             var shutParts = look is null ? new List<Node3D>() : Props.Parts(look, "door-shut");
             var openParts = look is null ? new List<Node3D>() : Props.Parts(look, "door-open");
             // the strip light: on while Sol's open; when he shuts, only a lamp left on in the window
-            var strip = new OmniLight3D { Position = new Vector3(0, 3.1f, -0.5f), LightColor = new Color(0.95f, 0.97f, 1f), LightEnergy = 1.1f, OmniRange = 8 };
+            var strip = new OmniLight3D { Position = new Vector3(0, 3.1f, -0.5f), LightColor = new Color(0.95f, 0.97f, 1f), LightEnergy = 1.1f, OmniRange = 8, DistanceFadeEnabled = true, DistanceFadeBegin = 24f, DistanceFadeLength = 8f };
             body.AddChild(strip);
             setDoor = isOpen =>
             {

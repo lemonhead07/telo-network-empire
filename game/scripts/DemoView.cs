@@ -46,12 +46,12 @@ public partial class GameRoot
     {
         if (!IsDemo) return;
         // an A5 card (21 x 15 cm, on its side) leaning back against the front of the answering machine
-        _demoCard = new Interactable { Name = "DemoCard", Position = new Vector3(0.72f, 0.813f, back + 0.525f), RotationDegrees = new Vector3(-14, 0, 0), Visible = false };
+        _demoCard = new Interactable { Name = "DemoCard", Position = new Vector3(0.72f, 0.813f, back + 0.525f), RotationDegrees = new Vector3(-14, 0, 0), Visible = false, CollisionLayer = 0, CollisionMask = 0 };
         _demoCard.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.23f, 0.17f, 0.03f) } });
         _demoCard.AddChild(new LowPoly().Box(new Vector3(0, 0, -0.002f), new Vector3(0.21f, 0.15f, 0.003f), new Color(0.9f, 0.86f, 0.76f)).Instance());
         _demoCard.Prompt = () => "Pick up the card propped on the answering machine";
         _demoCard.CanUse = () => _demoCard.Visible;
-        _demoCard.OnUse = () => { _demoRead = true; Lift(_demoPaper!); };
+        _demoCard.OnUse = () => { if (!_demoCard.Visible) return; _demoRead = true; Lift(_demoPaper!); };
         room.AddChild(_demoCard);
         Dress(_demoCard, "room.demo-card");
         var view = new CardView(DemoSides, heading: 64, first: 52, rest: 44);
@@ -67,6 +67,7 @@ public partial class GameRoot
     {
         if (_demoCard is null || _demoCard.Visible || !Sim.State.AtActCap(_content)) return;
         _demoCard.Visible = true;
+        _demoCard.CollisionLayer = 2;
         _pip.Once("demo");
     }
 }

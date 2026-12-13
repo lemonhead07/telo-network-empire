@@ -11,6 +11,7 @@ set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 GODOT=${GODOT:-godot}
 LOGS=$(mktemp -d)
+trap 'rm -rf "$LOGS"' EXIT
 mode=${1:-all}
 
 fail() { echo "CHECK FAIL: $1"; [ -f "$LOGS/$2" ] && { echo "--- last lines of the $2 log ---"; tail -25 "$LOGS/$2"; }; exit 1; }
@@ -31,7 +32,7 @@ tests() {
 
 smoke() {
   command -v "$GODOT" > /dev/null || fail "no Godot binary ($GODOT); set GODOT=/path/to/godot" none
-  [ -d game/.godot ] || "$GODOT" --headless --path game --import > "$LOGS/import" 2>&1 || true
+  [ -d game/.godot/imported ] || "$GODOT" --headless --path game --import > "$LOGS/import" 2>&1 || true
   timed "$GODOT" --headless --path game -- --smoke > "$LOGS/smoke" 2>&1
   local r=$?
   grep -q "SMOKE OK" "$LOGS/smoke" && [ $r -eq 0 ] || { grep -E " FAIL" "$LOGS/smoke" | head -10; fail "smoke test (exit $r)" smoke; }

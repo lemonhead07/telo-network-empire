@@ -98,19 +98,19 @@ public partial class FirstPersonController : SphereBody
         }
         else if (e is InputEventMouseButton { Pressed: true } && Input.MouseMode != Input.MouseModeEnum.Captured)
             Input.MouseMode = Input.MouseModeEnum.Captured;
-        else if (e.IsActionPressed("interact") && Focus?.OnUse is { } use)
+        else if (!FeetHeld() && e.IsActionPressed("interact") && Focus?.OnUse is { } use)
         {
-            if (Focus.HoldSeconds() <= 0) { string said = Focus.CanUse() ? Focus.Prompt() : ""; use(); Did?.Invoke(said); }   // things that take time are done by holding (see _PhysicsProcess)
+            if (Focus.HoldSeconds() <= 0 && Focus.CanUse()) { string said = Focus.Prompt(); use(); Did?.Invoke(said); }   // things that take time are done by holding (see _PhysicsProcess)
             GetViewport().SetInputAsHandled();
         }
-        else if (e.IsActionPressed("alt_use") && Focus is { OnAlt: { } alt } && Focus.AltPrompt() is not null)
+        else if (!FeetHeld() && e.IsActionPressed("alt_use") && Focus is { OnAlt: { } alt } && Focus.AltPrompt() is not null)
         {
             string said = Focus.Prompt();
             alt();
             Did?.Invoke(said);
             GetViewport().SetInputAsHandled();
         }
-        else if (e.IsActionPressed("fly")) { Flying = !Flying; VerticalSpeed = 0; }
+        else if (OS.IsDebugBuild() && !FeetHeld() && e.IsActionPressed("fly")) { Flying = !Flying; VerticalSpeed = 0; }
     }
 
     public override void _PhysicsProcess(double delta)
@@ -143,7 +143,7 @@ public partial class FirstPersonController : SphereBody
         // A let-go hold (IN2) is judged when E comes up instead, and held right through it waits for E to come up.
         if (_waitUp && !Input.IsActionPressed("interact")) _waitUp = false;
         if (_waitUp) { }
-        else if (Focus is { } f && Input.IsActionPressed("interact") && f.CanUse() && f.HoldSeconds() is var need and > 0)
+        else if (!FeetHeld() && Focus is { } f && Input.IsActionPressed("interact") && f.CanUse() && f.HoldSeconds() is var need and > 0)
         {
             if (f != _holding)
             {

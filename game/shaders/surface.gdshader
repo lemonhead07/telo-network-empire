@@ -37,7 +37,8 @@ void fragment() {
 	if (dot(frame_along, frame_along) > 0.25) {
 		t = frame_along; b = frame_up;
 	} else {
-		vec3 n = normalize(cross(dx, dy));
+		vec3 cr = cross(dx, dy);
+		vec3 n = dot(cr, cr) > 1e-12 ? normalize(cr) : vec3(0.0, 1.0, 0.0);
 		if (abs(n.y) > 0.98) { t = vec3(1.0, 0.0, 0.0); b = vec3(0.0, 0.0, -1.0); }   // floors and ceilings
 		else { t = normalize(cross(vec3(0.0, 1.0, 0.0), n)); b = cross(n, t); }       // walls and slopes: b points up the face
 	}

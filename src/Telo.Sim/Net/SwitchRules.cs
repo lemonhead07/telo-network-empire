@@ -386,6 +386,13 @@ public static class SwitchRules
     /// </summary>
     public static readonly IReadOnlySet<string> OverTheWater = new HashSet<string> { "farland" };
 
+    /// <summary>The most lines the frame can ever hold, once every project's panels are fitted.</summary>
+    public static int MaxCapacity(ContentDb c) => 8 * (BaseStage + 1 + c.Projects.Sum(p => p.Reward.Panels));
+
+    /// <summary>True once every port the frame can ever hold is already spoken for by a live mainland customer.</summary>
+    public static bool AtHardCap(GameState s, ContentDb c) =>
+        s.Customers.Count(x => x.Live && !OffBoard(c, x)) >= MaxCapacity(c);
+
     /// <summary>Is this subscriber's line wired at the cable's beach end instead of on your switchboard?</summary>
     public static bool OffBoard(ContentDb c, Customer cust) =>
         cust.LotId is { } id && c.Lots.TryGetValue(id, out var lot) && OverTheWater.Contains(lot.Site);
@@ -436,7 +443,10 @@ public static class SwitchRules
     /// <summary>Daily: people who have left give their terminal back; anyone waiting for one gets it.</summary>
     public static void Tidy(GameState s)
     {
-        s.Switch.Positions.RemoveAll(p => Who(s, p) is not { Live: true });
+        var live = s.Customers.Where(c => c.Live).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        s.Switch.Positions.RemoveAll(p => !live.Contains(p.CustomerId));
+        foreach (var id in s.Switch.PairMoves.Keys.Where(id => !live.Contains(id)).ToList()) s.Switch.PairMoves.Remove(id);
+        foreach (var line in s.Evening.Cords.Where(kv => !live.Contains(kv.Value)).Select(kv => kv.Key).ToList()) s.Evening.Cords.Remove(line);
         SeatWaiting(s);
     }
 

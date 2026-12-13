@@ -225,7 +225,7 @@ public static class EveningBoard
                         free = dead;
                     }
                 }
-                if (e.Minder == Minder.Grace && free >= 0) Connect(e, call, free, m);
+                if (e.Minder == Minder.Grace && free >= 0 && LineIn(s, call.CustomerId) < 0) Connect(e, call, free, m);
             }
             e.Upto = m;
         }

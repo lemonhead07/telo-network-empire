@@ -98,7 +98,7 @@ public static class PlanetBuilder
                     float h = (float)gen.Height(sd);
                     height[j * n + i] = h;
                     pos[j * n + i] = dir * (R + h);
-                    if (i > 0 && j > 0 && i < n - 1 && j < n - 1) biome[j * n + i] = gen.BiomeAt(sd);
+                    if (i > 0 && j > 0 && i < n - 1 && j < n - 1) biome[j * n + i] = gen.BiomeAtHeight(sd, h);
                 }
             // smooth normals from the neighbours either side (central differences), facing out
             var norm = new Vector3[n * n];
@@ -164,14 +164,14 @@ public static class PlanetBuilder
             fn = fn.Normalized();
             byte B(int k) => (byte)(h[k] < 0 ? Biome.Seabed : biome[k]);
             byte ba = B(a), bb = B(b), bc = B(c);
-            int corner = 0;
-            foreach (int k in new[] { a, b, c })
+            void Emit(int k, int corner)
             {
                 _v.Add(pos[k]);
                 _n.Add(norm[k].Dot(fn) < CreaseCos ? fn : norm[k]);
-                _bary.Add(Corner[corner++]);
+                _bary.Add(Corner[corner]);
                 _biomes.Add(ba); _biomes.Add(bb); _biomes.Add(bc); _biomes.Add(0);
             }
+            Emit(a, 0); Emit(b, 1); Emit(c, 2);
         }
 
         public ArrayMesh Build(Material mat)
@@ -255,7 +255,8 @@ public static class PlanetBuilder
                 if (TownDressing.InField(gen, dir)) continue;  // no trees in the middle of a ploughed field
                 var sd = ToSim(dir);
                 if (gen.IsPaved(sd)) continue;  // RD1: nothing grows on a road (a road's flattened width, 9 m each side)
-                Mesh? pick = gen.BiomeAt(sd) switch
+                double h = gen.Height(sd);
+                Mesh? pick = gen.BiomeAtHeight(sd, h) switch
                 {
                     Biome.Forest => roll < 620 ? (roll % 4 == 0 ? oak : pine) : roll > 985 ? rock : null,
                     Biome.Grassland => roll < 45 ? oak : roll > 988 ? rock : null,
@@ -270,7 +271,7 @@ public static class PlanetBuilder
                 var t = dir.Cross(Mathf.Abs(dir.Y) < 0.9f ? Vector3.Up : Vector3.Right).Normalized();
                 var basis = new Basis(t, dir, t.Cross(dir)).Rotated(dir, spin / 100f).Scaled(Vector3.One * scale);
                 if (!lists.TryGetValue((pick, region), out var list)) lists[(pick, region)] = list = new();
-                list.Add(new Transform3D(basis, dir * (R + (float)gen.Height(sd) - 0.15f)));
+                list.Add(new Transform3D(basis, dir * (R + (float)h - 0.15f)));
             }
 
         foreach (var ((mesh, _), xforms) in lists)

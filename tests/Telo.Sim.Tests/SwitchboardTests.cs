@@ -1,3 +1,4 @@
+using Telo.Sim.Content;
 using Telo.Sim.Net;
 using Telo.Sim.Save;
 using Telo.Sim.Town;
@@ -99,5 +100,31 @@ public class SwitchboardTests
         var old = SaveCodec.FromJson(node.ToJsonString(), sim.Content);
         Assert.Equal(SwitchRules.SpareBase, SwitchRules.Pos(old, custs[0].Id)!.Jumper);
         Assert.Equal(1, old.Switch.ExtraPanels);
+    }
+
+    [Fact]
+    public void Prospects_stop_at_the_frames_hard_cap_and_tidy_clears_cords_and_pair_moves()
+    {
+        var sim = TestContent.NewGame(1983);
+        var s = sim.State; var c = sim.Content;
+        foreach (var p in c.Projects) s.ProjectsDone.Add(p.Id);
+        int cap = SwitchRules.MaxCapacity(c);
+        var mainland = c.Lots.Values.Where(l => l.Kind is LotKind.House or LotKind.Shop && l.Premise is null && !SwitchRules.OverTheWater.Contains(l.Site)).OrderBy(l => l.Id, StringComparer.Ordinal).ToList();
+        Assert.True(mainland.Count > cap);
+        for (int i = 0; i < cap; i++)
+            s.Customers.Add(new Customer { Id = $"c{i}", Name = mainland[i].Resident, Archetype = mainland[i].Archetype, LotId = mainland[i].Id, Live = true, Installed = true });
+
+        Assert.True(SwitchRules.AtHardCap(s, c));
+        Assert.DoesNotContain(TownRules.Prospects(s, c), l => !SwitchRules.OverTheWater.Contains(l.Site));
+        Assert.Contains(TownRules.Prospects(s, c), l => SwitchRules.OverTheWater.Contains(l.Site));
+
+        // a cancelled customer releases their spare pair and any cord still plugged into their port
+        s.Switch.Positions.Add(new BoardPosition { CustomerId = "c0", AssignedPort = 0, Jumper = 0 });
+        s.Switch.PairMoves["c0"] = 9;
+        s.Evening.Cords[0] = "c0";
+        s.Customers[0].Live = false;
+        SwitchRules.Tidy(s);
+        Assert.DoesNotContain("c0", s.Switch.PairMoves.Keys);
+        Assert.DoesNotContain(0, s.Evening.Cords.Keys);
     }
 }

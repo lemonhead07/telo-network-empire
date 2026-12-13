@@ -55,7 +55,7 @@ public partial class GameRoot
             Mesh = new BoxMesh { Size = new Vector3(0.004f, 0.05f, 0.12f) },
             MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.8f, 0.45f), EmissionEnabled = true, Emission = new Color(1f, 0.72f, 0.35f), EmissionEnergyMultiplier = 1.6f },
         });
-        _radioDial.AddChild(new OmniLight3D { LightColor = new Color(1f, 0.75f, 0.4f), LightEnergy = 0.35f, OmniRange = 0.9f, Position = new Vector3(-0.08f, 0, 0) });
+        _radioDial.AddChild(new OmniLight3D { LightColor = new Color(1f, 0.75f, 0.4f), LightEnergy = 0.35f, OmniRange = 0.9f, Position = new Vector3(-0.08f, 0, 0), DistanceFadeEnabled = true, DistanceFadeBegin = 10f, DistanceFadeLength = 3f });
         room.AddChild(_radioDial);
     }
 

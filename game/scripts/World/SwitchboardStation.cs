@@ -93,11 +93,18 @@ public partial class SwitchboardStation : Node3D
     private double _flash;
     /// <summary>The line whose cord is in your hand (EV1).</summary>
     private int _cordLine = -1;
-    private bool _near;
+    private bool _near, _inRoom;
     private double _bellAt, _mendSeen;
     private int _mendPort = -1;
     private Node3D? _bell, _flag;
     private CollisionShape3D _shelfShape = null!;
+    private Hand _drawnHand = Hand.Empty;
+    private string? _drawnWireFrom, _drawnTailCable;
+    private int _drawnCordLine = -1;
+    private Node3D? _heldProp;
+    private Vector3 _heldTip;
+    private MeshInstance3D? _handWireMesh;
+    private readonly Dictionary<int, BoardPosition> _portMap = new();
 
     public SwitchboardStation()
     {
@@ -220,9 +227,14 @@ public partial class SwitchboardStation : Node3D
 
     private string Key() => $"{B.Stage}|{SwitchRules.MaxStage(B)}|{B.ModuleBoxes}|{B.WetKnown.Count}|{string.Join(",", C.Cables.Select(k => SwitchRules.Stage(Sim.State, k)?.ToString() ?? "-"))}";
 
+    private static void ClearChildren(Node n)
+    {
+        foreach (var c in n.GetChildren()) { n.RemoveChild(c); c.QueueFree(); }
+    }
+
     private void BuildStatic()
     {
-        foreach (var old in _static.GetChildren()) old.QueueFree();
+        ClearChildren(_static);
         _hots.Clear(); _lamps.Clear(); _firstSlot.Clear();
         _builtKey = Key();
         int slot = 0;
@@ -257,6 +269,7 @@ public partial class SwitchboardStation : Node3D
         // the street side (SB2): a cable not here yet is a chalk outline with its name and a "?"; one whose tail has come in hangs
         // coiled under its outline until its strips are mounted, the tail dressed in and its pairs punched down; landed, each
         // strip carries its colour band and pairs, a red tag on every pair known to be wet
+        var staticWires = new LowPoly();
         foreach (var cab in C.Cables)
         {
             var band = Color.FromHtml(cab.Colour);
@@ -321,16 +334,22 @@ public partial class SwitchboardStation : Node3D
                     return coil.Box(new Vector3(0.05f, -0.035f, 0.02f), new Vector3(0.05f, 0.03f, 0.003f), Paper).Instance();   // the tag
                 });
                 if (Props.HasModel("frame.cable-tail")) Paint(tail, "sheath", new StandardMaterial3D { AlbedoColor = sheath, Roughness = 0.6f });
-                AddWire(_static, EntryAt(cab), c0 + new Vector3(0, -0.04f, 0), band * 0.75f, 0.02f);
+                AddWire(staticWires, EntryAt(cab), c0 + new Vector3(0, -0.04f, 0), band * 0.75f, 0.02f);
                 Text(_static, $"{cab.Code} {cab.Pairs} pr", c0 + new Vector3(0.05f, -0.035f, 0.024f), 0.012f, Ink);
                 _hots.Add(new Hot(new Rect2(c0.X - 0.06f, c0.Y - 0.06f, 0.12f, 0.1f), Spot.Tail, 0, $"tail:{cab.Code}", cab.Id));
             }
             else if (st >= LandStage.Dressed)
-                AddWire(_static, EntryAt(cab), new Vector3(StripX(_firstSlot[cab.Id]), PairY(10) - 0.04f, Face + 0.03f), band * 0.75f, 0.01f);
+                AddWire(staticWires, EntryAt(cab), new Vector3(StripX(_firstSlot[cab.Id]), PairY(10) - 0.04f, Face + 0.03f), band * 0.75f, 0.01f);
             if (st is not null)   // where it comes up through the shelf
             {
                 Part("frame.cable-entry", EntryAt(cab), () => new LowPoly().Box(new Vector3(0, 0.02f, 0), new Vector3(0.04f, 0.006f, 0.04f), Dark).Instance());
             }
+        }
+        if (staticWires.TriangleCount > 0)
+        {
+            var tails = staticWires.Instance("CableTails");
+            tails.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            _static.AddChild(tails);
         }
         // the jumper's road: rings down the middle, a trough along the bottom
         for (float y = 0.42f; y > TroughY; y -= 0.17f)   // round the jumpers' lanes (Route), the trough is each bay's
@@ -419,18 +438,25 @@ public partial class SwitchboardStation : Node3D
         if (sig != _sig)
         {
             _sig = sig;
-            foreach (var n in _dynamic.GetChildren()) n.QueueFree();
+            ClearChildren(_dynamic);
+            var wires = new LowPoly();
             for (int row = 0; row < B.Positions.Count; row++)
             {
                 var p = B.Positions[row];
                 if (p.Jumper < 0 || StreetEndOf(p) is not { } from) continue;
                 var col = WireColours[row % WireColours.Length];
                 var to = PunchAt(p.Jumper) + (p.Loose ? new Vector3(-0.03f, -0.05f, 0.04f) : Vector3.Zero);   // a loose jumper hangs off its terminal
-                if (p.HotWired) AddWire(_dynamic, from, to, col, 0.1f);   // hurried: straight across the face, no rings
-                else AddPath(_dynamic, Route(from, to, row), col);
+                if (p.HotWired) AddWire(wires, from, to, col, 0.1f);   // hurried: straight across the face, no rings
+                else AddPath(wires, Route(from, to, row), col);
             }
             DrawCard();
-            DrawCords();
+            DrawCords(wires);
+            if (wires.TriangleCount > 0)
+            {
+                var wireMesh = wires.Instance("Wires");
+                wireMesh.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+                _dynamic.AddChild(wireMesh);
+            }
         }
         UpdateLamps();
         if (_blade is not null) _blade.Rotation = new Vector3(_flash > 0 ? 1.15f : 0, 0, 0);   // the knife swings out while the lines are tried
@@ -447,9 +473,9 @@ public partial class SwitchboardStation : Node3D
         return new() { from, new(gx, from.Y, z), new(gx, ty, z), new(rx, ty, z), new(rx, ly, z), new(to.X, ly, z), to };
     }
 
-    private static void AddPath(Node3D parent, List<Vector3> pts, Color col)
+    private static void AddPath(LowPoly lp, List<Vector3> pts, Color col)
     {
-        for (int i = 1; i < pts.Count; i++) AddWire(parent, pts[i - 1], pts[i], col, 0.004f);
+        for (int i = 1; i < pts.Count; i++) AddWire(lp, pts[i - 1], pts[i], col, 0.004f);
     }
 
     /// <summary>The front card in the clip: who, their street, their pair (or "?") and their number, with the cable's colour band.</summary>
@@ -488,7 +514,7 @@ public partial class SwitchboardStation : Node3D
     public override void _Process(double delta)
     {
         if (_flash > 0) { _flash -= delta; Sync(); }
-        else UpdateLamps();
+        else if (_inRoom) UpdateLamps();
         // the bell rings while a caller waits on an evening that's yours to answer (EV1); its hammer is a blur
         bool ringing = EveningBoard.Ringing(Sim.State);
         double now = Time.GetTicksMsec() / 1000.0;
@@ -500,7 +526,7 @@ public partial class SwitchboardStation : Node3D
     public const double BellEvery = 3.0;
 
     /// <summary>
-    /// The number lamps, every frame: a caller ringing flashes, a call through burns, a call hung up with the cord still in
+    /// The number lamps, every frame while in the room: a caller ringing flashes, a call through burns, a call hung up with the cord still in
     /// flickers (EV1); otherwise a live line glows dim, bright while it's on the Board (the overnight rules), and a tested
     /// number shows green or red; one being mended sparks. The throw's crossed lines blink red.
     /// </summary>
@@ -512,9 +538,12 @@ public partial class SwitchboardStation : Node3D
         double now = Time.GetTicksMsec() / 1000.0;
         bool blink = (int)(_flash * 6) % 2 == 0, flash = (int)(now * 4) % 2 == 0, flicker = (int)(now * 13) % 3 != 0 && (int)(now * 5) % 4 != 1;
         var amber = new Color(1f, 0.72f, 0.18f);
+        _portMap.Clear();
+        foreach (var p in s.Switch.Positions)
+            if (p.Jumper >= 0) _portMap[p.Jumper] = p;
         foreach (var (port, mat) in _lamps)
         {
-            var on = SwitchRules.OnPort(s, port);
+            _portMap.TryGetValue(port, out var on);
             Color col = new(0.05f, 0.05f, 0.05f); bool lit = false;
             var lamp = on is not null && tonight ? EveningBoard.LampOf(s, on.CustomerId) : Lamp.Off;
             if (port == _mendPort && now - _mendSeen < 0.2) { col = new Color(1f, 0.95f, 0.8f); lit = (int)(now * 17) % 2 == 0; }
@@ -532,7 +561,7 @@ public partial class SwitchboardStation : Node3D
     /// Each fitted line's cord (EV1): standing in its hole on the shelf, or plugged into a subscriber's number with the cord
     /// running back to its hole. The one in your hand is drawn by <see cref="DrawHand"/>.
     /// </summary>
-    private void DrawCords()
+    private void DrawCords(LowPoly wires)
     {
         var s = Sim.State;
         for (int line = 0; line < Math.Min(EveningBoard.Lines(s), CordSlots); line++)
@@ -544,7 +573,7 @@ public partial class SwitchboardStation : Node3D
             {
                 plug.Position = CordPlugAt(p.Jumper);
                 _dynamic.AddChild(plug);
-                AddWire(_dynamic, HoleAt(line), plug.Position + new Vector3(0, 0, 0.016f), col, 0.12f);
+                AddWire(wires, HoleAt(line), plug.Position + new Vector3(0, 0, 0.016f), col, 0.12f);
             }
             else
             {
@@ -555,8 +584,10 @@ public partial class SwitchboardStation : Node3D
         }
     }
 
-    private static void AddWire(Node3D parent, Vector3 from, Vector3 to, Color col, float sag)
+    /// <summary>Append a sagging square-section wire (8 segments) into a single shared <see cref="LowPoly"/> mesh.</summary>
+    private static void AddWire(LowPoly lp, Vector3 from, Vector3 to, Color col, float sag)
     {
+        const float half = 0.006f;
         var prev = from;
         for (int k = 1; k <= 8; k++)
         {
@@ -564,11 +595,17 @@ public partial class SwitchboardStation : Node3D
             var pt = from.Lerp(to, t) + new Vector3(0, -sag * bow, sag * 1.1f * bow);
             var d = pt - prev; float len = d.Length();
             if (len < 1e-4f) continue;
-            var z = d / len; var x = (Mathf.Abs(z.Y) > 0.95f ? Vector3.Right : Vector3.Up).Cross(z).Normalized();
-            var seg = new LowPoly().Box(Vector3.Zero, new Vector3(0.012f, 0.012f, len + 0.004f), col).Instance();
-            seg.Transform = new Transform3D(new Basis(x, z.Cross(x), z), (pt + prev) / 2);
-            seg.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
-            parent.AddChild(seg);
+            var z = d / len;
+            var x = (Mathf.Abs(z.Y) > 0.95f ? Vector3.Right : Vector3.Up).Cross(z).Normalized();
+            var y = z.Cross(x);
+            var a = prev - z * 0.002f; var b = pt + z * 0.002f;
+            var hx = x * half; var hy = y * half;
+            var a0 = a - hx - hy; var a1 = a + hx - hy; var a2 = a + hx + hy; var a3 = a - hx + hy;
+            var b0 = b - hx - hy; var b1 = b + hx - hy; var b2 = b + hx + hy; var b3 = b - hx + hy;
+            lp.Quad(a0, a1, b1, b0, col * 0.78f, -y);
+            lp.Quad(a1, a2, b2, b1, col * 0.88f, x);
+            lp.Quad(a2, a3, b3, b2, col * 1.04f, y);
+            lp.Quad(a3, a0, b0, b3, col * 0.92f, -x);
             prev = pt;
         }
     }
@@ -582,8 +619,17 @@ public partial class SwitchboardStation : Node3D
     /// </summary>
     public void Aim(Camera3D cam, bool focused, Vector3 standing)
     {
-        _near = (standing - GlobalPosition).Length() < NearM;
-        if (_hand != Hand.Empty && (standing - GlobalPosition).Length() > LetGoM) { EmptyHand(); return; }
+        float distSq = (standing - GlobalPosition).LengthSquared();
+        _inRoom = distSq < 100f;
+        _near = distSq < NearM * NearM;
+        if (_hand != Hand.Empty && distSq > LetGoM * LetGoM) { EmptyHand(); return; }
+        if (!_inRoom && !focused && _hand == Hand.Empty)
+        {
+            if (_hoverMark.Visible) _hoverMark.Visible = false;
+            if (_cueMark.Visible) _cueMark.Visible = false;
+            HoverText = "";
+            return;
+        }
         if (focused && !_aimed) Tip("switch");
         _aimed = focused;
         var inv = GlobalTransform.AffineInverse();
@@ -988,48 +1034,79 @@ public partial class SwitchboardStation : Node3D
     /// already punched on a pair trails back to it, stretching as far as you go.</summary>
     private void DrawHand()
     {
-        foreach (var n in _handNode.GetChildren()) n.QueueFree();
-        if (_hand == Hand.Empty) return;
-        var at = _heldAt is { } w ? ToLocal(w) : new Vector3(_at.X, _at.Y, 0.16f);
-        var lp = new LowPoly();
-        // tools are held with their business end (the probe's tip, the test set's clips) at the cursor, tilted as if in a hand
-        Node3D Held(string id, Vector3 tip, Func<Node3D> box)
+        bool sameHand = _hand == _drawnHand && _wireFrom == _drawnWireFrom && _cordLine == _drawnCordLine && _tailCable == _drawnTailCable;
+        if (_hand == Hand.Empty)
         {
-            var n = Props.Make(id, box);
-            n.Rotation = new Vector3(0, 0, -0.5f);
-            n.Position = at - n.Basis * tip;
-            _handNode.AddChild(n);
-            return n;
+            if (_drawnHand != Hand.Empty)
+            {
+                ClearChildren(_handNode);
+                _drawnHand = Hand.Empty; _heldProp = null; _handWireMesh = null; _needle = null;
+            }
+            return;
         }
+
+        var at = _heldAt is { } w ? ToLocal(w) : new Vector3(_at.X, _at.Y, 0.16f);
+        if (!sameHand)
+        {
+            ClearChildren(_handNode);
+            _heldProp = null; _handWireMesh = null; _needle = null;
+            _drawnHand = _hand; _drawnWireFrom = _wireFrom; _drawnCordLine = _cordLine; _drawnTailCable = _tailCable;
+            // tools are held with their business end (the probe's tip, the test set's clips) at the cursor, tilted as if in a hand
+            Node3D Held(string id, Vector3 tip, Func<Node3D> box)
+            {
+                var n = Props.Make(id, box);
+                n.Rotation = new Vector3(0, 0, -0.5f);
+                _heldProp = n; _heldTip = n.Basis * tip;
+                _handNode.AddChild(n);
+                return n;
+            }
+            switch (_hand)
+            {
+                case Hand.Cord:
+                    _heldProp = Plug(CordColour(Math.Max(0, _cordLine)));
+                    _heldTip = Vector3.Zero;
+                    _handNode.AddChild(_heldProp);
+                    _handWireMesh = new MeshInstance3D { Name = "HandWire", MaterialOverride = LowPoly.Material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+                    _handNode.AddChild(_handWireMesh);
+                    break;
+                case Hand.Tail:
+                case Hand.Wire:
+                    _handWireMesh = new MeshInstance3D { Name = "HandWire", MaterialOverride = LowPoly.Material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+                    _handNode.AddChild(_handWireMesh);
+                    break;
+                case Hand.Probe:
+                    Held("tool.tone-probe", new Vector3(0.13f, 0, 0), () => new LowPoly().Box(Vector3.Zero, new Vector3(0.2f, 0.045f, 0.045f), new Color(0.95f, 0.8f, 0.15f)).Box(new Vector3(0.12f, 0, 0), new Vector3(0.05f, 0.018f, 0.018f), new Color(0.7f, 0.7f, 0.72f)).Instance());
+                    break;
+                case Hand.TestSet:
+                    var set = Held("tool.test-set", new Vector3(0.11f, -0.02f, 0), () => new LowPoly().Box(Vector3.Zero, new Vector3(0.16f, 0.06f, 0.06f), new Color(0.1f, 0.1f, 0.11f)).Instance());
+                    // its meter (FIT1): a cream face, a scale of ohms, and the needle that swings to the loop's resistance
+                    var face = new Node3D { Name = "Meter", Position = new Vector3(-0.02f, 0.032f, 0.031f) };
+                    face.AddChild(new LowPoly().Box(Vector3.Zero, new Vector3(0.07f, 0.04f, 0.002f), new Color(0.93f, 0.9f, 0.8f)).Instance("Face"));
+                    face.AddChild(new Label3D { Text = $"0   Ω   {NeedleFullOhms:0}", Position = new Vector3(0, 0.012f, 0.0015f), FontSize = 32, PixelSize = 0.00028f, Modulate = Ink, OutlineSize = 0 });
+                    _needle = new Node3D { Name = "Needle", Position = new Vector3(0, -0.016f, 0.002f), Rotation = new Vector3(0, 0, 0.9f) };
+                    _needle.AddChild(new LowPoly().Box(new Vector3(0, 0.014f, 0), new Vector3(0.0015f, 0.028f, 0.001f), new Color(0.7f, 0.1f, 0.08f)).Instance("Pointer"));
+                    face.AddChild(_needle);
+                    set.AddChild(face);
+                    break;
+            }
+        }
+
+        if (_heldProp is not null && IsInstanceValid(_heldProp)) _heldProp.Position = at - _heldTip;
+        if (_handWireMesh is null || !IsInstanceValid(_handWireMesh)) return;
+
+        var lp = new LowPoly();
         switch (_hand)
         {
             case Hand.Cord:
                 var cordCol = CordColour(Math.Max(0, _cordLine));
-                var cordPlug = Plug(cordCol);
-                cordPlug.Position = at;
-                _handNode.AddChild(cordPlug);
                 var hole = HoleAt(Math.Max(0, _cordLine));
                 var tail = at + new Vector3(0, 0, 0.016f);
-                AddWire(_handNode, hole, tail, cordCol, Mathf.Clamp(0.06f * (tail - hole).Length() / 0.7f, 0.04f, 0.3f));
+                AddWire(lp, hole, tail, cordCol, Mathf.Clamp(0.06f * (tail - hole).Length() / 0.7f, 0.04f, 0.3f));
                 break;
             case Hand.Tail when C.Cable(_tailCable ?? "") is { } tk:
                 var tcol = Color.FromHtml(tk.Colour) * 0.75f;
                 lp.Box(at, new Vector3(0.025f, 0.025f, 0.04f), tcol);   // the cable's cut end
-                AddWire(_handNode, EntryAt(tk), at + new Vector3(0, 0, 0.02f), tcol, 0.08f);
-                break;
-            case Hand.Probe:
-                Held("tool.tone-probe", new Vector3(0.13f, 0, 0), () => new LowPoly().Box(Vector3.Zero, new Vector3(0.2f, 0.045f, 0.045f), new Color(0.95f, 0.8f, 0.15f)).Box(new Vector3(0.12f, 0, 0), new Vector3(0.05f, 0.018f, 0.018f), new Color(0.7f, 0.7f, 0.72f)).Instance());
-                break;
-            case Hand.TestSet:
-                var set = Held("tool.test-set", new Vector3(0.11f, -0.02f, 0), () => new LowPoly().Box(Vector3.Zero, new Vector3(0.16f, 0.06f, 0.06f), new Color(0.1f, 0.1f, 0.11f)).Instance());
-                // its meter (FIT1): a cream face, a scale of ohms, and the needle that swings to the loop's resistance
-                var face = new Node3D { Name = "Meter", Position = new Vector3(-0.02f, 0.032f, 0.031f) };
-                face.AddChild(new LowPoly().Box(Vector3.Zero, new Vector3(0.07f, 0.04f, 0.002f), new Color(0.93f, 0.9f, 0.8f)).Instance("Face"));
-                face.AddChild(new Label3D { Text = $"0   Ω   {NeedleFullOhms:0}", Position = new Vector3(0, 0.012f, 0.0015f), FontSize = 32, PixelSize = 0.00028f, Modulate = Ink, OutlineSize = 0 });
-                _needle = new Node3D { Name = "Needle", Position = new Vector3(0, -0.016f, 0.002f), Rotation = new Vector3(0, 0, 0.9f) };
-                _needle.AddChild(new LowPoly().Box(new Vector3(0, 0.014f, 0), new Vector3(0.0015f, 0.028f, 0.001f), new Color(0.7f, 0.1f, 0.08f)).Instance("Pointer"));
-                face.AddChild(_needle);
-                set.AddChild(face);
+                AddWire(lp, EntryAt(tk), at + new Vector3(0, 0, 0.02f), tcol, 0.08f);
                 break;
             default:
                 int row = _wireFrom is null ? -1 : B.Positions.FindIndex(p => p.CustomerId == _wireFrom);
@@ -1038,9 +1115,9 @@ public partial class SwitchboardStation : Node3D
                 var back = at + new Vector3(0, 0, 0.016f);
                 var from = row >= 0 ? PairOf(B.Positions[row]) : null;
                 var start = from ?? new Vector3(HookAt.X, HookAt.Y, 0.1f);   // trailing from its pair, or off the reel
-                AddWire(_handNode, start, back, col, Mathf.Clamp(0.05f * (back - start).Length() / 0.7f, 0.03f, 0.25f));   // stretched out behind you, it sags more
+                AddWire(lp, start, back, col, Mathf.Clamp(0.05f * (back - start).Length() / 0.7f, 0.03f, 0.25f));   // stretched out behind you, it sags more
                 break;
         }
-        _handNode.AddChild(lp.Instance());
+        _handWireMesh.Mesh = lp.TriangleCount > 0 ? lp.Build() : null;
     }
 }

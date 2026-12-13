@@ -194,7 +194,7 @@ public partial class GameRoot : Node3D
         _lastStep = Onboarding.Current(Sim.State, _content);
         if (_lastStep == OnboardingStep.Enquiry && !_frontDoor) _pip.Once("hello");   // after the title, PIP says it once you start
         if (_lastStep == OnboardingStep.Free) _pip.Skip("customer", "van", "carry", "install", "step", "modem", "dial", "signed", "switch", "oddjob", "knock", "free", "w.leadin", "w.socket", "w.jumper");
-        _player.Did = _pip.Spot;   // the trade's words: explained the first time you do something named with one (WD1)
+        _player.Did = said => { _pip.Spot(said); _hasGuidanceCache = false; };   // the trade's words: explained the first time you do something named with one (WD1)
         if (Sim.State.Staff > 0) _pip.Skip("canhire", "hired");
         _cargo.PickedUp += _ => _pip.Once("carry");
         // a save made in the middle of a house install comes back with the door open and the job where it was
@@ -233,7 +233,12 @@ public partial class GameRoot : Node3D
 
     private async Task BuildRoadsWhenPhysicsIsReady()
     {
-        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        for (int i = 0; i < 3; i++)
+        {
+            if (!IsInstanceValid(this) || !IsInsideTree()) return;
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        }
+        if (!IsInstanceValid(this) || !IsInsideTree()) return;
         TownBuilder.BuildRoads(_town.Root, _planet, GetWorld3D().DirectSpaceState);
         Fingerposts.Build(_town.Root, _planet, GetWorld3D().DirectSpaceState);   // the way to each place, on a post by the road
         BuildQuays(GetWorld3D().DirectSpaceState);   // EA3b: the Farland ferry's slipways (Ferry.cs)
@@ -506,10 +511,19 @@ public partial class GameRoot : Node3D
         return s;
     }
 
+    private static readonly HashSet<string> EmptySet = new();
+    private (int Day, int LinesIn, int Subs) _boardCacheKey = (-1, -1, -1);
+    private HashSet<string>[]? _boardSlots;
+    private (string Text, string? TargetLot) _guidanceCache = ("", null);
+    private Telo.Sim.Planet.Biome _cachedBiome;
+    private bool _hasGuidanceCache;
+
     /// <summary>Screens show live information even when nobody is using them.</summary>
     private void RefreshIdleScreens()
     {
         _switch.Sync();
+        bool nearHq = (_player.GlobalPosition - _town.Hq.GlobalPosition).LengthSquared() < 25f * 25f;
+        if (!nearHq && Reading is null) return;
         _almanac.Show(InterfaceTier.Terminal);
         _notebook.Show(WorkRules.InterfaceFor(Sim.State, Sim.Content, "billing"));
         _board.Show(InterfaceTier.Terminal);
@@ -529,10 +543,19 @@ public partial class GameRoot : Node3D
     private HashSet<string> WhoIsOnTheBoard()
     {
         int slot = Mathf.FloorToInt((Hour - BoardRules.FirstHour) * 2);
-        if (slot < 0 || slot >= BoardRules.Slots) return new HashSet<string>();
-        var onLine = new List<string>[BoardRules.Slots];
-        BoardRules.Evening(Sim.State, Sim.State.Day, BoardRules.Home(Sim.State), _content, onLine);
-        return (onLine[slot] ?? new List<string>()).ToHashSet();
+        if (slot < 0 || slot >= BoardRules.Slots) return EmptySet;
+        var home = BoardRules.Home(Sim.State);
+        var key = (Sim.State.Day, home.LinesIn, Sim.State.LiveSubscribers);
+        if (_boardSlots is null || _boardCacheKey != key)
+        {
+            var onLine = new List<string>[BoardRules.Slots];
+            BoardRules.Evening(Sim.State, Sim.State.Day, home, _content, onLine);
+            _boardSlots = new HashSet<string>[BoardRules.Slots];
+            for (int i = 0; i < BoardRules.Slots; i++)
+                _boardSlots[i] = onLine[i] is { Count: > 0 } list ? list.ToHashSet() : EmptySet;
+            _boardCacheKey = key;
+        }
+        return _boardSlots[slot];
     }
 
     private void PlayMessages()
@@ -1152,10 +1175,17 @@ public partial class GameRoot : Node3D
         _phone.Visible = _deviceUp || !AnyScreenOpen;
         if (_autosaveDue) { _autosaveDue = false; Autosave(); }
 
-        var (next, targetLot) = Guidance.Next(Sim.State, _content);
         SphereBody who = _van.Driven ? _van : _player;
 
         _slowTick -= (float)delta;
+        if (_slowTick <= 0 || !_hasGuidanceCache)
+        {
+            _guidanceCache = Guidance.Next(Sim.State, _content);
+            _cachedBiome = _planet.BiomeAt(PlanetBuilder.ToSim(who.GlobalPosition));
+            _hasGuidanceCache = true;
+        }
+        var (next, targetLot) = _guidanceCache;
+
         if (_slowTick <= 0)
         {
             _slowTick = 0.5f;
@@ -1223,7 +1253,7 @@ public partial class GameRoot : Node3D
             next += $"  ({other}{(t.Position - who.GlobalPosition).Length():0} m)";
         }
 
-        var biome = _planet.BiomeAt(PlanetBuilder.ToSim(who.GlobalPosition));
+        var biome = _cachedBiome;
         string where = $"{biome}  alt {who.Altitude:0} m" + (_van.Driven ? $"  {Mathf.Abs(_van.Speed) * 3.6f:0} km/h{(_van.OnRoad ? "" : " (off-road)")}" : _player.Flying ? "  SURVEY FLIGHT" : "");
         // what the crosshair is on and what E does: on PIP's phone, never under the crosshair (IW1, IW2)
         string here = AnyScreenOpen ? ""

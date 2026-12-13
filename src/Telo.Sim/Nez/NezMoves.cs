@@ -70,7 +70,7 @@ public static class NezMoves
         if (n.PoleVote > 0 && s.Day == n.PoleVote)
         {
             var (against, seats) = Vote(s, c);
-            n.PoleFee = against * 2 <= seats;
+            n.PoleFee = seats > 0 && against * 2 <= seats;
             s.Emit(n.PoleFee ? EventKind.Defect : EventKind.Milestone, n.PoleFee
                 ? $"The council voted the pole fee through, ${PoleFeePerMonth} a month: only {against} of {seats} councillors voted against. The rest aren't on your lines, or are and have a grumble. It comes up again each month."
                 : $"The council threw out the pole fee, {against} of {seats} against. Nobody votes against the phone that works.", Pole);
@@ -105,7 +105,7 @@ public static class NezMoves
             s.Emit(EventKind.Milestone, $"NezTel's van has left {c.Cables.FirstOrDefault(k => k.Id == lc)?.Name ?? lc}.", lc);
             n.LoyalCable = null;
         }
-        else if (n.LoyalCable is { } on && s.Day % 7 == 0 && Unhappiest(s, c, on) is { } cust)
+        else if (n.LoyalCable is { } on && s.Day % 7 == 0 && !Fires(s, Loyal) && Unhappiest(s, c, on) is { } cust)
         {
             cust.Live = false;
             s.Orders.RemoveAll(o => o.CustomerId == cust.Id);
@@ -133,7 +133,7 @@ public static class NezMoves
     public static (int Against, int Seats) Vote(GameState s, ContentDb c)
     {
         var seats = Council(s, c).ToList();
-        int against = seats.Count(l => s.Customers.FirstOrDefault(x => x.Live && x.LotId == l.Id) is { } cust
+        int against = seats.Count(l => s.Customers.FirstOrDefault(x => x.Live && x.Installed && x.LotId == l.Id) is { } cust
             && cust.Satisfaction >= CouncillorContent && !s.Faults.Any(f => f.CustomerId == cust.Id));
         return (against, seats.Count);
     }

@@ -92,9 +92,17 @@ public static class TownRules
     }
 
     /// <summary>Lots that could still become customers by ordinary means.</summary>
-    public static IEnumerable<LotDef> Prospects(GameState s, ContentDb c) =>
-        c.Lots.Values.Where(l => l.Kind is LotKind.House or LotKind.Shop && l.Premise is null && s.LiveSubscribers >= l.OpensAt && (l.NeedsProject is null || s.ProjectsDone.Contains(l.NeedsProject))
-                                 && HouseholdOf(s, l.Id).Status != HouseholdStatus.Signed && !s.NezLots.Contains(l.Id)).OrderBy(l => l.Id);
+    public static IEnumerable<LotDef> Prospects(GameState s, ContentDb c)
+    {
+        bool capped = Net.SwitchRules.AtHardCap(s, c);
+        return c.Lots.Values
+            .Where(l => l.Kind is LotKind.House or LotKind.Shop && l.Premise is null && s.LiveSubscribers >= l.OpensAt
+                        && (l.NeedsProject is null || s.ProjectsDone.Contains(l.NeedsProject))
+                        && (!capped || Net.SwitchRules.OverTheWater.Contains(l.Site))
+                        && (!s.Households.TryGetValue(l.Id, out var h) || h.Status != HouseholdStatus.Signed)
+                        && !s.NezLots.Contains(l.Id))
+            .OrderBy(l => l.Id, StringComparer.Ordinal);
+    }
 
     // ---- installing ------------------------------------------------------------------------------
     /// <summary>A modem off Sol's shelf (CAL1: while he has one; pass the content), or, in a bare test, from an endless one.</summary>
@@ -153,7 +161,7 @@ public static class TownRules
     public static OddJob? OfferJob(GameState s, ContentDb c, DetRng rng)
     {
         if (SolTakesRepairs(s)) return null;   // OJ1: they take it to Sol's counter now
-        var free = c.Lots.Values.Where(l => l.Kind is not (LotKind.Depot or LotKind.Yard) && !FarTowns.Contains(l.Site) && JobAt(s, l.Id) is null && (l.Kind != LotKind.Farm || Onboarding.RoadOpen(s, c))).OrderBy(l => l.Id).ToList();
+        var free = c.Lots.Values.Where(l => l.Kind is not (LotKind.Depot or LotKind.Yard) && !FarTowns.Contains(l.Site) && JobAt(s, l.Id) is null && (l.Kind != LotKind.Farm || Onboarding.RoadOpen(s, c))).OrderBy(l => l.Id, StringComparer.Ordinal).ToList();
         if (free.Count == 0) return null;
         var lot = free[rng.Next(free.Count)];
         var kinds = JobKinds.Where(k => k.Only is null || k.Only == lot.Kind).ToList();
@@ -222,7 +230,7 @@ public static class TownRules
         var rng = new DetRng(DetRng.Derive(s.Seed, $"sol:{s.Day}"));
         if (!rng.ChancePermille(SolComebackPermille)) return null;
         var who = s.Customers.Where(x => x.Live && x.Installed && x.LotId is { } l && c.Lots.TryGetValue(l, out var lot) && !FarTowns.Contains(lot.Site)
-                                         && lot.Kind is not (LotKind.Depot or LotKind.Yard) && s.Faults.All(f => f.CustomerId != x.Id)).OrderBy(x => x.Id).ToList();
+                                         && lot.Kind is not (LotKind.Depot or LotKind.Yard) && s.Faults.All(f => f.CustomerId != x.Id)).OrderBy(x => x.Id, StringComparer.Ordinal).ToList();
         if (who.Count == 0) return null;
         var cust = who[rng.Next(who.Count)];
         string text = SolBodges[rng.Next(SolBodges.Length)];

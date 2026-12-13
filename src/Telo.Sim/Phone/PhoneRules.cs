@@ -66,6 +66,7 @@ public static class PhoneRules
     public static string? WaitOver(GameState s, ContentDb c)
     {
         var over = s.Projects.Where(kv => kv.Value.WaitUntil == s.Day)
+            .OrderBy(kv => kv.Key, StringComparer.Ordinal)
             .Select(kv => c.Project(kv.Key)).OfType<ProjectDef>()
             .Where(p => ProjectRules.Step(s, p) is { Kind: StepKind.Wait }).Select(p => p.Name).ToList();
         return over.Count == 0 ? null : $"The wait is over: {string.Join(" and ", over)} can go on.";
@@ -116,7 +117,7 @@ public static class PhoneRules
     {
         for (int day = s.Day + 1; day <= s.Day + 7; day++)
             if (Planned(s, day) is { Count: > 0 } jobs)
-                return $"{new Core.GameDate(day).ToDate():ddd} {PlanRules.Clock(jobs[0].Start)} {jobs[0].Title}";
+                return $"{new Core.GameDate(day).ToDate().ToString("ddd", System.Globalization.CultureInfo.InvariantCulture)} {PlanRules.Clock(jobs[0].Start)} {jobs[0].Title}";
         return null;
     }
 
@@ -129,10 +130,10 @@ public static class PhoneRules
         // the player's own jobs: bookings, orders and faults nobody has been handed (odd jobs on offer are optional)
         int jobs = StaffRules.Tickets(s, c).Count(t => t.AssignedTo is null && t.Kind != TicketKind.OddJob);
         var building = new List<string>();
-        foreach (var (id, line) in s.Lines)
+        foreach (var (id, line) in s.Lines.OrderBy(kv => kv.Key, StringComparer.Ordinal))
             if (line.Planted > 0 && c.Premises.TryGetValue(id, out var p) && p.PoleLine is not null && LedgerRules.StatusOf(s, id) != PromiseStatus.Served)
                 building.Add($"the pole line to {p.Name} ({line.Planted} pole{(line.Planted == 1 ? "" : "s")} up)");
-        foreach (var (id, prog) in s.Projects)
+        foreach (var (id, prog) in s.Projects.OrderBy(kv => kv.Key, StringComparer.Ordinal))
             if (!ProjectRules.Done(s, id) && c.Project(id) is { } pd)
                 building.Add($"{pd.Name} (step {Math.Min(prog.Step + 1, pd.Steps.Count)} of {pd.Steps.Count})");
         string rest = s.StaffMembers.Any(m => m.Does.Count > 0) ? "hand some over, or the rest keeps till tomorrow" : "the rest keeps till tomorrow";

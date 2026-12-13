@@ -117,6 +117,7 @@ jobs:
 
       - name: Smoke test the exported Linux build (walk, drive, install, 700 days, save/load)
         run: |
+          set -o pipefail
           "dist/telo-$VERSION-linux/telo.x86_64" --headless -- --smoke | tee smoke.log
           grep -q "SMOKE OK" smoke.log
 

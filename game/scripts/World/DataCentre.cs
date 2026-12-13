@@ -193,10 +193,10 @@ public partial class DataCentre : Node3D
             var lamp = new LowPoly().Box(new Vector3(x, y, 12.15f), new Vector3(0.5f, 0.12f, 0.3f), Colors.White).Instance("Flood");
             lamp.MaterialOverride = _outside;
             _litOnly.AddChild(lamp);
-            var l = new OmniLight3D { Position = new Vector3(x, y - 0.4f, 13.2f), LightColor = new Color(1f, 0.85f, 0.6f), LightEnergy = 2.2f, OmniRange = 14f };
+            var l = new OmniLight3D { Position = new Vector3(x, y - 0.4f, 13.2f), LightColor = new Color(1f, 0.85f, 0.6f), LightEnergy = 2.2f, OmniRange = 14f, DistanceFadeEnabled = true, DistanceFadeBegin = 70f, DistanceFadeLength = 25f };
             _litOnly.AddChild(l);
         }
-        _litOnly.AddChild(new OmniLight3D { Position = new Vector3(-14f, Roof + 1.6f, -10f), LightColor = new Color(1f, 0.3f, 0.25f), LightEnergy = 3f, OmniRange = 10f });
+        _litOnly.AddChild(new OmniLight3D { Position = new Vector3(-14f, Roof + 1.6f, -10f), LightColor = new Color(1f, 0.3f, 0.25f), LightEnergy = 3f, OmniRange = 10f, DistanceFadeEnabled = true, DistanceFadeBegin = 90f, DistanceFadeLength = 30f });
 
         // the roof: the ladder up the east side, and back down
         LadderUp = Spot(new Vector3(16.6f, 1.2f, 6f), new Vector3(0.9f, 2.4f, 1.2f));
@@ -410,7 +410,7 @@ public partial class DataCentre : Node3D
             float range = Mathf.Max(area.Size.X, area.Size.Y) * 0.8f;
             foreach (var z in area.Size.Y > 10 ? new[] { c.Y - area.Size.Y / 4, c.Y + area.Size.Y / 4 } : new[] { c.Y })
             {
-                var l = new OmniLight3D { Position = new Vector3(c.X, PartitionH - 0.3f, z), OmniRange = range, OmniAttenuation = 0.8f };
+                var l = new OmniLight3D { Position = new Vector3(c.X, PartitionH - 0.3f, z), OmniRange = range, OmniAttenuation = 0.8f, DistanceFadeEnabled = true, DistanceFadeBegin = 45f, DistanceFadeLength = 15f };
                 _inside.AddChild(l); _lights.Add((l, room));
             }
         }

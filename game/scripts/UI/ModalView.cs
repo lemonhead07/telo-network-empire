@@ -65,6 +65,7 @@ public abstract partial class ModalView : Control
         Tier = tier;
         Sheet.Theme = TierStyle.For(tier);
         if (!IsOpen) Rebuild();
+        World.WorldScreen.Of(this)?.MarkDirty();
     }
 
     public void Open(InterfaceTier tier)
@@ -74,6 +75,7 @@ public abstract partial class ModalView : Control
         Visible = true;
         IsOpen = true;
         Rebuild();
+        World.WorldScreen.Of(this)?.MarkDirty();
         Opened?.Invoke();
     }
 
@@ -82,6 +84,7 @@ public abstract partial class ModalView : Control
         if (!IsOpen) return;
         IsOpen = false;
         Visible = InWorld;
+        World.WorldScreen.Of(this)?.MarkDirty();
         Closed?.Invoke();
     }
 
@@ -185,7 +188,12 @@ public abstract partial class ModalView : Control
     /// false steps away from the screen, as Esc always has.</summary>
     public virtual bool OnCancel() => false;
 
-    protected static void Clear(Container c) { foreach (var n in c.GetChildren()) { c.RemoveChild(n); n.QueueFree(); } }
+    protected static void Clear(Container c)
+    {
+        foreach (var n in c.GetChildren()) { c.RemoveChild(n); n.QueueFree(); }
+        for (Node? p = c; p is not null; p = p.GetParent())
+            if (p is World.WorldScreen ws) { ws.MarkDirty(); break; }
+    }
 
     protected Label Text(Container parent, string text, int size = 0)
     {

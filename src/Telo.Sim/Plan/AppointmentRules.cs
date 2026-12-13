@@ -51,14 +51,14 @@ public static class AppointmentRules
         a.Done = s.Minute;
         if (!clean || !onTime) return;
         s.Cash += BonusPay;
-        if (s.Customers.FirstOrDefault(x => x.LotId == a.LotId) is { } cust) cust.Satisfaction = Math.Min(100, cust.Satisfaction + BonusSatisfaction);
+        if (s.Customers.FirstOrDefault(x => x.Live && x.LotId == a.LotId) is { } cust) cust.Satisfaction = Math.Min(100, cust.Satisfaction + BonusSatisfaction);
         s.Emit(EventKind.Money, $"A tidy job: {(c.Lots.TryGetValue(a.LotId, out var l) ? Telo.Sim.Town.PeopleRules.NameOf(l) : "they")} tipped you ${BonusPay}.", a.LotId);
     }
 
     /// <summary>Let down: they waited in for nothing, or watched you walk off half done (<see cref="Town.DayClock.CallOff"/>).</summary>
     public static void LetDown(GameState s, ContentDb c, string lotId)
     {
-        if (s.Customers.FirstOrDefault(x => x.LotId == lotId) is { } cust) cust.Satisfaction = Math.Max(0, cust.Satisfaction - MissedSatisfaction);
+        if (s.Customers.FirstOrDefault(x => x.Live && x.LotId == lotId) is { } cust) cust.Satisfaction = Math.Max(0, cust.Satisfaction - MissedSatisfaction);
         TownRules.HouseholdOf(s, lotId).Goodwill = Math.Max(0, TownRules.HouseholdOf(s, lotId).Goodwill - 50);
     }
 

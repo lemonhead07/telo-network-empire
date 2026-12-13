@@ -296,7 +296,7 @@ public static class TownDressing
     /// <summary>A rectangular field aligned with its settlement's streets: centre and size in metres east/south of the site.</summary>
     private sealed record Field(Site Site, float East, float South, float W, float L, Crop Crop, bool StripesAcross, uint Seed);
 
-    private static readonly Dictionary<PlanetGen, List<Field>> _fields = new();
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PlanetGen, List<Field>> _fields = new();
 
     /// <summary>Unit direction of a point east/south of a site (the frame the town is built in).</summary>
     private static Vector3 Dir(PlanetGen gen, Site site, float east, float south) => TownBuilder.Place(gen, site, east, south).Origin.Normalized();
@@ -337,7 +337,7 @@ public static class TownDressing
                     list.Add(new Field(site, e0, s0, w, l, crop, (h >> 5) % 2 == 0, h));
                 }
         }
-        _fields[gen] = list;
+        _fields.AddOrUpdate(gen, list);
         return list;
     }
 
@@ -353,8 +353,8 @@ public static class TownDressing
                 foreach (var s in gen.Sites)
                     if ((PlanetBuilder.ToGodot(s.Dir).Normalized() - dir).Length() * (float)gen.RadiusM < s.RadiusM * 1.12f) return false;
                 if (gen.IsPaved(sd)) return false;
-                if (gen.BiomeAt(sd) is not (Biome.Grassland or Biome.Forest or Biome.Desert or Biome.Tundra)) return false;
                 float ht = (float)gen.Height(sd);
+                if (gen.BiomeAtHeight(sd, ht) is not (Biome.Grassland or Biome.Forest or Biome.Desert or Biome.Tundra)) return false;
                 lo = Mathf.Min(lo, ht); hi = Mathf.Max(hi, ht);
             }
         return lo > 3.5f && hi - lo < 10f;
@@ -403,23 +403,29 @@ public static class TownDressing
                 .Strip(P(0.8f, -1.8f), P(0.8f, 1.8f), P(2.3f, 1.8f), P(2.3f, -1.8f), 1f, 0f, Vector3.Up);
         }
         var footMesh = foot.Build();
-        var props = new Dictionary<Mesh, List<Transform3D>> { [hedge] = new(), [footMesh] = new(), [oakMesh] = new(), [bale] = new(), [sheep] = new() };
 
-        // something standing on the ground at (east, south), turned to face along `along` (site frame), optionally lying on its side
-        void Stand(Mesh mesh, Site site, float east, float south, Vector3 along, float scale = 1f, bool onSide = false, float sink = 0.05f)
-        {
-            var dir = Dir(gen, site, east, south);
-            if (Ground(dir, -sink) is not { } p) return;
-            var (_, e, n) = Frame(site);
-            var fwd = (e * along.X - n * along.Z).Normalized();
-            fwd = (fwd - dir * fwd.Dot(dir)).Normalized();
-            var basis = new Basis(dir.Cross(fwd), dir, fwd);   // up is away from the planet, +Z runs along `along`
-            if (onSide) basis = basis * new Basis(Vector3.Right, Mathf.Pi / 2);
-            props[mesh].Add(new Transform3D(basis.Scaled(Vector3.One * scale), p));
-        }
-
+        // bucket field props per site so distant settlements can be frustum- and distance-culled
         foreach (var site in gen.Sites)
         {
+            var props = new Dictionary<Mesh, List<Transform3D>> { [hedge] = new(), [footMesh] = new(), [oakMesh] = new(), [bale] = new(), [sheep] = new() };
+            var (_, se, sn) = Frame(site);
+
+            Transform3D? PlaceAt(Vector3 dir, Vector3 groundPos, Vector3 along, float scale = 1f, bool onSide = false, float sink = 0.05f)
+            {
+                var fwd = (se * along.X - sn * along.Z).Normalized();
+                fwd = (fwd - dir * fwd.Dot(dir)).Normalized();
+                var basis = new Basis(dir.Cross(fwd), dir, fwd);   // up is away from the planet, +Z runs along `along`
+                if (onSide) basis = basis * new Basis(Vector3.Right, Mathf.Pi / 2);
+                return new Transform3D(basis.Scaled(Vector3.One * scale), groundPos - dir * sink);
+            }
+
+            void Stand(Mesh mesh, float east, float south, Vector3 along, float scale = 1f, bool onSide = false, float sink = 0.05f)
+            {
+                var dir = Dir(gen, site, east, south);
+                if (Ground(dir, 0) is not { } p) return;
+                if (PlaceAt(dir, p, along, scale, onSide, sink) is { } xf) props[mesh].Add(xf);
+            }
+
             var lp = new LowPoly();
             foreach (var f in FieldsOf(gen).Where(f => f.Site == site))
             {
@@ -451,7 +457,7 @@ public static class TownDressing
                             lp.Quad(p00, p10, p11, p01, col, p00.Normalized());
                         }
 
-                // hedgerows round the edge, with a gate gap; an oak in the hedge now and then
+                // hedgerows round the edge, with a gate gap; an oak in the hedge now and then (one raycast shared by hedge, foot, oak)
                 float hw = f.W / 2 + 1.5f, hl = f.L / 2 + 1.5f;
                 int gateEdge = (int)(f.Seed % 4);
                 var edges = new[]
@@ -471,9 +477,11 @@ public static class TownDressing
                         var pt = a + (b - a) * ((u + 0.5f) / units);
                         uint uh = f.Seed ^ (uint)(ei * 977 + u * 131);
                         if ((uh >> 3) % 23 == 0) continue; // a gap where the hedge has thinned
-                        Stand(hedge, site, f.East + pt.X, f.South + pt.Y, along, 0.85f + Frac(uh, 10) * 0.35f);
-                        Stand(footMesh, site, f.East + pt.X, f.South + pt.Y, along);
-                        if ((uh >> 7) % 11 == 0) Stand(oakMesh, site, f.East + pt.X, f.South + pt.Y, along, 0.8f + Frac(uh, 14) * 0.5f);
+                        var dir = Dir(gen, site, f.East + pt.X, f.South + pt.Y);
+                        if (Ground(dir, 0) is not { } gp) continue;
+                        if (PlaceAt(dir, gp, along, 0.85f + Frac(uh, 10) * 0.35f) is { } hx) props[hedge].Add(hx);
+                        if (PlaceAt(dir, gp, along) is { } fx) props[footMesh].Add(fx);
+                        if ((uh >> 7) % 11 == 0 && PlaceAt(dir, gp, along, 0.8f + Frac(uh, 14) * 0.5f) is { } ox) props[oakMesh].Add(ox);
                     }
                 }
 
@@ -488,8 +496,8 @@ public static class TownDressing
                         float ex = f.East + (Frac(qh, 0) - 0.5f) * f.W * 0.8f, sx = f.South + (Frac(qh, 8) - 0.5f) * f.L * 0.8f;
                         var along = new Vector3(Frac(qh, 16) - 0.5f, 0, Frac(qh, 24) - 0.5f);
                         if (along.LengthSquared() < 0.01f) along = Vector3.Forward;
-                        if (flock) Stand(sheep, site, ex, sx, along);
-                        else Stand(bale, site, ex, sx, along, 1f, onSide: true, sink: -0.6f);
+                        if (flock) Stand(sheep, ex, sx, along);
+                        else Stand(bale, ex, sx, along, 1f, onSide: true, sink: -0.6f);
                     }
                 }
             }
@@ -499,17 +507,23 @@ public static class TownDressing
                 mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
                 root.AddChild(mi);
             }
-        }
-
-        foreach (var (mesh, xforms) in props)
-        {
-            if (xforms.Count == 0) continue;
-            var centre = Vector3.Zero;
-            foreach (var x in xforms) centre += x.Origin;
-            centre /= xforms.Count;
-            var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = xforms.Count };
-            for (int i = 0; i < xforms.Count; i++) mm.SetInstanceTransform(i, new Transform3D(xforms[i].Basis, xforms[i].Origin - centre));
-            root.AddChild(new MultiMeshInstance3D { Multimesh = mm, Position = centre, CastShadow = mesh == footMesh ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On });
+            foreach (var (mesh, xforms) in props)
+            {
+                if (xforms.Count == 0) continue;
+                var centre = Vector3.Zero;
+                foreach (var x in xforms) centre += x.Origin;
+                centre /= xforms.Count;
+                var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = xforms.Count };
+                for (int i = 0; i < xforms.Count; i++) mm.SetInstanceTransform(i, new Transform3D(xforms[i].Basis, xforms[i].Origin - centre));
+                var mmi = new MultiMeshInstance3D
+                {
+                    Multimesh = mm, Position = centre,
+                    CastShadow = mesh == footMesh ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On,
+                    VisibilityRangeEndMargin = 100f, VisibilityRangeFadeMode = GeometryInstance3D.VisibilityRangeFadeModeEnum.Disabled,
+                };
+                GameSettings.ApplyFarProps(mmi);
+                root.AddChild(mmi);
+            }
         }
     }
 }

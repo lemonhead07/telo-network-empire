@@ -45,7 +45,7 @@ public static class SaveCodec
             foreach (var lot in (content?.Lots.Values ?? Enumerable.Empty<Content.LotDef>()).Where(l => l.NeedsProject is not null))
                 if (s.Households.TryGetValue(lot.Id, out var h) && h.Status == HouseholdStatus.Signed) s.ProjectsDone.Add(lot.NeedsProject!);
         }
-        if (s.Version < 16 && s.Switch is { } board)   // v16: the board grows to 32; the two spare ports move from 16-17 to 40-41
+        if (s.Version is >= 7 and < 16 && s.Switch is { } board)   // v16: the board grows to 32; the two spare ports move from 16-17 to 40-41
         {
             int Move(int port) => port is 16 or 17 ? port - 16 + Net.SwitchRules.SpareBase : port;
             foreach (var p in board.Positions) p.Jumper = p.Jumper >= 0 ? Move(p.Jumper) : p.Jumper;

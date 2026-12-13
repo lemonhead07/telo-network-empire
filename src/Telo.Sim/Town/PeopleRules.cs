@@ -81,9 +81,12 @@ public static class PeopleRules
     }
 
     /// <summary>Where this household's person is at this minute of today (pass a fractional minute for smooth walking).</summary>
-    public static Whereabouts Now(GameState s, ContentDb c, LotDef lot, double minute)
+    public static Whereabouts Now(GameState s, ContentDb c, LotDef lot, double minute) => Now(s, c, lot, Day(s, c, lot, s.Day), minute);
+
+    /// <summary>Where this household's person is at this minute, using a precomputed list of today's outings.</summary>
+    public static Whereabouts Now(GameState s, ContentDb c, LotDef lot, IReadOnlyList<Outing> outings, double minute)
     {
-        foreach (var o in Day(s, c, lot, s.Day))
+        foreach (var o in outings)
         {
             if (minute < o.Leave || minute >= o.Back) continue;
             if (!Active(s, c, lot)) break;
