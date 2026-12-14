@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-10, after FX1 (fault finding: a wet joint in a pit takes out the street from its terminal out; found at the frame, sectionalised at the pits, re-made and proved), gameplay lane; then 2026-12-07: JOB1 (install types), FIT1 (line readings and fit), CAL1 (the catalogue and its shops) and YR1 (the world year follows progress), both gameplay lane; the calendar (D79) and the world grows (D78), both idea sessions; LAMP1 (street lamps at night), D77 (the launch moved to Thu 15 Jul 2027), DR1b and DR1 (the night and dreams), MK2 (clips and the trailer), RD1, ROOM2 and earlier. 172 sim tests and `--smoke` pass. Saves are v38. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+*Left off: 2026-12-14, after AGE1 (the world ages with the acts: 16 decade-swapping models wired via `ages.json` + `Ages.cs` + transparent `shop.sols` display glass), geometry lane; earlier FX1, JOB1, FIT1, CAL1, YR1, D78–D80. Saves are v38 (v39 on `net1_implementation`). The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
 
 ## Start here
 
@@ -18,8 +18,8 @@
 
 **The world grows (D78, owner 2026-12-06):** gameplay includes the world visibly developing: more people and newer things every act, shown by crews and animations, keyed to progress. Plan: `THE_WORLD_GROWS.md`; items AGE1 and CREW1 (geometry), GROW1 (gameplay).
 
-**Geometry lane:** every launch-path item is done (DR1, MK2, 6 Dec; LAMP1 street lamps at night).
-1. **Next: AGE1**, the world ages with the acts (`BUILD_PLAN.md`): each act's cars, roofs, lamps, phone box, Sol's window and window glow, swapped after the act's dream; then CREW1, and IW3's props, the rack and the pin board as the gameplay lane needs them. New palette colours need a line in `game/content/surfaces.json`.
+**Geometry lane:** AGE1 is done (2026-12-14): 16 decade models wired in `ages.json` + `World/Ages.cs`, transparent `shop.sols` glass, verified across Acts 0–5 (`--shots=ages`).
+1. **Next: CREW1** (animated builders, dish fitter, lamp crew) and **SHOP1** (models already built on `net1_implementation` commit `4223d56`). New palette colours need a line in `game/content/surfaces.json`.
 2. **Dreams:** hours in `dreams.json` are the game's clock (sunset 21:00); quick preview: `--shots=dreams` in `SYSTEMS.md`; four of six still to record (`make_clip.sh <dir> dream:<id>`).
 3. **Clips:** `tools/press/make_clip.sh <dir> <ids>` (1920×1080; `PHONE=1` 1080×1920); about 75 s of rendering per second of video here, so split batches over ~90 s; `FPS=10 GFX=low` previews. Every visible session ends with a clip and a caption in `marketing/POSTS.md` (D55, Q7).
 

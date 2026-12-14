@@ -210,6 +210,8 @@ public partial class GameRoot
         if (OS.GetCmdlineUserArgs().Contains("--shots=installs")) { await InstallShots(path, cam); GetTree().Quit(); return; }
         // --shots=boxes (ROOM2): everything the last boxes became, and every prop still without a model (BoxShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=boxes")) { await BoxShots(path, Shot); GetTree().Quit(); return; }
+        // --shots=ages (AGE1): Main Street, Sol's window and night lights across Acts 0-5 (AgeShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=ages")) { await AgeShots(path, Shot); GetTree().Quit(); return; }
         // --shots=sol (OJ1, DP3): Sol's shop front, the repairs card (from Act 3) and the modem prices (from the 2400): use --from=act5
         if (OS.GetCmdlineUserArgs().Contains("--shots=sol") && _town.Lots.FirstOrDefault(l => l.Lot.Kind == Telo.Sim.Content.LotKind.Shop) is { } sol)
         {

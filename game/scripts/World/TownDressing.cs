@@ -45,16 +45,17 @@ public static class TownDressing
         {
             if (view.Lot.Kind == LotKind.Shop)
             {
-                var box = Props.Make("street.phone-box", () => PhoneBox(Vector3.Zero));
-                box.Position = new Vector3(6.4f, 0, 5.6f);
-                view.Body.AddChild(box);
+                var host = new Node3D { Name = "PhoneBoxHost", Position = new Vector3(6.4f, 0, 5.6f) };
+                host.AddChild(Props.Make("street.phone-box", () => PhoneBox(Vector3.Zero)));
+                view.Body.AddChild(host);
+                town.PhoneBoxHost = host;
                 continue;
             }
             if (view.Lot.Kind != LotKind.House || TownBuilder.StreetOf(view.Lot) is not { } street) continue;
             var garden = Garden(view.Lot, street, lots, view.Body);
             if (garden.TriangleCount > 0) view.Body.AddChild(garden.Instance("Garden"));
         }
-        StreetLamps(root, gen, lots, town.StreetLights);
+        StreetLamps(root, gen, lots, town.StreetLights, town.Lamps);
     }
 
     /// <summary>World east of a point at local x in a lot (yaw 0 faces south, so +x is east; yaw 180 turns it round).</summary>
@@ -238,7 +239,7 @@ public static class TownDressing
 
     /// <summary>Street lamps on the side of each street away from the pole line, between the driveways. Each has a light
     /// (its lens glowing and a pool of orange on the road and pavement) that the game turns on at dusk, lamp by lamp.</summary>
-    private static void StreetLamps(Node3D root, PlanetGen gen, List<LotView> lots, List<(Node3D Lit, float OnAt)> lights)
+    private static void StreetLamps(Node3D root, PlanetGen gen, List<LotView> lots, List<(Node3D Lit, float OnAt)> lights, List<(Node3D ModelHost, MeshInstance3D Glow, SpotLight3D Spot, string Key)> lamps)
     {
         var grey = new Color(0.42f, 0.43f, 0.45f);
         var model = Props.MeshOf("street.lamp");
@@ -269,20 +270,27 @@ public static class TownDressing
                 float px = x;
                 for (int tries = 0; tries < 4 && blocked.Any(b => Mathf.Abs(b - px) < 2.8f); tries++) px += 3f;
                 if (blocked.Any(b => Mathf.Abs(b - px) < 2.8f)) continue;
-                var post = new MeshInstance3D { Name = "Lamp", Mesh = lamp, Transform = TownBuilder.Place(gen, site, px, lampSouth) };
+                var post = new Node3D { Name = "Lamp", Transform = TownBuilder.Place(gen, site, px, lampSouth) };
+                var modelHost = new Node3D { Name = "Model" };
+                modelHost.AddChild(new MeshInstance3D { Name = "Mesh", Mesh = lamp });
+                post.AddChild(modelHost);
                 root.AddChild(post);
                 var lit = new Node3D { Name = "Lit", Visible = false };
-                lit.AddChild(new MeshInstance3D { Position = lens, Mesh = glowMesh, MaterialOverride = glow, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+                var glowInst = new MeshInstance3D { Position = lens, Mesh = glowMesh, MaterialOverride = glow, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+                lit.AddChild(glowInst);
                 // the pool: straight down from the lens, wide enough to reach the pavement under the post
-                lit.AddChild(new SpotLight3D
+                var spot = new SpotLight3D
                 {
                     Position = lens + new Vector3(0, -0.05f, 0), RotationDegrees = new Vector3(-90, 0, 0),
                     LightColor = Sodium, LightEnergy = 6f, SpotRange = 12f, SpotAngle = 64f, SpotAttenuation = 0.6f, ShadowEnabled = false,
                     DistanceFadeEnabled = true, DistanceFadeBegin = 110f, DistanceFadeLength = 40f,
-                });
+                };
+                lit.AddChild(spot);
                 post.AddChild(lit);
+                string key = $"{st.Site}:{(int)px}";
+                lamps.Add((modelHost, glowInst, spot, key));
                 // photocells: each lamp comes on a little before or after dark (20:40 to 21:10), and goes off at dawn
-                lights.Add((lit, 20.67f + (Hash($"{st.Site}:{(int)px}") % 31) / 60f));
+                lights.Add((lit, 20.67f + (Hash(key) % 31) / 60f));
             }
         }
     }

@@ -48,6 +48,8 @@ public partial class GameRoot : Node3D
     /// <summary>Screenshots stop the clock so people in the street hold still for the picture.</summary>
     private bool _holdClock;
     private Walkers _walkers = null!;
+    private Ages _ages = null!;
+    private int? _ageShotAct;
     /// <summary>Seconds into the day (which starts at six), as the sky and lamps want it. The sim owns the clock; this is a view of it.</summary>
     private float _dayClock
     {
@@ -136,6 +138,8 @@ public partial class GameRoot : Node3D
         _sky = new PlanetSky(); AddChild(_sky);
         _sky.Setup(radius, PlanetBuilder.ToGodot(_planet.Town.Dir));
         _town = TownBuilder.Build(this, _planet, _content);
+        _ages = new Ages(_town);
+        _ages.Sync(Sim.State.ActIndex, _nezVan);
         VillageLandmarks.Build(_town.Root, _planet);   // looks: each village's school, pub, chapel...
         foreach (var lot in _town.Lots) WireLot(lot);
         _ = BuildRoadsWhenPhysicsIsReady();
@@ -1220,6 +1224,7 @@ public partial class GameRoot : Node3D
             if (Reading is { } page) page.View.Rebuild();   // the page in your hands keeps up (its own page stays where it was)
             _phoneView.Rebuild();
             SyncNez();
+            _ages.Sync(_ageShotAct ?? Sim.State.ActIndex, _nezVan);
             if (_player.Focus is { } lookedAt && (lookedAt.CollisionLayer & FirstPersonController.LookLayer) != 0) _pip.Once("people");   // someone in the street
             SyncHouses(_player.GlobalPosition);
             SyncPaper();

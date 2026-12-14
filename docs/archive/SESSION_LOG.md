@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-14: AGE1 Part 2, the world ages with the acts (geometry lane)
+
+- **Built:** `game/content/ages.json` and `game/scripts/World/Ages.cs`, wiring all 16 already-built AGE1 decade models per act (zero sim rule changes): house cars (`car.hatch-90`, `car.saloon-95`, `car.hatch-05`) swapped unevenly by stable per-house hash; chimney Yagi aerials (`roof.aerial`) → wall satellite dishes (`roof.dish`) + Act 5 rooftop solar panels (`roof.solar`); sodium → sleek anthracite white-LED street lamps (`street.lamp-led`) + cool white road pools in Act 5; red → Phonecard (`street.phone-box-card`) → removed plinth (`street.phone-box-gone`) phone box; NezTel van corporate rebrand (`vehicle.nez-van-mod`); Sol's 5 decade window displays (`age.sols-act1..5`) behind newly transparent `shop.sols` display glass (`tools/models/town.py` hollow perimeter frame + `shop-glass` alpha 0.16); and night window glow shifts + window-sill Wi-Fi router LEDs (`age.window-router`). Added `--shots=ages` (`game/scripts/Dev/AgeShots.cs`).
+- **Checked:** `--shots=ages` combined contact sheet verified across Acts 0–5 (day street, Sol's window + phone box, and Act 0 vs Act 5 night); `tools/check.sh` and `tools/done.sh AGE1 geometry`.
+- **Bar:** D78 (every act reads as its decade by progress, unevenly house-by-house, Act 0 demo unchanged); POLISH §2 (transparent display glass shows real stock from the street, white LED vs sodium night mood); D51 (`inworld-check.sh` clean, zero floating UI).
+- **Left:** CREW1 animations on AGE1/GROW1 stages (next).
+
 ## 2026-12-10: FX1, fault finding (gameplay lane)
 
 - **Built:** the rest of FX1, with part 1's split-off FX2 folded back in. From Act 2, about one every six weeks on its own dice, rain gets into a joint and a cable's homes from that terminal out go dead. The test set on a dead pair at the frame reads WET, with the loop to the water and the sum (km to the tenth). Joint pits on the pavements (lids stencilled TELEPHONES MS 5–8): lift and test each way to find which side; re-make the joint with the toolbox; test it again. The line plan pins the dead homes. Saves v38. Part 1's "near + far = whole run" test could never fail; replaced.
