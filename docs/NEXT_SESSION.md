@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-14, after IW3 (all floating ▼ $ ! marks replaced by `iw.letterbox-flag`, `iw.door-note`, `iw.fault-tag`, `TELO — LINE WANTED` lawn board, surveyor ranging poles; `FIT1` coil pit upgraded to `street.pit` + `WorkPoints`; Act 0 demo triggers `dream-act0` before the wishlist card) and NET1 (pairs & ports, saves v39) on gameplay lane, plus AGE1 wired on geometry lane. 175 sim tests and `--smoke` pass. Saves are v39. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+*Left off: 2026-12-14, after GROW1 + CREW1 (`Town/Growth.cs`, 6 town building plots in `lots.json`/`cables.json`, saves v40, `GrowthView.cs` wiring all 6 `plot.*` stages + 4 animated `crew.*` models + 3 EA7 crew synth sounds, `--shots=plots`), IW3 + FIT1 pit + Act 0 demo dream finale, and NET1 (pairs & ports) on gameplay lane, plus AGE1 (16 decade models wired + transparent `shop.sols` glass) on geometry lane. 179 sim tests and `--smoke` pass. Saves are v40. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
 
 ## Start here
 

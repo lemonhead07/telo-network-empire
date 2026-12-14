@@ -452,12 +452,18 @@ public static class Actions
         if (!job.Tested || job.KnownFault is not null)
             list.Add(new("install:test", "Lift the handset and listen for dial tone", InstallJob.TestMinutes, null, () => { job.Test(); sim.RecordInstall(job); }, Pace: Pace.Step));
         if (job.Tested && job.KnownFault is null)
-            list.Add(new("install:sign", "Sign the job sheet", 2, sim.State.Modems > 0 ? null : "no boxed modem left in stock: buy one at the electronics shop", () =>
+        {
+            var signCust = sim.State.Customers.FirstOrDefault(x => x.Id == job.CustomerId);
+            string? signBlocked = sim.State.Modems <= 0
+                ? "no boxed modem left in stock: buy one at the electronics shop"
+                : signCust is not null ? Net.CapacityRules.PillarBlocked(sim.State, sim.Content, signCust) : null;
+            list.Add(new("install:sign", "Sign the job sheet", 2, signBlocked, () =>
             {
                 // already connected by someone else while we were away (or they left): the job sheet is void
                 bool moot = sim.State.Customers.FirstOrDefault(x => x.Id == job.CustomerId) is not { Live: true, SocketFitted: false };
                 if (moot || sim.ApplyInstallOutcome(job.Evaluate())) foreach (var k in sim.Installs.Where(x => x.Value == job).Select(x => x.Key).ToList()) sim.Installs.Remove(k);
             }, Pace: Pace.Job));
+        }
     }
 
     private static void BenchSteps(Simulation sim, LotDef lot, Bench bench, List<GameAction> list, Tools onSite)

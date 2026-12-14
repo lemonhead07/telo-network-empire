@@ -320,6 +320,10 @@ public sealed record LotDef
     public bool Business { get; init; }
     /// <summary>Who they ring most (DP1, <c>Town/Ties.cs</c>): lot ids on the same site, replacing the seeded picks. Ties go both ways.</summary>
     public IReadOnlyList<string>? Rings { get; init; }
+    /// <summary>GROW1 (D78): true for an empty building plot that goes up stage by stage over the acts before its family moves in.</summary>
+    public bool Plot { get; init; }
+    /// <summary>GROW1: act id (e.g. <c>act1-bbs</c>) or project id that must be reached before this plot can start building.</summary>
+    public string? After { get; init; }
 }
 
 /// <summary>

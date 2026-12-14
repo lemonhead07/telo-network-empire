@@ -88,5 +88,12 @@
   {"id": "lot-fl-n3", "kind": "house", "site": "farland", "east": 20, "south": -8, "yaw": 0, "resident": "Brine & Sons (fish merchant)", "archetype": "small-business", "fee": 32, "opensAt": 12, "needsProject": "proj-ocean-cable", "business": true},
   {"id": "lot-fl-n4", "kind": "house", "site": "farland", "east": 40, "south": -8, "yaw": 0, "resident": "The Harbourmaster's Office", "archetype": "reliability-sensitive", "fee": 30, "opensAt": 12, "needsProject": "proj-ocean-cable", "business": true},
   {"id": "lot-fl-s1", "kind": "house", "site": "farland", "east": -10, "south": 24, "yaw": 180, "resident": "The Kerrisons", "archetype": "family", "fee": 22, "opensAt": 12, "needsProject": "proj-ocean-cable"},
-  {"id": "lot-fl-s2", "kind": "house", "site": "farland", "east": 10, "south": 24, "yaw": 180, "resident": "Mags Tullow", "archetype": "tech-inexperienced", "fee": 16, "opensAt": 12, "needsProject": "proj-ocean-cable"}
+  {"id": "lot-fl-s2", "kind": "house", "site": "farland", "east": 10, "south": 24, "yaw": 180, "resident": "Mags Tullow", "archetype": "tech-inexperienced", "fee": 16, "opensAt": 12, "needsProject": "proj-ocean-cable"},
+
+  {"id": "lot-plot-ms1", "kind": "house", "site": "town-start", "east": -102, "south": 0, "yaw": 0, "resident": "The Patel Family", "archetype": "family", "fee": 18, "plot": true, "after": "act1-bbs"},
+  {"id": "lot-plot-ms2", "kind": "house", "site": "town-start", "east": -102, "south": 33, "yaw": 180, "resident": "Graham & Sue Holt", "archetype": "curious", "fee": 18, "plot": true, "after": "act1-bbs"},
+  {"id": "lot-plot-cl1", "kind": "house", "site": "town-start", "east": 56, "south": -56, "yaw": 0, "resident": "Nadia Kowalski", "archetype": "family", "fee": 18, "opensAt": 6, "needsProject": "proj-church-poles", "plot": true, "after": "act2-dialup"},
+  {"id": "lot-plot-cl2", "kind": "house", "site": "town-start", "east": 56, "south": -24, "yaw": 180, "resident": "Trevor & Lin Osei", "archetype": "reliability-sensitive", "fee": 18, "opensAt": 6, "needsProject": "proj-church-poles", "plot": true, "after": "act2-dialup"},
+  {"id": "lot-plot-cl3", "kind": "house", "site": "town-start", "east": 76, "south": -56, "yaw": 0, "resident": "Dr. Priya Nair", "archetype": "curious", "fee": 20, "opensAt": 6, "needsProject": "proj-church-poles", "plot": true, "after": "act3-boom"},
+  {"id": "lot-plot-cl4", "kind": "house", "site": "town-start", "east": 76, "south": -24, "yaw": 180, "resident": "Callum & Jess Reid", "archetype": "family", "fee": 20, "opensAt": 6, "needsProject": "proj-church-poles", "plot": true, "after": "act4-broadband"}
 ]

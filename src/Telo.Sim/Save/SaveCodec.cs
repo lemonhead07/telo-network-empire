@@ -109,6 +109,7 @@ public static class SaveCodec
             s.PairGainUnits ??= new(); s.PairGainCustomers ??= new(); s.CutOver ??= new();
             s.PortCardsFitted ??= new(); s.PortCardsStock ??= new();
         }
+        if (s.Version < 40) s.Plots ??= new();   // v40 (GROW1): building plots start empty on older saves
         s.Version = GameState.CurrentVersion;
         return s;
     }

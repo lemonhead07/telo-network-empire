@@ -138,6 +138,7 @@ public partial class GameRoot : Node3D
         _town = TownBuilder.Build(this, _planet, _content);
         VillageLandmarks.Build(_town.Root, _planet);   // looks: each village's school, pub, chapel...
         foreach (var lot in _town.Lots) WireLot(lot);
+        BuildPlots();   // GROW1 + CREW1: building plots and animated construction/moving crews
         _ = BuildRoadsWhenPhysicsIsReady();
         BuildProjects();   // project sites (Projects.cs): shown once open to you
 
@@ -1190,6 +1191,7 @@ public partial class GameRoot : Node3D
         // a dream keeps its hour wherever it goes on the planet: the sun is set for where the eye is, not for the town
         _sky.SetHour(SkyHour(Hour) - (_sky.Dream > 0 && GetViewport().GetCamera3D() is { } eye ? _sky.HoursFromTown(eye.GlobalPosition) : 0));
         UpdateStorm((float)delta);   // the sky greys and the gale rises on a storm day (Storms.cs)
+        TickCrews(delta);            // CREW1: animated builders, mixer, cherry picker, removal van (GrowthView.cs)
         _wallClock.Show(Hour, _holdClock ? 0 : (float)delta);
         _phone.Visible = _deviceUp || !AnyScreenOpen;
         if (_autosaveDue) { _autosaveDue = false; Autosave(); }
@@ -1243,6 +1245,7 @@ public partial class GameRoot : Node3D
             if (Reading is { } page) page.View.Rebuild();   // the page in your hands keeps up (its own page stays where it was)
             _phoneView.Rebuild();
             SyncNez();
+            SyncPlots();
             if (_player.Focus is { } lookedAt && (lookedAt.CollisionLayer & FirstPersonController.LookLayer) != 0) _pip.Once("people");   // someone in the street
             SyncHouses(_player.GlobalPosition);
             SyncPaper();
@@ -1250,9 +1253,10 @@ public partial class GameRoot : Node3D
             SyncNightLights();
             foreach (var lot in _town.Lots)
             {
-                if (lot.Car is not null) lot.Car.Visible = !HomeRules.OutAtWork(Sim.State, _content, lot.Lot);
+                bool ready = Growth.IsReady(Sim.State, lot.Lot);
+                if (lot.Car is not null) lot.Car.Visible = ready && !HomeRules.OutAtWork(Sim.State, _content, lot.Lot);
                 // in, or letting you work in their front room (the street doesn't show them then: Walkers.WorkUnderWay)
-                if (lot.Resident is not null) lot.Resident.Visible = WorkUnderWay(lot.Lot.Id) || HomeRules.IsHome(Sim.State, _content, lot.Lot);
+                if (lot.Resident is not null) lot.Resident.Visible = ready && (WorkUnderWay(lot.Lot.Id) || HomeRules.IsHome(Sim.State, _content, lot.Lot));
                 if (lot.Bay is not null) lot.Bay.Visible = _showBay || Telo.Sim.Build.YardRules.HasBay(Sim.State, _content);
                 if (lot.Card is not null) lot.Card.Visible = TownRules.SolTakesRepairs(Sim.State);
                 if (lot.Lot.Kind == LotKind.Shop) OpenDoor(lot, _ignoreHours || !HomeRules.ShopShut(Sim.State, _content, lot.Lot), quiet: true);   // Sol's door stands open while he is (ROOM2)

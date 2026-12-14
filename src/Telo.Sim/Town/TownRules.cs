@@ -96,7 +96,7 @@ public static class TownRules
     {
         bool capped = Net.SwitchRules.AtHardCap(s, c);
         return c.Lots.Values
-            .Where(l => l.Kind is LotKind.House or LotKind.Shop && l.Premise is null && s.LiveSubscribers >= l.OpensAt
+            .Where(l => l.Kind is LotKind.House or LotKind.Shop && l.Premise is null && Growth.IsReady(s, l) && s.LiveSubscribers >= l.OpensAt
                         && (l.NeedsProject is null || s.ProjectsDone.Contains(l.NeedsProject))
                         && (!capped || Net.SwitchRules.OverTheWater.Contains(l.Site))
                         && (!s.Households.TryGetValue(l.Id, out var h) || h.Status != HouseholdStatus.Signed)
@@ -163,7 +163,7 @@ public static class TownRules
     public static OddJob? OfferJob(GameState s, ContentDb c, DetRng rng)
     {
         if (SolTakesRepairs(s)) return null;   // OJ1: they take it to Sol's counter now
-        var free = c.Lots.Values.Where(l => l.Kind is not (LotKind.Depot or LotKind.Yard) && !FarTowns.Contains(l.Site) && JobAt(s, l.Id) is null && (l.Kind != LotKind.Farm || Onboarding.RoadOpen(s, c))).OrderBy(l => l.Id, StringComparer.Ordinal).ToList();
+        var free = c.Lots.Values.Where(l => l.Kind is not (LotKind.Depot or LotKind.Yard) && Growth.IsReady(s, l) && !FarTowns.Contains(l.Site) && JobAt(s, l.Id) is null && (l.Kind != LotKind.Farm || Onboarding.RoadOpen(s, c))).OrderBy(l => l.Id, StringComparer.Ordinal).ToList();
         if (free.Count == 0) return null;
         var lot = free[rng.Next(free.Count)];
         var kinds = JobKinds.Where(k => k.Only is null || k.Only == lot.Kind).ToList();

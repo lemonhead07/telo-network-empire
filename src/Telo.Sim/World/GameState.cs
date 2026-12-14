@@ -338,7 +338,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 39;
+    public const int CurrentVersion = 40;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -517,6 +517,8 @@ public sealed class GameState
     public bool HasDepot { get; set; }
 
     /// <summary>The switchboard (v7).</summary>
+    /// <summary>GROW1 (v40): construction stages of empty building plots, keyed by lot id.</summary>
+    public Dictionary<string, Town.PlotState> Plots { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;
