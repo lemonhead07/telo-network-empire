@@ -10,13 +10,13 @@
 
 First-person, open-world telecom business sim, 1983–2035, set on **one small planet** (2.5 km radius, ~16 km lap) that you walk, drive, sail and fly around, and eventually launch satellites from. You start alone wiring a frame in a rented room and end up running infrastructure millions depend on. **The core idea: the job itself changes as you play.** Verbs you do by hand become delegated, then automated, and the interface you see goes from paper to terminal to database to dashboard.
 
-**Every session is either an idea session or a dev session: see `docs/SESSIONS.md`.** In Claude Code, start with `/idea <topic>` or `/dev [item]`. **If the owner doesn't say, it is a dev session on the next item of the launch path** at the top of `docs/BUILD_PLAN.md` (the lane whose next item is due sooner, `docs/LAUNCH.md` §4; gameplay if neither is dated): say which in one line and start, don't ask (owner, 2026-11-29, D64). Idea sessions change `docs/` only; dev sessions build one item and park anything else in `docs/IDEAS.md`.
+**Every session is either an idea or dev session (`docs/SESSIONS.md`, `/idea` or `/dev` in Claude Code).** If unspecified, take the next unclaimed launch-path item in `docs/BUILD_PLAN.md` (due-sooner lane, `docs/LAUNCH.md` §4; gameplay if undated): claim it on the board, say which in one line, and start (D64). Idea sessions change `docs/` and the board; dev sessions build one item and push new ideas straight to the board (`tools/board.sh post idea ...`).
 
-**Starting a session:** read `docs/NEXT_SESSION.md` (where things stand, the next item for each lane), then the **Launch path** at the top of `docs/BUILD_PLAN.md` and only your own item. **Before changing a system, read its section in `docs/SYSTEMS.md`** (what it does, its files, what to keep true; grep for its name). Every doc, what it is for and which wins when two disagree: `docs/README.md`. Open questions for the owner and the defaults being built on: `docs/OWNER_QUESTIONS.md` (never stop to wait for an answer). Locked decisions: `docs/DECISIONS.md`. Before designing any new system, check `docs/AGES.md` §6 (what later act also uses it).
+**Starting a session:** read the **Git message board** (`tools/board.sh read`, auto-injected in Antigravity and via `tools/branches.sh start`; `docs/BOARD.md`) — respect active claims, inspect relevant notes (`tools/board.sh show <id>`), and claim your task with `tools/board.sh claim` before editing code. Then read `docs/NEXT_SESSION.md`, the **Launch path** in `docs/BUILD_PLAN.md`, and your item. **Before changing a system, read its section in `docs/SYSTEMS.md`** (grep). Index: `docs/README.md`. Open questions (never wait): `docs/OWNER_QUESTIONS.md`. Locked decisions: `docs/DECISIONS.md`. Later acts: `docs/AGES.md` §6.
 
 **Current goal:** early access covering Acts 0–5 on Thu 15 Jul 2027. Act 5 is The Core, a data centre that ends early access (`docs/DATA_CENTRE_DESIGN.md`); mobile is Act 6. Progress past the first hour runs on **projects** (`game/content/projects.json`, `Build/ProjectRules.cs`): gated builds that open streets, villages, services and whole regions; the "what next" line (`Guidance`) points at the next one or at what it waits on. **Never add a project, page or act gate without checking the Act 5 script player still passes** (`ScriptPlayerTests`, run by `tools/check.sh`).
 
-**Branches (2026-11-19): two lanes into `master`, see `docs/BRANCHES.md`:** `feature/geometry` for models and how the world looks, `feature/gameplay` for rules, systems and procedures. Name the lane at the start of a session and run `tools/branches.sh start <lane>` (merges `master` and the lane in, lists stranded work on other branches); end every session with `tools/branches.sh finish <lane>` (pushes your branch into the lane). Sessions may push their lane, never `master` (owner, 2026-11-23).
+**Branches (2026-11-19): two lanes into `master`, plus `agent-board` (`docs/BRANCHES.md`, `docs/BOARD.md`):** `feature/geometry` for models/looks, `feature/gameplay` for rules/systems, `agent-board` for live claims, ideas and handoffs. Start with `tools/branches.sh start <lane>` and `tools/board.sh claim`; end with `tools/branches.sh finish <lane>` and `tools/board.sh done`. Sessions may push their lane and `agent-board`, never `master`.
 
 ## Layout
 
@@ -38,6 +38,7 @@ docs/                  Design, decisions, build plan, launch; every doc in docs/
 ## Commands
 
 ```bash
+tools/board.sh read | claim | post | done | show       # shared Git message board (agent-board, docs/BOARD.md)
 tools/check.sh quick                                    # the game build, fails on any warning (~15 s): after every change
 tools/check.sh                                          # build + sim tests + headless --smoke + docs check (~80 s): before committing a rules change
 tools/check.sh docs                                     # the notes' size budgets and links (also: nosmoke, for no Godot)
