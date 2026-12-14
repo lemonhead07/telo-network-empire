@@ -103,6 +103,7 @@ public static class OrderRules
         if (order is null || s.Customers.FirstOrDefault(x => x.Id == order.CustomerId) is not { } cust) return false;
         var p = c.Products[order.ProductId];
         var misfits = Net.LineReadings.CheckOrder(s, c, cust, p);   // FIT1: the box's spec against the line, before it goes on
+        bool portFull = Net.CapacityRules.WouldOverflowPort(s, c, p);   // NET1: exchange port bank full
         s.Orders.Remove(order);
         // the box was paid for at Sol's or by post (CAL1); a product with no box in the catalogue (a bare test) is Sol's bill, as before
         long cost = Stock.Box(c, p) is null ? Upgrades.Cost(s, p) : 0;
@@ -117,7 +118,7 @@ public static class OrderRules
         s.OrdersDone++;
         if (bodged)
             s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + rng.Range(5, 30), Source = "order", CustomerId = cust.Id, Text = p.BodgeDefect });
-        else cust.Satisfaction = Math.Min(100, Math.Max(cust.Satisfaction + (misfits.Count > 0 ? -5 : 5), restless ? Upgrades.RestoredTo : 0));
+        else cust.Satisfaction = Math.Min(100, Math.Max(cust.Satisfaction + (misfits.Count > 0 || portFull ? -5 : 5), restless ? Upgrades.RestoredTo : 0));
         // a wrong fit shows later (FIT1): a slow line is only slow; a line that drops, won't sync or won't ring is a callback
         if (misfits.FirstOrDefault(m => m.Effect != Net.FitEffect.Slow) is { } worst && !bodged)
             s.Defects.Add(new LatentDefect
@@ -130,7 +131,8 @@ public static class OrderRules
         string paid = Stock.Box(c, p) is null ? (margin >= 0 ? $"${margin} after Sol's bill" : $"${-margin} out of pocket after Sol's bill") : $"${p.Price} for the job";
         var slows = misfits.Where(m => m.Effect == Net.FitEffect.Slow).Select(m => m.Why).ToList();
         string slow = slows.Count > 0 ? $" It connects slow: {string.Join(" and ", slows)}." : "";
-        s.Emit(EventKind.Money, $"{p.Name} fitted at {PeopleRules.WhereAt(c, cust)}: {paid}{(more > 0 ? $", and ${more} more a month" : "")}.{slow}", cust.LotId);
+        string portMsg = portFull && Net.CapacityRules.PortFor(p) is { } pk ? $" No free {Net.CapacityRules.Specs[pk].Name} port at the exchange: fit a {Net.CapacityRules.Specs[pk].CardName}." : "";
+        s.Emit(EventKind.Money, $"{p.Name} fitted at {PeopleRules.WhereAt(c, cust)}: {paid}{(more > 0 ? $", and ${more} more a month" : "")}.{slow}{portMsg}", cust.LotId);
         return true;
     }
 

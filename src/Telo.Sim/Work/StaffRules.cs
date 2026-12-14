@@ -52,7 +52,9 @@ public static class StaffRules
     /// </summary>
     public static string? Waits(GameState s, ContentDb c, Ticket t)
     {
-        if (t.Kind != TicketKind.Install || s.Customers.FirstOrDefault(x => $"install:{x.Id}" == t.Key) is not { SocketFitted: true } cust) return null;
+        if (t.Kind != TicketKind.Install || s.Customers.FirstOrDefault(x => $"install:{x.Id}" == t.Key) is not { } cust) return null;
+        if (!cust.SocketFitted && CapacityRules.PillarBlocked(s, c, cust) is { } full) return full;
+        if (!cust.SocketFitted) return null;
         if (SwitchRules.Pos(s, cust.Id) is null && SwitchRules.Full(s) && !SwitchRules.OffBoard(c, cust)) return "the switchboard is full";
         if (!SwitchRules.CableLanded(s, c, cust)) return $"the {SwitchRules.PairOf(s, c, cust)?.Cable.Name} cable isn't landed on the frame yet";
         return null;
@@ -105,11 +107,18 @@ public static class StaffRules
         if (t.Kind != TicketKind.Install || s.Customers.FirstOrDefault(x => $"install:{x.Id}" == t.Key) is not { } cust) { s.Assigned.Remove(t.Key); return false; }
         if (!cust.SocketFitted)
         {
+            if (CapacityRules.PillarBlocked(s, c, cust) is { } blocked)
+            {
+                if (s.Day % 7 == 0 && m.JobsToday == 0) s.Emit(EventKind.Defect, $"{m.Name} cannot connect {Town.PeopleRules.Named(c, cust)}: {blocked}.");
+                s.Assigned.Remove(t.Key);
+                return false;
+            }
             if (s.Modems <= 0)
             {
                 if (s.Day % 7 == 0 && m.JobsToday == 0) s.Emit(EventKind.Defect, $"{m.Name} has a ticket and no modem to fit. Sol's Electronics sells them.");
                 return false;
             }
+            CapacityRules.RecordAssignment(s, c, cust);
             s.Modems--; cust.SocketFitted = true;
             s.Installs.Remove(cust.Id);
         }

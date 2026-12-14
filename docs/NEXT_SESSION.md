@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-10, after FX1 (fault finding: a wet joint in a pit takes out the street from its terminal out; found at the frame, sectionalised at the pits, re-made and proved), gameplay lane; then 2026-12-07: JOB1 (install types), FIT1 (line readings and fit), CAL1 (the catalogue and its shops) and YR1 (the world year follows progress), both gameplay lane; the calendar (D79) and the world grows (D78), both idea sessions; LAMP1 (street lamps at night), D77 (the launch moved to Thu 15 Jul 2027), DR1b and DR1 (the night and dreams), MK2 (clips and the trailer), RD1, ROOM2 and earlier. 172 sim tests and `--smoke` pass. Saves are v38. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+*Left off: 2026-12-14, after NET1 (pairs and ports: full pillars refuse new connections until pair-gained or augmented, cut-over onto clean copper, and exchange ports by kind — modem bank, ISDN, DSLAM — wired directly onto D80 models), plus 34 new Blender models in `shop.py` (SHOP1), `grow.py` (GROW1/CREW1), and `network.py` (NET1/FX1/IW3); AGE1 models (`ages.py`) also completed in `gamedev_gameplay_geometry_plan`. 175 sim tests and `--smoke` pass. Saves are v39. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
 
 ## Start here
 
@@ -18,16 +18,15 @@
 
 **The world grows (D78, owner 2026-12-06):** gameplay includes the world visibly developing: more people and newer things every act, shown by crews and animations, keyed to progress. Plan: `THE_WORLD_GROWS.md`; items AGE1 and CREW1 (geometry), GROW1 (gameplay).
 
-**Geometry lane:** every launch-path item is done (DR1, MK2, 6 Dec; LAMP1 street lamps at night).
-1. **Next: AGE1**, the world ages with the acts (`BUILD_PLAN.md`): each act's cars, roofs, lamps, phone box, Sol's window and window glow, swapped after the act's dream; then CREW1, and IW3's props, the rack and the pin board as the gameplay lane needs them. New palette colours need a line in `game/content/surfaces.json`.
+**Geometry lane:** AGE1 models are built in `gamedev_gameplay_geometry_plan` (`tools/models/ages.py`), and SHOP1 (15 models, `tools/models/shop.py`), GROW1/CREW1 (10 models, `tools/models/grow.py`) and NET1/FX1/IW3 (9 models, `tools/models/network.py`) are modelled with contact sheets (`lineup-shops.jpg`, `lineup-grow.jpg`, `lineup-network.jpg`).
+1. **Next:** wire AGE1 (`ages.json`, `World/Ages.cs`), SHOP1 shelves/buildings, and swap `street.pit` into `Fit.cs`/`StreetFaultsView.cs`; then CREW1 animations (`crew.*` pivots are baked in). New palette colours need a line in `game/content/surfaces.json`.
 2. **Dreams:** hours in `dreams.json` are the game's clock (sunset 21:00); quick preview: `--shots=dreams` in `SYSTEMS.md`; four of six still to record (`make_clip.sh <dir> dream:<id>`).
 3. **Clips:** `tools/press/make_clip.sh <dir> <ids>` (1920×1080; `PHONE=1` 1080×1920); about 75 s of rendering per second of video here, so split batches over ~90 s; `FPS=10 GFX=low` previews. Every visible session ends with a clip and a caption in `marketing/POSTS.md` (D55, Q7).
 
-**Gameplay lane:** every item of the old launch path is done. D77 added the extra months' list (P8c), D78 GROW1, and D79 the calendar (`THE_CALENDAR.md`).
-1. **Next: NET1**, pairs and ports (`BUILD_PLAN.md` P4f, Q33: now, before the playtest). FX1 is done (10 Dec): street faults from Act 2, found by the test set at the frame (wet, and the sum to the tenth of a km), the joint pits on the pavements (lift and test each way), re-made with the toolbox and proved (`SYSTEMS.md` → "Street faults"); `--shots=streetfault`, `--autoplay-wetjoint --autoplay-until=dry`. Each item runs the script player on seeds 1983, 7, 42: the bot must buy, choose and fit too. The run is 24.4–25.5 h with 5–7 street faults fixed per run. CAL1, FIT1 and JOB1: 99 dated things (`catalogue.json`), every line's derived reading (`Net/LineReadings.cs`), eight install types (`installs.json`). The coil pit is still a bare hold (engineering backlog). Saves are v38.
+**Gameplay lane:** P4f (**The calendar**) is now **complete** (YR1, CAL1, FIT1, JOB1, FX1, **NET1**)!
+1. **Done 2026-12-14: NET1**, pairs and ports (`Net/CapacityRules.cs`, `game/scripts/CapacityView.cs`, saves v39): cables and pillars fill up (`pillarPairs`), refusing new connections until relieved by a pair gain unit ($85, slow modems) or an optional relief-cable project (`proj-aug-*`, `net.aug-drum`), then cut over onto clean copper; exchange ports by kind (line cards, modem bank, ISDN, DSLAM) bought at Sol's and slotted into the rack; line plan marks and D80 models wired in-game. Verified on seeds 1983, 7, 42 (`ScriptPlayerTests`).
    - **For the owner (PT1):** the playtest build: Actions → Release → Run workflow, a version like 0.2.0, tick *playtest* (`Play from Act 3` sits beside the normal start, and never saves).
-2. The **owner's playtest** (late December), then the fix pass: its questions are under P5 in `BUILD_PLAN.md`.
-3. **Then (P8c):** IW3, GROW1 (D78), EA4 crews, DC3–DC8; the INTEREST table after each (fewer idle days in Acts 4–5).
+2. **Next:** The **owner's playtest** (P5), then the fix pass; then **P8c** (IW3 — models already built in `network.py`!, GROW1 — models already built in `grow.py`!, EA4 crews, DC3–DC8).
 4. **The pace** (engineering backlog, Q14): after HO4 the run is 22–24 h.
 
 **Recent work, newest first** (details in `docs/archive/SESSION_LOG.md` and `docs/archive/BUILD_PLAN_DONE.md`):

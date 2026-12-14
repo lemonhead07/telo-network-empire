@@ -120,6 +120,18 @@ public static class Actions
         if (StormRules.Step(s, p) is { } mend)
             list.Add(new("storm:do", $"{mend.Verb} ({s.Down[p.Id].Prog.Click + 1} of {mend.Clicks})", mend.Minutes, StormRules.Blocked(s, p, onSite),
                 () => StormRules.Do(s, sim.Content, p, onSite), Pace: Pace.Work));
+        // NET1: pillar capacity at this cable's site (pair gain unit when full; cut over after augmentation)
+        if (sim.Content.Cables.FirstOrDefault(k => k.Project == p.Id) is { } cable)
+        {
+            if (CapacityRules.CanFitPairGain(s, sim.Content, cable))
+                list.Add(new($"net:pairgain:{cable.Id}", $"Fit a pair gain unit on the {cable.Name} pillar (${CapacityRules.PairGainPrice})", CapacityRules.PairGainMinutes,
+                    (onSite & CapacityRules.PairGainNeeds) == CapacityRules.PairGainNeeds ? null : "bring the toolbox from the van",
+                    () => CapacityRules.FitPairGain(s, sim.Content, cable, onSite), Pace: Pace.Work));
+            if (CapacityRules.NeedsCutOver(s, sim.Content, cable))
+                list.Add(new($"net:cutover:{cable.Id}", $"Cut over {cable.Name} onto the new copper pairs", CapacityRules.CutOverMinutes,
+                    (onSite & CapacityRules.CutOverNeeds) == CapacityRules.CutOverNeeds ? null : "bring the toolbox from the van",
+                    () => CapacityRules.CutOverCable(s, sim.Content, cable, onSite), Pace: Pace.Work));
+        }
         if (ProjectRules.Step(s, p) is not { } st) return;
         bool start = !ProjectRules.Started(s, p.Id);
         list.Add(new("project:do", ProjectRules.NextVerb(s, p)!, start ? YardRules.UnloadMinutes : st.Minutes, ProjectRules.Blocked(s, sim.Content, p, onSite), () =>
@@ -168,7 +180,7 @@ public static class Actions
     /// <summary>Things at the desk, the Board's terminal and the switchboard: being at them isn't idling at home.</summary>
     private static bool DeskThing(string id) =>
         id.StartsWith("switch:") || id.StartsWith("plan:") || id.StartsWith("board:") || id.StartsWith("invest:") || id.StartsWith("nez:") || id.StartsWith("recall:") || id.StartsWith("ticket:")
-        || id.StartsWith("ads:") || id.StartsWith("card:") || id.StartsWith("evening:") || id == "messages";
+        || id.StartsWith("ads:") || id.StartsWith("card:") || id.StartsWith("port:") || id.StartsWith("evening:") || id == "messages";
 
     /// <summary>Why can't this be done? Null if it can (or if there is no such action here).</summary>
     public static string? WhyNot(Simulation sim, ActorState a, PlanetGen gen, string id) =>
@@ -282,6 +294,14 @@ public static class Actions
                     BoardRules.FitCard(s, onSite);
                     if (a.Holding == Tools.LineCard) a.Holding = Tools.None; else a.Kit.Remove(Tools.LineCard);
                 }, Pace: Pace.Work));
+        // NET1: exchange port cards by kind (modem bank, ISDN, DSLAM)
+        foreach (var kind in CapacityRules.ExchangeKinds)
+            if (s.PortCardsStock.GetValueOrDefault(kind) > 0)
+            {
+                var k = kind; var sp = CapacityRules.Specs[k];
+                list.Add(new($"port:fit:{k.ToString().ToLowerInvariant()}", $"Slot the {sp.CardName} into the exchange rack", CapacityRules.PortFitMinutes,
+                    null, () => CapacityRules.FitPortCard(s, c, k), Pace: Pace.Work));
+            }
 
         // the Board's terminal (number keys in the game)
         if (BoardService.TerminalOpen(s) && !BoardService.Delegated(s, c))
@@ -337,6 +357,13 @@ public static class Actions
             if (SwitchRules.CanBuyModule(s))
                 list.Add(new("buy:module", $"Buy a module of eight numbers for the frame (${SwitchRules.PanelPrice})", 5, shut ?? (s.Cash < SwitchRules.PanelPrice ? "not enough cash" : null),
                     () => SwitchRules.BuyModule(s)));
+            foreach (var kind in CapacityRules.ExchangeKinds)
+                if (CapacityRules.CanBuyPortCard(s, c, kind))
+                {
+                    var k = kind; var sp = CapacityRules.Specs[k];
+                    list.Add(new($"buy:port:{k.ToString().ToLowerInvariant()}", $"Buy {CapacityRules.Article(sp.CardName)} (${sp.CardPrice}, +{sp.PortsPerCard} {sp.Name} ports)", 5,
+                        shut ?? (s.Cash < sp.CardPrice ? "not enough cash" : null), () => CapacityRules.BuyPortCard(s, c, k)));
+                }
         }
         if (lot.Kind == LotKind.Yard)
         {
@@ -382,7 +409,7 @@ public static class Actions
         var cust = TownRules.CustomerAt(s, lot.Id);
         if (cust is { SocketFitted: false })
         {
-            string? why = away ?? capped ?? (s.Modems <= 0 ? "you have no modems (Sol's Electronics sells them)" : null);
+            string? why = away ?? capped ?? CapacityRules.PillarBlocked(s, c, cust) ?? (s.Modems <= 0 ? "you have no modems (Sol's Electronics sells them)" : null);
             if (house) list.Add(new($"install:{cust.Id}", $"Start {Town.PeopleRules.Whose(c, cust)} install", 1, why,
                 () => { if (sim.NewInstallJob(cust.Id) is { } j) { sim.StartJob(lot.Id, j); BookingRules.CountJob(s); } }, Pace: Pace.Job));
             else list.Add(new($"socket:{cust.Id}", $"Fit the main socket for {Town.PeopleRules.Named(c, cust)}", TownRules.SocketMinutes, why, () => { if (TownRules.FitSocket(s, cust.Id, c)) BookingRules.CountJob(s); }, Pace: Pace.Work));
@@ -492,6 +519,8 @@ public static class Actions
             if (LineRules.CanString(sim.State, gen, p)) yield return Places.Pole(p.Id, LineRules.StringSite(line.Strung, n));
         }
         foreach (var p in sim.Content.Projects.Where(p => ProjectRules.Available(sim.State, sim.Content, p) || StormRules.IsDown(sim.State, p.Id))) yield return Places.Project(p.Id);
+        foreach (var k in sim.Content.Cables.Where(k => SwitchRules.Arrived(sim.State, k) && (CapacityRules.IsFull(sim.State, sim.Content, k) || CapacityRules.NeedsCutOver(sim.State, sim.Content, k))))
+            yield return CapacityRules.PillarPlace(k);
         foreach (var k in sim.Content.Cables.Where(k => k.Loaded && LineReadings.NextToDeload(sim.State, sim.Content, k) is not null)) yield return Places.Pit(k.Id);
         if (StreetFaults.CableOf(sim.State, sim.Content) is { } wet)
             for (int t = 0; t < StreetFaults.Terminals(wet); t++) yield return Places.Joint(wet.Id, t);

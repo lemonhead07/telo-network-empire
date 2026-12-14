@@ -156,6 +156,9 @@ public sealed class PipTips
         ["w.setup"] = "A setup string: the line of letters you type into a modem to tell it how to behave. Every make wants a different one, and the manual is always in the other box.",
         ["w.sync"] = "Sync: the broadband box and the exchange agreeing how fast the line can go. Long or tired copper agrees on less.",
         ["ferry"] = "Farland. Forty minutes on the ferry each way, so make a trip count. The van comes too if you leave it on the slipway; leave it at home and you're on foot over here.",
+        ["pairgain"] = "Pair gain: two customers sharing one copper pair through a little box on the pillar. Cheap today, and everybody on it will remember when faster modems arrive.",
+        ["cutover"] = "Cut over: moved the pair-gained homes onto fresh copper and took the box off the pillar. Clean lines all the way down the street.",
+        ["ports"] = "Exchange ports by kind: Board lines, modem bank ports, ISDN cards, DSLAM shelves. The line plan shows which bank is filling up; slot a new card into the rack beside the switchboard.",
     };
 
     /// <summary>

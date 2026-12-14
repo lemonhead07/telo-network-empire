@@ -226,6 +226,8 @@ public sealed class ContentDb
         {
             if (Cables.Count(o => o.Id == cab.Id || o.Code == cab.Code) > 1) e.Add($"cable {cab.Id}: id or code '{cab.Code}' used twice");
             if (cab.Project is { } cp && Project(cp) is null) e.Add($"cable {cab.Id}: unknown project '{cp}'");
+            if (cab.PillarPairs < 0 || cab.PillarPairs > cab.Pairs) e.Add($"cable {cab.Id}: pillarPairs {cab.PillarPairs} out of range 0..{cab.Pairs}");
+            if (cab.AugmentProject is { } ap && Project(ap) is null) e.Add($"cable {cab.Id}: unknown augmentProject '{ap}'");
             if (cab.Pairs < cab.Lots.Count + 2) e.Add($"cable {cab.Id}: {cab.Lots.Count} lots need {cab.Lots.Count + 2} pairs (two spare), it has {cab.Pairs}");
             foreach (var l in cab.Lots)
             {
@@ -261,6 +263,12 @@ public sealed class ContentDb
             if (p.Upgrades is { } ut && !Projects.Take(i).Any(x => x.Id == ut && x.Reward.Region > 0)) e.Add($"project {p.Id}: upgrades '{ut}', which must be an earlier town project");
             if (p.Upgrades is not null && (Projects.Any(x => x.RequiresProjects.Contains(p.Id) || x.Requires.Any(r => r.Id == p.Id)) || Acts.Any(a => a.ExitMilestone.Any(m => m.Id == p.Id))))
                 e.Add($"project {p.Id}: an upgrade gates nothing (no project or act may require it)");
+            // NET1: a cable augmentation names a real cable, has the prefix (never counts for an act), and gates nothing
+            if ((p.Augments is not null) != p.Id.StartsWith(Build.ProjectRules.AugmentPrefix, StringComparison.Ordinal))
+                e.Add($"project {p.Id}: an augmentation has an id beginning '{Build.ProjectRules.AugmentPrefix}' and only an augmentation does");
+            if (p.Augments is { } ac && Cable(ac) is null) e.Add($"project {p.Id}: augments unknown cable '{ac}'");
+            if (p.Augments is not null && (Projects.Any(x => x.RequiresProjects.Contains(p.Id) || x.Requires.Any(r => r.Id == p.Id)) || Acts.Any(a => a.ExitMilestone.Any(m => m.Id == p.Id))))
+                e.Add($"project {p.Id}: an augmentation gates nothing (no project or act may require it)");
             if (p.Act >= Acts.Count && Acts.Count > 0) e.Add($"project {p.Id}: act {p.Act} doesn't exist");
             foreach (var cond in p.Requires) CheckBuilt(cond, $"project {p.Id}");
             for (int k = 0; k < p.Steps.Count; k++)

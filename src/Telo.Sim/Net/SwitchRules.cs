@@ -54,11 +54,13 @@ public static class SwitchRules
     public static List<Customer> Unseated(GameState s) => s.Customers.Where(c => c.Live && !c.Installed && c.SocketFitted && Pos(s, c.Id) is null).ToList();
 
     /// <summary>Give a subscriber a number (the first free one) and a card. Their pair comes from their lot (<see cref="PairOf"/>).</summary>
-    public static bool Seat(GameState s, Customer cust)
+    public static bool Seat(GameState s, Customer cust, ContentDb? c = null)
     {
         var b = s.Switch;
         if (Pos(s, cust.Id) is not null) return true;
+        if (c is not null && !CapacityRules.CanConnect(s, c, cust)) return false;
         if (Full(s)) return false;
+        if (c is not null) CapacityRules.RecordAssignment(s, c, cust);
         var taken = b.Positions.Select(p => p.AssignedPort).ToHashSet();
         int port = Enumerable.Range(0, Size(b)).First(i => !taken.Contains(i));
         bool twists = b.Positions.Count >= 2;   // the first two are plain
@@ -232,7 +234,7 @@ public static class SwitchRules
         return true;
     }
 
-    public static void SeatWaiting(GameState s) { foreach (var c in Unseated(s)) Seat(s, c); }
+    public static void SeatWaiting(GameState s, ContentDb? c = null) { foreach (var cu in Unseated(s)) Seat(s, cu, c); }
 
     /// <summary>The tone probe found their pair on the strip: it's written on the card.</summary>
     public static bool FindPair(GameState s, string customerId)
@@ -406,7 +408,8 @@ public static class SwitchRules
     {
         if (OffBoard(c, cust)) { if (!cust.Installed) Simulation.GoLive(s, c, cust); return true; }   // live at the cable's end
         if (PairOf(s, c, cust) is { } home && !IsLanded(s, home.Cable)) { if (!decree) return false; LandNow(s, c, home.Cable); }
-        if (!Seat(s, cust)) return false;
+        if (!decree && !CapacityRules.CanConnect(s, c, cust)) return false;
+        if (!Seat(s, cust, decree ? null : c)) return false;
         var b = s.Switch; var p = Pos(s, cust.Id)!;
         if (PairOf(s, c, cust) is { } at && IsWet(s, at.Cable, at.Pair))
         {
@@ -446,6 +449,7 @@ public static class SwitchRules
         var live = s.Customers.Where(c => c.Live).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         s.Switch.Positions.RemoveAll(p => !live.Contains(p.CustomerId));
         foreach (var id in s.Switch.PairMoves.Keys.Where(id => !live.Contains(id)).ToList()) s.Switch.PairMoves.Remove(id);
+        s.PairGainCustomers.RemoveWhere(id => !live.Contains(id));
         foreach (var line in s.Evening.Cords.Where(kv => !live.Contains(kv.Value)).Select(kv => kv.Key).ToList()) s.Evening.Cords.Remove(line);
         SeatWaiting(s);
     }

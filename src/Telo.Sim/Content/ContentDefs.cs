@@ -284,6 +284,10 @@ public sealed record CableDef
     public int PairGain { get; init; }
     /// <summary>FIT1: where its loading coil pit is, east/south of its project's site (only for a loaded cable).</summary>
     public List<double> Pit { get; init; } = new();
+    /// <summary>NET1: working copper pairs through the pillar before augmentation (0 = full <see cref="Pairs"/>).</summary>
+    public int PillarPairs { get; init; }
+    /// <summary>NET1: optional augmentation project id (e.g. "proj-aug-eg") that opens all <see cref="Pairs"/> clean copper pairs.</summary>
+    public string? AugmentProject { get; init; }
     /// <summary>Loop resistance, ohms per kilometre of pair, printed on its tag.</summary>
     public int OhmsPerKm => Gauge <= 0.4 ? 280 : Gauge <= 0.5 ? 180 : 110;
 }
@@ -439,6 +443,11 @@ public sealed record ProjectDef
     /// another project or an act, never counted as a project done, never the "next build".
     /// </summary>
     public string? Upgrades { get; init; }
+    /// <summary>
+    /// NET1: an optional cable augmentation project for this cable id (its id begins "proj-aug-"). Gates nothing: never required by
+    /// another project or an act, never counted as a project done, never the "next build".
+    /// </summary>
+    public string? Augments { get; init; }
 }
 
 /// <summary>
