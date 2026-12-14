@@ -8,6 +8,8 @@ Each milestone ends playable, with green tests and `SMOKE OK`. Week counts assum
 
 ## Up next
 
+AGE1. ✅ **The world ages with the acts (done 2026-12-14, geometry lane).** 16 Blender decade-swapping models (Part 1, PR #34) wired via `game/content/ages.json` and `game/scripts/World/Ages.cs` (Part 2): house cars, chimney Yagi aerials → wall satellite dishes + Act 5 roof solar panels, sodium → cool-white LED street lamps, red → card → bare-plinth phone box, NezTel van corporate rebrand, Sol's 5 transparent-glass window displays (`shop.sols` rebuilt with hollow frames + translucent `shop-glass`), and night window glow + window-sill Wi-Fi router LEDs. Verified with `--shots=ages` across Acts 0–5 day & night; Act 0 demo unchanged; zero sim rule changes.
+
 **Spine built 2026-11-15, first slice of each step (all eight):** actors and actions in the sim (`Act/`), the script player (test plays to the farm line), the plot as data (`plot.json`), the phone, the day planner (timesheet), assemblies (odd jobs from `assemblies.json`), the walking player (`--autoplay`), Nez (stages 1–4, par times, Nadir). Saves are at v11. N1–N8 taken as recommended, provisionally (D34).
 
 ### Early access: Acts 0–5 (the owner's goal, set 2026-11-16). Take these first, in order.

@@ -823,6 +823,7 @@ def crt(n, x, y, z, size, screen, case="tv", face=1):
 # over the navy board; the counter hotspot is the hatch at x = 3, the door at x = 0.
 k.PALETTE.update({
     "shop-wall": (0.80, 0.74, 0.62), "shop-navy": (0.14, 0.18, 0.34), "awning-red": (0.78, 0.18, 0.15), "awning-cream": (0.95, 0.92, 0.82),
+    "shop-glass": (0.72, 0.84, 0.92),
     "shop-floor": (0.55, 0.52, 0.48), "screen-blue": (0.35, 0.55, 0.75), "screen-green": (0.35, 0.75, 0.45), "screen-orange": (0.90, 0.60, 0.30),
     "poster-yellow": (0.98, 0.85, 0.25), "radio-wood": (0.52, 0.34, 0.20), "cardboard": (0.72, 0.57, 0.38), "pipe-grey": (0.45, 0.46, 0.48),
     "lino-dark": (0.30, 0.30, 0.32), "counter-top": (0.36, 0.30, 0.24), "box-beige": (0.86, 0.82, 0.70), "card-green": (0.16, 0.45, 0.25),
@@ -861,8 +862,22 @@ def shop_sols():
         slab(f"awning{i}", (x0, 2.45, d / 2 + 0.1), (x0 + 9.6 / n, 2.45, d / 2 + 0.1), (x0 + 9.6 / n, 2.05, d / 2 + 1.1), (x0, 2.05, d / 2 + 1.1), 0.03,
              "awning-red" if i % 2 == 0 else "awning-cream")
         gbox(f"valance{i}", (x0 + 4.8 / n, 1.97, d / 2 + 1.1), (9.6 / n, 0.16, 0.02), "awning-red" if i % 2 == 0 else "awning-cream")
-    # shop window: frame, glass, and the goods on show
-    framed_window("display", -3.0, 1.5, d / 2, 2.6, 1.5, frame="shop-navy")
+    # shop windows: hollow perimeter frames + transparent display glass (AGE1: shows Act 0-5 window stock from the street)
+    sg = M("shop-glass", rough=0.12)
+    sg.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.16
+    if hasattr(sg, "blend_method"):
+        sg.blend_method = "BLEND"
+
+    def shop_display_window(n_, x_, y_, z_, ww, hh):
+        t = 0.08
+        gbox(f"{n_}-frame-t", (x_, y_ + hh / 2 + t / 2, z_ + 0.02), (ww + 2 * t, t, 0.06), "shop-navy")
+        gbox(f"{n_}-frame-b", (x_, y_ - hh / 2 - t / 2, z_ + 0.02), (ww + 2 * t, t, 0.06), "shop-navy")
+        gbox(f"{n_}-frame-l", (x_ - ww / 2 - t / 2, y_, z_ + 0.02), (t, hh, 0.06), "shop-navy")
+        gbox(f"{n_}-frame-r", (x_ + ww / 2 + t / 2, y_, z_ + 0.02), (t, hh, 0.06), "shop-navy")
+        gbox(f"{n_}-sill", (x_, y_ - hh / 2 - 0.06, z_ + 0.08), (ww + 0.25, 0.06, 0.15), "shop-navy")
+        gbox(f"{n_}-glass", (x_, y_, z_ + 0.03), (ww, hh, 0.012), "shop-glass")
+
+    shop_display_window("display", -3.0, 1.5, d / 2, 2.6, 1.5)
     gbox("display-shelf", (-3.0, 0.78, d / 2 - 0.45), (2.6, 0.06, 0.6), "wood")
     crt("tv1", -3.7, 0.81, d / 2 - 0.45, 0.55, "screen-blue")
     crt("tv2", -2.95, 0.81, d / 2 - 0.45, 0.45, "screen-green")
@@ -889,9 +904,7 @@ def shop_sols():
     gbox("door-mat", (0, 0.045, d / 2 - 0.75), (1.0, 0.01, 0.6), "mat-brown")
     gcyl("door-bell", (0.35, 2.12, d / 2 - 0.3), 0.06, 0.08, "brass", sides=8, r2=0.02)   # rings when the door goes (Hearing.cs)
     # the second window (where the counter hatch was): a little display of telephones on a shelf
-    framed_window("display2", 3.0, 1.5, d / 2, 2.6, 1.5, frame="shop-navy")
-    for n_, x in (("display", -3.0), ("display2", 3.0)):   # from inside, the windows are daylight
-        gbox(f"{n_}-inside", (x, 1.5, d / 2 - 0.215), (2.6, 1.5, 0.01), "glass-in")
+    shop_display_window("display2", 3.0, 1.5, d / 2, 2.6, 1.5)
     gbox("display2-shelf", (3.0, 0.78, d / 2 - 0.4), (2.6, 0.06, 0.5), "wood")
     for i, (x, col) in enumerate(((2.2, "phone-cream"), (2.85, "awning-red"), (3.5, "phone-cream"), (4.05, "shop-navy"))):
         gbox(f"phone{i}-base", (x, 0.86, d / 2 - 0.4), (0.24, 0.1, 0.2), col, bevel=0.02)
