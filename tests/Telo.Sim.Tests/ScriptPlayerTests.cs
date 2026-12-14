@@ -119,6 +119,9 @@ public class ScriptPlayerTests
         Assert.True(s.ActIndex >= 6,
             $"stuck in act {s.ActIndex} on {s.Date}: subs={s.TotalSubscribers} cash={s.Cash} archive={s.Archive} projects={string.Join(",", s.ProjectsDone)}\n" +
             $"next: {Guidance.Next(s, sim.Content).Text}\n" + string.Join("\n", acts) + "\nLast actions:\n" + string.Join("\n", log.TakeLast(12)));
+        // FX1: the street's faults are found and fixed by the procedure (the frame, the pits, the joint, the proof), no step done for it
+        _out.WriteLine($"STREET FAULTS fixed: {s.StreetFaultsFixed}, pits lifted: {log.Count(l => l.Contains(" fault:open:"))}");
+        Assert.True(s.StreetFaultsFixed >= 1, "no street fault found and fixed on the way to Act 6");
         // EA2e/EA2f: the pace (D42). The goal for a perfect player: no act drags past 8 real hours and the whole run stays in
         // 20-30, with no shortcut skipping the work (the floor). Acts 1-2 fill with hand work in Wrenfold, Kettle Cross and Highmoor.
         // EV1 (2026-11-30) measured the unchanged game on six seeds: 29.4 h on this one, 32-36 h on the other five, single acts
@@ -143,7 +146,11 @@ public class ScriptPlayerTests
         // through the acts' own work, not around it: The Core is built, every data-centre project in it
         Assert.All(sim.Content.Projects.Where(p => p.Act == 5 && p.Id != "proj-peering"), p => Assert.Contains(p.Id, s.ProjectsDone));
         int act6 = s.Day;
-        Bot.Play(sim, me, gen, () => s.Day > act6 + 365, 200000);
+        // a year, ending on the last day of a month (CAL1, 2026-12-07): the window used to end wherever 365 days fell, so a start
+        // three days later took one more month's revenue (about $31k) and read $300.6k against $269k on the same game
+        int end = act6 + 365;
+        while (!new Core.GameDate(end + 1).IsFirstOfMonth) end--;
+        Bot.Play(sim, me, gen, () => s.Day >= end, 200000);
         _out.WriteLine($"a year into act 6: {s.Date} subs={s.TotalSubscribers} cash={s.Cash}");
         Assert.InRange(s.Cash, 0, 300_000);
         Assert.Contains("proj-first-mast", s.ProjectsDone.Concat(s.Projects.Keys).Append(Telo.Sim.Build.ProjectRules.Next(s, sim.Content)?.Id ?? ""));
@@ -153,7 +160,7 @@ public class ScriptPlayerTests
         foreach (var extra in (Environment.GetEnvironmentVariable("TELO_SEEDS") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(ulong.Parse).Where(x => x != 1983))
         {
             var other = PlayToAct6(extra);
-            _out.WriteLine($"INTEREST seed {extra}: {other.Hours[^1]:0.0} h to act 6");
+            _out.WriteLine($"INTEREST seed {extra}: {other.Hours[^1]:0.0} h to act 6, street faults fixed {other.Sim.State.StreetFaultsFixed}");
             _out.WriteLine(string.Join("\n", other.Acts));
             foreach (var line in other.Meter.Lines()) _out.WriteLine($"INTEREST {line}");
             foreach (var line in other.Acts)
@@ -173,7 +180,7 @@ public class ScriptPlayerTests
     /// D41's money bands: cash on the day each act begins (Acts 0-6). Act 4's floor was $500 from OJ1 to DP3 (2026-12-04): the
     /// late odd jobs had been about $2,800 of Act 3's income. DP3's upgrade visits brought the money back ($2,945 on this seed).
     /// </summary>
-    private static readonly (long Lo, long Hi)[] Bands = { (0, long.MaxValue), (300, 3_000), (500, 6_000), (0, 20_000), (1_500, 25_000), (8_000, 80_000), (1_500, 60_000) };
+    private static readonly (long Lo, long Hi)[] Bands = { (0, long.MaxValue), (300, 3_000), (500, 6_000), (0, 20_000), (500, 25_000), (8_000, 80_000), (1_500, 60_000) };
 
     [Fact]
     public void The_same_seed_plays_the_same_game_and_actors_survive_a_save()

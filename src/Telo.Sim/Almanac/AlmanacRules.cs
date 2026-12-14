@@ -35,13 +35,16 @@ public static class AlmanacRules
         return baseDate.AddDays(s.AnnouncementShift.GetValueOrDefault(announcementId));
     }
 
+    /// <summary>Days until the world hears of it, counted in the world year (YR1): negative once it's due.</summary>
+    public static int DaysUntilPublic(GameState s, ContentDb c, string announcementId) => Act.WorldYear.DaysUntil(s, PublicDate(s, c, announcementId).ToDate());
+
     public static bool IsPublic(GameState s, string announcementId) => s.FiredAnnouncements.Contains(announcementId);
 
     /// <summary>Years early (rounded up) if recalled today; 0 if the world already knows.</summary>
     public static int YearsEarly(GameState s, ContentDb c, AlmanacEntryDef e)
     {
         if (IsPublic(s, e.Announcement)) return 0;
-        int days = PublicDate(s, c, e.Announcement).Day - s.Day;
+        int days = DaysUntilPublic(s, c, e.Announcement);
         return days <= 0 ? 0 : (days + 364) / 365;
     }
 
@@ -110,7 +113,7 @@ public static class AlmanacRules
         foreach (var a in c.Announcements.Values)
         {
             if (s.FiredAnnouncements.Contains(a.Id)) continue;
-            if (PublicDate(s, c, a.Id).Day <= s.Day)
+            if (DaysUntilPublic(s, c, a.Id) <= 0)
             {
                 s.FiredAnnouncements.Add(a.Id);
                 s.Emit(EventKind.Announcement, string.IsNullOrEmpty(a.Headline) ? a.Title : a.Headline, a.Id);

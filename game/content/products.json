@@ -1,10 +1,7 @@
 [
   { "id": "prod-extension", "name": "Extension telephone", "pitch": "Could the telephone reach the kitchen as well?",
     "price": 30, "cost": 8, "monthlyExtra": 1, "sockets": 1,
-    "steps": [
-      { "verb": "Run the cable to the next room", "clicks": 2, "minutes": 6, "needs": ["cableDrum"] },
-      { "verb": "Fit the extension socket", "clicks": 2, "minutes": 5, "needs": ["toolbox"] },
-      { "verb": "Ring one telephone from the other", "clicks": 1, "minutes": 3 } ],
+    "install": "inst-extension",
     "bodgeDefect": "an extension that only rings when the other one is off the hook" },
 
   { "id": "prod-answerphone", "name": "Answering machine", "pitch": "I keep missing my sister. Can a machine answer it?",
@@ -33,10 +30,7 @@
 
   { "id": "prod-fax", "name": "Fax machine", "pitch": "A supplier wants orders 'by facsimile'. Whatever that is, I want one.",
     "price": 150, "cost": 110, "monthlyExtra": 6, "archetypes": ["small-business"],
-    "steps": [
-      { "verb": "Carry it in and wire it up", "clicks": 1, "minutes": 6, "needs": ["toolbox"] },
-      { "verb": "Feed in the paper roll", "clicks": 2, "minutes": 3 },
-      { "verb": "Send a test page to yourself", "clicks": 2, "minutes": 4 } ],
+    "install": "inst-fax",
     "bodgeDefect": "a fax machine that prints everything as one long grey stripe" },
 
   { "id": "prod-fastmodem", "name": "2400 fast modem", "short": "a 2400", "pitch": "I heard there's one twice as fast. Is that real?",
@@ -65,9 +59,25 @@
     "price": 150, "cost": 190, "monthlyExtra": 16, "callLengthPermille": 300, "requiresProject": "proj-dslam",
     "generation": 3, "wave": { "ads": 12, "wordOfMouth": 45 }, "priceFalls": { "permille": 120, "everyDays": 14, "floor": 60 },
     "archetypes": ["gamer", "student", "small-business"],
-    "steps": [
-      { "verb": "Fit a line filter on every socket", "clicks": 2, "minutes": 3, "perSocket": true, "needs": ["toolbox"] },
-      { "verb": "Swap the modem for the broadband box", "clicks": 1, "minutes": 5, "needs": ["toolbox"] },
-      { "verb": "Let it sync, then test the line", "clicks": 1, "minutes": 5 } ],
-    "bodgeDefect": "broadband that drops whenever the phone rings: a socket with no line filter" }
+    "install": "inst-adsl",
+    "bodgeDefect": "broadband that drops whenever the phone rings: a socket with no line filter" },
+  { "id": "svc-data", "name": "Data line", "pitch": "Head office wants the accounts sent by modem every night. They say the line must be tested for it.",
+    "price": 70, "cost": 35, "monthlyExtra": 3, "archetypes": ["small-business"], "group": "business-line", "install": "inst-data",
+    "bodgeDefect": "a data line that garbles every tenth letter of the accounts" },
+
+  { "id": "svc-key", "name": "Key system", "pitch": "Two lines and four telephones, and a button for each line. Like a proper office. Can you?",
+    "price": 240, "cost": 140, "monthlyExtra": 6, "sockets": 1, "archetypes": ["small-business"], "group": "business-line", "install": "inst-key",
+    "bodgeDefect": "a key system where line two's button rings line one" },
+
+  { "id": "svc-alarm", "name": "Alarm line", "pitch": "The insurers say the alarm has to ring somebody when it goes off. Through the telephone, apparently.",
+    "price": 110, "cost": 45, "monthlyExtra": 4, "archetypes": ["small-business", "reliability-sensitive"], "group": "business-line", "install": "inst-alarm",
+    "bodgeDefect": "an alarm dialler that rings the alarm company every night at three" },
+
+  { "id": "svc-isdn", "name": "ISDN", "pitch": "Two lines down one pair, and the computer fast as well? The architects across the road have it.",
+    "price": 180, "cost": 95, "monthlyExtra": 12, "archetypes": ["small-business", "gamer"], "group": "business-line", "install": "inst-isdn",
+    "bodgeDefect": "ISDN with one channel that never answers" },
+
+  { "id": "cat-ringerbooster", "name": "Ringer booster", "pitch": "Half the telephones in the house only ring when they feel like it.",
+    "price": 40, "cost": 14, "archetypes": ["family", "tech-inexperienced", "small-business"], "ringerLoad": true, "install": "inst-ringer",
+    "bodgeDefect": "a ringer booster that makes every bell in the house ring twice" }
 ]

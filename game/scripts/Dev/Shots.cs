@@ -16,7 +16,7 @@ using Telo.Sim.World;
 
 namespace Telo.Game;
 
-/// <summary>The screenshot run (CU4, moved from GameRoot.cs): godot --path game -- --shot=/abs/path/x.png [--shots=people|millbrook|farland|halden|roads|settings|look|title|press|day|quests|wall|plan] saves x-*.png and quits.</summary>
+/// <summary>The screenshot run (CU4, moved from GameRoot.cs): godot --path game -- --shot=/abs/path/x.png [--shots=people|shops|readings|installs|millbrook|farland|halden|roads|settings|look|title|press|day|quests|wall|plan] saves x-*.png and quits.</summary>
 public partial class GameRoot
 {
     /// <summary>
@@ -200,6 +200,14 @@ public partial class GameRoot
         if (OS.GetCmdlineUserArgs().Contains("--shots=signs")) { await SignShots(Shot); GetTree().Quit(); return; }
         // --shots=surfaces (LOOK2): things up close, and every model material with no surface (SurfaceShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=surfaces")) { await SurfaceShots(Shot); GetTree().Quit(); return; }
+        // --shots=shops (CAL1): Sol's shelf of boxes, sold out, a later year; the parcel, the trade catalogue and the magazine (ShopShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=shops")) { await ShopShots(path, cam); GetTree().Quit(); return; }
+        // --shots=readings (FIT1, best with --from=act4): the test set's needle on a line, the cables' tags, a coil pit (ReadingShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=readings")) { await ReadingShots(path, cam); GetTree().Quit(); return; }
+        // --shots=streetfault (FX1, best with --from=act3): the frame's test set on a dead pair, the pits wrong and right, the plan's pins (FaultShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=streetfault")) { await FaultShots(path, cam); GetTree().Quit(); return; }
+        // --shots=installs (JOB1, best with --from=act4): each install type's job on a customer's rug (InstallShots.cs)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=installs")) { await InstallShots(path, cam); GetTree().Quit(); return; }
         // --shots=boxes (ROOM2): everything the last boxes became, and every prop still without a model (BoxShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=boxes")) { await BoxShots(path, Shot); GetTree().Quit(); return; }
         // --shots=sol (OJ1, DP3): Sol's shop front, the repairs card (from Act 3) and the modem prices (from the 2400): use --from=act5

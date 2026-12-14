@@ -87,6 +87,25 @@ public sealed class ProjectProgress
     public int? Back { get; set; }
 }
 
+/// <summary>A parcel from the trade catalogue (CAL1, Town/Stock.cs): on its way until <see cref="Day"/>, then on your step until brought in.</summary>
+public sealed class Parcel
+{
+    public string ItemId { get; set; } = "";
+    public int Count { get; set; } = 1;
+    public int Day { get; set; }
+}
+
+/// <summary>This month's trade magazine on the mat (CAL1): what came into the world since the last one, and what's going.</summary>
+public sealed class Issue
+{
+    public int Day { get; set; }
+    public int Year { get; set; }
+    public int Number { get; set; }
+    public List<string> New { get; set; } = new();
+    public List<string> Going { get; set; } = new();
+    public bool Read { get; set; }
+}
+
 /// <summary>A project's parts, bought at the Yard (v20, see Build/YardRules) and not yet unloaded at the site.</summary>
 public sealed class PartsOrder
 {
@@ -104,6 +123,21 @@ public sealed class SiteDown
     /// <summary>Lines that went to NezTel while it was down.</summary>
     public int Lost { get; set; }
     public ProjectProgress Prog { get; set; } = new();
+}
+
+/// <summary>A wet joint in the pit at one of a cable's terminals (FX1, v38): what the trade has done about it so far.</summary>
+public sealed class StreetFault
+{
+    public required string CableId { get; set; }
+    /// <summary>The terminal whose pit has the joint (four pairs a terminal, <c>NetPlan.PerTerminal</c>).</summary>
+    public int Terminal { get; set; }
+    public int Day { get; set; }
+    /// <summary>A dead pair tested at the frame: the distance is on the job card.</summary>
+    public bool Tested { get; set; }
+    /// <summary>The pits lifted and tested each way, by terminal.</summary>
+    public List<int> Opened { get; set; } = new();
+    /// <summary>The joint cut out and re-made; testing it each way proves it.</summary>
+    public bool Remade { get; set; }
 }
 
 public sealed class Fault
@@ -304,7 +338,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 34;
+    public const int CurrentVersion = 38;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -365,6 +399,23 @@ public sealed class GameState
     public int MessagesWaiting { get; set; }
     /// <summary>Modems in stock. One goes into every new customer's house.</summary>
     public int Modems { get; set; } = 1;
+    // ---- the catalogue and its shops (v36, CAL1, Town/Stock.cs) ----
+    /// <summary>Boxes left on a shop's shelf, by item id; an item not here has a full shelf.</summary>
+    public Dictionary<string, int> Shelf { get; set; } = new();
+    /// <summary>Shelves Sol sold out of and rang for, by item id: the day they're filled again.</summary>
+    public Dictionary<string, int> SolOrdered { get; set; } = new();
+    /// <summary>Boxes in the van for orders, by item id (the line's modems are <see cref="Modems"/>).</summary>
+    public Dictionary<string, int> Boxes { get; set; } = new();
+    /// <summary>Parcels from the trade catalogue, on their way or on your step.</summary>
+    public List<Parcel> Parcels { get; set; } = new();
+    /// <summary>Items the trade magazine has told you of (and the first year's, which you knew).</summary>
+    public List<string> Known { get; set; } = new();
+    /// <summary>This month's trade magazine, on the mat.</summary>
+    public Issue? Magazine { get; set; }
+    /// <summary>Pairs whose loading coil was cut out at its pit, "HM:4" (FIT1, v37).</summary>
+    public List<string> Deloaded { get; set; } = new();
+    /// <summary>Pairs a repair cleared of a bridge tap or a wet joint, "KX:2" (FIT1, v37).</summary>
+    public List<string> Cleared { get; set; } = new();
     public Dictionary<string, Household> Households { get; set; } = new();
     public List<OddJob> Jobs { get; set; } = new();
     public int JobsDone { get; set; }
@@ -388,6 +439,12 @@ public sealed class GameState
     public List<JobSheet> Sheets { get; set; } = new();
     /// <summary>Surfaced faults waiting for a repair visit (v2).</summary>
     public List<Fault> Faults { get; set; } = new();
+    /// <summary>A wet joint in a cable's pit (FX1, v38, <c>Net/StreetFaults.cs</c>): the homes from its terminal out are dead until it's found and re-made.</summary>
+    public StreetFault? StreetFault { get; set; }
+    /// <summary>The day the last street fault was proved good (FX1, v38): the next waits a while.</summary>
+    public int StreetFaultClosedDay { get; set; }
+    /// <summary>Street faults found and fixed (FX1, v38).</summary>
+    public int StreetFaultsFixed { get; set; }
     /// <summary>Customers connected by staff without you (v2).</summary>
     public int TechInstalls { get; set; }
     public int FaultsFixed { get; set; }
@@ -453,7 +510,12 @@ public sealed class GameState
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;
 
-    public GameDate Date => new(Day);
+    /// <summary>Today, shown in the world year (YR1). Rules that need the clock's own calendar use <c>new GameDate(Day)</c>.</summary>
+    public GameDate Date => DateOf(Day);
+    /// <summary>A day shown in the world year (a due date, a vote): the clock's day and month, the year moved with today's.</summary>
+    public GameDate DateOf(int day) => new(day) { Shift = WorldYear - new GameDate(Day).ToDate().Year };
+    /// <summary>The world year (YR1, `Act/WorldYear.cs`): follows the acts' progress, never goes back. Saved (v35) because New Year's Days add to it.</summary>
+    public int WorldYear { get; set; } = 1983;
     public int Archive => (int)(ArchiveMilli / 1000);
     public int LiveSubscribers => Customers.Count(c => c.Live && c.Installed);
     /// <summary>Everyone on your network: the people you connected one by one, and the towns your projects opened.</summary>

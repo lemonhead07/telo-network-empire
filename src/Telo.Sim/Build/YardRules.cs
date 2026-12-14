@@ -68,7 +68,7 @@ public static class YardRules
     {
         if (!NeedsParts(p)) return s.Cash < p.Cost ? $"${p.Cost} to start; you have ${s.Cash}" : null;
         if (!s.Parts.TryGetValue(p.Id, out var order)) return $"buy the parts at {Name(c)} (${p.Cost})";
-        if (order.Lorry) return order.ArrivesDay > s.Day ? $"the Yard's lorry brings the parts on {new GameDate(order.ArrivesDay)}" : null;
+        if (order.Lorry) return order.ArrivesDay > s.Day ? $"the Yard's lorry brings the parts on {s.DateOf(order.ArrivesDay)}" : null;
         return (onSite & Tools.Parts) != 0 ? null : "bring the parts crate from the van";
     }
 

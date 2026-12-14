@@ -53,6 +53,7 @@ public sealed class Simulation
         Content = content;
         State = state;
         _rng = new DetRng(state.RngState);
+        Act.WorldYear.Refresh(State, Content);   // derived from progress, so a load catches up (YR1)
         AlmanacRules.RefreshStatuses(State, Content, quiet: State.Entries.Count == 0); // derived state is recomputed, never trusted from disk
     }
 
@@ -62,6 +63,7 @@ public sealed class Simulation
         foreach (var w in content.Work.Keys) s.WorkStage[w] = 0;
         s.Emit(EventKind.Info, "PIP: \"…signal. Low battery. Year reads 1983. That can't be right.\"");
         Net.SwitchRules.FitModule(s, 0);   // the frame's first module (SB1)
+        Stock.Start(s, content);            // what 1983 already makes (CAL1): the first magazine brings only what's new
         var sim = new Simulation(content, s);
         Phone.PhoneRules.Morning(s, content);   // the first text: the first chapter
         return sim; // no odd jobs yet: a new player meets one thing at a time (see Town/Onboarding)
@@ -73,6 +75,7 @@ public sealed class Simulation
     {
         var s = State;
         s.Day++;
+        Act.WorldYear.Day(s, Content);   // the year follows the acts' progress (YR1); New Year's Day adds one
         AlmanacRules.Tick(s, Content);
         LedgerRules.Tick(s, Content);
         BoardRules.ApplyEvening(s, Content, s.Day - 1);   // last night at the Board
@@ -81,10 +84,13 @@ public sealed class Simulation
         if (s.Day % 7 == 0) { BoardService.Week(s, Content, _rng); Nez.NezRules.Week(s, Content); BookingRules.Week(s); }
         TownRules.Tick(s, Content, _rng);
         OrderRules.Tick(s, Content);
+        Stock.Morning(s, Content);            // shelves filled on Mondays, the town's shopping, the magazine on the 1st (CAL1)
         SwitchRules.Tidy(s);
         StaffRules.EndOfDay(s, Content, _rng, s.Day - 1);
         StormRules.Night(s, Content);         // last night's storm (DP5): the weak things break first, a town may be cut off
         StormRules.Day(s, Content);           // a town cut off loses lines to NezTel
+        Net.StreetFaults.Morning(s, Content); // a wet joint in a pit takes out the street below it (FX1; its own dice)
+        Net.StreetFaults.Day(s, Content);     // a day dead is remembered
         SurfaceDefects();
         DriftSatisfaction();
         // Word of mouth: happy subscribers bring enquiries.
@@ -96,7 +102,7 @@ public sealed class Simulation
         Nez.NezMoves.Day(s, Content);         // NezTel answers back: the pole fee, the price cut, the loyalty offer (DP4)
         Build.ProjectRules.Day(s, Content);   // towns your projects opened sign up
         if (s.Date.IsFirstOfMonth) MonthEnd();
-        while (ActRules.TryAdvance(s, Content)) AlmanacRules.RefreshStatuses(s, Content);
+        while (ActRules.TryAdvance(s, Content)) { AlmanacRules.RefreshStatuses(s, Content); Act.WorldYear.Refresh(s, Content); }
         TownRules.HandOver(s, Content, Benches.Values.Where(b => b.Kind != "order").Select(b => b.RefId));   // from Act 3 odd jobs go to Sol's (OJ1)
         Plan.AppointmentRules.Overnight(s, Content, _rng);   // missed windows remembered; today's requests answered
         QuestRules.Day(s, Content);   // a strange job on the machine or at a door (QU1: seeded from the seed, not the dice)
@@ -297,6 +303,7 @@ public sealed class Simulation
     /// <see cref="RepairJob"/> at the house (<see cref="FinishRepair"/>); this is the closing of it, and the bot's whole repair.</summary>
     public bool Repair(string faultId, Tools onSite)
     {
+        if ((onSite & TownRules.RepairNeeds) == TownRules.RepairNeeds) Net.LineReadings.Mended(State, Content, faultId);
         if (!TownRules.Repair(State, faultId, onSite)) return false;
         FinishJob($"repair:{faultId}", clean: true);
         return true;
@@ -494,7 +501,7 @@ public sealed class Simulation
                 SwitchRules.AutoWire(s, c, cust, sloppy: false, decree: true);
                 cust.HasAccount = true;
                 break;
-            case Work.TicketKind.Repair: TownRules.Repair(s, id, Tools.All); break;
+            case Work.TicketKind.Repair: Net.LineReadings.Mended(s, c, id); TownRules.Repair(s, id, Tools.All); break;
             case Work.TicketKind.Order: CompleteOrder(id, false); break;
             case Work.TicketKind.OddJob: TownRules.CompleteJob(s, c, id); break;
         }

@@ -64,6 +64,10 @@
 | tone and probe | A tone sent down a pair, and the probe that finds which wire is singing. | 0 | Fix |
 | insulation tester | Checks that the two legs and earth aren't leaking into each other. Dry cable reads very high. | 0 | Fix |
 | loop, loop resistance | The pair out and back. Copper has resistance per metre, so the reading says how far it is to a short. | 1 | Fix |
+| ohms per kilometre | Printed on a cable's tag: thinner copper (0.4 mm) is more ohms a kilometre than thick (0.64 mm). Length times this is the loop. | 0 | Fix |
+| bridge tap | A spare length of wire left hanging on a pair from the old party line. Voice doesn't mind; modems and broadband do. | 1 | Fix |
+| REN (ringer equivalence) | How many bells a phone counts as. Four on one line and they all ring; five and none do. | 0 | Connect |
+| de-load | Cutting the loading coil out of a pair in its pit so broadband will sync. | 4 | Fix |
 | dis (disconnection, an open) | A broken wire. Dead line. | 0 | Fix |
 | short | The two legs touching. The exchange thinks the phone's off the hook. | 0 | Fix |
 | cross | Your pair touching someone else's. You hear their call. | 0 | Fix |

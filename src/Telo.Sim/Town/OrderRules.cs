@@ -14,13 +14,23 @@ public static class OrderRules
 {
     public const int ExpiresAfterDays = 10;
 
-    public static bool OnSale(GameState s, ProductDef p) =>
+    /// <summary>
+    /// On sale in your world: its act, page and project, and (CAL1) its box made by now. A step on the modem ladder ignores the
+    /// year: it arrives when its page or project does (DP3).
+    /// </summary>
+    public static bool OnSale(GameState s, ProductDef p, ContentDb? c = null) =>
+        OnSaleNow(s, p) && (c is null || Upgrades.OnLadder(p) || Stock.Box(c, p) is not { } box || Stock.Arrived(s, box));
+
+    /// <summary>Its act, page and project allow it (the year aside).</summary>
+    public static bool OnSaleNow(GameState s, ProductDef p) =>
         s.ActIndex >= p.RequiresAct && (p.RequiresEntry is null || s.Entries.GetValueOrDefault(p.RequiresEntry) is EntryStatus.Recalled or EntryStatus.Drifting)
         && (p.RequiresProject is null || s.ProjectsDone.Contains(p.RequiresProject));
 
     /// <summary>What this customer could still be sold by a call out of the blue. Steps on the modem ladder come in waves instead (<see cref="Upgrades"/>).</summary>
     public static IEnumerable<ProductDef> Sellable(GameState s, ContentDb c, Customer cust) =>
-        c.Products.Values.Where(p => !Upgrades.OnLadder(p) && OnSale(s, p) && !cust.Products.Contains(p.Id) && (p.Archetypes.Count == 0 || p.Archetypes.Contains(cust.Archetype))).OrderBy(p => p.Id, StringComparer.Ordinal);
+        c.Products.Values.Where(p => !Upgrades.OnLadder(p) && OnSale(s, p, c) && !cust.Products.Contains(p.Id) && (p.Archetypes.Count == 0 || p.Archetypes.Contains(cust.Archetype))
+                                     && (p.Group is null || !cust.Products.Any(h => c.Products.TryGetValue(h, out var hp) && hp.Group == p.Group))
+                                     && (!p.RingerLoad || Net.LineReadings.For(s, c, cust) is { Ren: >= Net.LineReadings.MaxRen })).OrderBy(p => p.Id, StringComparer.Ordinal);
 
     public static Order? OrderAt(GameState s, string lotId) =>
         TownRules.CustomerAt(s, lotId) is { } cust ? s.Orders.FirstOrDefault(o => o.CustomerId == cust.Id) : null;
@@ -92,8 +102,11 @@ public static class OrderRules
         var order = s.Orders.FirstOrDefault(o => o.Id == orderId);
         if (order is null || s.Customers.FirstOrDefault(x => x.Id == order.CustomerId) is not { } cust) return false;
         var p = c.Products[order.ProductId];
+        var misfits = Net.LineReadings.CheckOrder(s, c, cust, p);   // FIT1: the box's spec against the line, before it goes on
         s.Orders.Remove(order);
-        long cost = Upgrades.Cost(s, p);   // a ladder step's price falls from the day it arrived (DP3)
+        // the box was paid for at Sol's or by post (CAL1); a product with no box in the catalogue (a bare test) is Sol's bill, as before
+        long cost = Stock.Box(c, p) is null ? Upgrades.Cost(s, p) : 0;
+        Stock.Use(s, c, p);
         s.Cash += p.Price - cost;
         // a step on the modem ladder replaces the one below: its monthly extra instead of the old one's
         long more = p.MonthlyExtra - (Upgrades.OnLadder(p) ? Upgrades.Kit(c, cust)?.MonthlyExtra ?? 0 : 0);
@@ -104,11 +117,30 @@ public static class OrderRules
         s.OrdersDone++;
         if (bodged)
             s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + rng.Range(5, 30), Source = "order", CustomerId = cust.Id, Text = p.BodgeDefect });
-        else cust.Satisfaction = Math.Min(100, Math.Max(cust.Satisfaction + 5, restless ? Upgrades.RestoredTo : 0));
+        else cust.Satisfaction = Math.Min(100, Math.Max(cust.Satisfaction + (misfits.Count > 0 ? -5 : 5), restless ? Upgrades.RestoredTo : 0));
+        // a wrong fit shows later (FIT1): a slow line is only slow; a line that drops, won't sync or won't ring is a callback
+        if (misfits.FirstOrDefault(m => m.Effect != Net.FitEffect.Slow) is { } worst && !bodged)
+            s.Defects.Add(new LatentDefect
+            {
+                Id = s.NewId("defect"), Kind = DefectKind.Hidden, Source = Net.LineReadings.FitSource, CustomerId = cust.Id,
+                SurfaceDay = s.Day + (worst.Effect == Net.FitEffect.Drops ? rng.Range(5, 20) : rng.Range(1, 4)),
+                Text = $"{Telo.Sim.Core.Words.Mid(p.Name)} {Effect(worst.Effect)}: {worst.Why}",
+            });
         long margin = p.Price - cost;
-        s.Emit(EventKind.Money, $"{p.Name} fitted at {PeopleRules.WhereAt(c, cust)}: {(margin >= 0 ? $"${margin} after Sol's bill" : $"${-margin} out of pocket after Sol's bill")}{(more > 0 ? $", and ${more} more a month" : "")}.", cust.LotId);
+        string paid = Stock.Box(c, p) is null ? (margin >= 0 ? $"${margin} after Sol's bill" : $"${-margin} out of pocket after Sol's bill") : $"${p.Price} for the job";
+        var slows = misfits.Where(m => m.Effect == Net.FitEffect.Slow).Select(m => m.Why).ToList();
+        string slow = slows.Count > 0 ? $" It connects slow: {string.Join(" and ", slows)}." : "";
+        s.Emit(EventKind.Money, $"{p.Name} fitted at {PeopleRules.WhereAt(c, cust)}: {paid}{(more > 0 ? $", and ${more} more a month" : "")}.{slow}", cust.LotId);
         return true;
     }
+
+    private static string Effect(Net.FitEffect e) => e switch
+    {
+        Net.FitEffect.Drops => "keeps dropping out",
+        Net.FitEffect.NoSync => "won't sync",
+        Net.FitEffect.NoRing => "and the phones don't ring",
+        _ => "is slow",
+    };
 
     public static void Tick(GameState s, ContentDb c)
     {

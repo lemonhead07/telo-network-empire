@@ -1,0 +1,51 @@
+[
+  { "id": "inst-extension", "name": "Extension wiring", "arrives": 1983, "thing": "socket",
+    "steps": [
+      { "verb": "Run the cable to the next room", "clicks": 2, "minutes": 6, "needs": ["cableDrum"] },
+      { "verb": "Fit the extension socket", "clicks": 2, "minutes": 5, "needs": ["toolbox"] },
+      { "verb": "Ring one telephone from the other", "clicks": 1, "minutes": 3 } ] },
+
+  { "id": "inst-ringer", "name": "Ringer load", "arrives": 1988, "thing": "booster",
+    "steps": [
+      { "verb": "Turn each telephone over and read its REN", "clicks": 1, "minutes": 2, "perSocket": true },
+      { "verb": "Add them up on the job sheet: too many bells", "clicks": 1, "minutes": 2 },
+      { "verb": "Fit the ringer booster at the main socket", "clicks": 2, "minutes": 5, "needs": ["toolbox"] },
+      { "verb": "Ring the line: every bell in the house goes", "clicks": 1, "minutes": 3 } ] },
+
+  { "id": "inst-key", "name": "Key system", "arrives": 1985, "thing": "keysystem",
+    "steps": [
+      { "verb": "Mount the key system box on the back wall", "clicks": 2, "minutes": 8, "needs": ["toolbox"] },
+      { "verb": "Land each line on its terminals", "clicks": 1, "minutes": 4, "perSocket": true, "needs": ["toolbox"] },
+      { "verb": "Run a telephone to the bar, the kitchen and the office", "clicks": 3, "minutes": 6, "needs": ["cableDrum"] },
+      { "verb": "Press each line's button and ring it", "clicks": 2, "minutes": 4 } ] },
+
+  { "id": "inst-fax", "name": "Fax line", "arrives": 1986, "thing": "fax",
+    "steps": [
+      { "verb": "Carry it in and wire it to its own socket", "clicks": 1, "minutes": 6, "needs": ["toolbox"] },
+      { "verb": "Feed in the paper roll", "clicks": 2, "minutes": 3 },
+      { "verb": "Send a test page to yourself", "clicks": 2, "minutes": 4 } ] },
+
+  { "id": "inst-data", "name": "Data line", "arrives": 1984, "thing": "linedriver",
+    "steps": [
+      { "verb": "Fit the line driver beside the socket", "clicks": 1, "minutes": 5, "needs": ["toolbox"] },
+      { "verb": "Run the data lead to the computer", "clicks": 2, "minutes": 5, "needs": ["cableDrum"] },
+      { "verb": "Loop test: send a page of letters and get them back", "clicks": 2, "minutes": 4 } ] },
+
+  { "id": "inst-alarm", "name": "Alarm line", "arrives": 1988, "thing": "alarm",
+    "steps": [
+      { "verb": "Run a cable from the socket to the alarm panel", "clicks": 2, "minutes": 6, "needs": ["cableDrum"] },
+      { "verb": "Wire in the dialler", "clicks": 2, "minutes": 5, "needs": ["toolbox"] },
+      { "verb": "Trip the alarm and wait for the alarm company to ring back", "clicks": 2, "minutes": 6 } ] },
+
+  { "id": "inst-isdn", "name": "ISDN", "arrives": 1989, "thing": "ntbox",
+    "steps": [
+      { "verb": "Fit the NT box by the main socket", "clicks": 1, "minutes": 6, "needs": ["toolbox"] },
+      { "verb": "Wire the S-bus out to two sockets", "clicks": 2, "minutes": 6, "needs": ["cableDrum"] },
+      { "verb": "Test both channels at once", "clicks": 2, "minutes": 4 } ] },
+
+  { "id": "inst-adsl", "name": "ADSL with filters", "arrives": 1999, "thing": "router",
+    "steps": [
+      { "verb": "Fit a line filter on every socket", "clicks": 2, "minutes": 3, "perSocket": true, "needs": ["toolbox"] },
+      { "verb": "Swap the modem for the broadband box", "clicks": 1, "minutes": 5, "needs": ["toolbox"] },
+      { "verb": "Let it sync, then test the line", "clicks": 1, "minutes": 5 } ] }
+]

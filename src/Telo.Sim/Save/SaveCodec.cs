@@ -88,11 +88,22 @@ public static class SaveCodec
             foreach (var p in s.Installs.Values) p.Seats ??= Array.Empty<int>();
         if (s.Version < 32) s.Sheets ??= new();   // IN3: no sheets before the job sheet
         // v33 (HO4): defects and faults say which part of the line they're in; older ones don't (null: RepairJob.StageOf decides)
+        if (s.Version < 35) s.WorldYear = new Core.GameDate(s.Day).ToDate().Year;   // YR1: the clock's year; the simulation catches it up with progress on load
         if (s.Version < 34)   // v34 (DR1): dreams; an older save has dreamt every dream up to its act (and after what it has built)
         {
             s.Dreamt ??= new();
             if (content is not null) foreach (var d in Town.DreamRules.Past(s, content)) s.Dreamt.Add(d.Id);
         }
+        if (s.Version < 36)   // v36 (CAL1): full shelves, nothing in the post; the magazine knows what this year has made
+        {
+            s.Shelf ??= new(); s.SolOrdered ??= new(); s.Boxes ??= new(); s.Parcels ??= new(); s.Known ??= new();
+            if (content is not null) Town.Stock.Start(s, content);
+        }
+        if (s.Version < 37)   // v37 (FIT1): every coil still in, no pair cleared
+        {
+            s.Deloaded ??= new(); s.Cleared ??= new();
+        }
+        // v38 (FX1): street faults; an older save has none open and has fixed none (the fields' defaults)
         s.Version = GameState.CurrentVersion;
         return s;
     }

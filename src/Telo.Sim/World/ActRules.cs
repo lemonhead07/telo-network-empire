@@ -59,7 +59,7 @@ public static class ActRules
         s.ActIndex++;
         if (next.GateAnnouncement is { } early && !s.FiredAnnouncements.Contains(early))
         {
-            int days = AlmanacRules.PublicDate(s, c, early).Day - s.Day;
+            int days = AlmanacRules.DaysUntilPublic(s, c, early);
             if (days > 0)
             {
                 s.HeadStartDays[next.Id] = days;

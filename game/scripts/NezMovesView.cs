@@ -53,7 +53,7 @@ public partial class GameRoot
             var (against, seats) = NezMoves.Vote(Sim.State, _content);
             return Sim.State.Campaign.PoleFee
                 ? $"Council notice: the pole fee stands, ${NezMoves.PoleFeePerMonth} a month. It comes up again each month: {against} of {seats} councillors would vote it down today."
-                : $"Council notice: a pole fee of ${NezMoves.PoleFeePerMonth} a month, the vote on {new GameDate(Sim.State.Campaign.PoleVote)}. {against} of {seats} councillors would vote it down today.";
+                : $"Council notice: a pole fee of ${NezMoves.PoleFeePerMonth} a month, the vote on {Sim.State.DateOf(Sim.State.Campaign.PoleVote)}. {against} of {seats} councillors would vote it down today.";
         };
         hot.CanUse = () => false;
         _councilNotice.AddChild(hot);
@@ -88,7 +88,7 @@ public partial class GameRoot
             if (_councilText is not null)
                 _councilText.Text = n.PoleFee
                     ? $"A fee of ${NezMoves.PoleFeePerMonth} a month on private telephone poles.\n\nAPPROVED.\nTo be reviewed monthly."
-                    : $"Proposed: a fee of ${NezMoves.PoleFeePerMonth} a month on private telephone poles.\n\nThe council will vote on {new GameDate(n.PoleVote)}.";
+                    : $"Proposed: a fee of ${NezMoves.PoleFeePerMonth} a month on private telephone poles.\n\nThe council will vote on {Sim.State.DateOf(n.PoleVote)}.";
         }
         if (voteComing) _pip.Once("polefee");
         if (n.CutTown is not null && n.Matched == 0) _pip.Once("pricecut");

@@ -57,13 +57,15 @@ public static class Guidance
         // a VIP booking: by their day, no bodges, test the line
         if (s.Customers.FirstOrDefault(x => x.Live && x.VipDay is not null && !x.SocketFitted) is { } vip)
             return (s.Modems > 0
-                ? $"VIP: connect {vip.Name} by {new Core.GameDate(vip.VipDay!.Value)}. No bodges, and test the line before you sign."
-                : $"VIP: {vip.Name} needs a line by {new Core.GameDate(vip.VipDay!.Value)}. Buy a modem at the electronics shop first.",
+                ? $"VIP: connect {vip.Name} by {s.DateOf(vip.VipDay!.Value)}. No bodges, and test the line before you sign."
+                : $"VIP: {vip.Name} needs a line by {s.DateOf(vip.VipDay!.Value)}. Buy a modem at the electronics shop first.",
                 s.Modems > 0 ? vip.LotId : c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop)?.Id);
 
         // a storm (DP5): a whole town cut off first, then the lines by importance (the surgery, the pub, the shop, the farm, homes)
         if (s.Down.Keys.Select(c.Project).OfType<ProjectDef>().FirstOrDefault() is { } cut)
             return ($"Storm damage: {cut.Reward.RegionName} is cut off. Mend it at {cut.Name} (take the toolbox).", Act.Places.Project(cut.Id));
+        // a street fault (FX1): a whole street dead comes before any one house
+        if (StreetLine(s, c) is { } street) return street;
         // after the first storm: a lineman takes the house faults (DP5, the repair ladder's first hire)
         if (s.StormsSeen > 0 && s.Faults.Count >= LinemanFaults && c.Work.ContainsKey(RepairWork) && WorkRules.CanUpgrade(s, c, RepairWork) == UpgradeResult.Ok && WorkRules.Next(s, c, RepairWork) is { Hire: { } lineman } fix)
             return ($"Hire {lineman.Name}, a lineman, for the house faults (${fix.Cost}), in the company notebook in your room.", null);
@@ -100,8 +102,24 @@ public static class Guidance
         // the morning's upgrade calls before going out (DP3): played one at a time, each would send you out and back for the next
         if (s.MessagesWaiting > 0 && s.Calls.Count > 0) return ($"Play the answering machine in your room ({s.MessagesWaiting} waiting).", null);
         // someone is waiting for something they ordered
-        if (s.Orders.FirstOrDefault() is { } order && s.Customers.FirstOrDefault(x => x.Id == order.CustomerId) is { } buyer && c.Products.TryGetValue(order.ProductId, out var wanted))
+        // a parcel from the trade catalogue on your step (CAL1): bring it in, it's what an order is waiting for
+        if (Stock.OnStep(s).Any()) return (ParcelText, null);
+        // a box that won't sync through a loading coil, for a line that has one (FIT1): cut the coil out at its pit first
+        if (LineReadings.WantsDeload(s, c) is { } coiled && SwitchRules.PairOf(s, c, coiled) is { } coilPair)
+            return ($"{DeloadPrefix} {coiled.Name}'s pair at the {coilPair.Cable.Name} coil pit: broadband won't sync through a loading coil.", null);
+        if (s.Orders.FirstOrDefault(o => c.Products.TryGetValue(o.ProductId, out var op) && Stock.HaveFor(s, c, op)) is { } order
+            && s.Customers.FirstOrDefault(x => x.Id == order.CustomerId) is { } buyer && c.Products.TryGetValue(order.ProductId, out var wanted))
             return ($"Order: fit {Telo.Sim.Core.Words.Mid(wanted.Name)} at {AtLot(c, buyer.LotId, buyer.Name)} (${wanted.Price}).", buyer.LotId);
+        // an order whose box isn't in the van: off Sol's shelf, or from the trade catalogue by post (CAL1)
+        if (BoxNeeded(s, c) is var (box, forWhom))
+        {
+            long price = Stock.Price(s, c, box);
+            // only while Sol's is open: shut, the line moves on to other work rather than wait on his step (as the Yard's does)
+            if (box.Store == Store.Sols && s.Cash >= price && c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop) is { } sols && !HomeRules.ShopShut(s, c, sols))
+                return ($"{BuyBoxPrefix} the {Telo.Sim.Core.Words.Mid(box.Name)} for {forWhom}'s order at {SolsName(c)} (${price}).", sols.Id);
+            if (box.Store == Store.Post && s.Cash >= price * Stock.Wanted(s, c, box.Id))
+                return ($"{PostPrefix} {Stock.Wanted(s, c, box.Id)} {Telo.Sim.Core.Words.Mid(box.Name)} from the trade catalogue on your desk for {forWhom}'s order (${price} each, {box.LeadDays} days by post).", null);
+        }
 
         // the sysop's terminal: callers to let in, uploads to look through, tonight's mail
         if (BoardService.TerminalOpen(s) && !BoardService.Delegated(s, c))
@@ -200,7 +218,7 @@ public static class Guidance
     /// </summary>
     public static string Quiet(GameState s, ContentDb c)
     {
-        string When(int day) => day - s.Day <= 1 ? "tomorrow" : day - s.Day < 7 ? Clock.Weekday(day).ToString() : new Core.GameDate(day).ToString();
+        string When(int day) => day - s.Day <= 1 ? "tomorrow" : day - s.Day < 7 ? Clock.Weekday(day).ToString() : s.DateOf(day).ToString();
         long net = World.Simulation.MonthBilled(s, c) - World.Simulation.MonthUnpaid(s, c) - World.Simulation.MonthBills(s, c);
         string money = net > 0 ? $"about ${net} comes in on the 1st" : "the month's bills take all that comes in";
         if (Build.ProjectRules.Next(s, c) is { } p)
@@ -270,4 +288,41 @@ public static class Guidance
     private static string AtLot(ContentDb c, string? lotId, string name, string home = "") =>
         lotId is not null && c.Lots.TryGetValue(lotId, out var l) ? PeopleRules.At(l) + (l.Kind == LotKind.House && !l.Business ? home : "") : name + "'s" + home;
     private static string OfLot(ContentDb c, string? lotId, string name) => lotId is not null && c.Lots.TryGetValue(lotId, out var l) ? PeopleRules.Possessive(l) : name + "'s";
+
+    // ---- the catalogue (CAL1) ----
+    /// <summary>FIT1: the line that sends you to a coil pit.</summary>
+    public const string DeloadPrefix = "Order: de-load";
+    /// <summary>FX1: the street fault's lines all start so (the bot answers them by <see cref="StreetFaults.NextPit"/>).</summary>
+    public const string StreetPrefix = "Street fault:";
+
+    /// <summary>The street fault's next move: test at the frame, lift the pit nearest the reading, re-make the joint, prove it.</summary>
+    public static (string Text, string? LotId)? StreetLine(GameState s, ContentDb c)
+    {
+        if (StreetFaults.Open(s) is not { } f || c.Cable(f.CableId) is not { } k) return null;
+        if (!f.Tested)
+            return ($"{StreetPrefix} {StreetFaults.Count(StreetFaults.Dead(s, c).Count)} homes on the {k.Name} cable are dead. Clip the test set on one of their pairs at the frame in your room.", null);
+        if (StreetFaults.NextPit(s, c) is not int t) return null;
+        string pit = StreetFaults.PitName(k, t), place = Act.Places.Joint(k.Id, t);
+        if (!StreetFaults.Found(s))
+            return ($"{StreetPrefix} the frame reads wet {StreetFaults.Km(StreetFaults.Reading(s, c)!.Value.Km)} km out on {k.Name}. Lift the lid of pit {pit} and test each way.", place);
+        return f.Remade
+            ? ($"{StreetPrefix} test the re-made joint in pit {pit} each way.", place)
+            : ($"{StreetPrefix} the joint in pit {pit} is full of water. Re-make it (take the toolbox).", place);
+    }
+    public const string ParcelText = "A parcel on your step: bring it in.";
+    public const string BuyBoxPrefix = "Order: buy";
+    public const string PostPrefix = "Order: post for";
+
+    /// <summary>The first order whose box you have to get (not in the van, not in the post), and whose: Sol's shelf has one, or it comes by post.</summary>
+    public static (CatalogueItemDef Box, string ForWhom)? BoxNeeded(GameState s, ContentDb c)
+    {
+        foreach (var o in s.Orders)
+            if (c.Products.TryGetValue(o.ProductId, out var p) && Stock.Box(c, p) is { } box && Stock.Wanted(s, c, box.Id) > 0
+                && (box.Store == Store.Post || box.Store == Store.Sols && Stock.Count(s, c, box) > 0)
+                && s.Customers.FirstOrDefault(x => x.Id == o.CustomerId) is { } who)
+                return (box, PeopleRules.Named(c, who));
+        return null;
+    }
+
+    private static string SolsName(ContentDb c) => c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop)?.Resident ?? "the electronics shop";
 }

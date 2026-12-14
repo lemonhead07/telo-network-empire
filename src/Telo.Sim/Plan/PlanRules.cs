@@ -78,6 +78,9 @@ public static class PlanRules
         int modems = s.Modems;   // don't book a connection there's no modem for
         foreach (var t in StaffRules.Tickets(s, c).Where(t => t.AssignedTo is null && t.LotId is not null && AppointmentRules.HouseWorkLeft(s, t.Key))
                      .Where(t => t.Kind != TicketKind.Install || modems-- > 0)
+                     // don't book an order whose box isn't in the van yet (CAL1): they'd stay in for nothing
+                     .Where(t => t.Kind != TicketKind.Order || s.Orders.FirstOrDefault(o => $"order:{o.Id}" == t.Key) is not { } o
+                                 || !c.Products.TryGetValue(o.ProductId, out var p) || Town.Stock.HaveFor(s, c, p))
                      .OrderByDescending(t => t.Kind == TicketKind.Repair).ThenByDescending(t => t.WaitingDays))
         {
             if (plan.Slots.Count >= JobsADay || plan.Slots.Count > 0 && plan.Slots[^1].Start + plan.Slots[^1].Minutes > LastJobEnds) break;

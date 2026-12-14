@@ -79,7 +79,7 @@ public class CarryTests
         Assert.Equal(RecallResult.Ok, AlmanacRules.Recall(s, c, page!.Id));
         sim.AdvanceDay();
         Assert.Equal(1, s.ActIndex);
-        Assert.True(s.HeadStartDays[c.Acts[1].Id] > 300);
+        Assert.True(s.HeadStartDays[c.Acts[1].Id] > 100);   // months now, not years: Act 0 built reads 1984 (YR1)
         Assert.True(s.Echo > 0);
     }
 

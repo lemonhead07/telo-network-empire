@@ -17,7 +17,7 @@ public static class LedgerRules
         if (!c.Premises.ContainsKey(premiseId) || dueDay <= s.Day) return false;
         if (StatusOf(s, premiseId) is PromiseStatus.Served) return false;
         s.Ledger[premiseId] = new PromiseRecord { Status = PromiseStatus.Promised, DueDay = dueDay };
-        s.Emit(EventKind.Ledger, $"You promised {c.Premises[premiseId].Name} a line by {new GameDate(dueDay)}.", premiseId);
+        s.Emit(EventKind.Ledger, $"You promised {c.Premises[premiseId].Name} a line by {s.DateOf(dueDay)}.", premiseId);
         return true;
     }
 

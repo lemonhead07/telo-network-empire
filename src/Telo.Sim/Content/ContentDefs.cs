@@ -193,7 +193,13 @@ public sealed record ProductDef
     public string? RequiresEntry { get; init; }
     /// <summary>Which kinds of household want it. Empty means anyone.</summary>
     public List<string> Archetypes { get; init; } = new();
-    public required List<ProductStepDef> Steps { get; init; }
+    public List<ProductStepDef> Steps { get; init; } = new();
+    /// <summary>JOB1: its install type (installs.json): the procedure it's fitted by, when it has no steps of its own.</summary>
+    public string? Install { get; init; }
+    /// <summary>JOB1: a house has one product of a group at most (a business needs one kind of business line: the pub its key system, the bank its alarm).</summary>
+    public string? Group { get; init; }
+    /// <summary>JOB1: only rung for by a house whose line has as many bells as it can ring (the ringer booster).</summary>
+    public bool RingerLoad { get; init; }
     /// <summary>How it changes the length of their evening calls to the Board (1000 = no change; a fast modem halves it).</summary>
     public int CallLengthPermille { get; init; } = 1000;
     public string BodgeDefect { get; init; } = "something fitted in a hurry";
@@ -266,6 +272,20 @@ public sealed record CableDef
     public string? Via { get; init; }
     /// <summary>Its 10-pair strips on the frame.</summary>
     public int Strips => (Pairs + 9) / 10;
+    /// <summary>FIT1: metres of cable from the frame to its first house (each house adds its way along the street).</summary>
+    public double LengthM { get; init; } = 200;
+    /// <summary>FIT1: the copper's thickness, millimetres (0.4, 0.5 or 0.64; thinner is more ohms a kilometre).</summary>
+    public double Gauge { get; init; } = 0.5;
+    /// <summary>FIT1: what's round the pairs: old paper and lead sheath, or new jelly-filled.</summary>
+    public string Kind { get; init; } = "paper";
+    /// <summary>FIT1: loading coils in a pit along it (good for voice on a long line, and an ADSL line won't sync through one).</summary>
+    public bool Loaded { get; init; }
+    /// <summary>FIT1: the last this many houses on it share a pair gain unit (the cable was short of pairs): voice only, slow modems.</summary>
+    public int PairGain { get; init; }
+    /// <summary>FIT1: where its loading coil pit is, east/south of its project's site (only for a loaded cable).</summary>
+    public List<double> Pit { get; init; } = new();
+    /// <summary>Loop resistance, ohms per kilometre of pair, printed on its tag.</summary>
+    public int OhmsPerKm => Gauge <= 0.4 ? 280 : Gauge <= 0.5 ? 180 : 110;
 }
 
 /// <summary>How a project's parts reach its site (EA2b, D43): a crate on your van, the Yard's lorry, or no parts at all (a form, a handshake).</summary>
@@ -677,4 +697,57 @@ public sealed record DreamDef
     public string? Card { get; init; }
     public string Morning { get; init; } = "";
     public List<System.Text.Json.JsonElement> Steps { get; init; } = new();
+}
+
+// ---- the catalogue (CAL1, D79, docs/THE_CALENDAR.md §3, §5; Town/Stock.cs) ----
+
+/// <summary>What sort of thing an item is: something in a house, an install the exchange can give, cable and joints, a tool, a card in the exchange.</summary>
+public enum ItemKind { Appliance, Service, Plant, Tool, Card }
+
+/// <summary>Who sells it: Sol's shelf, the Yard's racks, or the trade catalogue by post (a parcel on the step days later).</summary>
+public enum Store { Sols, Yard, Post }
+
+/// <summary>
+/// One dated thing in the world (catalogue.json). It arrives in the world year <see cref="Arrives"/> and stops being made in
+/// <see cref="Goes"/> (0: never). With a <see cref="Store"/> someone sells it: Sol and the Yard from a shelf of
+/// <see cref="Stock"/> boxes, restocked on Mondays; the catalogue by post in <see cref="LeadDays"/>. Without one it is news
+/// only (the trade magazine, NezTel's window). An item whose id is a product's (products.json) is that order's box.
+/// </summary>
+public sealed record CatalogueItemDef
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    public ItemKind Kind { get; init; }
+    public int Arrives { get; init; }
+    public int Goes { get; init; }
+    public Store? Store { get; init; }
+    public long Price { get; init; }
+    /// <summary>Boxes on a full shelf.</summary>
+    public int Stock { get; init; } = 3;
+    /// <summary>By post: days from the order to the parcel on the step.</summary>
+    public int LeadDays { get; init; } = 5;
+    /// <summary>Sol sells it to the town, not to you: you see the shelf run down as people buy them.</summary>
+    public bool Town { get; init; }
+    /// <summary>What's printed on the box: what it needs from the line or the house (FIT1 reads <see cref="Fits"/>).</summary>
+    public string Spec { get; init; } = "";
+    /// <summary>FIT1: its ringer equivalence: the bells it adds to a line (over <c>LineReadings.MaxRen</c> and none of them ring).</summary>
+    public int Ren { get; init; }
+    /// <summary>What it needs from a line, as words FIT1 checks (quiet, dry, under3km, noPairGain, …).</summary>
+    public List<string> Fits { get; init; } = new();
+    /// <summary>Where a news-only item is seen (NezTel's window, Dunn's Disposals).</summary>
+    public string? Where { get; init; }
+}
+
+/// <summary>
+/// An install type (JOB1, `THE_CALENDAR.md` §6): a procedure on things, its steps by verb, the year it arrives in the trade,
+/// and the thing that sits on the customer's rug while it's done (<c>socket</c>, <c>keysystem</c>, <c>router</c> …).
+/// A product names one (<see cref="ProductDef.Install"/>) and is fitted by its steps.
+/// </summary>
+public sealed record InstallDef
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    public int Arrives { get; init; } = 1983;
+    public string Thing { get; init; } = "box";
+    public List<ProductStepDef> Steps { get; init; } = new();
 }

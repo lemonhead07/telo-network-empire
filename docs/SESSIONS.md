@@ -7,8 +7,8 @@ Every session is **one** of these two. A dev session also names its **lane**, ge
 | **Goal** | Explore, decide, write it down | Ship one playable slice |
 | **Touches** | `docs/` only (plus design canvases) | `src/`, `game/`, `tests/`, and the docs listed below |
 | **Never touches** | `src/`, `game/`, `tests/` | `TELO_GAMEPLAY_HANDOFF.md`, `docs/TECH_TREE.md` design sections (except ticking status) |
-| **New idea mid-way** | Write it up properly | One line in `docs/IDEAS.md`, then back to the task |
-| **Ends with** | Decisions recorded + items marked **Ready** in `BUILD_PLAN.md` | `tools/check.sh` passes, screenshot checked, `NEXT_SESSION.md` replaced, committed and pushed |
+| **New idea mid-way** | Write detailed notes to `agent-board` + docs | Push a detailed note straight to `agent-board` (`tools/board.sh post idea`), then back to the task |
+| **Ends with** | Decisions recorded, board notes posted + items marked **Ready** in `BUILD_PLAN.md` | `tools/check.sh` passes, screenshot checked, `NEXT_SESSION.md` replaced, committed, pushed, and `tools/board.sh done` posted |
 
 ---
 
@@ -16,12 +16,13 @@ Every session is **one** of these two. A dev session also names its **lane**, ge
 
 **Use when:** brainstorming mechanics, branches, story, tone, balance numbers, "what if" questions.
 
-1. Read only what the topic needs: `docs/IDEAS.md` (inbox), the relevant section of `docs/TECH_TREE.md` or `TELO_GAMEPLAY_HANDOFF.md`, and `docs/DECISIONS.md` to avoid re-arguing locked calls.
+1. Read `tools/board.sh read` (inspect any relevant idea/decision notes with `tools/board.sh show <id>`), then only what the topic needs: `docs/IDEAS.md`, the relevant section of `docs/TECH_TREE.md` or `TELO_GAMEPLAY_HANDOFF.md`, and `docs/DECISIONS.md` to avoid re-arguing locked calls.
 2. Talk it through with the owner. Offer 2–3 concrete options with trade-offs; let the owner pick.
 3. Write results where they belong:
+   - Live cross-chat notes (immediately, even before committing docs) → `tools/board.sh post idea|decision|note ...` with full detail so any concurrent chat sees them right away (`docs/BOARD.md`).
    - A locked choice → a new row in `docs/DECISIONS.md` (D17, D18…), with the why.
    - Tech tree changes → edit `docs/TECH_TREE.md` (nodes, tasks, numbers, open questions).
-   - Anything else worth keeping → `docs/IDEAS.md` under **Shaped**.
+   - Anything else worth keeping long-term → fold board ideas into `docs/IDEAS.md` under **Shaped**.
    - A question only the owner can answer → `docs/OWNER_QUESTIONS.md`, with the default you'd build on and the date it becomes final. Never stop to wait for the answer.
 4. **Promote** anything ready to build into `docs/BUILD_PLAN.md` as a task that meets the *Definition of Ready* below, under **Up next**.
 5. Commit docs only: `docs: <what was decided>`.
@@ -30,11 +31,11 @@ Every session is **one** of these two. A dev session also names its **lane**, ge
 
 **Use when:** writing code, content JSON, models, sounds, fixing bugs.
 
-1. Read `docs/NEXT_SESSION.md` first. Then `CLAUDE.md` if not already loaded. Before changing a system, read its section in `docs/SYSTEMS.md`. Run `tools/branches.sh start <lane>` and read its list of stranded work (`docs/BRANCHES.md` rule 6). Open other docs **only for the section you need** (grep for the node id, e.g. `lines.frame`), not whole files.
-2. Pick **one** item: the next item for your lane on the **launch path** at the top of `BUILD_PLAN.md`, unless the owner names another (if the owner didn't say idea or dev or which lane, take the lane whose next item is due sooner, D64). State it back in one line: *"This session: X. Done when: Y."*
+1. Check the **Git message board** (`tools/board.sh read`; auto-injected in Antigravity and printed by `tools/branches.sh start <lane>`). Inspect relevant notes with `tools/board.sh show <id>`, read `docs/NEXT_SESSION.md` and `CLAUDE.md` if not loaded, and read the relevant section of `docs/SYSTEMS.md` before changing a system. Check stranded work from `tools/branches.sh start <lane>`. Open other docs **only for the section you need** (grep for the node id), not whole files.
+2. Pick **one unclaimed, non-overlapping** item: the next unclaimed item for your lane on the **launch path** at the top of `BUILD_PLAN.md`, unless the owner names another (if the owner didn't say idea or dev or which lane, take the lane whose next item is due sooner, D64). **Claim it on the board immediately** before editing code (`tools/board.sh claim <ITEM> <lane> "<title>" --touches "..."`), and state it in one line: *"This session: X. Done when: Y."*
 3. **Scope fence.** Work only on that item. If you or the owner think of something else:
    - a bug that blocks the item → fix it;
-   - anything else → one line in `docs/IDEAS.md` **Inbox** (or the engineering backlog for bugs), then carry on.
+   - any idea, discovery, or follow-up → push a detailed note straight to the board (`tools/board.sh post idea|note ...`) so other chats see it immediately (without creating merge conflicts in `docs/IDEAS.md`), then carry on.
 4. Build the smallest slice that's playable, following CLAUDE.md (pure sim, data-driven, develop lots / test little):
    - `tools/check.sh quick` after each step (the game build; it fails on any warning);
    - `--shot` screenshot for anything visual and look at it;
@@ -45,7 +46,7 @@ Every session is **one** of these two. A dev session also names its **lane**, ge
    - **replace** "Where things stand" in `docs/NEXT_SESSION.md` (never add a "Newest" section) and put one short entry (about 1 KB: built, checked, **bar**, left) at the top of `docs/archive/SESSION_LOG.md`. The **Bar:** line says what the work was held to: the `DEPTH.md` rule it serves and the one it risks (gameplay), the `POLISH.md` §1 points it meets and any it doesn't yet (anything seen), new trade words and their PIP lines, and the pictures you looked at;
    - if a system changed, update its lines in `docs/SYSTEMS.md`;
    - commit with a plain message, then `tools/branches.sh finish <lane>` (pushes the session branch into its lane, never master, and prints the "Git: what to do" note for the owner);
-   - `tools/done.sh <item> <lane>` (about a minute): the full check, the in-world check, the paperwork above and the push. Fix what it lists until it prints `DONE OK`. A split item ends with `tools/done.sh <item> <lane> part`.
+   - `tools/done.sh <item> <lane>` (about a minute): the full check, the in-world check, the paperwork above, the push, and automatically closing your `agent-board` claim (or releasing it if split with `part`). Fix what it lists until it prints `DONE OK`. If you didn't run `done.sh`, close your claim manually with `tools/board.sh done` or `tools/board.sh release`.
 
 ### Unattended runs (`/goal`)
 

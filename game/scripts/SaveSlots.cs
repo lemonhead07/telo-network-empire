@@ -26,9 +26,9 @@ public static class SaveSlots
     public static string Name(string slot) => slot == Autosave ? "Autosave" : $"Slot {slot[^1]}";
 
     /// <summary>What a slot holds, for its label. SavedUnix is the file's time (seconds, UTC).</summary>
-    public sealed record Info(string Slot, int Day, int Act, long Cash, ulong SavedUnix)
+    public sealed record Info(string Slot, int Day, int Act, long Cash, ulong SavedUnix, int WorldYear = 0)
     {
-        public string Date => new Telo.Sim.Core.GameDate(Day).ToString();
+        public string Date => new Telo.Sim.Core.GameDate(Day) { Shift = WorldYear == 0 ? 0 : WorldYear - new Telo.Sim.Core.GameDate(Day).ToDate().Year }.ToString();   // the world year (YR1); a save from before it shows the clock's
         public string Saved => DateTimeOffset.FromUnixTimeSeconds((long)SavedUnix).ToLocalTime().ToString("d MMM, HH:mm", CultureInfo.InvariantCulture);
     }
 
@@ -41,18 +41,19 @@ public static class SaveSlots
         {
             var bytes = Godot.FileAccess.GetFileAsBytes(path);
             var r = new Utf8JsonReader(bytes, new JsonReaderOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
-            int? day = null, act = null; long? cash = null;
+            int? day = null, act = null, year = null; long? cash = null;
             if (!r.Read() || r.TokenType != JsonTokenType.StartObject) return null;
-            while (r.Read() && r.TokenType == JsonTokenType.PropertyName && (day is null || act is null || cash is null))
+            while (r.Read() && r.TokenType == JsonTokenType.PropertyName && (day is null || act is null || cash is null || year is null))
             {
                 string name = r.GetString() ?? "";
                 r.Read();
                 if (name.Equals("day", StringComparison.OrdinalIgnoreCase)) day = r.GetInt32();
                 else if (name.Equals("actIndex", StringComparison.OrdinalIgnoreCase)) act = r.GetInt32();
                 else if (name.Equals("cash", StringComparison.OrdinalIgnoreCase)) cash = r.GetInt64();
+                else if (name.Equals("worldYear", StringComparison.OrdinalIgnoreCase)) year = r.GetInt32();
                 else r.Skip();
             }
-            return day is null ? null : new Info(slot, day.Value, act ?? 0, cash ?? 0, Godot.FileAccess.GetModifiedTime(path));
+            return day is null ? null : new Info(slot, day.Value, act ?? 0, cash ?? 0, Godot.FileAccess.GetModifiedTime(path), year ?? 0);
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException)
         {

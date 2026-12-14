@@ -247,13 +247,20 @@ public partial class GameRoot
         bool catalogue = false;
         if (Sim.OfferOrder() is { } ord && Sim.State.Customers.First(c => c.Id == ord.CustomerId) is { } buyer && _town.Lots.First(l => l.Lot.Id == buyer.LotId) is { } shopper)
         {
+            // its box first (CAL1): off Sol's shelf, or by post and in off the step
+            var s = Sim.State;
+            if (Stock.Box(_content, _content.Products[ord.ProductId]) is { } box && !Stock.HaveFor(s, _content, _content.Products[ord.ProductId]))
+            {
+                if (box.Store == Telo.Sim.Content.Store.Post && Stock.Post(s, _content, box.Id) is { } parcel) { parcel.Day = s.Day; Stock.TakeIn(s); }
+                else Stock.Buy(s, _content, box.Id);
+            }
             long feeBefore = buyer.MonthlyFee, cashBefore = Sim.State.Cash;
             shopper.Door.OnUse!();
             _kitEverywhere = true;
             for (int i = 0; i < 14 && _oddJobs.TryGetValue(shopper.Lot.Id, out var fit); i++) fit.Bench.OnUse!();
             _kitEverywhere = false;
             var bought = _content.Products[ord.ProductId];
-            catalogue = buyer.Products.Contains(bought.Id) && buyer.MonthlyFee == feeBefore + bought.MonthlyExtra && Sim.State.Cash == cashBefore + bought.Price - bought.Cost;
+            catalogue = buyer.Products.Contains(bought.Id) && buyer.MonthlyFee == feeBefore + bought.MonthlyExtra && Sim.State.Cash == cashBefore + bought.Price && !Stock.HaveFor(Sim.State, _content, bought);
             GD.Print($"CATALOGUE {(catalogue ? "OK" : "FAIL")}: {buyer.Name} bought {bought.Name}, fee {feeBefore}->{buyer.MonthlyFee}");
         }
         // --- carry: the whole town rings the Board on two lines; a line card is bought, carried and fitted ---

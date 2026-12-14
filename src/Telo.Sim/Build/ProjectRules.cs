@@ -83,7 +83,7 @@ public static class ProjectRules
         // EA2b: nothing starts until its parts are on site (bought at the Yard, then carried or trucked)
         if (!Started(s, p.Id)) return YardRules.NotOnSite(s, c, p, onSite);
         var prog = ProgressOf(s, p.Id);
-        if (prog.WaitUntil > s.Day) return $"{(st.WaitText.Length > 0 ? st.WaitText : "waiting")} until {new GameDate(prog.WaitUntil)}";
+        if (prog.WaitUntil > s.Day) return $"{(st.WaitText.Length > 0 ? st.WaitText : "waiting")} until {s.DateOf(prog.WaitUntil)}";
         var missing = NeedsOf(st) & ~onSite;
         return missing == Tools.None ? null : $"bring the {Act.Actions.Names(missing)} from the van";
     }
@@ -196,6 +196,7 @@ public static class ProjectRules
         s.Switch.ExtraPanels += p.Reward.Panels;
         if (p.Reward.Region > 0) s.RegionSigned.TryAdd(p.Id, 0);
         s.Emit(EventKind.Milestone, p.DoneText.Length > 0 ? p.DoneText : $"{p.Name}: built.", p.Id);
+        Act.WorldYear.Refresh(s, c);   // the year moves on with the act's builds (YR1)
     }
 
     /// <summary>Each day, the towns your projects opened sign up, over about three weeks.</summary>

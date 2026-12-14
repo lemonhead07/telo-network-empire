@@ -117,7 +117,10 @@ public class UpgradeTests
         var cust = Upgrades.Homes(s, c).First();
         var order = new Order { Id = s.NewId("order"), CustomerId = cust.Id, ProductId = p.Id, PlacedDay = s.Day };
         s.Orders.Add(order);
-        long cash = s.Cash;
+        long cash = s.Cash = 10_000;
+        Assert.True(Stock.Post(s, c, p.Id) is not null);   // the broadband box comes by post (CAL1), at today's price
+        s.Day += Stock.Item(c, p.Id)!.LeadDays + 1;
+        Stock.TakeIn(s);
         Assert.True(sim.CompleteOrder(order.Id, bodged: false));
         Assert.Equal(cash + p.Price - f.Floor, s.Cash);
     }
