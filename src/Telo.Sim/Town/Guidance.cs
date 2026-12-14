@@ -62,7 +62,7 @@ public static class Guidance
                 s.Modems > 0 ? vip.LotId : c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop)?.Id);
 
         // a storm (DP5): a whole town cut off first, then the lines by importance (the surgery, the pub, the shop, the farm, homes)
-        if (s.Down.Keys.Select(c.Project).OfType<ProjectDef>().FirstOrDefault() is { } cut)
+        if (s.Down.Keys.OrderBy(k => k, StringComparer.Ordinal).Select(c.Project).OfType<ProjectDef>().FirstOrDefault() is { } cut)
             return ($"Storm damage: {cut.Reward.RegionName} is cut off. Mend it at {cut.Name} (take the toolbox).", Act.Places.Project(cut.Id));
         // a street fault (FX1): a whole street dead comes before any one house
         if (StreetLine(s, c) is { } street) return street;

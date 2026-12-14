@@ -92,8 +92,13 @@ public partial class Walkers : Node3D
             _walkers.TryGetValue(home.Lot.Id, out var w);
             bool near = (home.Position - eye).LengthSquared() < Range * Range;
             // only someone near you and inside one of today's trips is asked where they are (most of the town is at home)
-            Whereabouts where = near && !WorkUnderWay(home.Lot.Id) && Today(home.Lot).Any(o => minute >= o.Leave && minute < o.Back)
-                ? PeopleRules.Now(_sim.State, _content, home.Lot, minute)
+            IReadOnlyList<Outing>? outings = near && !WorkUnderWay(home.Lot.Id) ? Today(home.Lot) : null;
+            bool inTrip = false;
+            if (outings is not null)
+                for (int i = 0; i < outings.Count; i++)
+                    if (minute >= outings[i].Leave && minute < outings[i].Back) { inTrip = true; break; }
+            Whereabouts where = inTrip
+                ? PeopleRules.Now(_sim.State, _content, home.Lot, outings!, minute)
                 : new Whereabouts(WhereKind.Home, home.Lot.Id, home.Lot.Id, 0, null);
             // at the other end: chatting on a neighbour's step, or out of sight inside Sol's (or the pub, the post office...)
             bool shown = where.Kind == WhereKind.Walking

@@ -39,7 +39,7 @@ public partial class WorldScreen : Node3D
     public static WorldScreen Create(ModalView view, float widthM, bool glows, bool onTop = false)
     {
         var s = new WorldScreen { View = view, _w = widthM, _h = widthM * PxH / PxW };
-        s._vp = new SubViewport { Size = new Vector2I(PxW, PxH), RenderTargetUpdateMode = SubViewport.UpdateMode.Always, HandleInputLocally = true, GuiDisableInput = false, TransparentBg = false };
+        s._vp = new SubViewport { Size = new Vector2I(PxW, PxH), RenderTargetUpdateMode = SubViewport.UpdateMode.Once, Disable3D = true, HandleInputLocally = true, GuiDisableInput = false, TransparentBg = false };
         s.AddChild(s._vp);
         view.InWorld = true;
         s._vp.AddChild(view);
@@ -120,6 +120,7 @@ public partial class WorldScreen : Node3D
             Aimed = null;
             _vp.PushInput(new InputEventMouseMotion { Position = new Vector2(-50, -50), GlobalPosition = new Vector2(-50, -50) }, true);   // nothing hovered
             _cursor.Visible = false;
+            MarkDirty();
             return;
         }
         if (Aimed is { } was && was.DistanceSquaredTo(at) < 0.25f && _cursor.Visible) return;
@@ -128,6 +129,7 @@ public partial class WorldScreen : Node3D
         _vp.PushInput(new InputEventMouseMotion { Position = at, GlobalPosition = at, ButtonMask = _down ? MouseButtonMask.Left : 0, Relative = moved }, true);
         _cursor.Tier = View.Tier;
         _cursor.MoveTo(at, _vp.GuiGetHoveredControl());
+        MarkDirty();
     }
 
     /// <summary>E or the left button, down or up, at the pointer: press what is under it (a line, a button, a slider).</summary>
@@ -137,6 +139,7 @@ public partial class WorldScreen : Node3D
         _down = down;
         _vp.PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = down, Position = at, GlobalPosition = at,
             ButtonMask = down ? MouseButtonMask.Left : 0 }, true);
+        MarkDirty();
     }
 
     /// <summary>How far in front of a camera this screen fills that share of its view.</summary>
@@ -184,6 +187,7 @@ public partial class WorldScreen : Node3D
         View = view;
         _vp.AddChild(view);
         _vp.MoveChild(_cursor, -1);   // the pointer stays on top
+        MarkDirty();
     }
 
     /// <summary>Where a pixel of this screen is in the world (to turn the crosshair onto it: automated checks, the bot).</summary>
@@ -192,9 +196,34 @@ public partial class WorldScreen : Node3D
     /// <summary>Where on the player's display a pixel of this screen currently appears.</summary>
     public Vector2 DisplayPointFor(Vector2 px, Camera3D cam) => cam.UnprojectPosition(WorldPoint(px));
 
+    private bool _dirty = true;
+
+    /// <summary>Schedule a single redraw of this screen's 2D SubViewport (idle/hidden screens render zero pixels per frame).</summary>
+    public void MarkDirty()
+    {
+        _dirty = true;
+        if (IsInsideTree() && IsVisibleInTree() && _vp.RenderTargetUpdateMode != SubViewport.UpdateMode.Always)
+            _vp.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+    }
+
     public override void _Process(double delta)
     {
-        if (!View.IsOpen && _cursor.Visible && Aimed is null) _cursor.Visible = false;
+        if (!View.IsOpen && _cursor.Visible && Aimed is null) { _cursor.Visible = false; _dirty = true; }
+        bool live = IsVisibleInTree() && (MouseHand || Aimed is not null);
+        if (live)
+        {
+            if (_vp.RenderTargetUpdateMode != SubViewport.UpdateMode.Always) _vp.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
+            _dirty = false;
+        }
+        else if (_dirty && IsVisibleInTree())
+        {
+            _vp.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+            _dirty = false;
+        }
+        else if (_vp.RenderTargetUpdateMode == SubViewport.UpdateMode.Always)
+        {
+            _vp.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+        }
     }
 
     /// <summary>The screen a view is drawn on, if it is drawn in the world.</summary>
@@ -207,6 +236,7 @@ public partial class WorldScreen : Node3D
         if (onButton && FirstButton(View) is { } b) px = b.GetGlobalRect().GetCenter();
         _cursor.Tier = View.Tier;
         _cursor.MoveTo(px, onButton ? FirstButton(View) : null);
+        MarkDirty();
     }
 
     private static BaseButton? FirstButton(Node n)

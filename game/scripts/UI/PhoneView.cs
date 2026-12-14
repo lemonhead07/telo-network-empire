@@ -66,7 +66,7 @@ public partial class PhoneView : ModalView
         if (here != _here)
         {
             _here = here;   // the line under your eye changes as you look round: just that line, not the whole phone
-            if (_hereLine is not null && IsInstanceValid(_hereLine)) { _hereLine.Text = here; _hereLine.Visible = here.Length > 0; }
+            if (_hereLine is not null && IsInstanceValid(_hereLine)) { _hereLine.Text = here; _hereLine.Visible = here.Length > 0; World.WorldScreen.Of(this)?.MarkDirty(); }
         }
         _sayLeft -= delta;
         if (_sayLeft <= 0)

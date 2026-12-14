@@ -36,7 +36,7 @@ void fragment() {
     float mid_n = 0.5, fine_n = 0.5, blade = 0.5;
     if (detail > 0) {
         float fade_mid = 1.0 - smoothstep(350.0, 700.0, dist);
-        mid_n = mix(0.5, texture(noise3d, wpos / 70.0 + vec3(0.37)).r, fade_mid);
+        if (fade_mid > 0.0) mid_n = mix(0.5, texture(noise3d, wpos / 70.0 + vec3(0.37)).r, fade_mid);
         float fade_fine = 1.0 - smoothstep(18.0, float(detail > 1 ? 70 : 45), dist);
         if (fade_fine > 0.0) fine_n = mix(0.5, texture(noise3d, wpos / 6.5 + vec3(0.71)).r, fade_fine);
         // up close, a speckle the size of a tuft of grass
@@ -47,7 +47,7 @@ void fragment() {
     // whose ground is this: the nearest corner of the triangle, its edge pushed about by the noise
     ivec3 id = clamp(ivec3(round(corner_biome)), ivec3(0), ivec3(8));   // never read outside the table
     vec3 b = bary;
-    if (detail > 0) {   // Low keeps the borders crisp but straight: two samples fewer
+    if (detail > 0 && dist < 800.0 && (id.x != id.y || id.y != id.z)) {   // Low keeps borders crisp; mono-biome or distant triangles skip 2 3D fetches
         float w1 = texture(noise3d, wpos / 38.0 + vec3(0.21)).r, w2 = texture(noise3d, wpos / 29.0 + vec3(0.63)).r;
         b += vec3(w1 - 0.5, w2 - 0.5, 1.0 - w1 - w2) * 0.6;
     }

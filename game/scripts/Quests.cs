@@ -28,6 +28,7 @@ public partial class GameRoot
         public required ProjectSiteView View { get; init; }
         public required VerbSite Verbs { get; init; }
         public Node3D? Person { get; init; }
+        public Interactable? PersonHot { get; init; }
         public LotView? PersonsHouse { get; init; }
         public QuestPartDef Part => Quest.Parts[Index];
     }
@@ -209,6 +210,7 @@ public partial class GameRoot
 
         // who stands there: the part's person (heard out with E) or the one with a question (E for one answer, R for the other)
         Node3D? person = null;
+        Interactable? personHot = null;
         string? role = part.Person ?? part.Choice?.Who;
         LotView? theirs = null;
         if (role is not null)
@@ -221,9 +223,10 @@ public partial class GameRoot
             person.Position = new Vector3(1.3f, 0, view.Front + 1.0f);
             person.Rotation = new Vector3(0, -0.5f, 0);   // turned to you as you work, and to the thing
             view.AddChild(person);
-            var hot = new Interactable { Name = "Hear", Position = new Vector3(0, 0.95f, 0), CollisionLayer = 2, CollisionMask = 0 };
+            var hot = new Interactable { Name = "Hear", Position = new Vector3(0, 0.95f, 0), CollisionLayer = 0, CollisionMask = 0 };
             hot.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.7f, 1.8f, 0.6f) } });
             person.AddChild(hot);
+            personHot = hot;
             string Name() => QuestRules.Who(s, _content, q, role);
             bool Mine() => QuestRules.StateOf(s, q.Id) is { Stage: QuestStage.Under } st && st.Part == index;
             hot.Prompt = () => !Mine() ? Name()
@@ -234,6 +237,7 @@ public partial class GameRoot
             hot.DoneSound = () => "paper.page";   // one press: their story passes its minutes when heard (no bar, HO1)
             hot.OnUse = () =>
             {
+                if (!Mine()) return;
                 if (QuestRules.Listening(s, q) && Sim.QuestHear(q.Id))
                 {
                     Worked(10);
@@ -244,9 +248,9 @@ public partial class GameRoot
                 SyncQuests();
             };
             hot.AltPrompt = () => Mine() && QuestRules.Asking(s, q) && part.Choice!.Options.Count > 1 ? Offer(part.Choice.Options[1]) : null;
-            hot.OnAlt = () => { if (QuestRules.Asking(s, q)) { Answer(q, part, 1); SyncQuests(); } };
+            hot.OnAlt = () => { if (Mine() && QuestRules.Asking(s, q)) { Answer(q, part, 1); SyncQuests(); } };
         }
-        _questSites[def.Id] = new QuestSite { Quest = q, Index = index, Def = def, View = view, Verbs = verbs, Person = person, PersonsHouse = theirs };
+        _questSites[def.Id] = new QuestSite { Quest = q, Index = index, Def = def, View = view, Verbs = verbs, Person = person, PersonHot = personHot, PersonsHouse = theirs };
     }
 
     /// <summary>An answer as the phone's top line offers it: with its price, and why not when you can't pay it.</summary>
@@ -277,8 +281,10 @@ public partial class GameRoot
         site.Verbs.Sync();
         // the person stands there while they've something to say or ask, and while you work the part they gave you
         bool there = current && (QuestRules.Listening(s, q) || QuestRules.Asking(s, q) || !built);
-        if (site.Person is not null) site.Person.Visible = there && open;
-        if (site.PersonsHouse?.Resident is { } inside) inside.Visible = !(there && open);   // not in two places at once
+        bool showPerson = there && open;
+        if (site.Person is not null) site.Person.Visible = showPerson;
+        if (site.PersonHot is not null) site.PersonHot.CollisionLayer = showPerson ? 2u : 0u;
+        if (site.PersonsHouse?.Resident is { } inside) inside.Visible = !showPerson;   // not in two places at once
     }
 
     /// <summary>What a strange job's place has standing there until it is modelled (boxes first, D15).</summary>

@@ -16,6 +16,7 @@ namespace Telo.Game;
 public partial class GameRoot
 {
     private Node3D? _councilNotice;
+    private Interactable? _councilHot;
     private Label3D? _councilText;
     private Transform3D? _vanHome;
     private string? _vanOn;
@@ -46,7 +47,7 @@ public partial class GameRoot
             VerticalAlignment = VerticalAlignment.Top,
         };
         _councilNotice.AddChild(_councilText);
-        var hot = new Interactable { Name = "NoticeHot", CollisionLayer = 2, CollisionMask = 0 };
+        var hot = new Interactable { Name = "NoticeHot", CollisionLayer = 0, CollisionMask = 0 };
         hot.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.22f, 0.3f, 0.02f) } });
         hot.Prompt = () =>
         {
@@ -56,6 +57,7 @@ public partial class GameRoot
                 : $"Council notice: a pole fee of ${NezMoves.PoleFeePerMonth} a month, the vote on {Sim.State.DateOf(Sim.State.Campaign.PoleVote)}. {against} of {seats} councillors would vote it down today.";
         };
         hot.CanUse = () => false;
+        _councilHot = hot;
         _councilNotice.AddChild(hot);
         room.AddChild(_councilNotice);
     }
@@ -85,6 +87,7 @@ public partial class GameRoot
         {
             if (!_noticePinned) PinNotice();
             _councilNotice.Visible = voteComing || n.PoleFee;
+            if (_councilHot is not null) _councilHot.CollisionLayer = _councilNotice.Visible ? 2u : 0u;
             if (_councilText is not null)
                 _councilText.Text = n.PoleFee
                     ? $"A fee of ${NezMoves.PoleFeePerMonth} a month on private telephone poles.\n\nAPPROVED.\nTo be reviewed monthly."

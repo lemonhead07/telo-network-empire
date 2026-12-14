@@ -53,8 +53,8 @@ public static class RoomBuilder
         ((StandardMaterial3D)pane.MaterialOverride).Emission = new Color(0.3f, 0.38f, 0.5f);
         pane.Name = "WindowPane";   // the night (TheNight.cs) dims it with the sky
 
-        root.AddChild(new OmniLight3D { Name = "Lamp", Position = new Vector3(0.5f, 2.3f, 0), LightColor = new Color(1f, 0.82f, 0.6f), LightEnergy = 1.2f, OmniRange = 6, ShadowEnabled = true });
-        root.AddChild(new OmniLight3D { Name = "DeskLamp", Position = new Vector3(-1.8f, 1.4f, -1.6f), LightColor = new Color(1f, 0.7f, 0.45f), LightEnergy = 0.5f, OmniRange = 3 });
+        root.AddChild(new OmniLight3D { Name = "Lamp", Position = new Vector3(0.5f, 2.3f, 0), LightColor = new Color(1f, 0.82f, 0.6f), LightEnergy = 1.2f, OmniRange = 6, ShadowEnabled = true, DistanceFadeEnabled = true, DistanceFadeBegin = 16f, DistanceFadeShadow = 14f, DistanceFadeLength = 6f });
+        root.AddChild(new OmniLight3D { Name = "DeskLamp", Position = new Vector3(-1.8f, 1.4f, -1.6f), LightColor = new Color(1f, 0.7f, 0.45f), LightEnergy = 0.5f, OmniRange = 3, DistanceFadeEnabled = true, DistanceFadeBegin = 14f, DistanceFadeLength = 4f });
     }
 
     /// <summary>Create an interactable prop: visual box + collision on the interactable body.</summary>

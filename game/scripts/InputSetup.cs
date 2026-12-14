@@ -23,6 +23,7 @@ public static class InputSetup
     private static void Key(string action, Key key)
     {
         if (!InputMap.HasAction(action)) InputMap.AddAction(action);
-        InputMap.ActionAddEvent(action, new InputEventKey { PhysicalKeycode = key });
+        if (!InputMap.ActionGetEvents(action).Any(e => e is InputEventKey k && k.PhysicalKeycode == key))
+            InputMap.ActionAddEvent(action, new InputEventKey { PhysicalKeycode = key });
     }
 }

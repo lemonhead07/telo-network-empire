@@ -9,8 +9,11 @@ namespace Telo.Game.UI;
 /// </summary>
 public static class TierStyle
 {
+    private static readonly Dictionary<InterfaceTier, Theme> Cache = new();
+
     public static Theme For(InterfaceTier tier)
     {
+        if (Cache.TryGetValue(tier, out var cached) && GodotObject.IsInstanceValid(cached)) return cached;
         var (bg, fg, accent, fontNames, size) = tier switch
         {
             InterfaceTier.Paper => (new Color(0.93f, 0.89f, 0.78f), new Color(0.18f, 0.13f, 0.08f), new Color(0.55f, 0.15f, 0.1f), new[] { "Courier New", "Courier", "serif" }, 19),
@@ -43,6 +46,7 @@ public static class TierStyle
         t.SetColor("font_pressed_color", "Button", fg);
         t.SetColor("font_disabled_color", "Button", fg * new Color(1, 1, 1, 0.4f));
         t.SetColor("accent", "TELO", accent);
+        Cache[tier] = t;
         return t;
     }
 

@@ -56,7 +56,7 @@ public static class ServiceRules
         int ppm = Ppm(s), gap = Nines(ppm) - Nines(NezTelPpm);
         for (int i = 0; i < gap && s.NezLots.Count > 0; i++)
         {
-            var lot = s.NezLots.OrderBy(x => x).First();
+            var lot = s.NezLots.OrderBy(x => x, StringComparer.Ordinal).First();
             s.NezLots.Remove(lot);
             var h = TownRules.HouseholdOf(s, lot);
             h.Status = HouseholdStatus.Unknown; h.RetryDay = s.Day;

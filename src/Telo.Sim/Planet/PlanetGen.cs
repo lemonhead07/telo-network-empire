@@ -656,8 +656,16 @@ public sealed class PlanetGen
     {
         var p = dir.Normalized();
         foreach (var s in _sites)
-            if ((p - s.Dir).Length * RadiusM < s.RadiusM) return Biome.Town;
-        double h = Height(p);
+            if ((p - s.Dir).LengthSq < (s.RadiusM / RadiusM) * (s.RadiusM / RadiusM)) return Biome.Town;
+        return BiomeAtHeight(p, Height(p));
+    }
+
+    /// <summary>Biome at a unit direction when its <see cref="Height"/> is already known (avoids recomputing terrain noise).</summary>
+    public Biome BiomeAtHeight(V3 dir, double h)
+    {
+        var p = dir.Normalized();
+        foreach (var s in _sites)
+            if ((p - s.Dir).LengthSq < (s.RadiusM / RadiusM) * (s.RadiusM / RadiusM)) return Biome.Town;
         if (h < 0) return Biome.Seabed;
         if (h < 2.6) return Biome.Beach;
         double temp = 1 - Math.Abs(p.Y) * 1.15 - h / 330 + Noise.Perlin(p * 3.0, _s + 404) * 0.08;
@@ -682,18 +690,19 @@ public sealed class PlanetGen
     private (double Dist, double Height) NearestOnRoad(Road road, V3 p)
     {
         var pts = road.Points;
-        // cheap reject using the road's midpoint
+        // cheap reject using the road's midpoint (squared distance avoids Sqrt on every miss)
         double reach = (road.ReachM > 0 ? road.ReachM : (pts[0] - pts[^1]).Length * RadiusM / 2) + road.HalfWidthM + RoadShoulderM + 60;
-        if ((p - pts[pts.Count / 2]).Length * RadiusM > reach) return (double.MaxValue, 0);
-        int best = 0; double bestD = double.MaxValue;
+        double reachUnit = reach / RadiusM;
+        if ((p - pts[pts.Count / 2]).LengthSq > reachUnit * reachUnit) return (double.MaxValue, 0);
+        int best = 0; double bestSq = double.MaxValue;
         for (int i = 0; i < pts.Count; i++)
         {
-            double d = (p - pts[i]).Length;
-            if (d < bestD) { bestD = d; best = i; }
+            double dSq = (p - pts[i]).LengthSq;
+            if (dSq < bestSq) { bestSq = dSq; best = i; }
         }
         // refine along the better neighbouring segment so height changes smoothly between samples
         int other = best == 0 ? 1 : best == pts.Count - 1 ? best - 1
-            : (p - pts[best - 1]).Length < (p - pts[best + 1]).Length ? best - 1 : best + 1;
+            : (p - pts[best - 1]).LengthSq < (p - pts[best + 1]).LengthSq ? best - 1 : best + 1;
         var a = pts[best]; var ab = pts[other] - a;
         double t = Math.Clamp((p - a).Dot(ab) / Math.Max(1e-12, ab.Dot(ab)), 0, 1);
         var q = a + ab * t;

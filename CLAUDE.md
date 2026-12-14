@@ -100,12 +100,12 @@ The owner wants to avoid GUIs. Anything you read or click is the surface of an o
 
 Every built system and how it works (the town and the first hour, the Board and the switchboard, time and people, tickets and staff, installs, kit and faults, pole lines and projects, the Yard, villages, far towns, the ferry, the front door, Halden and the data centre), the sim architecture cheatsheet, and the recipes for adding a tech-tree node or a building minigame are in **`docs/SYSTEMS.md`**, one heading per area. Read the section for what you are about to change before changing it, and update it in the same commit when the system changes.
 
-## Assets: prototype in code, then model in Blender
+## Assets: visual-first in Blender, then wire in-game
 
-Decision D15 (changed 2026-11-12). Two stages:
+Decision D80 (2026-12-14, amends D15): **brief → models + preview → implement in-game.**
 
-- **Prototype in code.** Every new thing ships first as a labelled box built with the `LowPoly` builder (boxes, cylinders/cones, gems, gable roofs; flat-shaded, vertex-coloured, one shared material, sRGB colours). Gameplay never waits for art.
-- **Then a real model.** Models and textures are made in **Blender from Python scripts** (`blender -b --python tools/<name>.py`), exported as `.glb` into `game/assets/`, and imported by Godot (`godot --headless --path game --import`). Scripts are committed so any model can be regenerated. Small textures (128–512 px) are allowed. **Surfaces** (LOOK2): what each model material is made of (brick, roof tile, asphalt …) is `game/content/surfaces.json`, keyed by its palette colour's name; a new colour needs a line there (the kit warns). Textures: `tools/textures/make.py`. What to make and in what order: `docs/ASSET_LIST.md`.
+- **Plan & model first.** Lock the feature's prop list and interaction anchors (`wp-` empties, moving parts) in `props.json`, generate the `.glb` models in **Blender from Python scripts** (`blender -b --python tools/<name>.py`) and show the owner the preview sheet, then wire gameplay straight onto the real models (`godot --headless --path game --import`). Small textures (128–512 px) allowed. **Surfaces** (LOOK2): `game/content/surfaces.json`, keyed by palette colour name; new colours need a line there. Textures: `tools/textures/make.py`. Asset order: `docs/ASSET_LIST.md`.
+- **Sim-test escape hatch:** if a risky rule's pace or fun is uncertain, prove it in a quick `Telo.Sim` test before modelling. `LowPoly` boxes remain fine for quick internal scaffolding.
 - Style: low-poly, early-1980s small town, a few colours per object, small readable details (nameplate, dial, sticker).
 - **Sound is synthesised in code** (EA7): no sound files. How sounds are made, played and checked without ears, and how models line up with code (`tools/models/town.py` in Godot coordinates; collision stays code-built): `docs/SYSTEMS.md` → "Assets and sound".
 
