@@ -51,11 +51,14 @@ public partial class PoleLineView : Node3D
             MaterialOverride = new StandardMaterial3D { AlbedoColor = col, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
-        mark.AddChild(new Label3D
-        {
-            Text = "▼", Position = new Vector3(0, 9f, 0), FontSize = 96, PixelSize = 0.0016f, FixedSize = true, NoDepthTest = true,
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Modulate = col, OutlineSize = 16, OutlineModulate = new Color(0.1f, 0.08f, 0.02f),
-        });
+        // IW3 (D51): grounded surveyor's ranging pole with cloth pennant (replaces floating ▼ marker)
+        var stake = new LowPoly()
+            .Cylinder(new Vector3(0, 0.95f, 0), 0.032f, 0.028f, 1.9f, 8, new Color(0.95f, 0.93f, 0.88f))
+            .Cylinder(new Vector3(0, 1.45f, 0), 0.035f, 0.035f, 0.35f, 8, col)
+            .Cylinder(new Vector3(0, 0.55f, 0), 0.035f, 0.035f, 0.35f, 8, col)
+            .Box(new Vector3(0.24f, 1.76f, 0), new Vector3(0.44f, 0.24f, 0.02f), col)
+            .Instance("SurveyPole");
+        mark.AddChild(stake);
         var hot = new Interactable { CollisionLayer = 0, CollisionMask = 0, Position = new Vector3(0, 1f, 0) };
         hot.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.2f, 2.2f, 1.2f) } });
         mark.AddChild(hot);
@@ -64,10 +67,10 @@ public partial class PoleLineView : Node3D
     }
 
     /// <summary>Show the line as far as it has got.</summary>
-    /// <param name="beacons">Show the tall ▼ markers (only once the line is the player's business).</param>
+    /// <param name="beacons">Show the surveyor's ranging poles (only once the line is the player's business).</param>
     public void Sync(int planted, int strung, bool beacons)
     {
-        foreach (var mark in new[] { _plantMark, _stringMark }) mark.GetChild<Label3D>(1).Visible = beacons;
+        foreach (var mark in new[] { _plantMark, _stringMark }) mark.GetChild<Node3D>(1).Visible = beacons;
         int n = _poles.Count;
         for (int i = _poleNodes.Count; i < Math.Min(planted, n); i++)
         {

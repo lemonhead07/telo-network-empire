@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-14, after NET1 (pairs and ports: full pillars refuse new connections until pair-gained or augmented, cut-over onto clean copper, and exchange ports by kind — modem bank, ISDN, DSLAM — wired directly onto D80 models), plus 34 new Blender models in `shop.py` (SHOP1), `grow.py` (GROW1/CREW1), and `network.py` (NET1/FX1/IW3); AGE1 models (`ages.py`) also completed in `gamedev_gameplay_geometry_plan`. 175 sim tests and `--smoke` pass. Saves are v39. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+*Left off: 2026-12-14, after IW3 (all floating ▼ $ ! marks replaced by `iw.letterbox-flag`, `iw.door-note`, `iw.fault-tag`, `TELO — LINE WANTED` lawn board, surveyor ranging poles; `FIT1` coil pit upgraded to `street.pit` + `WorkPoints`; Act 0 demo triggers `dream-act0` before the wishlist card) and NET1 (pairs & ports, saves v39) on gameplay lane, plus AGE1 wired on geometry lane. 175 sim tests and `--smoke` pass. Saves are v39. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
 
 ## Start here
 

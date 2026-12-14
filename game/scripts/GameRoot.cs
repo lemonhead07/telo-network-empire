@@ -1230,11 +1230,14 @@ public partial class GameRoot : Node3D
             if (SleepRules.Level(Sim.State) >= Tiredness.Tired) _pip.Once("tired");
             foreach (var lot in _town.Lots)
             {
-                bool job = TownRules.JobAt(Sim.State, lot.Lot.Id) is not null || TownRules.FaultAt(Sim.State, lot.Lot.Id) is not null;
+                bool fault = TownRules.FaultAt(Sim.State, lot.Lot.Id) is not null;
+                bool job = TownRules.JobAt(Sim.State, lot.Lot.Id) is not null
+                    || (TownRules.CustomerAt(Sim.State, lot.Lot.Id) is { } cust && Sim.State.Orders.Any(o => o.CustomerId == cust.Id));
                 bool target = lot.Lot.Id == targetLot;
-                lot.Marker.Visible = job || target;
-                lot.Marker.Text = target ? "▼" : TownRules.FaultAt(Sim.State, lot.Lot.Id) is not null ? "!" : "$";
-                lot.Marker.Modulate = target ? new Color(1f, 0.85f, 0.2f) : new Color(0.6f, 0.95f, 0.6f);
+                if (lot.LawnBoard is not null) lot.LawnBoard.Visible = target;
+                if (lot.LetterboxFlag is not null) lot.LetterboxFlag.Visible = target || job || fault;
+                if (lot.DoorNote is not null) lot.DoorNote.Visible = job;
+                if (lot.FaultTag is not null) lot.FaultTag.Visible = fault;
             }
             RefreshIdleScreens();
             if (Reading is { } page) page.View.Rebuild();   // the page in your hands keeps up (its own page stays where it was)

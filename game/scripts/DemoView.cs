@@ -21,6 +21,7 @@ public partial class GameRoot
     private Interactable? _demoCard;
     private HeldPaper? _demoPaper;
     private bool _demoRead;
+    private bool _demoDreaming;
 
     private static readonly CardView.Side[] DemoSides =
     {
@@ -62,12 +63,66 @@ public partial class GameRoot
         _demoPaper = Paper(_demoCard, screen, "the card", () => InterfaceTier.Paper, new Color(0.9f, 0.86f, 0.76f), 0.008f, fill: 0.46f);
     }
 
-    /// <summary>The slow tick: the card turns up once Act 0's work is done, and PIP says where.</summary>
+    /// <summary>The slow tick: once Act 0's work is done, trigger <c>dream-act0</c> (in interactive play) before revealing the wishlist card on the desk.</summary>
     private void WatchDemo()
     {
-        if (_demoCard is null || _demoCard.Visible || !Sim.State.AtActCap(_content)) return;
+        if (_demoCard is null || _demoCard.Visible || _demoDreaming || !Sim.State.AtActCap(_content)) return;
+        if (!GameSettings.Automated && GameSettings.Dreams && !_night
+            && !Sim.State.Dreamt.Contains("dream-act0")
+            && _content.Dreams.FirstOrDefault(d => d.Id == "dream-act0") is { } dream)
+        {
+            Sim.Dreamt(dream);
+            _demoDreaming = true;
+            _ = PlayDemoDreamFinale(dream);
+            return;
+        }
+        ShowDemoCard();
+    }
+
+    private void ShowDemoCard()
+    {
+        if (_demoCard is null || _demoCard.Visible) return;
         _demoCard.Visible = true;
         _demoCard.CollisionLayer = 2;
         _pip.Once("demo");
+    }
+
+    /// <summary>Plays <c>dream-act0</c> as the Act 0 demo finale, then returns to the room with the wishlist card propped on the desk.</summary>
+    private async Task PlayDemoDreamFinale(DreamDef dream)
+    {
+        _night = true; _nightSkip = false; _stepsStop = false;
+        _holdClock = true;
+        bool hud = _hud.Visible;
+        _hud.Visible = false;
+        EyeCamera();
+        _clipCam.Fov = _player.Camera.Fov;
+        _clipCam.GlobalTransform = _player.Camera.GlobalTransform;
+        _player.SetActive(false);
+        try
+        {
+            await Fade(1f, 0.9f, new Color(0.10f, 0.13f, 0.24f));
+            if (!_nightSkip)
+            {
+                _dreaming = true;
+                var play = PlayDream(dream);
+                await Fade(0f, 1.0f);
+                await play;
+                _dreaming = false;
+                await Fade(1f, 0.7f, new Color(0.10f, 0.13f, 0.24f));
+            }
+        }
+        finally
+        {
+            _dreaming = false; _stepsStop = true;
+            _nightHour = null;
+            _clipCam.Current = false;
+            _player.SetActive(true);
+            _hud.Visible = hud;
+            await Fade(0f, 0.6f, skippable: false);
+            _holdClock = false;
+            _night = false;
+            _demoDreaming = false;
+            ShowDemoCard();
+        }
     }
 }

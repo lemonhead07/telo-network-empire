@@ -24,13 +24,16 @@ public partial class GameRoot
             var (site, east, south) = Telo.Sim.Act.Places.PitSpot(_planet, _content, k);
             var pit = new Interactable { Name = $"CoilPit-{k.Code}", CollisionLayer = 2, CollisionMask = 0, Visible = false };
             var concrete = new Color(0.62f, 0.61f, 0.58f);
-            pit.AddChild(new LowPoly()
+            var pitModel = Props.Make("street.pit", () => new LowPoly()
                 .Box(new Vector3(0, 0.06f, 0), new Vector3(0.9f, 0.12f, 0.7f), concrete)                                  // the pit's rim
                 .Box(new Vector3(0, 0.125f, 0), new Vector3(0.78f, 0.012f, 0.58f), new Color(0.3f, 0.33f, 0.3f))          // the iron lid
                 .Box(new Vector3(-0.3f, 0.135f, 0), new Vector3(0.06f, 0.01f, 0.1f), new Color(0.22f, 0.24f, 0.22f))      // its lifting keyhole
+                .Instance("Pit"));
+            pit.AddChild(pitModel);
+            pit.AddChild(new LowPoly()
                 .Box(new Vector3(0.62f, 0.45f, 0), new Vector3(0.05f, 0.9f, 0.05f), new Color(0.85f, 0.85f, 0.82f))       // the marker post
                 .Box(new Vector3(0.62f, 0.84f, 0.03f), new Vector3(0.14f, 0.1f, 0.006f), new Color(0.95f, 0.75f, 0.15f))  // its plate
-                .Instance("Pit"));
+                .Instance("MarkerPost"));
             pit.AddChild(new Label3D
             {
                 Text = $"LC\n{k.Code}", Position = new Vector3(0.62f, 0.84f, 0.035f), FontSize = 40, PixelSize = 0.0016f,
@@ -52,6 +55,13 @@ public partial class GameRoot
                 Sfx.Play("sw.jumper.in", pit.GlobalPosition);
                 _pip.Once("deload");
             };
+            // FIT1 + HO1: work points on the coil pit (lift lid -> cut coil -> joint through), no bare progress bar
+            WorkPoints.Attach(pit, _ => new[]
+            {
+                new WorkPlace(new Vector3(-0.22f, 0.14f, 0.12f), "lift"),
+                new WorkPlace(new Vector3(0.0f, 0.15f, 0.0f), "cut"),
+                new WorkPlace(new Vector3(0.20f, 0.15f, -0.06f), "solder"),
+            });
             AddChild(pit);
             pit.GlobalTransform = TownBuilder.Place(_planet, site, (float)east, (float)south);
             _pits[k.Id] = pit;

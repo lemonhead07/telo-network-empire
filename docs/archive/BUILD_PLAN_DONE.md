@@ -8,6 +8,8 @@ Each milestone ends playable, with green tests and `SMOKE OK`. Week counts assum
 
 ## Up next
 
+IW3. ✅ **No floating marks + FIT1 coil pit WorkPoints + Act 0 Demo Dream Finale (done 2026-12-14, gameplay lane).** Replaced all floating `▼ $ !` house and pole-line markers (`FixedSize = true`) with grounded in-world objects: `iw.letterbox-flag` on garden letterbox posts, `iw.door-note` on front doors, `iw.fault-tag` beside doors, a `TELO — LINE WANTED` wooden lawn board, and striped wooden surveyor ranging poles on pole lines (`tools/inworld-check.sh` reports zero remaining `todo` items). Upgraded `FIT1`'s coil pit (`Fit.cs`) to use `street.pit` + `WorkPoints` (`lift` → `cut` → `solder`). Wired Act 0 demo completion (`DemoView.cs`) to trigger `dream-act0` before revealing the wishlist card on the desk (automated runs still skip straight to the card).
+
 **Spine built 2026-11-15, first slice of each step (all eight):** actors and actions in the sim (`Act/`), the script player (test plays to the farm line), the plot as data (`plot.json`), the phone, the day planner (timesheet), assemblies (odd jobs from `assemblies.json`), the walking player (`--autoplay`), Nez (stages 1–4, par times, Nadir). Saves are at v11. N1–N8 taken as recommended, provisionally (D34).
 
 ### Early access: Acts 0–5 (the owner's goal, set 2026-11-16). Take these first, in order.
