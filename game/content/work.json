@@ -226,5 +226,80 @@
         "newProblem": "When every line is busy, nobody tells them to try after nine."
       }
     ]
+  },
+  {
+    "id": "linecrew",
+    "name": "Line crew",
+    "stages": [
+      {
+        "mode": "manual",
+        "interface": "paper",
+        "description": "You, the van, the ladder and the cable drum."
+      },
+      {
+        "mode": "delegated",
+        "interface": "paper",
+        "accuracyPermille": 850,
+        "cost": 400,
+        "requiresAct": 1,
+        "description": "Lenny & Co., line crew, dig, plant poles and pull cable on projects you hand over (after your first of that kind): one step a night, 85 in 100 right.",
+        "newProblem": "A hurried joint or shallow trench looks tidy today and surfaces as a fault weeks later.",
+        "hire": {
+          "name": "Lenny & Co.",
+          "does": [],
+          "weeklyWage": 35
+        }
+      }
+    ]
+  },
+  {
+    "id": "rigger",
+    "name": "Riggers",
+    "stages": [
+      {
+        "mode": "manual",
+        "interface": "paper",
+        "description": "You climbing the mast with a meter and a spanner."
+      },
+      {
+        "mode": "delegated",
+        "interface": "paper",
+        "accuracyPermille": 850,
+        "cost": 650,
+        "requiresAct": 2,
+        "description": "Haze & Son, riggers, climb masts, aim dishes and wire cabinets or exchange huts you hand over: one step a night, 85 in 100 right.",
+        "newProblem": "A dish bolted half a degree off stays green till the next gale.",
+        "hire": {
+          "name": "Haze & Son",
+          "does": [],
+          "weeklyWage": 42
+        }
+      }
+    ]
+  },
+  {
+    "id": "dcteam",
+    "name": "DC build team",
+    "stages": [
+      {
+        "mode": "manual",
+        "interface": "paper",
+        "description": "You hauling racks, batteries and fibre trays across Halden Flats."
+      },
+      {
+        "mode": "delegated",
+        "interface": "database",
+        "accuracyPermille": 880,
+        "cost": 1200,
+        "requiresAct": 5,
+        "description": "Halden Works crew builds heavy hall steps and homing links you hand over: one step a night, 88 in 100 right.",
+        "newProblem": "Skipped rack screws and hurried patch labels wait for the night everything is tested.",
+        "hire": {
+          "name": "Halden Works",
+          "does": [],
+          "weeklyWage": 65
+        }
+      }
+    ]
   }
 ]

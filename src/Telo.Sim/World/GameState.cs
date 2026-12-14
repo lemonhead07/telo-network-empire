@@ -338,7 +338,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 40;
+    public const int CurrentVersion = 41;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -519,6 +519,8 @@ public sealed class GameState
     /// <summary>The switchboard (v7).</summary>
     /// <summary>GROW1 (v40): construction stages of empty building plots, keyed by lot id.</summary>
     public Dictionary<string, Town.PlotState> Plots { get; set; } = new();
+    /// <summary>EA4 (v41): started projects handed over to specialist crews (linecrew, rigger, dcteam).</summary>
+    public HashSet<string> DelegatedProjects { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;

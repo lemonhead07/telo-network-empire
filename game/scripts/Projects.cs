@@ -1,4 +1,5 @@
 using Godot;
+using Telo.Game.Audio;
 using Telo.Game.World;
 using Telo.Game.World.Verbs;
 using Telo.Sim.Build;
@@ -11,6 +12,8 @@ namespace Telo.Game;
 public partial class GameRoot
 {
     private readonly Dictionary<string, ProjectSiteView> _projects = new();
+    /// <summary>EA4: visible crew figures (crew.builder / crew.cherry-picker) standing at handed-over project sites.</summary>
+    private readonly Dictionary<string, Node3D> _projectCrews = new();
     /// <summary>Each site's verbs (HO2): how the step under way plays when it isn't worked at points.</summary>
     private readonly Dictionary<string, VerbSite> _verbSites = new();
     /// <summary>What a project's verb has put in your hands (a cable end, a part, a pair, a card).</summary>
@@ -91,6 +94,39 @@ public partial class GameRoot
             view.Spot.DoneSound = () => !ProjectRules.Started(s, def.Id) ? (def.Parts == Telo.Sim.Content.PartsBy.None ? "paper.page" : "kit.crate")
                 : ProjectRules.Step(s, def) is { } st ? SoundCue.ForStep(st.Verb).Done : "work.done";
             view.Spot.OnUse = () => ProjectDone(def, false);
+            view.Spot.AltPrompt = () =>
+                CrewRules.IsDelegated(Sim.State, def.Id) ? $"Take {def.Name} back from {CrewRules.CrewName(Sim.State, _content, def)} (finish by hand)"
+                : CrewRules.CanHandOver(Sim.State, _content, def) is null ? $"Hand {def.Name} to {CrewRules.CrewName(Sim.State, _content, def)} (one step a night, 85–88% accuracy)"
+                : null;
+            view.Spot.OnAlt = () =>
+            {
+                if (CrewRules.IsDelegated(Sim.State, def.Id))
+                {
+                    CrewRules.TakeBack(Sim.State, def.Id);
+                    _pip.Say($"Took {def.Name} back to finish by hand.");
+                }
+                else if (CrewRules.HandOver(Sim.State, _content, def.Id))
+                {
+                    Sfx.Play("paper.page", view.GlobalPosition);
+                    _pip.Say($"Handed {def.Name} to {CrewRules.CrewName(Sim.State, _content, def)}. They'll work a step a night.");
+                }
+                SyncProjects();
+            };
+            // EA4: on-site crew prop (builder + cherry picker for riggers), visible whenever handed over to a crew
+            var crewNode = new Node3D { Name = "DelegatedCrew", Visible = false };
+            if (Props.HasModel("crew.builder"))
+            {
+                var b1 = Props.Make("crew.builder"); b1.Position = new Vector3(2.2f, 0, 1.4f); b1.RotationDegrees = new Vector3(0, -35, 0);
+                var b2 = Props.Make("crew.builder"); b2.Position = new Vector3(-2.1f, 0, 1.8f); b2.RotationDegrees = new Vector3(0, 42, 0);
+                crewNode.AddChild(b1); crewNode.AddChild(b2);
+            }
+            if (CrewRules.CrewKindOf(def) == CrewRules.RiggerWork && Props.HasModel("crew.cherry-picker"))
+            {
+                var cp = Props.Make("crew.cherry-picker"); cp.Position = new Vector3(3.4f, 0, -0.6f); cp.RotationDegrees = new Vector3(0, -110, 0);
+                crewNode.AddChild(cp);
+            }
+            view.AddChild(crewNode);
+            _projectCrews[def.Id] = crewNode;
             // no bar (HO1): each click of a step is worked at points on the thing (the model's wp-s<stage>-… empties)
             WorkPoints.Attach(view.Spot, view.Places);
             // the verbs (HO2): carry, run, connect, test, hand over, wait; the route laid on the ground in the site's space
@@ -129,10 +165,13 @@ public partial class GameRoot
                 : $"{def.Name}\n{ProjectRules.Step(s, def)?.Verb}";
             bool waiting = started && !built && prog.WaitUntil > s.Day;
             // the signboard: what it waits on and until when, else the step you are on
+            bool delegated = CrewRules.IsDelegated(s, id);
             string board = built ? $"{def.Name}\nBUILT"
+                : delegated ? $"{def.Name}\nCREW: {CrewRules.CrewName(s, _content, def)}\nStep {prog.Step + 1} of {def.Steps.Count} (overnight)"
                 : waiting ? $"{def.Name}\n{ProjectRules.Blocked(s, _content, def, Telo.Sim.Town.Tools.All)}"
                 : started ? $"{def.Name}\nStep {prog.Step + 1} of {def.Steps.Count}: {ProjectRules.Step(s, def)?.Verb}"
                 : $"{def.Name}\n{YardRules.NotOnSite(s, _content, def, Telo.Sim.Town.Tools.Parts) ?? ProjectRules.StartVerb(def)}";
+            if (_projectCrews.TryGetValue(id, out var crewNode)) crewNode.Visible = open && delegated && !built;
             // crates stand at the site once the parts are there: unloaded, or left by the Yard's lorry
             view.Sync(open, built ? def.Steps.Count : prog.Step, started, built, waiting, clicks == 0 ? 0 : (float)done / clicks, line, board,
                 started || YardRules.LorryArrived(s, id), verb: VerbSite.IsLive(s, def), stageSet: VerbSite.StageSet(s, def));

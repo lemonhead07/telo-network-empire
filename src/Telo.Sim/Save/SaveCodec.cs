@@ -110,6 +110,7 @@ public static class SaveCodec
             s.PortCardsFitted ??= new(); s.PortCardsStock ??= new();
         }
         if (s.Version < 40) s.Plots ??= new();   // v40 (GROW1): building plots start empty on older saves
+        if (s.Version < 41) s.DelegatedProjects ??= new();   // v41 (EA4): no projects handed to crews on older saves
         s.Version = GameState.CurrentVersion;
         return s;
     }

@@ -101,7 +101,8 @@ public sealed class Simulation
         if (s.Day % 7 == 0 && Onboarding.Reached(s, Content, OnboardingStep.Free)) Upgrades.Week(s, Content);   // two steps behind: restless
         OldTowns.Day(s, Content);             // a town two steps behind: leafleted, and losing lines each week (DP6)
         Nez.NezMoves.Day(s, Content);         // NezTel answers back: the pole fee, the price cut, the loyalty offer (DP4)
-        Build.ProjectRules.Day(s, Content);   // towns your projects opened sign up
+        Build.CrewRules.Night(s, Content, _rng);   // EA4: hired crews finish one step overnight on handed-over projects (85-88% accuracy)
+        Build.ProjectRules.Day(s, Content);        // towns your projects opened sign up
         if (s.Date.IsFirstOfMonth) MonthEnd();
         while (ActRules.TryAdvance(s, Content)) { AlmanacRules.RefreshStatuses(s, Content); Act.WorldYear.Refresh(s, Content); }
         TownRules.HandOver(s, Content, Benches.Values.Where(b => b.Kind != "order").Select(b => b.RefId));   // from Act 3 odd jobs go to Sol's (OJ1)
