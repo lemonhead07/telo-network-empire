@@ -481,7 +481,7 @@ public partial class GameRoot
             case "parcel" when _parcel is not null: await Use(_parcel); break;
             case "deload" when Sim.State.Customers.FirstOrDefault(x => x.Id == parts[1]) is { } dl && Telo.Sim.Net.SwitchRules.PairOf(Sim.State, _content, dl) is { } dp && _pits.TryGetValue(dp.Cable.Id, out var pit): await Use(pit); break;   // a coil pit (FIT1)
             case "post" when _catalogueProp is not null: await AtDesk(_catalogueProp, () => Lift(_cataloguePaper!), () => PutDownPaper(_cataloguePaper!), id); break;
-            case "buy" when lot?.Counter is { } counter: await Use(counter, alt: parts[1] is "card" or "module"); break;
+            case "buy" when lot?.Counter is { } counter: await Use(counter, alt: parts[1] is "card" or "module" or "port"); break;
             case "bench" when lot is not null && _oddJobs.TryGetValue(lot.Lot.Id, out var bench): await Use(bench.Bench, alt: parts[1] == "thump"); break;
             case "switch": await SwitchWork(parts); break;
             case "fault" when parts[1] == "test" && Telo.Sim.Net.StreetFaults.Dead(Sim.State, _content).FirstOrDefault() is { } deadLine:   // FX1: the test set on a dead pair
@@ -496,7 +496,8 @@ public partial class GameRoot
                 var view = _lines.First().View;
                 await Use(parts[1] == "plant" ? view.PlantSpot : view.StringSpot);
                 break;
-            case "card": await Use(_rack.Slot); break;
+            case "card" or "port": await Use(_rack.Slot); break;
+            case "net" when parts.Length >= 3 && _pillars.TryGetValue(parts[2], out var pu): await Use(pu.Body); break;   // NET1: pair gain or cut-over at the pillar
             case "storm" when Places.IsProject(Me.Place, out var downId) && _stormSites.TryGetValue(downId, out var storm):   // DP5: at the storm pit, as a person would
                 if (StormVerbs().Live(storm.Repair)) await PlayVerb(storm.Verbs);
                 else await Use(storm.View.Spot);

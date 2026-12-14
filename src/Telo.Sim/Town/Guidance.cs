@@ -99,6 +99,31 @@ public static class Guidance
                 ? ($"The switchboard is full. Buy a module of numbers at Sol's (${SwitchRules.PanelPrice}).", c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop)?.Id)
                 : ($"The switchboard is full. A module of numbers is ${SwitchRules.PanelPrice}; you have ${s.Cash}.", BestJob(s, c)?.LotId);
 
+        // NET1: cut over pair-gained lines once their cable is augmented, or relieve a full pillar (pair gain vs augment)
+        if (CapacityRules.PendingCutOver(s, c) is { } cutCable)
+            return ($"{CutOverPrefix} {cutCable.Name}'s pair-gained lines onto the new copper (take the toolbox).", CapacityRules.PillarPlace(cutCable));
+        if (CapacityRules.BlockedCable(s, c) is { } fullCable)
+        {
+            var aug = CapacityRules.AugmentProject(c, fullCable);
+            if (CapacityRules.ShouldAugmentNow(s, c, fullCable) && aug is not null && ProjectLine(s, c, aug) is { } augLine)
+                return augLine;
+            if (CapacityRules.CanFitPairGain(s, c, fullCable))
+            {
+                int cap = CapacityRules.PairCapacity(s, fullCable);
+                return ($"{PairGainPrefix} {fullCable.Name} pillar is full ({cap}/{cap} pairs): fit a pair gain unit (${CapacityRules.PairGainPrice}, take the toolbox) or augment the cable.", CapacityRules.PillarPlace(fullCable));
+            }
+            if (aug is not null && ProjectLine(s, c, aug) is { } fallbackAug) return fallbackAug;
+        }
+        // NET1: exchange port cards by kind (modem bank, ISDN, DSLAM)
+        if (CapacityRules.StockedPortCard(s) is { } readyCard)
+            return ($"{PortFitPrefix} {CapacityRules.Specs[readyCard].CardName} into the exchange rack beside the switchboard.", null);
+        if (CapacityRules.PortShort(s, c) is { } shortKind)
+        {
+            var sp = CapacityRules.Specs[shortKind];
+            if (s.Cash >= sp.CardPrice && c.Lots.Values.FirstOrDefault(l => l.Kind == LotKind.Shop) is { } shopLot && !HomeRules.ShopShut(s, c, shopLot))
+                return ($"{PortCardPrefix} {sp.Name} ports are full ({CapacityRules.PortUsed(s, c, shortKind)}/{CapacityRules.PortCapacity(s, c, shortKind)}): buy {CapacityRules.Article(sp.CardName)} at {SolsName(c)} (${sp.CardPrice}).", shopLot.Id);
+        }
+
         // the morning's upgrade calls before going out (DP3): played one at a time, each would send you out and back for the next
         if (s.MessagesWaiting > 0 && s.Calls.Count > 0) return ($"Play the answering machine in your room ({s.MessagesWaiting} waiting).", null);
         // someone is waiting for something they ordered
@@ -107,6 +132,11 @@ public static class Guidance
         // a box that won't sync through a loading coil, for a line that has one (FIT1): cut the coil out at its pit first
         if (LineReadings.WantsDeload(s, c) is { } coiled && SwitchRules.PairOf(s, c, coiled) is { } coilPair)
             return ($"{DeloadPrefix} {coiled.Name}'s pair at the {coilPair.Cable.Name} coil pit: broadband won't sync through a loading coil.", null);
+        // NET1: an order that wants clean copper (broadband/ISDN/14.4k) on a pair-gained line: augment the cable when affordable
+        if (CapacityRules.WantsAugment(s, c) is { } augCable && CapacityRules.AugmentProject(c, augCable) is { } augProj
+            && (Build.ProjectRules.Started(s, augProj.Id) || Build.YardRules.Bought(s, augProj.Id) || Build.ProjectRules.CanAffordStart(s, c, augProj))
+            && ProjectLine(s, c, augProj) is { } augOrderLine)
+            return augOrderLine;
         if (s.Orders.FirstOrDefault(o => c.Products.TryGetValue(o.ProductId, out var op) && Stock.HaveFor(s, c, op)) is { } order
             && s.Customers.FirstOrDefault(x => x.Id == order.CustomerId) is { } buyer && c.Products.TryGetValue(order.ProductId, out var wanted))
             return ($"Order: fit {Telo.Sim.Core.Words.Mid(wanted.Name)} at {AtLot(c, buyer.LotId, buyer.Name)} (${wanted.Price}).", buyer.LotId);
@@ -240,7 +270,7 @@ public static class Guidance
             }
             else if (Build.YardRules.ShutAllDay(s, c)) return $"{QuietPrefix} The Yard is shut today: the parts for {p.Name} tomorrow.";
         }
-        else if (c.Projects.FirstOrDefault(x => x.Upgrades is null && x.Act <= s.ActIndex && !Build.ProjectRules.Done(s, x.Id)) is { } next && Build.ProjectRules.Locked(s, c, next) is { } why)
+        else if (c.Projects.FirstOrDefault(x => !Build.ProjectRules.IsOptional(x) && x.Act <= s.ActIndex && !Build.ProjectRules.Done(s, x.Id)) is { } next && Build.ProjectRules.Locked(s, c, next) is { } why)
             return $"{QuietPrefix} {next.Name} {why}.";
         if (c.Projects.FirstOrDefault(x => x.Reward.Region > 0 && Build.ProjectRules.Done(s, x.Id) && s.RegionSigned.GetValueOrDefault(x.Id) < x.Reward.Region) is { } town && town.Reward.RegionName.Length > 0)
             return $"{QuietPrefix} {town.Reward.RegionName} is signing up: {s.RegionSigned.GetValueOrDefault(town.Id)} of {town.Reward.Region} so far.";
@@ -294,6 +324,8 @@ public static class Guidance
     public const string DeloadPrefix = "Order: de-load";
     /// <summary>FX1: the street fault's lines all start so (the bot answers them by <see cref="StreetFaults.NextPit"/>).</summary>
     public const string StreetPrefix = "Street fault:";
+    /// <summary>NET1: pairs and ports guidance prefixes.</summary>
+    public const string PairGainPrefix = "Pillar full:", CutOverPrefix = "Cut over:", PortCardPrefix = "Exchange ports:", PortFitPrefix = "Slot the";
 
     /// <summary>The street fault's next move: test at the frame, lift the pit nearest the reading, re-make the joint, prove it.</summary>
     public static (string Text, string? LotId)? StreetLine(GameState s, ContentDb c)

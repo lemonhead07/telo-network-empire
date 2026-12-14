@@ -104,6 +104,11 @@ public static class SaveCodec
             s.Deloaded ??= new(); s.Cleared ??= new();
         }
         // v38 (FX1): street faults; an older save has none open and has fixed none (the fields' defaults)
+        if (s.Version < 39)   // v39 (NET1): cable pair gain, cut-overs and exchange port cards
+        {
+            s.PairGainUnits ??= new(); s.PairGainCustomers ??= new(); s.CutOver ??= new();
+            s.PortCardsFitted ??= new(); s.PortCardsStock ??= new();
+        }
         s.Version = GameState.CurrentVersion;
         return s;
     }

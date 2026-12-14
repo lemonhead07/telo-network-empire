@@ -53,7 +53,7 @@ public static class LineReadings
         bool wet = !cleared && SwitchRules.IsWet(s, k, at.Pair);
         bool coil = k.Loaded && !s.Deloaded.Contains(key);
         bool tap = !cleared && HasBridgeTap(s.Seed, k, at.Pair);
-        bool gain = !moved && k.PairGain > 0 && idx >= k.Lots.Count - k.PairGain;
+        bool gain = CapacityRules.IsOnPairGain(s, c, k, cust);
         int ren = 1 + cust.Products.Concat(extraProducts ?? Array.Empty<string>()).Sum(id => c.Catalogue.GetValueOrDefault(id)?.Ren ?? 0);
         return new LineReading(key, length, k, (int)Math.Round(length / 1000 * k.OhmsPerKm), wet, coil, tap, gain, ren);
     }

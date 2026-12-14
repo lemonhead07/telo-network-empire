@@ -426,5 +426,45 @@
       { "verb": "Blow fibre to the nearest masts", "clicks": 3, "minutes": 15, "needs": ["cableDrum"] },
       { "kind": "wait", "verb": "Wait for the crews to reach the rest", "clicks": 1, "minutes": 10, "waitDays": 10, "waitText": "the crews are blowing fibre down the coast" },
       { "verb": "Swap the copper out at the last mast", "clicks": 2, "minutes": 15, "needs": ["toolbox"] }
+    ] },
+
+  { "id": "proj-aug-eg", "augments": "cable-eg", "model": "net.aug-drum", "name": "Augment the Eastgate cable", "word": "Eastgate cable", "plan": {"on": "cable-eg", "label": "augmented"}, "act": 1, "site": "eastgate", "east": 61, "south": 3, "route": [[-6, 0.5], [-12, 0.5]], "cost": 320, "parts": "van",
+    "requiresProjects": ["proj-eastgate-cabinet"],
+    "story": "Eastgate's working pairs are full. Pull a fresh twenty-pair relief cable into the pillar so every house gets clean copper.",
+    "doneText": "Eastgate's relief cable is jointed into the pillar: all twenty pairs clean copper.",
+    "steps": [
+      { "kind": "run", "verb": "Pull the relief cable into the Eastgate pillar", "clicks": 3, "minutes": 15, "needs": ["cableDrum"] },
+      { "kind": "connect", "verb": "Terminate the new pairs on the pillar strip", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "test", "verb": "Test the new pairs back to the frame", "clicks": 1, "minutes": 10 }
+    ] },
+
+  { "id": "proj-aug-wf", "augments": "cable-wf", "model": "net.aug-drum", "name": "Augment the Wrenfold cable", "word": "Wrenfold cable", "plan": {"on": "cable-wf", "label": "augmented"}, "act": 1, "site": "wrenfold", "east": -52, "south": 2, "route": [[6, 0.5], [12, 0.5]], "cost": 360, "parts": "van",
+    "requiresProjects": ["proj-wrenfold-poles"],
+    "story": "The far end of Wrenfold rides on a pair gain unit. Pull a new relief cable along the lane so every house can run fast modems and broadband.",
+    "doneText": "Wrenfold's new copper is up. Cut the pair-gained homes over at the pole head when ready.",
+    "steps": [
+      { "kind": "run", "verb": "Haul the relief cable along Wrenfold lane", "clicks": 3, "minutes": 15, "needs": ["cableDrum", "ladder"] },
+      { "kind": "connect", "verb": "Joint the new pairs at the village terminal", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "test", "verb": "Test every pair back to Eastgate", "clicks": 1, "minutes": 10 }
+    ] },
+
+  { "id": "proj-aug-kx", "augments": "cable-kx", "model": "net.aug-drum", "name": "Augment the Kettle Cross cable", "word": "Kettle cable", "plan": {"on": "cable-kx", "label": "augmented"}, "act": 2, "site": "kettle-cross", "east": -52, "south": 2, "route": [[6, 0.5], [12, 0.5]], "cost": 400, "parts": "van",
+    "requiresProjects": ["proj-kettle-poles"],
+    "story": "The last houses on Kettle Cross share a pair gain unit. Pull a fresh copper cable in from the crossroads so every line carries full speed.",
+    "doneText": "Kettle Cross has fresh copper to the village terminal. Cut the pair-gained homes over to clear the cap.",
+    "steps": [
+      { "kind": "run", "verb": "String the relief cable into Kettle Cross", "clicks": 3, "minutes": 15, "needs": ["cableDrum", "ladder"] },
+      { "kind": "connect", "verb": "Terminate the new pairs at the crossroads terminal", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "test", "verb": "Test the new pairs end to end", "clicks": 1, "minutes": 10 }
+    ] },
+
+  { "id": "proj-aug-hm", "augments": "cable-hm", "model": "net.aug-drum", "name": "Augment the Highmoor cable", "word": "Highmoor cable", "plan": {"on": "cable-hm", "label": "augmented"}, "act": 2, "site": "highmoor", "east": -64, "south": 2, "route": [[6, 0.5], [12, 0.5]], "cost": 420, "parts": "van",
+    "requiresProjects": ["proj-highmoor-poles"],
+    "story": "Highmoor's working pairs are full. Pull a fresh twenty-pair relief cable up the hill road so the rest of the village gets clean copper.",
+    "doneText": "Highmoor's relief cable is up on the hill: all twenty pairs ready.",
+    "steps": [
+      { "kind": "run", "verb": "Haul the relief cable up Highmoor hill", "clicks": 3, "minutes": 15, "needs": ["cableDrum", "ladder"] },
+      { "kind": "connect", "verb": "Joint the new pairs at the village terminal", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "test", "verb": "Test the new pairs back to town", "clicks": 1, "minutes": 10 }
     ] }
 ]

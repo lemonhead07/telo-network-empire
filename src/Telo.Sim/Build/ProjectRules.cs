@@ -19,6 +19,10 @@ public static class ProjectRules
     public static bool Done(GameState s, string id) => s.ProjectsDone.Contains(id);
     /// <summary>DP6: an optional town upgrade's id begins with this; it never counts as a project done for an act (ActRules).</summary>
     public const string UpgradePrefix = "proj-up-";
+    /// <summary>NET1: an optional cable augmentation project's id begins with this; it never gates an act.</summary>
+    public const string AugmentPrefix = "proj-aug-";
+    public static bool IsOptional(ProjectDef p) => p.Upgrades is not null || p.Augments is not null;
+    public static bool IsOptionalId(string id) => id.StartsWith(UpgradePrefix, StringComparison.Ordinal) || id.StartsWith(AugmentPrefix, StringComparison.Ordinal);
     public static bool Started(GameState s, string id) => s.Projects.ContainsKey(id);
     public static ProjectProgress ProgressOf(GameState s, string id) => s.Projects.TryGetValue(id, out var p) ? p : new ProjectProgress();
 
@@ -52,11 +56,11 @@ public static class ProjectRules
 
     /// <summary>The next thing to build: the first project, in order, that is under way or open.</summary>
     public static ProjectDef? Next(GameState s, ContentDb c) =>
-        c.Projects.FirstOrDefault(p => p.Upgrades is null && !Done(s, p.Id) && (Started(s, p.Id) || Available(s, c, p)));   // a town's upgrade is never the next build (DP6)
+        c.Projects.FirstOrDefault(p => !IsOptional(p) && !Done(s, p.Id) && (Started(s, p.Id) || Available(s, c, p)));   // optional town upgrades & cable augmentations are never the next build (DP6, NET1)
 
     /// <summary>The next project in its act that waits only on something you can do yourself (recall a page, lease the depot).</summary>
     public static ProjectDef? Waiting(GameState s, ContentDb c) =>
-        c.Projects.FirstOrDefault(p => p.Upgrades is null && !Done(s, p.Id) && !Started(s, p.Id) && s.ActIndex >= p.Act
+        c.Projects.FirstOrDefault(p => !IsOptional(p) && !Done(s, p.Id) && !Started(s, p.Id) && s.ActIndex >= p.Act
             && p.RequiresProjects.All(r => Done(s, r)) && p.Requires.All(x => ActRules.Met(s, x))
             && ((p.RequiresEntry is { } e && s.Entries.GetValueOrDefault(e) is not (EntryStatus.Recalled or EntryStatus.Drifting)) || (p.RequiresDepot && !s.HasDepot)));
 
@@ -195,6 +199,7 @@ public static class ProjectRules
         if (p.Reward.LinesIn > 0) BoardRules.Home(s).LinesIn += p.Reward.LinesIn;
         s.Switch.ExtraPanels += p.Reward.Panels;
         if (p.Reward.Region > 0) s.RegionSigned.TryAdd(p.Id, 0);
+        if (p.Augments is not null) SwitchRules.SeatWaiting(s, c);   // NET1: augmented copper opens pairs for anyone waiting
         s.Emit(EventKind.Milestone, p.DoneText.Length > 0 ? p.DoneText : $"{p.Name}: built.", p.Id);
         Act.WorldYear.Refresh(s, c);   // the year moves on with the act's builds (YR1)
     }

@@ -128,10 +128,12 @@ public static class TownRules
     {
         var cust = s.Customers.FirstOrDefault(x => x.Id == customerId);
         if (cust is null || cust.SocketFitted || s.Modems <= 0) return false;
+        if (c is not null && !Net.CapacityRules.CanConnect(s, c, cust)) return false;
+        if (c is not null) Net.CapacityRules.RecordAssignment(s, c, cust);
         s.Modems--; cust.SocketFitted = true;
         s.Installs.Remove(cust.Id);
         if (c is not null && Net.SwitchRules.OffBoard(c, cust)) { Net.SwitchRules.AutoWire(s, c, cust, sloppy: false); return true; }
-        Net.SwitchRules.Seat(s, cust);   // their pair arrives at a terminal on your switchboard (if there is room)
+        Net.SwitchRules.Seat(s, cust, c);   // their pair arrives at a terminal on your switchboard (if there is room)
         s.Emit(EventKind.Work, $"Socket and modem fitted at {PeopleRules.WhereAt(c, cust)}. Now wire their pair at the switchboard.", cust.Id);
         return true;
     }
