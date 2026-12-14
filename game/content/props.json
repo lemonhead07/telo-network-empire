@@ -323,7 +323,7 @@
    ],
    "takes": {
     "plain": "Fresh card, neat capitals.",
-    "old": "Water-stained, the ink run to ▒▒.",
+    "old": "Water-stained, the ink run to \u2592\u2592.",
     "bodge": "A torn corner of an envelope, written on in pencil."
    },
    "rules": "Height follows the row pitch (at most 0.04). The text stays a Label3D on the text anchor.",
@@ -638,7 +638,7 @@
     ]
    },
    "states": [
-    "0–12 cards fitted",
+    "0\u201312 cards fitted",
     "lamps dark / idle / busy"
    ],
    "takes": {
@@ -3228,7 +3228,7 @@
   {
    "id": "shop.repairs-card",
    "name": "Sol's repairs card",
-   "what": "From Act 3 (OJ1) the town takes its repairs to Sol's counter instead of ringing you: an A5 card on the back of a cereal box, taped to his display window beside the radio. REPAIRS in red felt pen, then 'taken in here', what he'll look at, and 'ready Thursday — Sol'. Writing faces +Z (the street).",
+   "what": "From Act 3 (OJ1) the town takes its repairs to Sol's counter instead of ringing you: an A5 card on the back of a cereal box, taped to his display window beside the radio. REPAIRS in red felt pen, then 'taken in here', what he'll look at, and 'ready Thursday \u2014 Sol'. Writing faces +Z (the street).",
    "size": [
     0.148,
     0.21,
@@ -3269,7 +3269,7 @@
   {
    "id": "shop.price-card",
    "name": "Sol's modem price card",
-   "what": "From the day the 2400 arrives (DP3), what Sol charges the trade for each modem on sale, newest first, and when the newest comes down next: an A5 index card with blue ruled lines, taped inside his display window left of the door. MODEMS at the top, 'this week', the prices in biro (a Label3D child named Prices that the game rewrites as they fall), 'to the trade — Sol' at the foot. Writing faces +Z (the street).",
+   "what": "From the day the 2400 arrives (DP3), what Sol charges the trade for each modem on sale, newest first, and when the newest comes down next: an A5 index card with blue ruled lines, taped inside his display window left of the door. MODEMS at the top, 'this week', the prices in biro (a Label3D child named Prices that the game rewrites as they fall), 'to the trade \u2014 Sol' at the foot. Writing faces +Z (the street).",
    "size": [
     0.148,
     0.21,
@@ -4032,6 +4032,448 @@
    ],
    "pivot": "the cork's face, centre",
    "tris": 252,
+   "status": "modelled"
+  },
+  {
+   "id": "shop.dunns",
+   "name": "Dunn's Disposals",
+   "what": "Act 1 second-hand NezTel kit surplus shop: brick dado and corrugated walls, faded DUNN'S DISPOSALS sign, mesh grille over the display window, canvas awning, bargain bin and stacked beige crates outside.",
+   "size": [
+    7.5,
+    3.82,
+    6.861
+   ],
+   "pivot": "ground, centre of footprint; front +Z",
+   "tris": 2082,
+   "status": "modelled"
+  },
+  {
+   "id": "shop.trade-counter",
+   "name": "Millbrook Trade Counter",
+   "what": "Act 2 same-day trade counter: industrial brick and cladding facade, roller shutter loading bay with bollards, glass trade door, TRADE COUNTER fascia sign, wooden pallet and cable reel outside.",
+   "size": [
+    8.55,
+    4.98,
+    7.73
+   ],
+   "pivot": "ground, centre of footprint; front +Z",
+   "tris": 2002,
+   "status": "modelled"
+  },
+  {
+   "id": "shop.silicon-cellar",
+   "name": "The Silicon Cellar",
+   "what": "Act 2 Millbrook computer and modem shop: painted timber and brick shopfront, big display window showing a CRT monitor and beige computer tower inside, SILICON CELLAR fascia sign, colourful poster.",
+   "size": [
+    7.55,
+    5.96,
+    6.19
+   ],
+   "pivot": "ground, centre of footprint; front +Z",
+   "tris": 1834,
+   "status": "modelled"
+  },
+  {
+   "id": "shop.warehouse9",
+   "name": "Warehouse 9 Electrical",
+   "what": "Act 4 cheap retail electrical warehouse: big steel-clad retail shed, bold yellow and blue WAREHOUSE 9 fascia, wide sliding glass entrance, shopping trolley bay with trolleys, bright promotional signs.",
+   "size": [
+    12.65,
+    5.83,
+    11.35
+   ],
+   "pivot": "ground, centre of footprint; front +Z",
+   "tris": 2302,
+   "status": "modelled"
+  },
+  {
+   "id": "shop.shelf",
+   "name": "Shop display shelving unit",
+   "what": "Metal uprights with cross-bracing, three wooden shelves, front price-strip rails with tickets, and nine slot anchors (slot-0..slot-8) for stock boxes.",
+   "size": [
+    1.81,
+    1.9,
+    0.46
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 432,
+   "status": "modelled"
+  },
+  {
+   "id": "box.phone",
+   "name": "Telephone carton",
+   "what": "Retail telephone box with red accent band, telephone silhouette graphic, and front spec label card.",
+   "size": [
+    0.28,
+    0.164,
+    0.245
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 248,
+   "status": "modelled"
+  },
+  {
+   "id": "box.modem",
+   "name": "Modem carton",
+   "what": "Retail modem/router box in white and navy with orange stripe, LED-strip graphic, and spec label.",
+   "size": [
+    0.34,
+    0.125,
+    0.245
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 260,
+   "status": "modelled"
+  },
+  {
+   "id": "box.tool",
+   "name": "Tool trade box",
+   "what": "Sturdy grey and orange trade tool/meter carton with handle cutout, meter badge, and spec label.",
+   "size": [
+    0.3,
+    0.145,
+    0.225
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 188,
+   "status": "modelled"
+  },
+  {
+   "id": "box.cable",
+   "name": "Cable dispenser box",
+   "what": "Cardboard pull-box carton with circular front feed hole, black wire tail poking out, and spec label.",
+   "size": [
+    0.32,
+    0.322,
+    0.252
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 276,
+   "status": "modelled"
+  },
+  {
+   "id": "box.card",
+   "name": "Exchange card antistatic carton",
+   "what": "Flat ESD-labelled trade carton with yellow caution band, PCB icon, and spec label.",
+   "size": [
+    0.38,
+    0.084,
+    0.265
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 212,
+   "status": "modelled"
+  },
+  {
+   "id": "box.appliance",
+   "name": "Appliance box",
+   "what": "Stout corrugated carton with packing tape, side hand-holds, twin upward handling arrows, and spec label.",
+   "size": [
+    0.448,
+    0.303,
+    0.345
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 240,
+   "status": "modelled"
+  },
+  {
+   "id": "room.catalogue",
+   "name": "Brannock & Hale trade catalogue",
+   "what": "Thick yellow and navy softcover trade catalogue lying flat with B&H header and cover product panels.",
+   "size": [
+    0.241,
+    0.039,
+    0.321
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 452,
+   "status": "modelled"
+  },
+  {
+   "id": "room.order-form",
+   "name": "Printed order form",
+   "what": "Cream printed order form on a thin pad with red top stub, red header stripe, and ruled lines.",
+   "size": [
+    0.22,
+    0.009,
+    0.3
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 204,
+   "status": "modelled"
+  },
+  {
+   "id": "room.parcel",
+   "name": "Delivered parcel",
+   "what": "Brown-paper wrapped doorstep parcel tied with cross-wise twine string, white address label, and red postage stamp.",
+   "size": [
+    0.386,
+    0.234,
+    0.306
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 268,
+   "status": "modelled"
+  },
+  {
+   "id": "room.magazine",
+   "name": "Monthly trade magazine",
+   "what": "Glossy-cover monthly trade magazine with bold red masthead band, cover photo panel, and stapled spine.",
+   "size": [
+    0.222,
+    0.015,
+    0.29
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 228,
+   "status": "modelled"
+  },
+  {
+   "id": "plot.pegs",
+   "name": "Pegged building plot",
+   "what": "8 x 7 m building plot marked out with four corner stakes, L-shaped batter boards, taut orange and white builder's string, and a plot-number stake.",
+   "size": [
+    9.54,
+    1.05,
+    8.845
+   ],
+   "pivot": "ground, centre of footprint; front +Z",
+   "tris": 1300,
+   "status": "modelled"
+  },
+  {
+   "id": "plot.footings",
+   "name": "Concrete footings and slab",
+   "what": "8 x 7 m house foundation: excavated earth strip, poured concrete slab with dwarf-brick footing courses, stacked brick pallet and builder's sand pile.",
+   "size": [
+    9.635,
+    1.56,
+    8.545
+   ],
+   "pivot": "ground, centre of footprint; front +Z",
+   "tris": 1248,
+   "status": "modelled"
+  },
+  {
+   "id": "plot.frame",
+   "name": "Timber house frame",
+   "what": "8 x 7 m timber house frame (~5.5 m tall): concrete slab base, wall stud frames with doorway and window openings, and pitched wooden roof trusses.",
+   "size": [
+    8.55,
+    5.51,
+    7.817
+   ],
+   "pivot": "ground, centre of footprint; front +Z",
+   "tris": 2000,
+   "status": "modelled"
+  },
+  {
+   "id": "plot.scaffold",
+   "name": "House scaffolding",
+   "what": "9.2 x 8.2 m galvanised steel scaffolding surround leaving a clear interior for a house (~5.2 m tall): standards, ledgers, cross-braces, two plank levels, toe boards and access ladder.",
+   "size": [
+    9.44,
+    5.205,
+    9.295
+   ],
+   "pivot": "ground, centre of surround; front +Z",
+   "tris": 4016,
+   "status": "modelled"
+  },
+  {
+   "id": "plot.for-sale",
+   "name": "FOR SALE board",
+   "what": "2.1 m estate-agent timber post with angled double-sided sign board, blue header and red FOR SALE lettering.",
+   "size": [
+    1.027,
+    2.118,
+    0.278
+   ],
+   "pivot": "ground, centre; front +Z",
+   "tris": 3100,
+   "status": "modelled"
+  },
+  {
+   "id": "plot.sold",
+   "name": "SOLD board",
+   "what": "2.1 m estate-agent board matching plot.for-sale with a diagonal red and yellow SOLD slip across both faces.",
+   "size": [
+    1.027,
+    2.118,
+    0.322
+   ],
+   "pivot": "ground, centre; front +Z",
+   "tris": 3596,
+   "status": "modelled"
+  },
+  {
+   "id": "crew.mixer",
+   "name": "Portable cement mixer",
+   "what": "1.3 m portable site cement mixer: steel A-frame with two rubber wheels, engine box, tilt wheel, and separate orange conical mixing drum under drum-pivot.",
+   "size": [
+    0.788,
+    1.25,
+    1.266
+   ],
+   "pivot": "ground, centre; front +Z",
+   "tris": 1380,
+   "status": "modelled"
+  },
+  {
+   "id": "crew.removal-van",
+   "name": "Removal lorry",
+   "what": "Boxy 1980s Luton removal van (5.8 x 2.3 x 3.1 m): cab with windscreen and headlamps, over-cab Luton box, separate rear tailgate under tailgate-pivot, and stacked cardboard moving boxes inside.",
+   "size": [
+    2.68,
+    3.09,
+    5.93
+   ],
+   "pivot": "ground, centre; front +Z",
+   "tris": 3404,
+   "status": "modelled"
+  },
+  {
+   "id": "crew.cherry-picker",
+   "name": "Cherry picker van",
+   "what": "5.2 m council street-lamp utility flatbed truck in yellow and grey with cab roof amber beacon, stabiliser outriggers, turntable, boom-pivot arm and bucket-pivot fibreglass worker basket.",
+   "size": [
+    3.0,
+    4.53,
+    5.291
+   ],
+   "pivot": "ground, centre; front +Z",
+   "tris": 2052,
+   "status": "modelled"
+  },
+  {
+   "id": "crew.builder",
+   "name": "Builder",
+   "what": "1.75 m construction crew builder in town.py proportions: high-vis vest with reflective strips, work trousers, tool belt, boots, yellow hard hat, and hand-r empty.",
+   "size": [
+    0.693,
+    1.803,
+    0.476
+   ],
+   "pivot": "feet, centre; front +Z",
+   "tris": 1212,
+   "status": "modelled"
+  },
+  {
+   "id": "net.pair-gain",
+   "name": "Pair Gain Unit (PG-2)",
+   "what": "Pole/pillar-mounted cast-grey weatherproof pair gain housing with angled rain hood, side cooling fins, mounting brackets, twin rubber drop-cable glands underneath, PG-2 badge and green status LED. Empties: wp-01-mount, wp-02-connect.",
+   "size": [
+    0.34,
+    0.456,
+    0.195
+   ],
+   "pivot": "centre-back; front +Z",
+   "tris": 1016,
+   "status": "modelled"
+  },
+  {
+   "id": "net.card-modem",
+   "name": "Modem bank port card",
+   "what": "Exchange modem port card: green PCB with black DIP chips and gold edge connector, brushed steel faceplate with 4 green + 2 amber status LEDs, rubber pull tab and MODEM label.",
+   "size": [
+    0.22,
+    0.062,
+    0.343
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 972,
+   "status": "modelled"
+  },
+  {
+   "id": "net.card-isdn",
+   "name": "ISDN port card",
+   "what": "Exchange ISDN port card: green PCB with copper-wound isolation transformer blocks and gold edge connector, steel faceplate with bright blue pull handle, twin channel green LEDs and ISDN label.",
+   "size": [
+    0.22,
+    0.062,
+    0.343
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 880,
+   "status": "modelled"
+  },
+  {
+   "id": "net.card-dslam",
+   "name": "DSLAM broadband port card",
+   "what": "Exchange DSLAM broadband port card: dark-blue dense PCB with finned heatsinks and gold edge connector, grey metal faceplate with 8 port slots, yellow/orange pull handle, sync LEDs and DSLAM label.",
+   "size": [
+    0.22,
+    0.062,
+    0.344
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 1248,
+   "status": "modelled"
+  },
+  {
+   "id": "net.aug-drum",
+   "name": "Augmentation cable drum (50PR)",
+   "what": "Heavy wooden 50-pair trunk cable drum suspended on steel tubular A-frame jacks: black cable with blue identification bands, front cable tail, TELO 50PR stencilled on both flanges. Empties: wp-01-mount, wp-02-pull.",
+   "size": [
+    1.38,
+    1.3,
+    1.18
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 2668,
+   "status": "modelled"
+  },
+  {
+   "id": "street.pit",
+   "name": "Pavement joint pit",
+   "what": "Recessed concrete pavement joint and loading-coil pit extending down to -0.35 m with interior copper/lead cable sleeve and pair tails (empties coil, water), plus a separate cast-iron chequered lid with raised TELEPHONES lettering parented to lid-pivot along the back edge. Empties: wp-01-open, wp-02-work.",
+   "size": [
+    0.9,
+    0.382,
+    0.55
+   ],
+   "pivot": "ground centre at pavement level y=0; front +Z",
+   "tris": 1892,
+   "status": "modelled"
+  },
+  {
+   "id": "iw.letterbox-flag",
+   "name": "Letterbox flag",
+   "what": "In-world bright red metal letterbox flag arm with curved pennant tip and steel pivot pin.",
+   "size": [
+    0.04,
+    0.169,
+    0.02
+   ],
+   "pivot": "hinge base; front +Z",
+   "tris": 192,
+   "status": "modelled"
+  },
+  {
+   "id": "iw.door-note",
+   "name": "Door enquiry note",
+   "what": "In-world folded cream/yellow note clipped under a brass door clip with ruled dark-ink writing lines.",
+   "size": [
+    0.156,
+    0.219,
+    0.013
+   ],
+   "pivot": "centre-back; front +Z",
+   "tris": 316,
+   "status": "modelled"
+  },
+  {
+   "id": "iw.fault-tag",
+   "name": "Waterproof fault tag",
+   "what": "In-world red-and-yellow striped waterproof card fault tag with brass eyelet and twisted copper tie wire.",
+   "size": [
+    0.08,
+    0.155,
+    0.011
+   ],
+   "pivot": "top-hole pivot; front +Z",
+   "tris": 396,
    "status": "modelled"
   }
  ]
