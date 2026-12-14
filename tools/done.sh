@@ -47,4 +47,17 @@ git fetch -q origin "feature/$lane" 2>/dev/null
 if git merge-base --is-ancestor HEAD "origin/feature/$lane" 2>/dev/null; then ok "pushed into feature/$lane"
 else fail "not in feature/$lane yet: run tools/branches.sh finish $lane"; fi
 
-if [ $bad -eq 0 ]; then echo "DONE OK: $item ($lane lane)"; else echo "DONE FAIL: $bad problem(s) above"; exit 1; fi
+if [ $bad -eq 0 ]; then
+  # Close any active message-board claim for this item automatically
+  if [ -x tools/board.sh ] && tools/board.sh status --no-fetch 2>/dev/null | grep -qiE "^claim[[:space:]]+${item}[[:space:]]"; then
+    if [ "$part" = part ]; then
+      tools/board.sh release "$item" "$item split/paused after passing partial checks ($lane)" --lane "$lane" || true
+    else
+      tools/board.sh done "$item" "$item finished and passed tools/done.sh ($lane)" --lane "$lane" || true
+    fi
+  fi
+  echo "DONE OK: $item ($lane lane)"
+else
+  echo "DONE FAIL: $bad problem(s) above"
+  exit 1
+fi
