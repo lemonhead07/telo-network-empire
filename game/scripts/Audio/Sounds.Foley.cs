@@ -37,6 +37,9 @@ public static partial class Sounds
         Add(F, "tool.clip", "a plastic clip or cover snapping home", v => ToolClip("tool.clip", v), variants: 3, gainDb: -10);
         Add(F, "tool.screw", "a screwdriver turning a few times into a wall plug", v => ToolScrew("tool.screw", v), variants: 2, gainDb: -10);
         Add(F, "tool.hammer", "a hammer blow on wood", v => ToolHammer("tool.hammer", v), variants: 3, gainDb: -8);
+        Add(F, "crew.hammer", "builders hammering timber on a house plot: twin wooden blows", v => CrewHammer("crew.hammer", v), variants: 3, gainDb: -11);
+        Add(F, "crew.mixer", "a cement mixer's turning drum: low motor hum and tumbling gravel", v => CrewMixer("crew.mixer", v), variants: 2, gainDb: -15);
+        Add(F, "crew.tailgate", "a removal van's steel tailgate ramp clanking down on its chains", v => CrewTailgate("crew.tailgate", v), variants: 2, gainDb: -10);
         Add(F, "tool.cable", "cable pulled off a drum or through a hole: a rustle and zip", v => ToolCable("tool.cable", v), variants: 2, gainDb: -14);
         Add(F, "tool.dig", "a spade into earth", v => ToolDig("tool.dig", v), variants: 3, gainDb: -13);
         Add(F, "tool.thump", "the bodge: a thump with the heel of the hand on something plastic", v => ToolThump("tool.thump", v), variants: 2, gainDb: -4);
@@ -843,5 +846,40 @@ public static partial class Sounds
             x[i] = (float)val;
         }
         return x.Normalize(1f);
+    }
+
+    // ---- CREW1 (D78): construction & moving crew foley ------------------------------------------
+
+    private static float[] CrewHammer(string key, int v)
+    {
+        var r = new Synth.Rng(Seed(key, v));
+        var y = new float[Synth.N(0.65)];
+        var a = ToolHammer(key + "a", v);
+        var b = ToolHammer(key + "b", v + 3);
+        y.MixAt(a, 0, 1.0f);
+        y.MixAt(b, 0.21 + 0.04 * r.Next(), 0.78f);
+        return y.Normalize(0.85f);
+    }
+
+    private static float[] CrewMixer(string key, int v)
+    {
+        var r = new Synth.Rng(Seed(key, v));
+        double dur = 0.85;
+        var motor = Buzz(dur, u => 52 + 4 * Math.Sin(u * Math.Tau * 2), 1.4, maxHz: 600);
+        var gravel = Creak(dur, ref r, u => 18 + 10 * Math.Sin(u * Math.Tau * 3), 0.35, (380, 3.0, 0.8f), (920, 4.0, 0.5f));
+        var y = new float[Synth.N(dur)];
+        y.MixAt(motor, 0, 0.45f);
+        y.MixAt(gravel, 0, 0.55f);
+        return y.Env(0.08, 0.14).Normalize(0.7f);
+    }
+
+    private static float[] CrewTailgate(string key, int v)
+    {
+        var r = new Synth.Rng(Seed(key, v));
+        var y = new float[Synth.N(0.55)];
+        y.MixAt(Thud(0.18, 120 + 20 * r.Next(), 45, 0.12), 0, 0.9f);
+        y.MixAt(Ring(0.32, 240, ref r, 0.05, (1.0, 0.7, 0.18), (2.4, 0.45, 0.14), (4.6, 0.3, 0.10)), 0.03, 0.75f);
+        y.MixAt(Burst(0.12, ref r, 1800, 2.2, 0.004, 0.05), 0.14, 0.35f);
+        return y.Normalize(0.85f);
     }
 }

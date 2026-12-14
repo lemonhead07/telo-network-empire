@@ -142,6 +142,7 @@ public partial class GameRoot : Node3D
         _ages.Sync(Sim.State.ActIndex, _nezVan);
         VillageLandmarks.Build(_town.Root, _planet);   // looks: each village's school, pub, chapel...
         foreach (var lot in _town.Lots) WireLot(lot);
+        BuildPlots();   // GROW1 + CREW1: building plots and animated construction/moving crews
         _ = BuildRoadsWhenPhysicsIsReady();
         BuildProjects();   // project sites (Projects.cs): shown once open to you
 
@@ -378,12 +379,14 @@ public partial class GameRoot : Node3D
             var s = Sim.State; var ex = BoardRules.Home(s);
             if (s.LineCards > 0)
                 return (BoardRules.FitNeeds & ~KitOnSite()) != Tools.None ? "A line card is waiting on the van: carry it in here" : "Slot in the line card";
+            if (CapacityRules.StockedPortCard(s) is { } portKind)
+                return $"Slot in the {CapacityRules.Specs[portKind].CardName}";
             return s.LastEvening is { } eve
                 ? $"The Board: {ex.LinesIn} line(s) in. Last night {eve.Attempts} calls, {eve.Engaged} engaged tones{(eve.Missed.Count > 0 ? $", {eve.Missed.Count} rang off unanswered" : "")}, busiest at {BoardRules.Clock(eve.BusiestSlot)}"
                 : $"The Board: {ex.LinesIn} line(s) in";
         };
-        _rack.Slot.CanUse = () => Sim.State.LineCards > 0 && (BoardRules.FitNeeds & ~KitOnSite()) == Tools.None;
-        _rack.Slot.HoldSeconds = () => Sim.State.LineCards > 0 ? Hold(BoardRules.FitMinutes) : 0f;   // otherwise it's only the rack to read
+        _rack.Slot.CanUse = () => (Sim.State.LineCards > 0 && (BoardRules.FitNeeds & ~KitOnSite()) == Tools.None) || CapacityRules.StockedPortCard(Sim.State) is not null;
+        _rack.Slot.HoldSeconds = () => Sim.State.LineCards > 0 ? Hold(BoardRules.FitMinutes) : CapacityRules.StockedPortCard(Sim.State) is not null ? Hold(CapacityRules.PortFitMinutes) : 0f;   // otherwise it's only the rack to read
         // no bar (HO1): the card is set in the next empty slot, plugged home and screwed in, at the model's points there
         WorkPoints.Attach(_rack.Slot, w => w.FromModel(_rack.Model) is { Count: > 0 } at ? at : new WorkPlace[]
         {
@@ -393,12 +396,23 @@ public partial class GameRoot : Node3D
         _rack.Slot.DoneSound = () => "sw.card";
         _rack.Slot.OnUse = () =>
         {
-            if (!BoardRules.FitCard(Sim.State, KitOnSite())) return;
-            Worked(BoardRules.FitMinutes);
-            if (_cargo.Items.FirstOrDefault(i => i.Tool == Tools.LineCard && i.Where != Carryable.Place.Van) is { } used) _cargo.Stow(used);
-            _cargo.Refresh();
-            _pip.Once("cardfit");
+            if (Sim.State.LineCards > 0)
+            {
+                if (!BoardRules.FitCard(Sim.State, KitOnSite())) return;
+                Worked(BoardRules.FitMinutes);
+                if (_cargo.Items.FirstOrDefault(i => i.Tool == Tools.LineCard && i.Where != Carryable.Place.Van) is { } used) _cargo.Stow(used);
+                _cargo.Refresh();
+                _pip.Once("cardfit");
+                return;
+            }
+            if (CapacityRules.StockedPortCard(Sim.State) is { } kind && CapacityRules.FitPortCard(Sim.State, _content, kind))
+            {
+                Worked(CapacityRules.PortFitMinutes);
+                WatchPillars();
+                _pip.Once("ports");
+            }
         };
+        BuildPortTray(room, back);   // NET1: exchange port cards beside the rack (CapacityView.cs)
 
         // Desk with answering machine, PIP's handset on a stand, and the notebook lying open.
         Dress(RoomBuilder.Box(room, new Vector3(1.3f, 0.37f, back + 0.45f), new Vector3(1.7f, 0.74f, 0.8f), RoomBuilder.Wood, solid: true), "room.desk");
@@ -427,6 +441,7 @@ public partial class GameRoot : Node3D
         BuildDemoCard(room, back);   // the demo's card, propped on the answering machine (DEMO1, DemoView.cs)
         BuildPits();                 // the loaded cables' coil pits (Fit.cs, FIT1)
         BuildJoints();               // a joint pit at every terminal, for street faults (StreetFaultsView.cs, FX1)
+        BuildPillars();              // pillar pair gain and cut-over points (CapacityView.cs, NET1)
         BuildPost(room, back);       // the trade catalogue on the desk, the magazine on the mat, the parcel on the step (CAL1, Shops.cs)
 
         // The Board's terminal, on a side table stood on two tea chests so its screen is read from standing (IW1). It turns up
@@ -648,6 +663,8 @@ public partial class GameRoot : Node3D
             return ($"{quick.Title} for {Telo.Sim.Town.PeopleRules.NameOf(lot)} (+${quick.Pay})", Job(() => { if (Sim.CompleteJob(quick.Id) is not null) Worked(quick.Hours * 60); SoundCue.Coins(DoorAt(lot)); }));
         }
         var cust = TownRules.CustomerAt(s, lot.Id);
+        if (cust is { SocketFitted: false } && CapacityRules.PillarBlocked(s, _content, cust) is { } pillarFull)
+            return ($"{cust.Name} is waiting: {pillarFull}", null);
         if (cust is { SocketFitted: false } && _town.Lots.FirstOrDefault(l => l.Lot.Id == lot.Id) is { Install: not null } view)
         {
             if (_installs.TryGetValue(lot.Id, out var running))
@@ -660,7 +677,7 @@ public partial class GameRoot : Node3D
         }
         if (cust is { SocketFitted: false })
             return s.Modems > 0
-                ? ($"Fit the main socket for {cust.Name} (uses a modem)", capped ? null : Job(() => { Sfx.Play("tool.screw", DoorAt(lot)); if (TownRules.FitSocket(s, cust.Id)) Worked(TownRules.SocketMinutes); }))
+                ? ($"Fit the main socket for {cust.Name} (uses a modem)", capped ? null : Job(() => { Sfx.Play("tool.screw", DoorAt(lot)); if (TownRules.FitSocket(s, cust.Id, _content)) Worked(TownRules.SocketMinutes); }))
                 : ($"{cust.Name} is waiting for a socket. You have no modems (Sol's Electronics sells them)", null);
         if (cust is not null)
             return (cust.Installed ? $"{lot.Resident}: subscriber, satisfaction {cust.Satisfaction}%" : $"{lot.Resident}: socket fitted. Jumper their line at the switchboard", null);
@@ -1012,9 +1029,9 @@ public partial class GameRoot : Node3D
         var ex = BoardRules.Home(s);
         var tonight = BoardRules.Evening(s, s.Day, ex);
         int slot = Mathf.FloorToInt((Hour - BoardRules.FirstHour) * 2);
-        string tally = s.LastEvening is { } eve
+        string tally = (s.LastEvening is { } eve
             ? $"ENGAGED TONES\nlast night: {eve.Engaged}\nthis month: {s.EngagedThisMonth}" + (eve.Missed.Count > 0 ? $"\nno answer: {eve.Missed.Count}" : "") + (eve.GaveUp.Count > 0 ? $"\ngave up: {string.Join(", ", eve.GaveUp.Select(id => s.Customers.FirstOrDefault(c => c.Id == id)?.Name).Where(n => n is not null).Take(3))}" : "")
-            : "ENGAGED TONES\nnone yet";
+            : "ENGAGED TONES\nnone yet") + CapacityRules.RackPortLines(s, _content);
         _rack.Show(ex.LinesIn, LinesBusyNow(tonight, slot), tally);
         if (s.LastEvening is { GaveUp.Count: > 0 } && step >= OnboardingStep.Free)
         {
@@ -1113,14 +1130,17 @@ public partial class GameRoot : Node3D
             bool ModuleWanted() => SwitchRules.CanBuyModule(Sim.State) && Sim.State.Switch.ModuleBoxes == 0 && SwitchRules.Size(Sim.State.Switch) - Sim.State.Switch.Positions.Count <= 2
                 && Sim.State.Cash >= SwitchRules.PanelPrice;
             bool CardWanted() => Onboarding.DeskOpen(Sim.State, _content) && Sim.State.LastEvening is { Engaged: > 0 } && BoardRules.CanAddLine(Sim.State) && Sim.State.Cash >= BoardRules.CardPrice;
+            PortKind? PortWanted() => CapacityRules.PortShort(Sim.State, _content) is { } pk && Sim.State.Cash >= CapacityRules.Specs[pk].CardPrice ? pk : null;
             counter.AltPrompt = () => Shut() ? null
                 : ModuleWanted() ? $"Buy a module of eight numbers for the switchboard: ${SwitchRules.PanelPrice}"
-                : CardWanted() ? $"Buy a line card for the Board: ${BoardRules.CardPrice}" : null;
+                : CardWanted() ? $"Buy a line card for the Board: ${BoardRules.CardPrice}"
+                : PortWanted() is { } pk ? $"Buy {CapacityRules.Article(CapacityRules.Specs[pk].CardName)} for the exchange: ${CapacityRules.Specs[pk].CardPrice}" : null;
             counter.OnAlt = () =>
             {
                 if (Shut()) return;
                 if (ModuleWanted()) { if (SwitchRules.BuyModule(Sim.State)) { Sfx.Play("cash.till", counter.GlobalPosition); _cargo.Refresh(); _pip.Once("module"); } }
-                else if (BoardRules.BuyCard(Sim.State)) { Sfx.Play("cash.till", counter.GlobalPosition); _cargo.Refresh(); _pip.Once("card"); }
+                else if (CardWanted()) { if (BoardRules.BuyCard(Sim.State)) { Sfx.Play("cash.till", counter.GlobalPosition); _cargo.Refresh(); _pip.Once("card"); } }
+                else if (PortWanted() is { } pk && CapacityRules.BuyPortCard(Sim.State, _content, pk)) { Sfx.Play("cash.till", counter.GlobalPosition); WatchPillars(); _pip.Once("ports"); }
             };
         }
     }
@@ -1175,6 +1195,7 @@ public partial class GameRoot : Node3D
         // a dream keeps its hour wherever it goes on the planet: the sun is set for where the eye is, not for the town
         _sky.SetHour(SkyHour(Hour) - (_sky.Dream > 0 && GetViewport().GetCamera3D() is { } eye ? _sky.HoursFromTown(eye.GlobalPosition) : 0));
         UpdateStorm((float)delta);   // the sky greys and the gale rises on a storm day (Storms.cs)
+        TickCrews(delta);            // CREW1: animated builders, mixer, cherry picker, removal van (GrowthView.cs)
         _wallClock.Show(Hour, _holdClock ? 0 : (float)delta);
         _phone.Visible = _deviceUp || !AnyScreenOpen;
         if (_autosaveDue) { _autosaveDue = false; Autosave(); }
@@ -1199,6 +1220,7 @@ public partial class GameRoot : Node3D
             WatchOldTowns(); // the leaflet on the floor, PIP on old towns (OldTownsView.cs)
             WatchPits();     // a coil pit shows once its cable is in service (Fit.cs, FIT1)
             WatchJoints();   // joint pits: shown once landed, lids up where tested, the wet sleeve (StreetFaultsView.cs, FX1)
+            WatchPillars();  // pillar pair gain units and exchange port card shelf (CapacityView.cs, NET1)
             WatchShops();    // Sol's shelf, the parcel on the step, the magazine on the mat (Shops.cs, CAL1)
             WatchNezMoves(); // the council notice, NezTel's van on its street, PIP on NezTel's moves (NezMovesView.cs)
             WatchHouseTells(); // what each house needs of the standard, on the house (HouseTellsView.cs, IN1)
@@ -1214,17 +1236,21 @@ public partial class GameRoot : Node3D
             if (SleepRules.Level(Sim.State) >= Tiredness.Tired) _pip.Once("tired");
             foreach (var lot in _town.Lots)
             {
-                bool job = TownRules.JobAt(Sim.State, lot.Lot.Id) is not null || TownRules.FaultAt(Sim.State, lot.Lot.Id) is not null;
+                bool fault = TownRules.FaultAt(Sim.State, lot.Lot.Id) is not null;
+                bool job = TownRules.JobAt(Sim.State, lot.Lot.Id) is not null
+                    || (TownRules.CustomerAt(Sim.State, lot.Lot.Id) is { } cust && Sim.State.Orders.Any(o => o.CustomerId == cust.Id));
                 bool target = lot.Lot.Id == targetLot;
-                lot.Marker.Visible = job || target;
-                lot.Marker.Text = target ? "▼" : TownRules.FaultAt(Sim.State, lot.Lot.Id) is not null ? "!" : "$";
-                lot.Marker.Modulate = target ? new Color(1f, 0.85f, 0.2f) : new Color(0.6f, 0.95f, 0.6f);
+                if (lot.LawnBoard is not null) lot.LawnBoard.Visible = target;
+                if (lot.LetterboxFlag is not null) lot.LetterboxFlag.Visible = target || job || fault;
+                if (lot.DoorNote is not null) lot.DoorNote.Visible = job;
+                if (lot.FaultTag is not null) lot.FaultTag.Visible = fault;
             }
             RefreshIdleScreens();
             if (Reading is { } page) page.View.Rebuild();   // the page in your hands keeps up (its own page stays where it was)
             _phoneView.Rebuild();
             SyncNez();
             _ages.Sync(_ageShotAct ?? Sim.State.ActIndex, _nezVan);
+            SyncPlots();
             if (_player.Focus is { } lookedAt && (lookedAt.CollisionLayer & FirstPersonController.LookLayer) != 0) _pip.Once("people");   // someone in the street
             SyncHouses(_player.GlobalPosition);
             SyncPaper();
@@ -1232,9 +1258,10 @@ public partial class GameRoot : Node3D
             SyncNightLights();
             foreach (var lot in _town.Lots)
             {
-                if (lot.Car is not null) lot.Car.Visible = !HomeRules.OutAtWork(Sim.State, _content, lot.Lot);
+                bool ready = Growth.IsReady(Sim.State, lot.Lot);
+                if (lot.Car is not null) lot.Car.Visible = ready && !HomeRules.OutAtWork(Sim.State, _content, lot.Lot);
                 // in, or letting you work in their front room (the street doesn't show them then: Walkers.WorkUnderWay)
-                if (lot.Resident is not null) lot.Resident.Visible = WorkUnderWay(lot.Lot.Id) || HomeRules.IsHome(Sim.State, _content, lot.Lot);
+                if (lot.Resident is not null) lot.Resident.Visible = ready && (WorkUnderWay(lot.Lot.Id) || HomeRules.IsHome(Sim.State, _content, lot.Lot));
                 if (lot.Bay is not null) lot.Bay.Visible = _showBay || Telo.Sim.Build.YardRules.HasBay(Sim.State, _content);
                 if (lot.Card is not null) lot.Card.Visible = TownRules.SolTakesRepairs(Sim.State);
                 if (lot.Lot.Kind == LotKind.Shop) OpenDoor(lot, _ignoreHours || !HomeRules.ShopShut(Sim.State, _content, lot.Lot), quiet: true);   // Sol's door stands open while he is (ROOM2)

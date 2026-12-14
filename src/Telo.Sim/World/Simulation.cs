@@ -83,6 +83,7 @@ public sealed class Simulation
         BoardService.CoSysopDay(s, Content);
         if (s.Day % 7 == 0) { BoardService.Week(s, Content, _rng); Nez.NezRules.Week(s, Content); BookingRules.Week(s); }
         TownRules.Tick(s, Content, _rng);
+        Growth.Tick(s, Content, _rng);        // GROW1: empty building plots advance stage by stage when their town is served well
         OrderRules.Tick(s, Content);
         Stock.Morning(s, Content);            // shelves filled on Mondays, the town's shopping, the magazine on the 1st (CAL1)
         SwitchRules.Tidy(s);
@@ -120,7 +121,7 @@ public sealed class Simulation
 
     /// <summary>The month's bills, but for the Board's mail bill (it adds up a few pence at a time as the month goes).</summary>
     public static long MonthBills(GameState s, ContentDb c) =>
-        Build.ProjectRules.MonthlyCost(s, c) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0) + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s) + Nez.NezMoves.Bills(s);
+        Build.ProjectRules.MonthlyCost(s, c) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0) + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s) + Net.CapacityRules.MonthlyPortUpkeep(s) + Nez.NezMoves.Bills(s);
 
     private void MonthEnd()
     {

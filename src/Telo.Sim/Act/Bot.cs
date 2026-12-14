@@ -209,6 +209,12 @@ public static class Bot
         // a street fault (FX1): the frame first, then the pit the line names
         if (text.StartsWith(Guidance.StreetPrefix))
             return lotId is null ? (Places.Room, new[] { "fault:test" }) : (lotId, new[] { "fault:open:", "fault:remake", "fault:prove" });
+        // NET1: pair gain, cut over, and exchange port cards by kind
+        if (text.StartsWith(Guidance.CutOverPrefix) && lotId is not null) return (lotId, new[] { "net:cutover:" });
+        if (text.StartsWith(Guidance.PairGainPrefix) && lotId is not null) return (lotId, new[] { "net:pairgain:" });
+        if (text.StartsWith(Guidance.PortFitPrefix)) return (Places.Room, new[] { "port:fit:" });
+        if (text.StartsWith(Guidance.PortCardPrefix) && lotId is not null && Net.CapacityRules.PortShort(s, c) is { } pk)
+            return (lotId, new[] { $"buy:port:{pk.ToString().ToLowerInvariant()}" });
         if (lotId is not null)
             return (lotId, text.Contains("modem") && text.Contains("Buy") ? new[] { "buy:modem" }
                 // the Yard sells every open project's parts: buy the one the line names (DP6: two upgrades can be on sale at once)

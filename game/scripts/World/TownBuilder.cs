@@ -9,7 +9,11 @@ public sealed class LotView
 {
     public required LotDef Lot { get; init; }
     public required Interactable Door { get; init; }
-    public required Label3D Marker { get; init; }
+    /// <summary>IW3 in-world indicators seen from the street (replaces floating ▼ $ ! markers).</summary>
+    public Node3D? LetterboxFlag { get; init; }
+    public Node3D? DoorNote { get; init; }
+    public Node3D? FaultTag { get; init; }
+    public Node3D? LawnBoard { get; init; }
     public Interactable? Counter { get; init; }
     public Vector3 Position { get; init; }
     public required Node3D Body { get; init; }
@@ -431,15 +435,54 @@ public static class TownBuilder
         };
         body.AddChild(name);
 
-        // A marker that floats above the roof when there is something to do here. Placeholder for a proper map/pager.
-        var marker = new Label3D
+        // IW3 (D51): grounded in-world signs seen from the street — no floating markers.
+        // Letterbox flag (prospect/job/fault), door note (odd job / order), fault tag (line fault), and TELO — LINE WANTED lawn board.
+        var letterboxFlag = new Node3D { Name = "LetterboxFlag", Visible = false };
+        if (house)
         {
-            Text = "!", Position = new Vector3(0, 9f, 0), FontSize = 96, PixelSize = 0.0016f, FixedSize = true, NoDepthTest = true,
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Modulate = new Color(1f, 0.85f, 0.2f), OutlineSize = 16, OutlineModulate = new Color(0.1f, 0.08f, 0.02f),
-            Visible = false,
-        };
-        body.AddChild(marker);
-        return new LotView { Lot = lot, Door = door, Marker = marker, Counter = counter, Position = xf.Origin, Body = body, Install = install, SetDoor = setDoor, Lights = lights, Car = car, Look = look, Variant = variant, WallH = wallH, Park = park, DriveEntry = entry, Resident = resident, Bay = bay, Card = card, PriceCard = priceCard, Prices = prices };
+            // Small wooden letterbox post by the front path with the bright red flag raised on its side
+            letterboxFlag.Position = new Vector3(1.55f, 0f, front + 2.15f);
+            letterboxFlag.AddChild(new LowPoly()
+                .Box(new Vector3(0, 0.50f, 0), new Vector3(0.08f, 1.0f, 0.08f), new Color(0.42f, 0.30f, 0.20f))
+                .Box(new Vector3(0, 1.02f, 0), new Vector3(0.24f, 0.20f, 0.36f), new Color(0.22f, 0.30f, 0.36f))
+                .Instance("Letterbox"));
+            var flag = Props.Make("iw.letterbox-flag", () => new LowPoly().Box(new Vector3(0, 0.08f, 0), new Vector3(0.03f, 0.16f, 0.02f), new Color(0.88f, 0.18f, 0.14f)).Instance());
+            flag.Position = new Vector3(0.13f, 1.04f, 0.04f);
+            letterboxFlag.AddChild(flag);
+        }
+        else
+        {
+            letterboxFlag.Position = new Vector3(1.1f, 1.15f, front + 0.12f);
+            letterboxFlag.AddChild(Props.Make("iw.letterbox-flag", () => new LowPoly().Box(new Vector3(0, 0.08f, 0), new Vector3(0.03f, 0.16f, 0.02f), new Color(0.88f, 0.18f, 0.14f)).Instance()));
+        }
+        body.AddChild(letterboxFlag);
+
+        var doorNote = Props.Make("iw.door-note", () => new LowPoly().Box(Vector3.Zero, new Vector3(0.16f, 0.22f, 0.015f), new Color(0.96f, 0.94f, 0.82f)).Instance("DoorNote"));
+        doorNote.Name = "DoorNote";
+        doorNote.Position = new Vector3(0.24f, 1.50f, front + 0.05f);
+        doorNote.Visible = false;
+        body.AddChild(doorNote);
+
+        var faultTag = Props.Make("iw.fault-tag", () => new LowPoly().Box(Vector3.Zero, new Vector3(0.08f, 0.15f, 0.012f), new Color(0.92f, 0.22f, 0.14f)).Instance("FaultTag"));
+        faultTag.Name = "FaultTag";
+        faultTag.Position = new Vector3(-1.12f, 1.46f, front + 0.06f);
+        faultTag.Visible = false;
+        body.AddChild(faultTag);
+
+        var lawnBoard = new Node3D { Name = "LawnBoard", Position = new Vector3(-1.85f, 0f, house ? front + 2.15f : front + 0.95f), Visible = false };
+        lawnBoard.AddChild(new LowPoly()
+            .Box(new Vector3(0, 0.55f, 0), new Vector3(0.07f, 1.10f, 0.07f), new Color(0.42f, 0.30f, 0.20f))
+            .Box(new Vector3(0, 1.08f, 0.03f), new Vector3(0.86f, 0.48f, 0.04f), new Color(0.16f, 0.24f, 0.42f))
+            .Box(new Vector3(0, 1.08f, 0.052f), new Vector3(0.78f, 0.40f, 0.01f), new Color(0.96f, 0.94f, 0.86f))
+            .Instance("Board"));
+        lawnBoard.AddChild(new Label3D
+        {
+            Text = "TELO\nLINE WANTED", Position = new Vector3(0, 1.08f, 0.062f), FontSize = 48, PixelSize = 0.0020f,
+            Modulate = new Color(0.14f, 0.20f, 0.38f), OutlineSize = 0, Shaded = true,
+        });
+        body.AddChild(lawnBoard);
+
+        return new LotView { Lot = lot, Door = door, LetterboxFlag = letterboxFlag, DoorNote = doorNote, FaultTag = faultTag, LawnBoard = lawnBoard, Counter = counter, Position = xf.Origin, Body = body, Install = install, SetDoor = setDoor, Lights = lights, Car = car, Look = look, Variant = variant, WallH = wallH, Park = park, DriveEntry = entry, Resident = resident, Bay = bay, Card = card, PriceCard = priceCard, Prices = prices };
     }
 
     /// <summary>The road surface, laid onto the real terrain by ray-casting down. Call once physics has the terrain.</summary>

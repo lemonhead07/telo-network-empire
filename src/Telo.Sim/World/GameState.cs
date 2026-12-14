@@ -338,7 +338,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 38;
+    public const int CurrentVersion = 40;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -416,6 +416,17 @@ public sealed class GameState
     public List<string> Deloaded { get; set; } = new();
     /// <summary>Pairs a repair cleared of a bridge tap or a wet joint, "KX:2" (FIT1, v37).</summary>
     public List<string> Cleared { get; set; } = new();
+    // ---- pairs and ports (v39, NET1, Net/CapacityRules.cs) ----
+    /// <summary>Pair gain units fitted per cable id (each adds +4 working pairs, capping fast modems).</summary>
+    public Dictionary<string, int> PairGainUnits { get; set; } = new();
+    /// <summary>Customer ids placed on a pair gain unit when their pillar's clean copper pairs were full.</summary>
+    public HashSet<string> PairGainCustomers { get; set; } = new();
+    /// <summary>Cable ids cut over onto fresh copper pairs after augmentation (pair gain units removed).</summary>
+    public HashSet<string> CutOver { get; set; } = new();
+    /// <summary>Extra exchange port cards fitted in the rack, by kind (ModemBank, Isdn, Dslam).</summary>
+    public Dictionary<Net.PortKind, int> PortCardsFitted { get; set; } = new();
+    /// <summary>Bought exchange port cards waiting to be slotted into the rack, by kind.</summary>
+    public Dictionary<Net.PortKind, int> PortCardsStock { get; set; } = new();
     public Dictionary<string, Household> Households { get; set; } = new();
     public List<OddJob> Jobs { get; set; } = new();
     public int JobsDone { get; set; }
@@ -506,6 +517,8 @@ public sealed class GameState
     public bool HasDepot { get; set; }
 
     /// <summary>The switchboard (v7).</summary>
+    /// <summary>GROW1 (v40): construction stages of empty building plots, keyed by lot id.</summary>
+    public Dictionary<string, Town.PlotState> Plots { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;

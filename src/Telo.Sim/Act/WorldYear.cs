@@ -18,7 +18,7 @@ public static class WorldYear
     {
         var act = c.ActAt(s.ActIndex);
         var (from, to) = Tree.TreeView.Years(act.Years);
-        var mine = c.Projects.Where(p => p.Act == act.Index && !p.Id.StartsWith(Build.ProjectRules.UpgradePrefix, StringComparison.Ordinal)).ToList();
+        var mine = c.Projects.Where(p => p.Act == act.Index && !Build.ProjectRules.IsOptionalId(p.Id)).ToList();
         if (mine.Count == 0 || to <= from) return from;
         int done = mine.Count(p => s.ProjectsDone.Contains(p.Id));
         return Math.Min(to - 1, from + done * (to - from) / mine.Count);

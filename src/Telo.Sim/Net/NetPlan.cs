@@ -65,6 +65,13 @@ public static class NetPlan
         foreach (var t in Town.OldTowns.RestlessTowns(s, c))
             if (Town.OldTowns.UpgradeOf(c, t) is not { } up || Ink(s, c, up) is null)
                 (onNotes.TryGetValue(t.Id, out var l) ? l : onNotes[t.Id] = new()).Add("dial-up: losing lines");
+        // exchange ports by kind (NET1): shown beside the frame once unlocked
+        foreach (var pn in CapacityRules.FramePortNotes(s, c))
+            (onNotes.TryGetValue("frame", out var l) ? l : onNotes["frame"] = new()).Add(pn);
+        // cable pair fill and augmentation / pair-gain state (NET1)
+        foreach (var k in c.Cables)
+            if (SwitchRules.Arrived(s, k) && CapacityRules.CableNote(s, c, k) is { } cn)
+                (onNotes.TryGetValue(k.Id, out var l) ? l : onNotes[k.Id] = new()).Add(cn);
         IReadOnlyList<string> NotesOf(string id) => onNotes.TryGetValue(id, out var l) ? l : Array.Empty<string>();
 
         nodes.Add(new PlanNode("frame", PlanKind.Frame, 0.05, 0.105, "your frame", PlanInk.Ink, Notes: NotesOf("frame"), Port: -1));
