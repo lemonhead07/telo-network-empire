@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-14, after GROW1 + CREW1 (`Town/Growth.cs`, 6 town building plots in `lots.json`/`cables.json`, saves v40, `GrowthView.cs` wiring all 6 `plot.*` stages + 4 animated `crew.*` models + 3 EA7 crew synth sounds, `--shots=plots`), IW3 + FIT1 pit + Act 0 demo dream finale, and NET1 (pairs & ports) on gameplay lane, plus AGE1 (16 decade models wired + transparent `shop.sols` glass) merged into `master`. 179 sim tests and `--smoke` pass. Saves are v40. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+*Left off: 2026-12-14, after SHOP1 (all 15 shop/shelf/box/room props wired in `Shops.cs` + 4 act-gated shops with forecourts, `--shots=shops`, geometry lane), GROW1 + CREW1, IW3 + FIT1 pit + Act 0 demo dream finale, NET1, and AGE1 merged into `master`. Saves are v40. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
 
 ## Start here
 
@@ -18,8 +18,8 @@
 
 **The world grows (D78, owner 2026-12-06):** gameplay includes the world visibly developing: more people and newer things every act, shown by crews and animations, keyed to progress. Plan: `THE_WORLD_GROWS.md`; items AGE1 and CREW1 (geometry), GROW1 (gameplay).
 
-**Geometry lane:** AGE1 and CREW1 are done (2026-12-14): 16 decade models wired in `ages.json` + `World/Ages.cs`, transparent `shop.sols` glass (`--shots=ages`), plus SHOP1 (15 models), GROW1/CREW1 (10 models, wired in `GrowthView.cs`), and NET1/FX1/IW3 (9 models).
-1. **Next: SHOP1** in-game wiring (models already built in `game/assets/models/shop.*`, `box.*`, `room.*`), then late-game data-centre props (DC3–DC8). New palette colours need a line in `game/content/surfaces.json`.
+**Geometry lane:** **All Launch Path geometry items (G0–G10, including AGE1, CREW1, and SHOP1) are done!** SHOP1 wired 2026-12-14 (`Shops.cs` + `ShopShots.cs`): Sol's two `shop.shelf` bays stocked with real `box.*` cartons, `room.catalogue` + `room.order-form` + `room.magazine` + `room.parcel`, plus Dunn's Disposals (Act 1), Silicon Cellar & Millbrook Trade Counter (Act 2), and Warehouse 9 (Act 4) with paved forecourts (`--shots=shops`). Data-centre `dc.*` models are also already built in `game/assets/models/`.
+1. **Next:** support any extra visual polish or props requested by EA4 / DC3–DC8. New palette colours need a line in `game/content/surfaces.json`.
 2. **Dreams:** hours in `dreams.json` are the game's clock (sunset 21:00); quick preview: `--shots=dreams` in `SYSTEMS.md`; four of six still to record (`make_clip.sh <dir> dream:<id>`).
 3. **Clips:** `tools/press/make_clip.sh <dir> <ids>` (1920×1080; `PHONE=1` 1080×1920); about 75 s of rendering per second of video here, so split batches over ~90 s; `FPS=10 GFX=low` previews. Every visible session ends with a clip and a caption in `marketing/POSTS.md` (D55, Q7).
 

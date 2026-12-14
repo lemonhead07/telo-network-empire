@@ -25,7 +25,7 @@
 - G7. Models for the gameplay lane's late-game items (IW3's three props, then the rack and the pin board), as each comes up.
 - G8. ✅ **AGE1** the world ages with the acts, done 2026-12-14 (`archive/BUILD_PLAN_DONE.md`; `THE_WORLD_GROWS.md`, D78): 16 decade-swapping Blender models wired via `ages.json` + `World/Ages.cs` (cars, roofs/dishes/solar, sodium→LED lamps, red→card→gone phone box, NezTel van livery, Sol's 5 transparent-glass displays, night window glow & router LEDs); `--shots=ages`.
 - G9. ✅ **CREW1** crews you can watch, done 2026-12-14 (`archive/BUILD_PLAN_DONE.md`, D78): builders, spinning cement mixer, cherry picker and removal van tailgate animated via looping tweens + distance-gated EA7 synth foley (`crew.hammer`, `crew.mixer`, `crew.tailgate`) on GROW1 plot stages.
-- G10. **SHOP1** shelves you can see run out (below; D79): alongside AGE1, the boxes, shelves, the doormat magazine, the trade catalogue, Dunn's and Millbrook's two shops, placeholders first.
+- G10. ✅ **SHOP1** shelves you can see run out, done 2026-12-14 (`archive/BUILD_PLAN_DONE.md`, D79): Sol's two `shop.shelf` bays stocked with real `box.*` cartons (gaps + yellow `SOLD OUT` cards when cleared), `room.catalogue` + `room.order-form` on desk, `room.magazine` on mat, `room.parcel` on step, plus Dunn's Disposals (Act 1), Silicon Cellar & Millbrook Trade Counter (Act 2), and Warehouse 9 (Act 4) with paved forecourts; `--shots=shops`.
 
 *Gameplay lane (what you do):*
 
@@ -74,7 +74,7 @@
 
 *Each item's first session reads `THE_CALENDAR.md` §1 and its own section, checks `SYSTEMS.md` for what it touches, and runs the script player on seeds 1983, 7, 42 before committing (the bot must buy, choose and fit too). Only 1983's row reaches Act 0, so the demo stays steady.*
 
-SHOP1. **[Dev, geometry] Shelves you can see run out.** *Goal:* every store's stock is boxes on shelves (three of each, gaps when sold), each box a small model with its spec label; the trade catalogue, the order form, the parcel, the doormat magazine; Dunn's Disposals and Millbrook's two shops as buildings. *Where:* `tools/models/shop.py` (all 15 props modelled 2026-12-14, `lineup-shops.jpg`), wire shelves/shops in-game. *Done when:* `--shots=shops` read well. *Size:* one session left (in-game wiring).
+*(All seven calendar items — YR1, CAL1, FIT1, JOB1, FX1, NET1, SHOP1 — done and archived in `archive/BUILD_PLAN_DONE.md`.)*
 
 ### Launch kit and marketing (idea session 2026-11-26, D52–D55 proposed; plan, calendar and the owner's jobs in `docs/LAUNCH.md`, page text in `docs/marketing/`)
 
