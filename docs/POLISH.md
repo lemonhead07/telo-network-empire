@@ -1,6 +1,6 @@
 # The Polish Bar: looks finished, and doing something is doing something
 
-*Idea session, 2026-11-26. The owner chose launch plan B, keeping 11 March, and asked for "more polished before I push anything out, like fully connected textures n things, and actual tasked gameplay so doing something is actually doing something". Decisions D56–D58. Items LOOK1–2, ROOM1–2 and HO1–4 in `BUILD_PLAN.md`; dates in `docs/LAUNCH.md` §4.*
+*Idea session, 2026-11-26. The owner chose launch plan B, keeping 11 March (since 2026-12-06: C, 15 July, D77), and asked for "more polished before I push anything out, like fully connected textures n things, and actual tasked gameplay so doing something is actually doing something". Decisions D56–D58. Items LOOK1–2, ROOM1–2 and HO1–4 in `BUILD_PLAN.md`; dates in `docs/LAUNCH.md` §4.*
 
 ## 1. The bar
 
@@ -66,8 +66,8 @@ All 119 project steps in Acts 0–5 fall into a few kinds of work. Build each ki
 
 | Date | What must meet the bar |
 |---|---|
-| **11 Dec** (store page submitted) | The places in the store pictures: the town, your room and the switchboard, a village, the data centre at night (LOOK1, then MK1). Pictures can be swapped after the page is live. |
-| **1 Feb** (demo submitted) | All of Act 0, the demo: the look (LOOK1–2, ROOM1–2), every task (HO1, HO2, HO4), sound (EA7), nothing floating (IW1). |
-| **11 Mar** (early access) | Act 1 the same as Act 0 (the first hours are when players decide on a refund). Acts 2–5: no progress bars anywhere (HO1), and verbs as far as HO3 gets. Anything left becomes a free update. |
+| **Late Dec** (store page submitted; D77) | The places in the store pictures: the town, your room and the switchboard, a village, the data centre at night (LOOK1, then MK1). Pictures can be swapped after the page is live. |
+| **Early May** (demo submitted; D77) | All of Act 0, the demo: the look (LOOK1–2, ROOM1–2), every task (HO1, HO2, HO4), sound (EA7), nothing floating (IW1, and IW3's tells in place of the marks). |
+| **15 Jul** (early access; D77) | Act 1 the same as Act 0 (the first hours are when players decide on a refund). Acts 2–5: no progress bars anywhere (HO1), every project hands-on (HO3, done), and the data centre's rack and pin board (DC3–DC8) as far as the 1 Jun freeze gets. Anything left becomes a free update. |
 
 Both lanes work at once (`docs/BRANCHES.md`): **geometry** takes LOOK1 → MK1 → LOOK2 → ROOM1 → ROOM2 → MK2; **gameplay** takes EA7 → HO1 → IW1 → HO2 → HO4 → LK1 → DEMO1 → HO3.

@@ -28,6 +28,8 @@ public static class GameSettings
     public static int DayMinutes { get; set; } = 8;
     /// <summary>Steady hands (IN2): generous doubles every window for letting go of a screw as it seats. An accessibility choice, never saved in a game.</summary>
     public static bool SteadyGenerous { get; set; }
+    /// <summary>Dreams (DR1): off, every sleep is only the night (some players feel sick at a moving camera).</summary>
+    public static bool Dreams { get; set; } = true;
     /// <summary>Master volume, 0 to 100 in steps of 10. 0 mutes.</summary>
     public static int Volume { get; set; } = DefaultVolume;
 
@@ -54,7 +56,7 @@ public static class GameSettings
     public static void ResetToDefaults()
     {
         Mouse = DefaultMouse; InvertY = false; Fullscreen = true;
-        Graphics = GraphicsQuality.Medium; DayMinutes = 8; Volume = DefaultVolume; SteadyGenerous = false;
+        Graphics = GraphicsQuality.Medium; DayMinutes = 8; Volume = DefaultVolume; SteadyGenerous = false; Dreams = true;
     }
 
     public static void Load()
@@ -76,6 +78,7 @@ public static class GameSettings
         int day = (int)cfg.GetValue("game", "day_minutes", 8);
         DayMinutes = DayMinuteChoices.Contains(day) ? day : 8;
         SteadyGenerous = (bool)cfg.GetValue("game", "steady_generous", false);
+        Dreams = (bool)cfg.GetValue("game", "dreams", true);
         Volume = Math.Clamp((int)cfg.GetValue("audio", "master_volume", DefaultVolume) / 10 * 10, 0, 100);
     }
 
@@ -89,6 +92,7 @@ public static class GameSettings
         cfg.SetValue("display", "graphics", QualityName(Graphics).ToLowerInvariant());
         cfg.SetValue("game", "day_minutes", DayMinutes);
         cfg.SetValue("game", "steady_generous", SteadyGenerous);
+        cfg.SetValue("game", "dreams", Dreams);
         cfg.SetValue("audio", "master_volume", Volume);
         cfg.Save(FilePath);
     }

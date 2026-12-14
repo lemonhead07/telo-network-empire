@@ -37,6 +37,7 @@ public static class PhoneRules
             s.ChapterTexted = ch.Id;
         }
         else body = Yesterday(s);
+        if (s.DreamMorning is { } dream) { body = dream + " " + body; s.DreamMorning = null; }   // last night's dream (DR1)
         if (Today(s, c) is { } today) body += " " + today;
         if (WaitOver(s, c) is { } over) body += " " + over;
         if (Town.Upgrades.Arriving(s, c) is { } wave) body += " " + wave;   // a step on the modem ladder arrived (DP3)

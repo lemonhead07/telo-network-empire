@@ -231,6 +231,32 @@ public partial class ProjectSiteView : Node3D
                     if (gi.Transparency > 0 || t > 0) gi.Transparency = 0.6f * (1 - t);
     }
 
+    private readonly List<(GeometryInstance3D Gi, float Was, GeometryInstance3D.ShadowCastingSetting Shadow)> _dreamWas = new();
+
+    /// <summary>
+    /// A dream (DR1) shows the site finished, or as a see-through ghost of what's to come; <see cref="Undream"/> lets go, and
+    /// GameRoot.SyncProjects puts the site back as it stands.
+    /// </summary>
+    public void Dream(bool ghost)
+    {
+        Sync(true, Def.Steps.Count, true, true, false, 1, Def.Name, $"{Def.Name}\nBUILT", partsHere: false);
+        Visible = true;
+        if (!ghost) return;
+        foreach (var gi in FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>())
+        {
+            if (!gi.IsVisibleInTree()) continue;
+            _dreamWas.Add((gi, gi.Transparency, gi.CastShadow));
+            gi.Transparency = 0.6f;
+            gi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        }
+    }
+
+    public void Undream()
+    {
+        foreach (var (gi, was, shadow) in _dreamWas) if (IsInstanceValid(gi)) { gi.Transparency = was; gi.CastShadow = shadow; }
+        _dreamWas.Clear();
+    }
+
     /// <summary>The next stage stands as a see-through outline while you build it.</summary>
     private static void Ghost(Node3D part, bool ghost)
     {

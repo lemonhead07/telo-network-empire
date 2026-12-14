@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """MK2: cut the long gameplay video from recordings (make_film.sh, make_clip.sh) by an edit list.
 
-    python3 tools/press/edit_film.py <edit.json> <out.mp4>
+    python3 tools/press/edit_film.py <edit.json> <out.mp4> [<clips-dir>]
+
+A source given as a bare clip name (no "/", no ".mp4") is <clips-dir>/<name>.mp4: make_clip.sh's output, as the trailer's
+edit list (tools/press/trailer.json) names them; a segment's "src" that is not in "sources" is such a name.
 
 The edit list is JSON: {"sources": {name: mp4 path, ...}, "segments": [ ... ]}. Each segment is one piece of one recording:
-    {"src": name, "from": s, "to": s,            seconds into that recording (a FILM log's frame=N is N/30 s)
+    {"src": name, "from": s, "to": s,            seconds into that recording (a FILM log's frame=N is N/30 s); negative
+                                                 counts back from its end, and "to": 0 is the end
      "speed": 1,                                 2, 3, 4...: fast-forward (the sound is sped up too; "mute": true drops it)
      "title": ["ACT 1 · 1986", "The Bulletin Board", "a line about it"],   lettered bottom left, fading, for its first ~5 s
      "logo": true, "logo_under": "a line",       the game's logo over the middle (docs/marketing/press/capsules/logo-*.png)
      "fadein": 0.5, "fadeout": 0.5}             dip from / to black
-Each segment is made as its own 1920x1080 30 fps file, then they are joined. Nothing here is committed output (D55).
+Each segment is made as its own 1920x1080 30 fps file, then they are joined. "size": [1080, 1920] at the top of the list
+makes a phone version instead (make_clip.sh with PHONE=1): the title then sits higher, clear of the app's own lettering. Nothing here is committed output (D55).
 """
 import json, os, subprocess, sys, tempfile
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -39,7 +44,7 @@ def title_png(lines, path):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     specs = [(lines[0], font(36, "ExtraBold"), AMBER, 6), (lines[1], font(88, "ExtraBold"), CREAM, 9)]
     if len(lines) > 2: specs.append((lines[2], font(41, "SemiBold"), CREAM, 6))
-    x, y = 86, H - 96
+    x, y = 86, H - (96 if W > H else 470)   # on a phone the bottom of the screen is the app's
     placed = []
     for text, f, col, stroke in reversed(specs):
         box = f.getbbox(text, stroke_width=stroke)
@@ -85,6 +90,10 @@ def atempo(speed):
 def segment(seg, sources, work, i):
     src = sources[seg["src"]]
     t0, t1 = float(seg["from"]), float(seg["to"])
+    if t0 < 0 or t1 <= 0:   # counted back from the recording's end ("to": 0 is its end)
+        n = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src],
+                                 capture_output=True, text=True, check=True).stdout)
+        t0, t1 = (t0 + n if t0 < 0 else t0), (t1 + n if t1 <= 0 else t1)
     speed = float(seg.get("speed", 1))
     dur = (t1 - t0) / speed
     fin, fout = float(seg.get("fadein", 0)), float(seg.get("fadeout", 0))
@@ -127,8 +136,15 @@ def segment(seg, sources, work, i):
 def main():
     edit_path, out = sys.argv[1], os.path.abspath(sys.argv[2])
     edit = json.load(open(edit_path))
+    global W, H
+    W, H = edit.get("size", (W, H))
     base = os.path.dirname(os.path.abspath(edit_path))
-    sources = {k: v if os.path.isabs(v) else os.path.join(base, v) for k, v in edit["sources"].items()}
+    clips = os.path.abspath(sys.argv[3]) if len(sys.argv) > 3 else base
+    def where(v):
+        if "/" not in v and not v.endswith(".mp4"): return os.path.join(clips, v + ".mp4")
+        return v if os.path.isabs(v) else os.path.join(base, v)
+    sources = {k: where(v) for k, v in edit.get("sources", {}).items()}
+    for seg in edit["segments"]: sources.setdefault(seg["src"], where(seg["src"]))   # a bare clip name needs no line in "sources"
     work = tempfile.mkdtemp(prefix="film-", dir=os.path.dirname(out))
     parts, total = [], 0.0
     for i, seg in enumerate(edit["segments"]):

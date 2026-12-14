@@ -54,7 +54,7 @@ public static class TownDressing
             var garden = Garden(view.Lot, street, lots, view.Body);
             if (garden.TriangleCount > 0) view.Body.AddChild(garden.Instance("Garden"));
         }
-        StreetLamps(root, gen, lots);
+        StreetLamps(root, gen, lots, town.StreetLights);
     }
 
     /// <summary>World east of a point at local x in a lot (yaw 0 faces south, so +x is east; yaw 180 turns it round).</summary>
@@ -233,11 +233,20 @@ public static class TownDressing
         return mi;
     }
 
-    /// <summary>Street lamps on the side of each street away from the pole line, between the driveways.</summary>
-    private static void StreetLamps(Node3D root, PlanetGen gen, List<LotView> lots)
+    /// <summary>A lamp's sodium orange, the 1980s street at night.</summary>
+    private static readonly Color Sodium = new(1f, 0.70f, 0.36f);
+
+    /// <summary>Street lamps on the side of each street away from the pole line, between the driveways. Each has a light
+    /// (its lens glowing and a pool of orange on the road and pavement) that the game turns on at dusk, lamp by lamp.</summary>
+    private static void StreetLamps(Node3D root, PlanetGen gen, List<LotView> lots, List<(Node3D Lit, float OnAt)> lights)
     {
         var grey = new Color(0.42f, 0.43f, 0.45f);
-        var lamp = Props.MeshOf("street.lamp") ?? new LowPoly().Cylinder(Vector3.Zero, 0.09f, 0.06f, 5.2f, 6, grey)
+        var model = Props.MeshOf("street.lamp");
+        // under the head, over the road (the model's lens is at 5.06 m, 1.45 m out; the stand-in's lower and nearer)
+        var lens = model is not null ? new Vector3(0, 5.05f, -1.45f) : new Vector3(0, 4.93f, -1.35f);
+        var glowMesh = new BoxMesh { Size = new Vector3(0.25f, 0.02f, 0.49f) };
+        var glow = new StandardMaterial3D { AlbedoColor = Sodium, EmissionEnabled = true, Emission = Sodium, EmissionEnergyMultiplier = 3f, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+        var lamp = model ?? new LowPoly().Cylinder(Vector3.Zero, 0.09f, 0.06f, 5.2f, 6, grey)
             .Box(new Vector3(0, 5.15f, -0.7f), new Vector3(0.08f, 0.08f, 1.5f), grey)
             .Box(new Vector3(0, 5.05f, -1.35f), new Vector3(0.3f, 0.14f, 0.55f), grey * 0.8f)
             .Box(new Vector3(0, 4.96f, -1.35f), new Vector3(0.22f, 0.04f, 0.42f), new Color(1f, 0.9f, 0.62f)).Build();
@@ -260,7 +269,20 @@ public static class TownDressing
                 float px = x;
                 for (int tries = 0; tries < 4 && blocked.Any(b => Mathf.Abs(b - px) < 2.8f); tries++) px += 3f;
                 if (blocked.Any(b => Mathf.Abs(b - px) < 2.8f)) continue;
-                root.AddChild(new MeshInstance3D { Name = "Lamp", Mesh = lamp, Transform = TownBuilder.Place(gen, site, px, lampSouth) });
+                var post = new MeshInstance3D { Name = "Lamp", Mesh = lamp, Transform = TownBuilder.Place(gen, site, px, lampSouth) };
+                root.AddChild(post);
+                var lit = new Node3D { Name = "Lit", Visible = false };
+                lit.AddChild(new MeshInstance3D { Position = lens, Mesh = glowMesh, MaterialOverride = glow, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+                // the pool: straight down from the lens, wide enough to reach the pavement under the post
+                lit.AddChild(new SpotLight3D
+                {
+                    Position = lens + new Vector3(0, -0.05f, 0), RotationDegrees = new Vector3(-90, 0, 0),
+                    LightColor = Sodium, LightEnergy = 6f, SpotRange = 12f, SpotAngle = 64f, SpotAttenuation = 0.6f, ShadowEnabled = false,
+                    DistanceFadeEnabled = true, DistanceFadeBegin = 110f, DistanceFadeLength = 40f,
+                });
+                post.AddChild(lit);
+                // photocells: each lamp comes on a little before or after dark (20:40 to 21:10), and goes off at dawn
+                lights.Add((lit, 20.67f + (Hash($"{st.Site}:{(int)px}") % 31) / 60f));
             }
         }
     }

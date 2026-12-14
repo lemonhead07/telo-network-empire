@@ -96,7 +96,8 @@ public partial class GameRoot : Node3D
     /// <summary>House installs under way, by lot. Not saved: a half-done job is simply started again.</summary>
     private Dictionary<string, InstallJob> _installs => Sim.Installs;   // the sim keeps the jobs; the houses show them
 
-    private float Hour => (6f + _dayClock / DayLengthSeconds * SleepRules.Bedtime / 60f) % 24f;
+    /// <summary>The hour the sky, lamps and windows show: the clock's, or the night's while you sleep (TheNight.cs).</summary>
+    private float Hour => _nightHour ?? ClockHour;
     /// <summary>Something has the player's attention: a screen in the world, the title letter, PIP's handset held up (FrontDoor.cs), or the early-access card (Halden.cs).</summary>
     /// <summary>
     /// Something holds the player still: the title letter (feet only: you look round the room) or PIP's handset raised at the
@@ -476,12 +477,16 @@ public partial class GameRoot : Node3D
             BedPrompt,   // till morning and the next thing on the timesheet, or through the quiet (TheDay.cs)
             () =>
             {
+                if (_night) return;
                 int days = 1;
+                float fell = Hour;
+                var dream = TonightsDream();   // the first sleep of an act dreams it (DR1, TheNight.cs)
                 // the night text to PIP ends the day and saves (D34, N4); a quiet spell sleeps until something needs you
                 if (Guidance.IsQuiet(Sim.State, _content)) days = Sim.RestUntilNeeded(); else Telo.Sim.Phone.PhoneRules.SendNight(Sim);
                 _minuteFrac = 0;   // waking up writes the autosave (FrontDoor.cs)
                 if (days > 1) _pip.Say($"{days} days went by. {Sim.State.Date}. Something needs you.");
                 RefreshIdleScreens();
+                ShowTheNight(fell, days, dream);   // the night goes by in the window, and the dream if there is one
             });
         Dress(bed, "room.camp-bed");
         BuildShelf(room);   // the keepsake shelf under the window (QU1, Quests.cs)
@@ -1129,7 +1134,8 @@ public partial class GameRoot : Node3D
         // until the job is called off, between planned jobs it gets you there on time, at home it speeds up by itself
         if (!_frontDoor && !_holdClock) LiveTheDay(delta);   // reading or at a screen, the clock runs on (D23, IW1)
         UpdateHands((float)delta);   // the crosshair on a screen, paper in your hands (Hands.cs)
-        _sky.SetHour(SkyHour(Hour));
+        // a dream keeps its hour wherever it goes on the planet: the sun is set for where the eye is, not for the town
+        _sky.SetHour(SkyHour(Hour) - (_sky.Dream > 0 && GetViewport().GetCamera3D() is { } eye ? _sky.HoursFromTown(eye.GlobalPosition) : 0));
         UpdateStorm((float)delta);   // the sky greys and the gale rises on a storm day (Storms.cs)
         _wallClock.Show(Hour, _holdClock ? 0 : (float)delta);
         _phone.Visible = _deviceUp || !AnyScreenOpen;
@@ -1173,10 +1179,10 @@ public partial class GameRoot : Node3D
             if (_player.Focus is { } lookedAt && (lookedAt.CollisionLayer & FirstPersonController.LookLayer) != 0) _pip.Once("people");   // someone in the street
             SyncHouses(_player.GlobalPosition);
             SyncPaper();
-            // who is in: warm windows after dark, and the car on the drive
+            // who is in: warm windows after dark, and the car on the drive; the street lamps from dusk to dawn
+            SyncNightLights();
             foreach (var lot in _town.Lots)
             {
-                if (lot.Lights is not null) lot.Lights.Visible = Clock.Dark(Sim.State) && HomeRules.IsHome(Sim.State, _content, lot.Lot);
                 if (lot.Car is not null) lot.Car.Visible = !HomeRules.OutAtWork(Sim.State, _content, lot.Lot);
                 // in, or letting you work in their front room (the street doesn't show them then: Walkers.WorkUnderWay)
                 if (lot.Resident is not null) lot.Resident.Visible = WorkUnderWay(lot.Lot.Id) || HomeRules.IsHome(Sim.State, _content, lot.Lot);

@@ -336,6 +336,8 @@ public sealed class Simulation
 
     /// <summary>Go to bed: you wake after a night's sleep (six at the earliest, nine at the latest), owing whatever the night didn't give you.</summary>
     public void Sleep() => Sleep(collapsed: false);
+    /// <summary>Tonight's dream is dreamt (DR1): it won't play again, and the morning text says so. Call before <see cref="Sleep()"/>.</summary>
+    public void Dreamt(DreamDef dream) => Town.DreamRules.Dreamt(State, dream);
 
     private void Sleep(bool collapsed)
     {

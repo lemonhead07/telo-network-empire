@@ -21,6 +21,8 @@ public partial class MemoryWall : Node3D
     public Action<TreeCard>? Read { get; set; }
     /// <summary>The page card that is off the wall in your hands (its slot stands empty).</summary>
     public Func<string?> Away { get; set; } = () => null;
+    /// <summary>A card you have dreamt of (DR1): a small pencil moon in its corner.</summary>
+    public Func<string, bool> Dreamt { get; set; } = _ => false;
 
     private static readonly Color Ink = new(0.12f, 0.16f, 0.42f), OldInk = new(0.22f, 0.14f, 0.08f), Pencil = new(0.38f, 0.38f, 0.4f),
         RedInk = new(0.72f, 0.1f, 0.08f), Paper = new(0.95f, 0.93f, 0.85f), Blank = new(0.9f, 0.9f, 0.87f), Yellowed = new(0.9f, 0.82f, 0.62f),
@@ -59,7 +61,7 @@ public partial class MemoryWall : Node3D
         if (Lay is null) return;
         var wall = Lay();
         string away = Away() ?? "";
-        string sig = away + "|" + string.Join(",", wall.Cards.Select(k => (int)k.State));
+        string sig = away + "|" + string.Join(",", wall.Cards.Select(k => (int)k.State + (Dreamt(k.Id) ? "m" : "")));
         _now = wall.Cards.ToDictionary(k => k.Id);
         if (sig == _shown) return;
         _shown = sig;
@@ -68,7 +70,7 @@ public partial class MemoryWall : Node3D
         {
             if (!_cards.TryGetValue(k.Id, out var card)) _cards[k.Id] = card = Make(k, pitchX, pitchY);
             card.Look.QueueFree();
-            var look = Draw(k, Size(k, pitchX, pitchY), away == k.Id);
+            var look = Draw(k, Size(k, pitchX, pitchY), away == k.Id, Dreamt(k.Id));
             card.Hot.AddChild(look);
             card.Hot.CollisionLayer = away == k.Id ? 0u : 2u;
             _cards[k.Id] = (card.Hot, look, card.Pin);
@@ -115,7 +117,7 @@ public partial class MemoryWall : Node3D
     }
 
     /// <summary>How the card looks now: written up and ticked, written with a red pin, blank with one word, or foreseen.</summary>
-    private static Node3D Draw(TreeCard k, Vector2 size, bool away)
+    private static Node3D Draw(TreeCard k, Vector2 size, bool away, bool moon = false)
     {
         var look = new Node3D { Name = "Look", Visible = !away };
         bool written = k.State != CardState.Ahead;
@@ -128,6 +130,12 @@ public partial class MemoryWall : Node3D
             var c = new Vector3(size.X / 2 - 0.022f, -size.Y / 2 + 0.018f, 0.0014f);
             Stroke(lp, c + new Vector3(-0.011f, 0.004f, 0), c + new Vector3(-0.003f, -0.006f, 0), 0.0028f, RedInk);
             Stroke(lp, c + new Vector3(-0.003f, -0.006f, 0), c + new Vector3(0.012f, 0.014f, 0), 0.0028f, RedInk);
+        }
+        if (moon)   // dreamt of: a pencil crescent in the bottom corner, the outer curve and the inner one
+        {
+            var c = new Vector3(-size.X / 2 + 0.014f, -size.Y / 2 + 0.014f, 0.0014f);
+            Arc(lp, c, 0.0075f, 50, 310, Pencil);
+            Arc(lp, c + new Vector3(0.0038f, 0, 0), 0.0058f, 72, 288, Pencil);
         }
         look.AddChild(lp.Instance("Paper"));
 
@@ -177,6 +185,17 @@ public partial class MemoryWall : Node3D
             Width = width, AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = top ? VerticalAlignment.Top : VerticalAlignment.Center, DoubleSided = false,
         });
+    }
+
+    /// <summary>A pencil arc round c, from one angle to another (degrees, 0 is +X, counter-clockwise).</summary>
+    private static void Arc(LowPoly lp, Vector3 c, float r, float fromDeg, float toDeg, Color col)
+    {
+        const int N = 9;
+        for (int i = 0; i < N; i++)
+        {
+            float a0 = Mathf.DegToRad(Mathf.Lerp(fromDeg, toDeg, i / (float)N)), a1 = Mathf.DegToRad(Mathf.Lerp(fromDeg, toDeg, (i + 1) / (float)N));
+            Stroke(lp, c + new Vector3(Mathf.Cos(a0), Mathf.Sin(a0), 0) * r, c + new Vector3(Mathf.Cos(a1), Mathf.Sin(a1), 0) * r, 0.0015f, col);
+        }
     }
 
     /// <summary>A flat stroke of ink or string from a to b, facing out of the board.</summary>

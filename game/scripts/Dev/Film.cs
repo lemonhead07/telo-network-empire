@@ -19,12 +19,15 @@ public partial class GameRoot
     private float _filmCaptionTick;
     private Transform3D _phoneLocal, _phoneSet;
     private double _filmSeconds, _filmMinutes = double.MaxValue;
+    /// <summary>The film camera is on: all through a --film run, and during a clip's bot steps (Dev/Clips.cs).</summary>
+    private bool _filmOn;
 
     /// <summary>--film-minutes=N: the run stops once the video is N minutes long (wall-clock minutes vary with the machine's load).</summary>
     private bool FilmFull => _film is not null && _filmSeconds > _filmMinutes * 60;
 
     private void StartFilm()
     {
+        _filmOn = true;
         _film = new Camera3D { Fov = 72, Near = 0.08f, Far = 60000 };
         AddChild(_film);
         var rig = new FilmRig { Tick = FilmFrame };
@@ -38,7 +41,7 @@ public partial class GameRoot
 
     private void FilmFrame(float delta)
     {
-        if (_film is null || !IsInstanceValid(_film)) return;
+        if (_film is null || !IsInstanceValid(_film) || !_filmOn) return;
         _filmSeconds += delta;   // under Movie Maker every frame is exactly 1/30 s of video
         var shown = GetViewport().GetCamera3D();
         if (shown is not null && shown != _film) _filmSource = shown;   // the game switched eyes (on foot, the van)
@@ -46,7 +49,8 @@ public partial class GameRoot
         float dt = Mathf.Clamp(delta, 1f / 240, 0.1f);
         var want = src.GlobalTransform;
         var have = _film.GlobalTransform;
-        bool open = AnyScreenOpen || _switch.InUse;
+        // the switchboard is aimed through the player's own eye, so a clip's bot steps ease after it there too (Dev/Clips.cs)
+        bool open = AnyScreenOpen || (_switch.InUse && !_clipBotOn);
         float rp = open ? 25f : 14f;    // position: close behind
         float rr = open ? 25f : 4.5f;   // turning: eased, like a head
         if (have.Origin.DistanceTo(want.Origin) > 12f) _film.GlobalTransform = want;   // a cut
@@ -56,7 +60,7 @@ public partial class GameRoot
             var rot = have.Basis.GetRotationQuaternion().Slerp(want.Basis.GetRotationQuaternion(), 1 - Mathf.Exp(-rr * dt));
             _film.GlobalTransform = new Transform3D(new Basis(rot), pos);
         }
-        _film.Fov = src.Fov;
+        _film.Fov = ClipFov(src.Fov);
         if (!_film.Current) _film.MakeCurrent();
 
         // the phone hangs off the game's eye; draw it off the film's, where the game put it (it may raise or lower it meanwhile)

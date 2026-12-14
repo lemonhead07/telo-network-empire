@@ -44,19 +44,19 @@ Any key skips straight to 3. If tonight has a dream it plays between 1 and 3: th
 | Dream | Plays | Shown finished (the act's work) | The glimpse ahead (a ghost) | Comes to rest on | Hour |
 |---|---|---|---|---|---|
 | `dream-act0` | The first sleep of a new game (the demo has it) | Church Lane's poles and wire (`proj-church-poles`); every window on Main Street and Church Lane warm, as if all connected; the frame full of jumpers | Over the ridge: the microwave tower and its red light (`proj-microwave`), then up until the planet's curve shows | `proj-microwave` | 21:30 |
-| `dream-act1` | First sleep of Act 1 | The Eastgate pillar; poles out to Wrenfold and Kettle Cross; the reading room's terminal glowing green | Millbrook's exchange hut (`proj-millbrook`) | `proj-millbrook` | 19:30 |
-| `dream-act2` | First sleep of Act 2 | The microwave hop over the ridge; Millbrook; the weather station on Highmoor; the modem bank's lights | Kestrel Point's landing station and the sea towards Farland (`proj-landing`) | `proj-landing` | 20:00 |
-| `dream-act3` | First sleep of Act 3 | The cold store's servers; Kestrel Point; the cable reel at Farland; the ferry crossing at night | Farland's city exchange (`proj-farland-city`) | `proj-farland-city` | 22:00 |
-| `dream-act4` | First sleep of Act 4 | The fibre ring round the bay; the broadband cabinet; Farland city | Halden Flats: a bare slab under the stars (`proj-dc-slab`) | `proj-dc-slab` | 23:00 |
-| `dream-act5` | First sleep of Act 5 | The hall on Halden Flats lit, the cold aisle, the core rack, the routes home glowing from the roof (`Halden.cs`) | The first cell mast on the ridge, its red light blinking (`proj-first-mast`) | `proj-first-mast` | 22:30 |
+| `dream-act1` | First sleep of Act 1 | The Eastgate pillar; poles out to Wrenfold and Kettle Cross; the reading room's terminal glowing green | Millbrook's exchange hut (`proj-millbrook`) | `proj-millbrook` | 21:18 |
+| `dream-act2` | First sleep of Act 2 | The microwave hop over the ridge; Millbrook; the weather station on Highmoor; the modem bank's lights | Kestrel Point's landing station and the sea towards Farland (`proj-landing`) | `proj-landing` | 21:36 |
+| `dream-act3` | First sleep of Act 3 | The cold store's servers; Kestrel Point; the cable reel at Farland; the ferry crossing at night | Farland's city exchange (`proj-farland-city`) | `proj-farland-city` | 21:54 |
+| `dream-act4` | First sleep of Act 4 | The fibre ring round the bay; the broadband cabinet; Farland city | Halden Flats: a bare slab under the stars (`proj-dc-slab`) | `proj-dc-slab` | 22:12 |
+| `dream-act5` | First sleep of Act 5 | The hall on Halden Flats lit, the cold aisle, the core rack, the routes home glowing from the roof (`Halden.cs`) | The first cell mast on the ridge, its red light blinking (`proj-first-mast`) | `proj-first-mast` | 22:24 |
 | `dream-lit` | The first sleep after the board is lit (`proj-dc-lit`): the night the early-access card says "for one night, nothing is broken" | Every town lit, from above | Cell masts along the coast (`proj-cell-sites`), then up past them: a satellite (`space.satellite`) crossing the planet's night side | The 2035 column of the wall | 23:30 |
 
-Places must look finished: if a `--shot` of a place still shows labelled boxes on the day, the dream cuts away before it.
+Hours are the game's clock, where the sun sets at 21:00: they were first written as 19:30 and 20:00, which is still afternoon light there (changed in DR1b). Places must look finished: if a `--shot` of a place still shows labelled boxes on the day, the dream cuts away before it.
 
 ## 6. How it's built (DR1)
 
 - **Data:** `game/content/dreams.json`: `id`, `when` (an act id, or a project id for "after it's built"), `hour`, `built` and `ghost` (project ids shown finished or see-through for the dream), `card`, `morning` (PIP's line), and `steps` in the clip format (`cut`, `turn`, `wait`, `fly`; a `drift` step if `fly` reads as a plane rather than a dream). `ContentDb.Validate`: `when`, `built`, `ghost` and `card` exist; one dream per `when`.
-- **Sim:** `Telo.Sim/Town/DreamRules.cs`: `Tonight(state, content)` is the dream for the current act (or the latest built `when` project) not yet dreamt, never an older act's; `Simulation.Dreamt(id)`; `GameState.Dreamt` (saves v26; old saves count every dream up to their act as dreamt). PIP's morning line through `PhoneRules`. The script player never dreams.
+- **Sim:** `Telo.Sim/Town/DreamRules.cs`: `Tonight(state, content)` is the dream for the current act (or the latest built `when` project) not yet dreamt, never an older act's; `Simulation.Dreamt(id)`; `GameState.Dreamt` (saves v34; old saves count every dream up to their act as dreamt). PIP's morning line through `PhoneRules`. The script player never dreams.
 - **Game:** the path-playing half of `Dev/Clips.cs` moves to a shared player (`game/scripts/Dream.cs`), so `--clip` and dreams run the same steps; `TheNight.cs` (partial `GameRoot`) is the night of §3 around it. Sites are shown built through `ProjectSiteView.Sync` and put back on waking; Halden's hall through `DataCentre.cs`'s own stages. The dream light is an environment and camera-attributes swap, the sound a new `dream.pad`.
 - **Recording:** `--clip=dream:<id>` plays a dream for `tools/press/make_clip.sh`, so MK2 has seven real-game clips.
 

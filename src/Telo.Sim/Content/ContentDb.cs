@@ -29,6 +29,8 @@ public sealed class ContentDb
     public DirectoryDef Credits { get; }
     /// <summary>Each settlement's streets and road gates (places.json, RD1).</summary>
     public IReadOnlyList<PlaceDef> Places { get; }
+    /// <summary>The dreams (dreams.json, DR1): one per act's first sleep, and one after the board is lit.</summary>
+    public IReadOnlyList<DreamDef> Dreams { get; }
     public PlaceDef? Place(string site) => Places.FirstOrDefault(p => p.Site == site);
     /// <summary>Every gate, resolved to a point and a facing: what <see cref="Planet.PlanetGen"/> builds its roads from.</summary>
     public IReadOnlyList<Planet.RoadGate> RoadGates =>
@@ -53,8 +55,9 @@ public sealed class ContentDb
     public ContentDb(IEnumerable<ActDef> acts, IEnumerable<AnnouncementDef> announcements,
         IEnumerable<AlmanacEntryDef> almanac, IEnumerable<WorkKindDef> work, IEnumerable<PremiseDef> premises,
         IEnumerable<LotDef>? lots = null, IEnumerable<ProductDef>? products = null, IEnumerable<ChapterDef>? plot = null, IEnumerable<AssemblyDef>? assemblies = null,
-        IEnumerable<ProjectDef>? projects = null, TravelDef? travel = null, IEnumerable<QuestDef>? quests = null, IEnumerable<CableDef>? cables = null, DirectoryDef? directory = null, IEnumerable<PlaceDef>? places = null)
+        IEnumerable<ProjectDef>? projects = null, TravelDef? travel = null, IEnumerable<QuestDef>? quests = null, IEnumerable<CableDef>? cables = null, DirectoryDef? directory = null, IEnumerable<PlaceDef>? places = null, IEnumerable<DreamDef>? dreams = null)
     {
+        Dreams = (dreams ?? Array.Empty<DreamDef>()).ToList();
         Places = (places ?? Array.Empty<PlaceDef>()).ToList();
         Credits = directory ?? new DirectoryDef();
         Cables = (cables ?? Array.Empty<CableDef>()).ToList();
@@ -89,10 +92,11 @@ public sealed class ContentDb
             Load<AlmanacEntryDef>("almanac"), Load<WorkKindDef>("work"), Load<PremiseDef>("premises"), Load<LotDef>("lots"), Load<ProductDef>("products"), Load<ChapterDef>("plot"), Load<AssemblyDef>("assemblies"), Load<ProjectDef>("projects"), travel, Load<QuestDef>("quests"),
             files.TryGetValue("cables.json", out var cj) ? JsonSerializer.Deserialize<List<CableDef>>(cj, Json) : null,
             files.TryGetValue("directory.json", out var dj) && !dj.TrimStart().StartsWith('[') ? JsonSerializer.Deserialize<DirectoryDef>(dj, Json) : null,
-            files.TryGetValue("places.json", out var pj) ? JsonSerializer.Deserialize<List<PlaceDef>>(pj, Json) : null);
+            files.TryGetValue("places.json", out var pj) ? JsonSerializer.Deserialize<List<PlaceDef>>(pj, Json) : null,
+            files.TryGetValue("dreams.json", out var drj) ? JsonSerializer.Deserialize<List<DreamDef>>(drj, Json) : null);
     }
 
-    public static readonly string[] FileNames = { "acts.json", "announcements.json", "almanac.json", "work.json", "premises.json", "lots.json", "products.json", "plot.json", "assemblies.json", "projects.json", "travel.json", "quests.json", "cables.json", "directory.json", "places.json" };
+    public static readonly string[] FileNames = { "acts.json", "announcements.json", "almanac.json", "work.json", "premises.json", "lots.json", "products.json", "plot.json", "assemblies.json", "projects.json", "travel.json", "quests.json", "cables.json", "directory.json", "places.json", "dreams.json" };
 
     public ProjectDef? Project(string id) => Projects.FirstOrDefault(p => p.Id == id);
     public QuestDef? Quest(string id) => Quests.FirstOrDefault(q => q.Id == id);
@@ -103,6 +107,17 @@ public sealed class ContentDb
     public List<string> Validate()
     {
         var e = new List<string>();
+        // dreams (DR1): a real act or project to come after, real projects to show, one dream per moment, words for the morning
+        foreach (var d in Dreams)
+        {
+            if (!Acts.Any(a => a.Id == d.When) && Project(d.When) is null) e.Add($"dream {d.Id}: when '{d.When}' is no act or project");
+            if (Dreams.Count(o => o.When == d.When) > 1) e.Add($"dream {d.Id}: another dream plays then too");
+            if (Dreams.Count(o => o.Id == d.Id) > 1) e.Add($"dream {d.Id}: duplicate id");
+            foreach (var p in d.Built.Concat(d.Ghost)) if (Project(p) is null) e.Add($"dream {d.Id}: unknown project '{p}'");
+            if (d.Card is { } card && Project(card) is null) e.Add($"dream {d.Id}: card '{card}' is no project");
+            if (string.IsNullOrWhiteSpace(d.Morning)) e.Add($"dream {d.Id}: no morning line");
+            if (d.Hour is < 0 or >= 24) e.Add($"dream {d.Id}: hour {d.Hour}");
+        }
         // places (RD1): one per site, street names unique in a place, every gate a real street end or a point with a facing
         foreach (var pl in Places)
         {

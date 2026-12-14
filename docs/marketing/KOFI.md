@@ -1,6 +1,6 @@
 # Ko-fi: text to paste
 
-*Rewritten 2026-11-26 from the owner's answers (D60): three tiers, free, members and the game. Claude can't log in to Ko-fi, so this is for the owner to copy in. Why it's set up this way: `docs/LAUNCH.md` §7. Anything in [square brackets] is for you to fill in.*
+*Rewritten 2026-11-26 from the owner's answers (D60); dates changed 2026-12-06 (D77: the demo is in June's Next Fest, early access 15 July; if you've already pasted the page, change its "Where it's at" and "What's next"): three tiers, free, members and the game. Claude can't log in to Ko-fi, so this is for the owner to copy in. Why it's set up this way: `docs/LAUNCH.md` §7. Anything in [square brackets] is for you to fill in.*
 
 **The three tiers at a glance**
 
@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Price | nothing | **$5 a month** | **$20 once**, "just to support me" |
 | What you get | Follow the page; public posts with light dev news; the page itself reads like the Steam store page | The development content: a monthly letter from the switchboard, the devlog and clips first, a vote on what's next, your name in the game's phone directory | A Steam key on launch day, the builds before Steam (from mid-January), your name in the game's phone directory |
-| Opens | now | now | when the Steam page is live (mid-December). From launch day (11 March) it points to Steam instead |
+| Opens | now | now | when the Steam page is live (early January). From launch day (15 July) it points to Steam instead |
 
 ---
 
@@ -55,7 +55,7 @@
 > - Every customer is a person with a name, a front door, working hours and opinions.
 > - Somewhere out there is NezTel, the national phone monopoly. Motto: "Nez Ensures Zero-downtime."
 >
-> **Where it's at:** early access plays start to finish, Acts 0 to 5, 20 to 30 hours, and it has its sound now. This winter is for making it look and feel finished. The Steam page goes up in December, a free demo is in Steam Next Fest (22 Feb – 1 Mar 2027), and **early access is on Steam on 11 March 2027 for $19.99.**
+> **Where it's at:** early access plays start to finish, Acts 0 to 5, 20 to 30 hours, and it has its sound now. This winter is for making it look and feel finished. The Steam page goes up this winter, a free demo is in Steam Next Fest (14–21 June 2027), and **early access is on Steam on 15 July 2027 for $19.99.**
 >
 > **Three ways to be on the line:** follow for free; become a member ($5 a month) for the development content; or buy early access now ($20), just to support me.
 
@@ -86,8 +86,8 @@
 > **Buy TELO's early access for $20, just to support me.**
 >
 > It's the same price as on Steam, paid here instead, so more of it reaches the game.
-> - **A Steam key on launch day,** 11 March 2027.
-> - **The builds before Steam,** for Windows and Linux, from mid-January: each one as it comes out. They're early: saves usually carry over, and sometimes they don't.
+> - **A Steam key on launch day,** 15 July 2027.
+> - **The builds before Steam,** for Windows and Linux, from January: each one as it comes out. They're early: saves usually carry over, and sometimes they don't.
 > - **Your name in the game's phone directory.**
 >
 > Thank you. It keeps the lights on while the game gets there.
@@ -96,7 +96,7 @@
 
 *How to deliver the keys:* in early March, request one Steam key per buyer in Steamworks (Valve checks requests, so allow a few days), then on launch day send each buyer theirs by Ko-fi message, using the order list for who bought.
 
-*On launch day (11 March):* change the item to a link to the Steam page ("Early access is out: buy it on Steam"). From then on, sales on Steam are what get the game shown to more people, and reviews from keys bought here show on the store page but don't count towards its score (`LAUNCH.md` §5).
+*On launch day (15 July):* change the item to a link to the Steam page ("Early access is out: buy it on Steam"). From then on, sales on Steam are what get the game shown to more people, and reviews from keys bought here show on the store page but don't count towards its score (`LAUNCH.md` §5).
 
 *Later (after MK1):* one free or pay-what-you-want item:
 > **Wallpapers from the planet** — desktop and phone sizes. Pay what you like, including nothing.
@@ -130,11 +130,12 @@ Today's best pictures, until MK1 makes proper ones: `docs/img/millbrook.png` (Mi
 > **Where it's at:** the whole of early access plays, start to finish: 20 to 30 hours. It has a title screen, saves, settings, and now sound: the modem screech, the switchboard's relays, the dawn chorus. This winter is for making it look and feel finished.
 >
 > **What's next:**
-> - **December:** the Steam page goes up. Wishlisting it is the most useful thing you can do: Steam tells everyone on the list when the game comes out.
-> - **February:** a free demo in Steam Next Fest (22 Feb – 1 Mar).
-> - **11 March:** early access on Steam, $19.99.
+> - **This winter:** the Steam page goes up. Wishlisting it is the most useful thing you can do: Steam tells everyone on the list when the game comes out. A devlog every two weeks from then on.
+> - **Spring:** the data centre gets its real work: racks to patch, a pin board of routes, a night shift.
+> - **June:** a free demo in Steam Next Fest (14–21 June).
+> - **15 July:** early access on Steam, $19.99.
 >
-> **Why Ko-fi:** it keeps the lights on while the game gets there. Follow for free; members ($5 a month) get the development content, a vote on what's next and their name in the game's phone directory; and from December you can buy early access here for $20, just to support me.
+> **Why Ko-fi:** it keeps the lights on while the game gets there. Follow for free; members ($5 a month) get the development content, a vote on what's next and their name in the game's phone directory; and once the Steam page is up you can buy early access here for $20, just to support me.
 >
 > Thanks for picking up.
 
@@ -145,11 +146,11 @@ Today's best pictures, until MK1 makes proper ones: `docs/img/millbrook.png` (Mi
 ## Next posts (public, about one every two weeks)
 
 1. **The switchboard.** Why the centre of the game is a sheet of plywood with brass screws: you can see every customer you have from your bed. A picture, then a clip once MK2 exists.
-2. **The Steam page is up** (mid-December). One line and the link. Ask for wishlists, once, plainly. Say the $20 early-access purchase is open here.
+2. **The Steam page is up** (early January). One line and the link. Ask for wishlists, once, plainly. Say the $20 early-access purchase is open here.
 3. **Every improvement creates a new problem.** Jory is right 85% of the time. The other 15% is a fault three weeks later at a house you've forgotten. Why that's the most fun rule in the game.
-4. **The first build is out** (mid-January), for buyers. What's in it, what's rough.
-5. **The demo** (February). What's in it, the Next Fest dates, the link.
-6. **Early access is out** (11 March). The Steam link; buyers' keys are on their way.
+4. **The first build is out** (January), for buyers. What's in it, what's rough.
+5. **The demo** (June). What's in it, the Next Fest dates, the link.
+6. **Early access is out** (15 July). The Steam link; buyers' keys are on their way.
 
 ## The monthly members' letter (template)
 

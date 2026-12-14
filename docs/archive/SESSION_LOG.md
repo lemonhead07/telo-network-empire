@@ -2,6 +2,56 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-07: the calendar (idea session, D79)
+
+- **Asked (owner):** fill the calendar with technology (install types, cable types, stores, appliances, technician problem-solving) so the player has lots to choose from and can't buy everything (not fit for purpose, not available), more connections to "have to" manage, every task a procedure on a thing in the world; about a week of work.
+- **Found:** 8 products, 16 announcements and 13 Almanac pages; the clock reaches about February 1984 by the end of early access, so a calendar could never arrive without a fix (Q31).
+- **Decided (D79):** the world year follows progress (YR1); about 90 dated items in six kinds; eight stores with stock you can see; lines with readings and kit with specs (the wrong fit is a slow line or a callback); twelve technician procedures; pairs, ports, stock and what's on each line to manage. `THE_CALENDAR.md`; items YR1, CAL1, FIT1, JOB1, FX1 (pulled forward), NET1, SHOP1, gameplay first and now (Q33). The playtest's questions moved under P5 in `BUILD_PLAN.md`.
+- **Bar:** `DEPTH.md` §1 (R1 choices, R3 levers, R4 old kit ages, R7 dear then cheap, R10 shows later), D51 (things, not lists), the script player must play every item. No trade words added yet: each item adds its own with a PIP line.
+
+## 2026-12-06: the world grows (idea session, D78)
+
+- **Asked (owner):** "When you think of gameplay think of in-game animations to show how the world is developing and how we can build on this over the timeline of the game, to increase population over towns and things getting more modern."
+- **Found:** the town is 86 fixed households from Act 0 to Act 5; far towns sign up as numbers with nothing added or lit; no car, roof, lamp or shop window changes with the acts; the game's date covers about a year of early access while the acts are labelled 1983–2010.
+- **Decided (D78, the owner's direction):** more people and newer things every act, following progress, not the date; changes arrive overnight after the act's dream, by crews you can watch, or because of you (towns you serve grow, towns behind empty). New households are new installs, capped per town per act. Answers Q3. `THE_WORLD_GROWS.md`; AGE1 and CREW1 (geometry, AGE1 next), GROW1 (gameplay, before EA4); Q31 (the date), Q32 (the order).
+- **Also:** the gameplay lane's D77 docs merged with the geometry lane's (BUILD_PLAN, LAUNCH's calendar, NEXT_SESSION, the log, POSTS).
+- **Bar:** `DEPTH.md` §1 (R3, R4, R5, R6, R8, R10 named in §4), D51 (nothing on screen), D15 (boxes first). No new trade words.
+
+## 2026-12-06: LAMP1, street lamps at night (geometry lane)
+
+- **Built:** every street lamp in every settlement lights at dusk: its lens glows sodium orange and a spot light (no shadows, faded out past 110 m) throws a pool on the road and pavement. Each lamp's photocell has its own minute (20:40–21:10), off at 06:30; on all night in the night scene and always in a dream (`Town.StreetLights`, `GameRoot.SyncNightLights` beside the windows' `WindowLit`). Sol's when he's shut (IDEAS, ROOM2): his strip light drops to a warm lamp near the window, the display window glows after dark, the door shows CLOSED. New views `--shots=look --look=street-night,sols-night`.
+- **Checked:** Main Street at 21:00, 23:00 (twice, the pool brightened after the first) and by day, Sol's at 23:00 open and shut, looked at; `tools/check.sh quick`. No sim change.
+- **Bar:** POLISH.md §1 "it looks finished": a lit street at night instead of dark posts; the lamp's own light, nothing on screen (D51). No new trade words.
+- **Left:** a lamp's pool on the far towns' roads isn't shot; the tower's red light and the dream's fuller sound stay in IDEAS.
+
+## 2026-12-06: DR1b, the six dreams staged (geometry lane)
+
+- **Built:** MK2's finished work was stranded on its session branch: merged into the lane, not rebuilt. Then every dream but `dream-act0` restaged (`content/dreams.json`): their hours moved into the game's dusk (the sun sets at 21:00 on its clock, so 19:30 had been full afternoon sun), 21:18 for Act 1 to 22:24 for Act 5; small work framed from 5–12 m (it had been 15–30 m: the Eastgate pillar was a speck); Act 3 now shows the cable reel at Farland, Act 5 goes inside the hall to the core rack, the first mast is clear of the farm's barn, `dream-lit`'s mast is in frame. Every dream ends square on its card (`ClipTurn` to the card for its rest) and closer (0.35 m), and the room's lamps are on softly in the dream, so it no longer ends dim.
+- **Checked:** all six previewed step by step and looked at, three rounds (`--shots=dreams`, now with a resting picture; the quick 960×540, 2 fps line in `SYSTEMS.md`); the eye's distance and angle to each card measured (0.43 m, 0–1°); `dream-act1` and `dream-act5` recorded with `make_clip.sh` and sent; the dream and content tests; `tools/check.sh quick`.
+- **Bar:** POLISH.md §1 "it looks finished" and D75 (`DREAMS.md` §5: each act's work shown finished, one ghost ahead, resting on its card). In the world (D51): the dream keeps rule 7's second exception, nothing new on screen. No new trade words.
+- **Left:** street lamps never light at night, in a dream or out; the dream's fuller sound; the tower's red light; lit windows too small from the air in `dream-lit` (IDEAS, DR1's leftovers). The other four dreams to record for the reel.
+
+## 2026-12-06: MK2, clips and the trailer (geometry lane)
+
+- **Built:** clips at 1920×1080 (`make_clip.sh` sets the viewport in `game/override.cfg` for the run) and 1080×1920 for phones (`PHONE=1`, `--clip-phone`); a clip can hand the body to the bot (`bot` steps through `Autoplay.Do`, filmed by `Film.cs`'s easing camera, a beat after each action) and start at a moment (`setup`: `frame`, `ticket`, `evening`); `pass` (dusk falls, the windows come on), `cut … air`, places `pole:<n>` and `front:<thing>:<m>`. Nine new clips (the first customer at the frame, Jory's ticket, the evening's caller, Main Street at dusk, the pole line, the planet from the air, the ferry, the desk in 1983 and 2008) and `tools/press/trailer.json`, cut by `edit_film.py` (clip names, times from a clip's end, `size` for a phone version).
+- **Checked:** every new clip previewed (`FPS=10 GFX=low`) and looked at; the finals at 30 fps and high graphics; the trailer (1:30) and three clips with phone versions sent to the owner; `tools/check.sh` (157 sim tests, `--smoke`, docs).
+- **Bar:** POLISH.md §1 and LAUNCH.md §6: the clips are the real game (the bot's own hands, no staged results), hands doing the work in the trailer's first five seconds, no logo first. In the world (D51): developer flags only; nothing floats in a clip. No new trade words.
+- **Left:** clip 2 ("bodge it") and a ferry crossing can't be shown honestly yet; the pole-line ride is weak; the other six dreams to stage (IDEAS). Every geometry item on the launch path is done.
+
+## 2026-12-06: DR1, the night and dreams (geometry lane, with the gameplay checks)
+
+- **Built:** the bed shows the night (`TheNight.cs`): you lie down facing the window, the lamps go out, the sky and the street's windows run on to the morning in 3–5 s; any key wakes you. The first sleep of each act dreams (`content/dreams.json`, seven; `DreamRules.Tonight`; `GameState.Dreamt`, saves v34; PIP's morning text opens with its line): its work shown finished, one ghost of what's next, every window lit, the dream light, `dream.pad`, ending close on its card, which gets a pencil moon. Clips and dreams share one step player (`Dream.cs`, new `drift` step). Settings → Dreams: on/off; `--clip=dream:<id>`, `--shots=dreams`, `--shots=night`.
+- **Checked:** `DreamTests` and all 157 sim tests (the Act 5 script player); `--smoke`; `--shots=dreams` for `dream-act0` and `--shots=night` looked at; `tools/inworld-check.sh` (the night's fade allowed); `dream-act0` recorded with `make_clip.sh` and sent to the owner.
+- **Bar:** POLISH.md §1 "it looks finished" and D75: sleeping is something you see, and the first night of the demo has its dream. In the world (D51): rule 7's second exception, the dream has the camera while you sleep; no words on screen, the mouse turns your head 20°, the morning line is on PIP's phone. No new trade words.
+- **Left:** the other six dreams staged with MK2; street lamps, the fuller sound and the tower's red light (IDEAS). MK2 next.
+
+## 2026-12-06: the launch moves to 15 July (idea session, D77)
+
+- **Found:** news coverage (not read first-hand: partner.steamgames.com can't be reached from the cloud) that Valve cancelled February 2027's Next Fest on 30 Nov over its review backlog (reviews up to 12 working days); the next is targeted for 14–21 Jun, sign-up by 25 Apr. The owner also moved the store page to the fortnight of 14–25 Dec.
+- **Decided (D77, owner):** the June festival, then early access Thu 15 Jul 2027, after the Summer Sale; a devlog every two weeks and clips build the following until then (Q7 answered: yes). Claude's order for the extra months: MK2 before DR1 (the devlog runs on it), then IW3, EA4 and DC3–DC8 on the gameplay lane after the playtest's fix pass; features freeze 1 Jun; launch on 15 Jul even if June is dropped too.
+- **Changed:** `LAUNCH.md` §2–4, §6, §7, §9–10; `BUILD_PLAN.md`'s launch path (G5c–G7, P8c, P9); `CLAUDE.md`; `POLISH.md` §4; `OWNER_QUESTIONS.md` (Q7, Q28); `AFTER_LAUNCH.md`; `marketing/KOFI.md`, `STEAM_PAGE.md`, `POSTS.md` (the devlog's format). No code.
+- **Left:** check the dates in Steamworks. (MK2 and DR1 were already done on the geometry lane the same day.)
+
 ## 2026-12-06: RD1, roads that meet the streets (geometry lane, with the gameplay checks)
 
 - **Built:** streets and road gates are data (`game/content/places.json`, `ContentDb.Places`, `RoadGates`); `PlanetGen` finds every place as before and then lays each road again from gate to gate (`Regate`: 40 m straight out of the street end, a smooth curve between, heights smoothed to each end). The asphalt starts at the gate; the van's road map joins road ends to their street end or to the road they leave (Eastgate's ferry road, the first junction). New lanes (Flats Lane, Cross Lane, Chapel Lane), gardens stopping at them, trees off the roads. The gameplay tests build the planet with the gates (`TestContent.Planet`).

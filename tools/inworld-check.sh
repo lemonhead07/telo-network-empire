@@ -20,6 +20,7 @@ classify() {
     GameRoot.cs)
       [[ $line =~ "new CanvasLayer" ]] && { echo "allowed|the crosshair dot and its hold ring, all that is left on the glass (UI/Hud.cs)"; return; } ;;
     Ferry.cs) [[ $line =~ "new CanvasLayer" ]] && { echo "allowed|a fade to black over the crossing (no words, nothing to press)"; return; } ;;
+    TheNight.cs) [[ $line =~ "new CanvasLayer" ]] && { echo "allowed|the night's fade into and out of a dream (DR1, D75: no words, nothing to press)"; return; } ;;
     World/TownBuilder.cs|World/PoleLineView.cs) [[ $line =~ FixedSize ]] && { echo "todo|IW3 the floating marks: ▼ \$ ! become things you see from the street"; return; } ;;
   esac
   echo "NEW|breaks the rule: build it under the crosshair or on a thing (docs/IN_WORLD.md)"
