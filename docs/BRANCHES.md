@@ -33,14 +33,14 @@ gameplay/jobs  ──┼──► feature/gameplay ──┘
 ## Rules of the road
 
 1. **Start a session by naming the lane, and the topic if there is one** ("geometry/roads", "gameplay: EA2f"). Check out that branch and **merge `master` into it first**, so you have the other lane's latest work.
-2. **Stay in your lane.** Something for the other lane goes in `docs/IDEAS.md` as one line, tagged `[geometry]` or `[gameplay]`.
+2. **Stay in your lane and use the message board (`docs/BOARD.md`).** Claim your item + key shared files with `tools/board.sh claim` before editing so parallel chats never duplicate work or collide on `GameRoot.cs`, `TownBuilder.cs`, or `SaveCodec.cs`. Something for the other lane goes straight onto `agent-board` (`tools/board.sh post idea "<title>" --lane <other-lane>`).
 3. **Finish a piece, then merge it into `master`.** Before merging: `dotnet build game/Telo.Game.csproj`, and a `--shot` you have looked at. Gameplay also runs `dotnet test` and `--smoke`. Merge little and often: a branch that sits for weeks is where clashes come from.
 4. **The shared files** are `game/scripts/GameRoot.cs` and `game/scripts/World/TownBuilder.cs`. Both lanes edit them, so keep geometry changes there to small hooks, and merge `master` in again before you push if the other lane has moved.
 5. **Anything that moves a building, a street or a lot is gameplay**, even if it is for looks: travel times change, and the Act 5 script player's cash bands are on a knife-edge (`dotnet test` must pass).
 6. **Cloud sessions** get their own random branch (`ccr-...` or `claude/...`). The AI does all the merging itself (owner, 2026-11-23: "keep lanes, AI merges to lane"), with `tools/branches.sh`:
    - **Start:** `tools/branches.sh start gameplay` (or `geometry`) merges `master` and the lane into the session branch, then lists any **stranded** work: branches whose commits are in neither lane nor master. Read that list before building anything: the item may already be done somewhere (the Yard sat finished on `ccr-07a608a6-jndwwk` for a day). If a stranded branch holds finished work for your lane, merge it in first.
    - **Finish:** once the checks in rule 3 pass and the work is committed, `tools/branches.sh finish gameplay` merges the lane in again, pushes the session branch and pushes it on to the lane. Every session ends this way, so the next one starts from everything.
-   - **Standing permission:** a session may push its own branch and **its lane** (`feature/gameplay` or `feature/geometry`). It never pushes `master`: the owner merges into `master` through pull requests (below).
+   - **Standing permission:** a session may push its own branch, **its lane** (`feature/gameplay` or `feature/geometry`), and the shared **`agent-board`** branch (`tools/board.sh`). It never pushes `master`: the owner merges into `master` through pull requests (below).
    - `tools/branches.sh` with no arguments just lists stranded work.
 7. `feature/gameplay-rapid` was the old single lane. Finish what is on it, merge it into `master`, then carry on in `feature/gameplay`.
 
@@ -52,5 +52,5 @@ The owner merges into `master` on GitHub; sessions never push it. To keep that t
 2. **A PR is only opened or left open when the lane passed its checks** (rule 3): build, `--shot` looked at, and for gameplay `dotnet test` and `--smoke`. The PR body lists what is in it in plain words and the checks run.
 3. **Every session ends with a note to the owner, "Git: what to do"** (`tools/branches.sh finish` prints it; pass it on), in plain words: which PR to merge now (with its link), in what order if there are two, or "nothing to merge". Default order when both are open: the one finished first; the other lane picks up `master` automatically at its next `branches.sh start`, so merging one never breaks the other.
 4. **Subagents** work in local worktree branches that are never pushed. The lead session merges them into its own branch, runs the checks on the combination, and pushes only its branch and lane. So GitHub only ever sees session branches, the two lanes and `master`.
-5. **Old branches:** `tools/branches.sh` lists stranded work. A session never deletes a branch on GitHub itself; it names the ones that are safe to delete in its note, and the owner deletes them (or says "delete them").
+5. **Old branches:** `tools/branches.sh cleanup` lists every remote branch already 100% merged into `master` or a lane; `tools/branches.sh cleanup --apply` deletes those merged remote branches cleanly without touching `master`, active lanes, `agent-board`, or unmerged work. Never delete an unmerged branch without checking with the owner.
 

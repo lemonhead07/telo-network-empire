@@ -4,7 +4,7 @@
 
 ## Start here
 
-1. Run `tools/branches.sh start <lane>`. Read the **Launch path** at the top of `docs/BUILD_PLAN.md`, then only your own item. Before changing a system, read its section in `docs/SYSTEMS.md`.
+1. Check the **Git message board** (`tools/board.sh read`, auto-injected in Antigravity and printed by `tools/branches.sh start <lane>`; full guide `docs/BOARD.md`) so you see live claims, fresh ideas/notes, and in-flight work across other chats. Claim your task with `tools/board.sh claim` before editing code. Then read the **Launch path** at the top of `docs/BUILD_PLAN.md` and only your own item; before changing a system, read its section in `docs/SYSTEMS.md`.
 2. Run `tools/check.sh quick` after each change (the game build, about 15 s). Run `tools/check.sh` (build, sim tests, smoke and docs, about 50 s) before committing a rules change.
 3. To finish:
    - tick the item, and move its write-up to `docs/archive/BUILD_PLAN_DONE.md`;
@@ -42,6 +42,6 @@
   - If `dotnet` or `godot` is missing: `apt-get install -y dotnet-sdk-8.0 libegl1 xvfb`, and Godot's release zip.
   - Blender rebuilds a model fine here (the EGL warnings are harmless). Run `godot --headless --path game --import` afterwards, or Godot keeps the old one.
   - When `tools/branches.sh start` brings in new models or textures, run `godot --headless --path game --import` before the first `--shot` (the setup script imports only what the container started with); without it shots log ERR_CANT_OPEN and look wrong.
-- **Rough edges:** the "Not done" lists from recent work are in the `docs/IDEAS.md` Inbox.
+- **Live claims, fresh ideas & rough edges:** on the shared Git message board (`tools/board.sh read` / `show <id>` / `search <q>`, `docs/BOARD.md`); older "Not done" lists are in `docs/IDEAS.md`.
 - **Owner questions:** `docs/OWNER_QUESTIONS.md`, each with the default being built on. Sessions don't wait for answers.
 - **Master and pull requests:** the owner merges each lane into `master` through its standing PR (`docs/BRANCHES.md`). `tools/branches.sh finish` says whether one is needed and gives its link.

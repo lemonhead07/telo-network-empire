@@ -19,7 +19,9 @@ Known cases:
 | Doc | What it is |
 |---|---|
 | `../CLAUDE.md` | The rules: owner's rules, layout, commands, testing policy, non-negotiables, gotchas. Loaded automatically. |
-| `NEXT_SESSION.md` | Where things stand and the next item for each lane. Replaced (not added to) at the end of each session. |
+| `../AGENTS.md` | Antigravity rules pointing to `CLAUDE.md` and enforcing the shared Git message board workflow. |
+| `BOARD.md` | The shared Git message board (`agent-board` branch, `tools/board.sh`): live task claims, instant timestamped ideas/notes, and handoffs across all chats. |
+| `NEXT_SESSION.md` | Short snapshot of lane state; live claims, ideas and handoffs live on `agent-board` (`tools/board.sh read`). |
 | `BUILD_PLAN.md` | The launch path (the order of work) and each launch item written out. Read the path, then only your item. |
 
 ## Live: read the part you need
@@ -29,7 +31,7 @@ Known cases:
 | `SYSTEMS.md` | How every built system works and where its code is. Read a system's section before changing it. |
 | `DECISIONS.md` | Every locked decision, D1 onwards, with the why. Check before re-arguing anything. |
 | `OWNER_QUESTIONS.md` | Open questions for the owner, each with the default being built on. Sessions never wait for an answer. |
-| `IDEAS.md` | The inbox: one-liners parked by dev sessions, shaped by idea sessions. Never built from directly. |
+| `IDEAS.md` | Curated/shaped backlog. New raw ideas go straight to `agent-board` (`tools/board.sh post idea`) and are folded in during idea sessions. |
 | `AFTER_LAUNCH.md` | Plans for after early access (DC3–DC8, shop days, the tech-tree track, crews…). |
 | `SESSIONS.md` | Idea and dev sessions: what each does, the Definition of Ready, ending a session. |
 | `BRANCHES.md` | The two lanes into `master`, `tools/branches.sh`, pull requests. |
