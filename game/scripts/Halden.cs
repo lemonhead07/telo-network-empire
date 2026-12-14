@@ -44,6 +44,8 @@ public partial class GameRoot
         _dc.Card.OnUse = () => Lift(_cardPaper!);   // read in your hands, like the notebook (IW1, Hands.cs)
         _cardPaper = Paper(_dc.Card, _cardScreen, "the card", () => InterfaceTier.Paper, new Color(0.86f, 0.82f, 0.72f), 0.012f, fill: 0.46f);
         _dcWasLit = ProjectRules.Done(Sim.State, "proj-dc-lit");
+        // DC3: bind the interactive 42U Core Rack station in Halden's Hall
+        _dc.CoreRack.Bind(Telo.Sim.Net.RackRules.EnsureCoreRack(Sim.State), msg => _pip?.Say(msg), () => SyncHalden());
         // the routes home glow from the roof at night, once the board is lit: to each homing project's far end
         _dc.BuildRoutes(_planet, _projects.Where(p => p.Key.StartsWith("proj-home-")).Select(p => p.Value.GlobalPosition));
     }

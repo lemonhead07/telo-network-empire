@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-14, after EA4 (hand projects to specialist crews: `linecrew`, `rigger`, `dcteam` in `work.json`, `Build/CrewRules.cs`, saves v41, overnight steps at 85–88% accuracy, in-world `[R]` handover + visible crew props, gameplay lane) and SHOP1 (all 15 shop/shelf/box/room props wired, geometry lane). Saves are v41. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+*Left off: 2026-12-14, after DC3 (the rack: `Net/RackRules.cs`, saves v42, interactive 42U `World/RackStation.cs` on `dc.rack-42u` + `dc.pdu` + `dc.box-*` + `dc.trolley`, dressed vs spaghetti 3D leads, live Sunday Generator Test, `--shots=rack`), EA4 (delegated crews), and SHOP1 (all 15 shop/shelf/box/room models wired). Saves are v42. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
 
 ## Start here
 

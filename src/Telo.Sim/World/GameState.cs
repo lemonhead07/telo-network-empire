@@ -338,7 +338,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 41;
+    public const int CurrentVersion = 42;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -521,6 +521,10 @@ public sealed class GameState
     public Dictionary<string, Town.PlotState> Plots { get; set; } = new();
     /// <summary>EA4 (v41): started projects handed over to specialist crews (linecrew, rigger, dcteam).</summary>
     public HashSet<string> DelegatedProjects { get; set; } = new();
+    /// <summary>DC3 (v42): physical racks (Halden 42U core + remote 12U racks), boxes, ports, and patch leads.</summary>
+    public Dictionary<string, Net.RackState> Racks { get; set; } = new();
+    /// <summary>DC8 (v42): rented customer colocation racks in Halden's Hall (contributes to kW load & monthly revenue).</summary>
+    public int ColoRacks { get; set; }
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;

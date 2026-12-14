@@ -60,6 +60,8 @@ public partial class DataCentre : Node3D
     /// <summary>The early-access card on the night-shift desk (DC9): the screen goes on <see cref="CardAnchor"/>.</summary>
     public Interactable Card { get; }
     public Node3D CardAnchor { get; }
+    /// <summary>DC3: interactive 42U Core Rack station in Halden's Hall.</summary>
+    public RackStation CoreRack { get; }
     private readonly HashSet<Node3D> _ghosted = new();
     private readonly Node3D _pegs, _slab, _frame, _hall, _inside, _plant, _cooling, _meetme, _core, _racks, _cage, _litOnly;
     private readonly List<Node3D> _cabin = new(), _columns = new(), _rafters = new();
@@ -166,8 +168,8 @@ public partial class DataCentre : Node3D
         _meetme.AddChild(ducts.Instance("Ducts"));
 
         _core = Group("Core", _hall);
-        Place(_core, "dc.rack-42u", new Vector3(0, 0, -6.2f));
-        Leds(_core, new Vector3(0, 0, -6.2f), true, 14, _leds);
+        CoreRack = new RackStation { Position = new Vector3(0, 0, -6.2f) };
+        _core.AddChild(CoreRack);
         Sign(_core, "CORE", new Vector3(0, 2.4f, -5.69f), 0, 0.004f);
 
         _racks = Group("Racks", _hall);    // migration night: every hosting customer's servers, in a row facing the core across the cold aisle

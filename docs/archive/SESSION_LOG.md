@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-14: DC3, the rack (gameplay lane)
+
+- **Built:** `src/Telo.Sim/Net/RackRules.cs` (saves v42 `GameState.Racks` + `SaveCodec` migration): 42U Core and 12U remote racks, PatchPanel/Router/Switch/FibreTray/Server boxes, U-slot bounds & overlap checks, A/B power feeds, fibre pen cleaning, copper/fibre patch leads, dressed vs spaghetti heat (`RackTempC`), `PortLamp` (`Off`/`Green`/`Amber`/`TwoTone`), `IsLinkUp` requiring clean powered patches at both ends, and `RunGeneratorTest` darkening single-fed boxes. Wired interactive `game/scripts/World/RackStation.cs` directly onto Halden's real `dc.rack-42u`, twin `dc.pdu`, `dc.box-*`, `dc.trolley`, `dc.fibre-pen`, and `dc.test-plug` models (`DataCentre.cs`, `Halden.cs`), plus `--shots=rack` (`game/scripts/Dev/DcShots.cs`).
+- **Checked:** `RackTests` (3/3 passed: both-ends-patched-and-powered link rule, single-fed darkens in generator test while dual-fed stays up, spaghetti/heat + v42 save round-trip), `--shots=rack` (`-rack-half` and `-rack-gentest` visually verified), `tools/check.sh` (186 sim tests, `SMOKE OK`, docs), `tools/inworld-check.sh`, and `tools/done.sh DC3 gameplay`.
+- **Bar:** DATA_CENTRE_DESIGN.md §4 (easy visual rack, 3 cable colours, dressed vs spaghetti, A/B power lesson); D51 (worked standing under crosshair, no lean-in, zero floating UI); D80 (wired straight onto real `dc.*` Blender models).
+- **Left:** DC4 (the pin board), DC5 (crossed patches), DC6 (follow the lights), DC7 (the DC team), DC8 (colo & load dial).
+
 ## 2026-12-14: EA4, hand projects to crews (gameplay lane)
 
 - **Built:** Added three crew work kinds to `game/content/work.json` (`linecrew` Lenny & Co. Act 1 $400/$35wk 85%, `rigger` Haze & Son Act 2 $650/$42wk 85%, `dcteam` Halden Works Act 5 $1200/$65wk 88%, each with `newProblem`), pure sim `src/Telo.Sim/Build/CrewRules.cs` (`CrewKindOf`, `HasBuiltKind`, `CanHandOver`, `HandOver`, `TakeBack`, `Night`), saves v41 (`GameState.DelegatedProjects` + `SaveCodec` migration), and daily `CrewRules.Night` hook in `Simulation.AdvanceDay()`. Wired `[R]` handover/take-back on project signboards and spawned visible `crew.builder` + `crew.cherry-picker` props on delegated project sites in `game/scripts/Projects.cs`.
