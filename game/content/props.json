@@ -4033,6 +4033,302 @@
    "pivot": "the cork's face, centre",
    "tris": 252,
    "status": "modelled"
+  },
+  {
+   "id": "car.hatch-90",
+   "name": "1990s hatchback",
+   "what": "Act 1-2 family hatchback: sloped bonnet, raked windscreen, colour-coded bumpers, black side rub strip, tailgate spoiler. Front faces -Z.",
+   "size": [
+    2.03,
+    1.362,
+    3.977
+   ],
+   "pivot": "ground under centre of body (x 0, z 0)",
+   "tris": 988,
+   "status": "modelled",
+   "charm": "Colour-coded plastic bumpers replacing 80s chrome; tiny black tailgate spoiler.",
+   "usedBy": [
+    "ages"
+   ]
+  },
+  {
+   "id": "car.saloon-95",
+   "name": "Mid-90s saloon",
+   "what": "Act 2-3 curvy 'jellymould' family saloon in forest green: low rounded nose, steeply raked cabin, boot deck, integrated bumpers. Front faces -Z.",
+   "size": [
+    2.06,
+    1.372,
+    4.252
+   ],
+   "pivot": "ground under centre of body (x 0, z 0)",
+   "tris": 1108,
+   "status": "modelled",
+   "charm": "Classic mid-90s forest-green paint and chrome bonnet badge.",
+   "usedBy": [
+    "ages"
+   ]
+  },
+  {
+   "id": "car.hatch-05",
+   "name": "2000s compact hatchback",
+   "what": "Act 4-5 silver compact hatchback: tall arched roofline, short stubby bonnet, large clear headlamps, dark rear glass, roof bee-sting aerial. Front faces -Z.",
+   "size": [
+    2.08,
+    1.716,
+    4.055
+   ],
+   "pivot": "ground under centre of body (x 0, z 0)",
+   "tris": 1080,
+   "status": "modelled",
+   "charm": "Metallic silver paint (the 2000s car-park colour) and a high-level brake light.",
+   "usedBy": [
+    "ages"
+   ]
+  },
+  {
+   "id": "roof.aerial",
+   "name": "Roof TV aerial",
+   "what": "Act 0-3 chimney-lashed galvanised Yagi TV aerial: lashing straps, mast, folded dipole, six graduated directors and rear X-reflector. Faces +Z.",
+   "size": [
+    0.88,
+    1.65,
+    1.24
+   ],
+   "pivot": "bottom of chimney mounting bracket",
+   "tris": 288,
+   "status": "modelled",
+   "anchors": {
+    "wp-01-bolt": [
+     0,
+     0.25,
+     0.08
+    ]
+   },
+   "charm": "Galvanised lashing straps and a black coax tail running down the mast.",
+   "usedBy": [
+    "ages",
+    "crews"
+   ]
+  },
+  {
+   "id": "roof.dish",
+   "name": "Satellite mini-dish",
+   "what": "Act 2-5 domestic oval dark-grey satellite TV dish on a cranked wall bracket with LNB feed arm and coax drip loop. Faces +Z.",
+   "size": [
+    0.827,
+    0.825,
+    0.718
+   ],
+   "pivot": "wall mounting plate centre (z 0)",
+   "tris": 404,
+   "status": "modelled",
+   "anchors": {
+    "wp-01-bolt": [
+     0,
+     0.1,
+     0.15
+    ]
+   },
+   "charm": "Neat little coax drip loop hanging off the LNB horn.",
+   "usedBy": [
+    "ages",
+    "crews"
+   ]
+  },
+  {
+   "id": "roof.solar",
+   "name": "Roof solar panels",
+   "what": "Act 5 pair of aluminium-framed photovoltaic solar panels on twin rails, pitched at 30.5 deg to lie flush on house.a..f roofs.",
+   "size": [
+    2.42,
+    0.57,
+    0.926
+   ],
+   "pivot": "centre of mounting frame base",
+   "tris": 324,
+   "status": "modelled",
+   "charm": "Exact house-roof pitch with silver busbar grid lines and a tucked-away DC isolator box.",
+   "usedBy": [
+    "ages"
+   ]
+  },
+  {
+   "id": "street.lamp-led",
+   "name": "White-LED street lamp",
+   "what": "Act 5 sleek anthracite street lamp with flat finned LED luminaire and crisp cool-white emitter array. Matches street.lamp lens at (0, 5.05, -1.45).",
+   "size": [
+    0.34,
+    5.231,
+    1.89
+   ],
+   "pivot": "ground centre; arm reaches -Z",
+   "tris": 280,
+   "status": "modelled",
+   "anchors": {
+    "lamp-lens": [
+     0,
+     5.05,
+     -1.45
+    ]
+   },
+   "charm": "Finned heatsink ribs on top of the flat cobra head and a tiny council number tag.",
+   "usedBy": [
+    "ages",
+    "crews"
+   ]
+  },
+  {
+   "id": "street.phone-box-card",
+   "name": "Card phone box",
+   "what": "Act 1-3 modern glass-and-steel Phonecard kiosk: full-height glass, blue-and-yellow privacy band, PHONECARD fascia, stainless card payphone inside.",
+   "size": [
+    1.06,
+    2.6,
+    1.06
+   ],
+   "pivot": "ground centre; door faces +Z",
+   "tris": 1568,
+   "status": "modelled",
+   "charm": "No yellow phone book on the shelf any more; replaced by a card-slot payphone with a tiny LCD.",
+   "usedBy": [
+    "ages"
+   ]
+  },
+  {
+   "id": "street.phone-box-gone",
+   "name": "Removed phone box plinth",
+   "what": "Act 4-5 bare concrete slab left after the phone box is hauled away: dark square scar, four sawn-off rusty bolts, capped grey telecom duct with yellow tape.",
+   "size": [
+    1.05,
+    0.4,
+    1.05
+   ],
+   "pivot": "ground centre",
+   "tris": 220,
+   "status": "modelled",
+   "charm": "Four rusty bolt stubs and a taped-over cable duct where Main Street's phone box used to stand.",
+   "usedBy": [
+    "ages"
+   ]
+  },
+  {
+   "id": "vehicle.nez-van-mod",
+   "name": "Modern NezTel van",
+   "what": "Act 2-5 rebranded corporate NezTel fleet van: crisp white body, raked cab, blue and cyan livery stripes, bold NEZTEL lettering, amber roof lightbar and silver conduit pipe tube. Front faces -Z.",
+   "size": [
+    2.34,
+    2.226,
+    4.765
+   ],
+   "pivot": "ground under centre of body (x 0, z 0)",
+   "tris": 1700,
+   "status": "modelled",
+   "charm": "Rebranded from stodgy 'NATIONAL TELEPHONE' blue to slick white-and-cyan NEZTEL corporate livery.",
+   "usedBy": [
+    "ages"
+   ]
+  },
+  {
+   "id": "age.sols-act1",
+   "name": "Sol's window (Act 1: 1985-89)",
+   "what": "Shop display shelf dressing for Act 1: chunky VHS video recorder with rental tapes, cream wedge 8-bit home computer, green-glowing CRT, cassette deck and HOME MICRO & VHS sign.",
+   "size": [
+    2.089,
+    0.88,
+    0.51
+   ],
+   "pivot": "bottom centre of display shelf; faces +Z",
+   "tris": 1320,
+   "status": "modelled",
+   "charm": "Stacked colourful VHS rental boxes and red function keys on the wedge micro.",
+   "usedBy": [
+    "ages"
+   ]
+  },
+  {
+   "id": "age.sols-act2",
+   "name": "Sol's window (Act 2: 1989-95)",
+   "what": "Shop display shelf dressing for Act 2: two giant brick mobile phones on a blue plinth, desktop fax machine with curling paper, cordless phone, stacked 14.4K modem boxes and GO MOBILE! sign.",
+   "size": [
+    2.08,
+    0.92,
+    0.43
+   ],
+   "pivot": "bottom centre of display shelf; faces +Z",
+   "tris": 1756,
+   "status": "modelled",
+   "charm": "Two enormous grey brick phones given pride of place on velvet-blue risers.",
+   "usedBy": [
+    "ages"
+   ]
+  },
+  {
+   "id": "age.sols-act3",
+   "name": "Sol's window (Act 3: 1995-2001)",
+   "what": "Shop display shelf dressing for Act 3: full beige desktop PC tower, 15-inch CRT glowing desktop blue, keyboard and ball mouse, pyramid of 56K Internet starter boxes and GET ONLINE! sign.",
+   "size": [
+    2.149,
+    0.72,
+    0.5
+   ],
+   "pivot": "bottom centre of display shelf; faces +Z",
+   "tris": 1360,
+   "status": "modelled",
+   "charm": "A full beige 1998 PC rig complete with twin beige speakers and blue mousemat.",
+   "usedBy": [
+    "ages"
+   ]
+  },
+  {
+   "id": "age.sols-act4",
+   "name": "Sol's window (Act 4: 2001-07)",
+   "what": "Shop display shelf dressing for Act 4: silver-bezelled widescreen flat TV, open silver laptop on a white plinth, black twin-antenna Wi-Fi router, broadband boxes and BROADBAND & WIFI sign.",
+   "size": [
+    2.12,
+    0.82,
+    0.42
+   ],
+   "pivot": "bottom centre of display shelf; faces +Z",
+   "tris": 1368,
+   "status": "modelled",
+   "charm": "The first flat-panel TV and blinking Wi-Fi router taking over Sol's shelf.",
+   "usedBy": [
+    "ages"
+   ]
+  },
+  {
+   "id": "age.sols-act5",
+   "name": "Sol's window (Act 5: 2007-10)",
+   "what": "Shop display shelf dressing for Act 5: ultra-slim black LED TV, three black-glass touchscreen phones on white risers, upright white fibre Wi-Fi router and NO BUTTONS. / FIBRE WIFI sign.",
+   "size": [
+    2.24,
+    0.82,
+    0.401
+   ],
+   "pivot": "bottom centre of display shelf; faces +Z",
+   "tris": 1552,
+   "status": "modelled",
+   "charm": "Three buttonless black-glass phones with bright app tiles on minimalist white stands.",
+   "usedBy": [
+    "ages"
+   ]
+  },
+  {
+   "id": "age.window-router",
+   "name": "Window-sill Wi-Fi router",
+   "what": "Act 4-5 broadband Wi-Fi router sitting on a house's inner window sill: black housing, twin angled antennas, five bright green/cyan/amber LEDs facing +Z out the window.",
+   "size": [
+    0.284,
+    0.211,
+    0.221
+   ],
+   "pivot": "bottom centre; LEDs face +Z",
+   "tris": 212,
+   "status": "modelled",
+   "charm": "Five unmistakable twinkling status LEDs visible from the pavement at night.",
+   "usedBy": [
+    "ages"
+   ]
   }
  ]
 }
