@@ -49,7 +49,8 @@ public partial class GameRoot
         if (NezRules.Stage(s) >= NezStage.Notice && _nezVan is null)
         {
             _nezVan = new Node3D { Name = "NezVan", Transform = TownBuilder.Place(_planet, -34, 11.5f, 90, 0.05f) };
-            if (Props.HasModel("vehicle.nez-van")) _nezVan.AddChild(Props.Make("vehicle.nez-van"));   // lettered on the model itself
+            var vanProp = _ages?.NezVanProp(s.ActIndex) ?? "vehicle.nez-van";
+            if (Props.HasModel(vanProp)) _nezVan.AddChild(Props.Make(vanProp));   // lettered on the model itself
             else
             {
                 _nezVan.AddChild(new LowPoly().Box(new Vector3(0, 1.1f, 0), new Vector3(2.0f, 1.9f, 4.6f), NezBlue)

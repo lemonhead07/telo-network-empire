@@ -24,7 +24,12 @@ public sealed class LotView
     /// <summary>Warm light in the windows: someone is in and it is dark out.</summary>
     public Node3D? Lights { get; init; }
     /// <summary>The household's car. Gone when they are out at work.</summary>
-    public Node3D? Car { get; init; }
+    public Node3D? Car { get; set; }
+    /// <summary>The building's loaded GLB model, if any (used by Ages.cs to toggle Act 0 Sol's display items).</summary>
+    public Node3D? Look { get; init; }
+    /// <summary>House model variant index 0..5 (house.a..f) and wall height, for roof props (AGE1).</summary>
+    public int Variant { get; init; }
+    public float WallH { get; init; }
     /// <summary>Whoever lives or works here, standing indoors (by the front window; Sol behind his counter). Shown while they are in.</summary>
     public Node3D? Resident { get; init; }
     /// <summary>Where a visiting van parks: on the driveway (or the shop's forecourt, the farmyard), off the street.</summary>
@@ -54,6 +59,10 @@ public sealed class Town
     public List<LotView> Lots { get; } = new();
     /// <summary>Each street lamp's light (its lit lens and the pool it throws on the road) and the hour its photocell turns it on.</summary>
     public List<(Node3D Lit, float OnAt)> StreetLights { get; } = new();
+    /// <summary>Main Street phone box host (AGE1: swapped between red box, card kiosk, and bare plinth).</summary>
+    public Node3D? PhoneBoxHost { get; set; }
+    /// <summary>Street lamps for AGE1 decade swaps (sodium -> white LED in Act 5).</summary>
+    public List<(Node3D ModelHost, MeshInstance3D Glow, SpotLight3D Spot, string Key)> Lamps { get; } = new();
 }
 
 /// <summary>
@@ -133,12 +142,13 @@ public static class TownBuilder
                 LotKind.Yard => YardMesh(solids),
                 _ => HouseMesh(palette[i % palette.Length], roofs[i % roofs.Length], wallH, solids),
             };
+            int variant = i % 6;
             i++;
             // how far the street's pole line is from this front door (the lead-in comes from there)
             var street = StreetOf(lot);
             float poleDist = Mathf.Abs((float)lot.South - (street is null ? PoleLineSouth : street.PoleLine));
             var look = model is not null && Props.HasModel(model) ? Props.Make(model) : null;
-            town.Lots.Add(Building(root, lot, xf, mesh, solids, wallH, poleDist, palette[(i + 2) % palette.Length], street, look));
+            town.Lots.Add(Building(root, lot, xf, mesh, solids, wallH, poleDist, palette[(i + 2) % palette.Length], street, look, variant));
         }
         TownDressing.Gardens(root, gen, town);
 
@@ -247,7 +257,7 @@ public static class TownBuilder
     /// <summary>Height of a house's floor above its lot origin (keeps the lawn from poking through the carpet).</summary>
     public const float HouseFloor = 0.15f;
 
-    private static LotView Building(Node3D root, LotDef lot, Transform3D xf, Mesh mesh, List<(Vector3 Pos, Vector3 Size)> solids, float wallH, float poleDist, Color carColour, Street? street, Node3D? look = null)
+    private static LotView Building(Node3D root, LotDef lot, Transform3D xf, Mesh mesh, List<(Vector3 Pos, Vector3 Size)> solids, float wallH, float poleDist, Color carColour, Street? street, Node3D? look = null, int variant = 0)
     {
         bool shop = lot.Kind == LotKind.Shop, house = lot.Kind == LotKind.House, yard = lot.Kind == LotKind.Yard;
         float w = shop ? 10 : yard ? 16 : 8, d = shop ? 8 : yard ? 10 : 7, front = d / 2;
@@ -378,7 +388,7 @@ public static class TownBuilder
             lights.AddChild(new MeshInstance3D
             {
                 Position = new Vector3(-3.0f, 1.5f, front + 0.057f), Mesh = new BoxMesh { Size = new Vector3(2.6f, 1.5f, 0.004f) },
-                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.62f, 0.42f, 0.22f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.82f, 0.45f, 0.16f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             });
             body.AddChild(lights);
@@ -472,7 +482,7 @@ public static class TownBuilder
         });
         body.AddChild(lawnBoard);
 
-        return new LotView { Lot = lot, Door = door, LetterboxFlag = letterboxFlag, DoorNote = doorNote, FaultTag = faultTag, LawnBoard = lawnBoard, Counter = counter, Position = xf.Origin, Body = body, Install = install, SetDoor = setDoor, Lights = lights, Car = car, Park = park, DriveEntry = entry, Resident = resident, Bay = bay, Card = card, PriceCard = priceCard, Prices = prices };
+        return new LotView { Lot = lot, Door = door, LetterboxFlag = letterboxFlag, DoorNote = doorNote, FaultTag = faultTag, LawnBoard = lawnBoard, Counter = counter, Position = xf.Origin, Body = body, Install = install, SetDoor = setDoor, Lights = lights, Car = car, Look = look, Variant = variant, WallH = wallH, Park = park, DriveEntry = entry, Resident = resident, Bay = bay, Card = card, PriceCard = priceCard, Prices = prices };
     }
 
     /// <summary>The road surface, laid onto the real terrain by ray-casting down. Call once physics has the terrain.</summary>
