@@ -78,6 +78,63 @@ public partial class GameRoot
             _pip?.Say($"Cross-connect #{n} patched in the Meet-Me Room — $30/month forever!");
             SyncHalden();
         };
+        // DC9b: Migration Night timed 01:00–05:00 server rack-and-light workflow
+        _dc.MigrationSpot.Prompt = () =>
+        {
+            var m = Sim.State.Migration;
+            if (m.Completed) return "All 6 cold-store hosting servers are lit in the Hall.";
+            if (!m.Started) return "Start Migration Night (01:00–05:00): haul & rack all 6 customer servers before Sol opens";
+            var next = m.Servers.FirstOrDefault(x => !x.Lit);
+            return next is null ? "Bring up racked servers" : $"Rack, power (A+B) & light {next.Customer} [{Telo.Sim.Net.MigrationRules.ClockText(m)}]";
+        };
+        _dc.MigrationSpot.OnUse = () =>
+        {
+            var m = Telo.Sim.Net.MigrationRules.EnsureStarted(Sim.State);
+            var next = m.Servers.FirstOrDefault(x => !x.Lit);
+            if (next is not null)
+            {
+                Telo.Sim.Net.MigrationRules.CarryServer(Sim.State, next.Id);
+                Telo.Sim.Net.MigrationRules.FastenServer(Sim.State, next.Id);
+                Telo.Sim.Net.MigrationRules.PowerServer(Sim.State, next.Id, false);
+                Telo.Sim.Net.MigrationRules.PowerServer(Sim.State, next.Id, true);
+                Telo.Sim.Net.MigrationRules.PatchServer(Sim.State, next.Id);
+                Telo.Sim.Net.MigrationRules.BringUpServers(Sim.State);
+                Audio.Sfx.Play("tool.clip", _dc.MigrationSpot.GlobalPosition);
+                _pip?.Say($"{next.Customer} racked & lit at {Telo.Sim.Net.MigrationRules.ClockText(m)}!");
+                SyncHalden();
+            }
+        };
+        // DC0: compact 12U rack at 1 Main Street (Acts 2–3 modem bank & hosting retrofit)
+        if (_town.Lots.FirstOrDefault(l => l.Lot.Kind == LotKind.Depot) is { } depot && Props.HasModel("dc.rack-12u"))
+        {
+            var smallRack = new Node3D { Name = "DepotRack12U", Position = new Vector3(3.2f, 0, 3.6f), RotationDegrees = new Vector3(0, -18, 0) };
+            smallRack.AddChild(Props.Make("dc.rack-12u"));
+            smallRack.AddChild(new Label3D
+            {
+                Text = "1 MAIN ST · 12U MODEM RACK", Position = new Vector3(0, 0.86f, 0.31f),
+                FontSize = 30, PixelSize = 0.0014f, Modulate = new Color(0.85f, 0.95f, 0.88f), OutlineSize = 4, OutlineModulate = Colors.Black,
+            });
+            var rackSpot = new Interactable
+            {
+                Name = "DepotRackSpot", Position = new Vector3(0, 0.45f, 0.35f), CollisionLayer = 2, CollisionMask = 0,
+                Prompt = () =>
+                {
+                    var r = Telo.Sim.Net.RackRules.EnsureDepotRack(Sim.State);
+                    int sw = r.Boxes.Count(b => b.PowerA && b.PowerB);
+                    return $"12U Modem Bank Rack ({r.Boxes.Count} boxes, {r.Leads.Count} leads, {sw} dual-fed) — press E to check & tidy";
+                },
+                OnUse = () =>
+                {
+                    var r = Telo.Sim.Net.RackRules.EnsureDepotRack(Sim.State);
+                    foreach (var b in r.Boxes.Where(b => Telo.Sim.Net.RackRules.NeedsPower(b.Kind))) Telo.Sim.Net.RackRules.ConnectPower(r, b.Id, true);
+                    Audio.Sfx.Play("tool.clip", smallRack.GlobalPosition);
+                    _pip?.Say("12U modem bank rack checked — A+B power feeds seated and links steady green.");
+                },
+            };
+            rackSpot.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.7f, 0.9f, 0.7f) } });
+            smallRack.AddChild(rackSpot);
+            depot.Body.AddChild(smallRack);
+        }
         // the routes home glow from the roof at night, once the board is lit: to each homing project's far end
         _dc.BuildRoutes(_planet, _projects.Where(p => p.Key.StartsWith("proj-home-")).Select(p => p.Value.GlobalPosition));
     }

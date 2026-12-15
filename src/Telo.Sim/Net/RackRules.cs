@@ -76,6 +76,28 @@ public sealed class RackState
 public static class RackRules
 {
     public const string CoreRackId = "rack-core";
+    public const string DepotRackId = "rack-depot-12u";
+
+    /// <summary>DC0: compact 12U rack at 1 Main Street (Acts 2–3: Modem Bank & Cold Store servers) so players learn racks early.</summary>
+    public static RackState EnsureDepotRack(GameState s)
+    {
+        if (s.Racks.TryGetValue(DepotRackId, out var existing) && existing.Boxes.Count > 0) return existing;
+        var r = EnsureRack(s, DepotRackId, "town-start", "1 MAIN ST · 12U RACK", 12);
+        var panel = MountBox(r, "dep-patch", RackBoxKind.PatchPanel, 10, "EXCHANGE PATCH", 4,
+            new[] { "MODEM 1", "MODEM 2", "MODEM 3", "MODEM 4", "ISDN 1", "DSLAM", "UPLINK", "SPARE" });
+        var router = MountBox(r, "dep-modem", RackBoxKind.Router, 6, "MODEM BANK (2U)", 4,
+            new[] { "LINE 1", "LINE 2", "LINE 3", "LINE 4", "ISDN", "ADSL", "TRUNK", "SPARE" });
+        var sw = MountBox(r, "dep-switch", RackBoxKind.Switch, 3, "HOSTING SWITCH", 4,
+            new[] { "SRV 1", "SRV 2", "SRV 3", "SRV 4", "UPLINK", "ADMIN", "SPARE 1", "SPARE 2" });
+        if (router is not null) { router.PowerA = true; router.PowerB = true; }
+        if (sw is not null) { sw.PowerA = true; sw.PowerB = false; }
+        if (panel is not null && router is not null)
+        {
+            Patch(r, panel.Id, 0, router.Id, 0, LeadKind.Copper, dressed: true);
+            Patch(r, panel.Id, 1, router.Id, 1, LeadKind.Copper, dressed: true);
+        }
+        return r;
+    }
 
     public static int HeightOf(RackBoxKind kind) => kind is RackBoxKind.Router or RackBoxKind.Server ? 2 : 1;
 

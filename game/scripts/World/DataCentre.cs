@@ -67,9 +67,12 @@ public partial class DataCentre : Node3D
     /// <summary>DC8: interactive Plant Room load dial (live kW needle + 2nd generator commission) and Meet-Me cross-connect ODF.</summary>
     public Interactable LoadDialSpot { get; private set; } = null!;
     public Interactable CrossConnectSpot { get; private set; } = null!;
+    /// <summary>DC9b: Migration Night customer-rack control spot in Halden's Hall.</summary>
+    public Interactable MigrationSpot { get; private set; } = null!;
     private Node3D? _secondGenerator;
     private Node3D? _loadNeedle;
     private Label3D? _loadReadout;
+    private Label3D? _migrationSign;
     private readonly HashSet<Node3D> _ghosted = new();
     private readonly Node3D _pegs, _slab, _frame, _hall, _inside, _plant, _cooling, _meetme, _core, _racks, _cage, _litOnly;
     private readonly List<Node3D> _cabin = new(), _columns = new(), _rafters = new();
@@ -219,6 +222,14 @@ public partial class DataCentre : Node3D
             Leds(_racks, at, false, 6 + i % 3 * 3, i % 2 == 0 ? _leds : _ledsAmber);
         }
         Sign(_racks, "CUSTOMERS  ·  from the cold store", new Vector3(0, 2.4f, -2.29f), 180, 0.004f);
+        _migrationSign = new Label3D
+        {
+            Text = "MIGRATION NIGHT · 01:00 · 0/6 LIT", Position = new Vector3(0, 2.15f, -2.32f), RotationDegrees = new Vector3(0, 180, 0),
+            FontSize = 36, PixelSize = 0.0022f, Modulate = new Color(1f, 0.86f, 0.35f), OutlineSize = 5, OutlineModulate = Colors.Black,
+        };
+        _racks.AddChild(_migrationSign);
+        MigrationSpot = Spot(new Vector3(0, 1.2f, -2.45f), new Vector3(4.2f, 2.0f, 0.6f));
+        _racks.AddChild(MigrationSpot);
 
         _cage = Group("Cage", _hall);      // NezTel rents a cage in your Meet-Me Room (optional peering)
         Place(_cage, "dc.cage", new Vector3(-11f, 0, 1.8f), 180);
@@ -294,6 +305,20 @@ public partial class DataCentre : Node3D
         Card.CollisionLayer = lit ? 2u : 0u;
         LoadDialSpot.CollisionLayer = _plant.Visible ? 2u : 0u;
         CrossConnectSpot.CollisionLayer = _meetme.Visible ? 2u : 0u;
+        MigrationSpot.CollisionLayer = _racks.Visible ? 2u : 0u;
+        if (_migrationSign is not null)
+        {
+            var m = s.Migration;
+            int litSrv = m.Servers.Count(x => x.Lit), totalSrv = Math.Max(6, m.Servers.Count);
+            _migrationSign.Text = m.Completed
+                ? $"MIGRATION COMPLETE · {Telo.Sim.Net.MigrationRules.ClockText(m)} · {litSrv}/{totalSrv} SERVERS LIT"
+                : m.Started
+                    ? $"MIGRATION NIGHT · {Telo.Sim.Net.MigrationRules.ClockText(m)} (05:00 DEADLINE) · {litSrv}/{totalSrv} LIT"
+                    : "MIGRATION NIGHT (01:00–05:00) · PRESS E TO RACK SERVERS";
+            _migrationSign.Modulate = m.Completed ? new Color(0.55f, 1f, 0.62f)
+                : m.ElapsedMinutes > m.WindowMinutes ? new Color(1f, 0.35f, 0.28f)
+                : new Color(1f, 0.86f, 0.35f);
+        }
         if (_secondGenerator is not null) _secondGenerator.Visible = s.DcOps.HasSecondGenerator;
         if (_loadNeedle is not null && _loadReadout is not null)
         {

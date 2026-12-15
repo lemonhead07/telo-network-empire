@@ -338,7 +338,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 44;
+    public const int CurrentVersion = 45;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -529,6 +529,8 @@ public sealed class GameState
     public Net.TopologyState Topology { get; set; } = new();
     /// <summary>DC7/DC8 (v44): DC team ops, Meet-Me cross-connects, remote hands tickets, and 2nd standby generator.</summary>
     public Net.DcOpsState DcOps { get; set; } = new();
+    /// <summary>DC9b (v45): timed 01:00–05:00 Migration Night server move from the fish cold store to Halden.</summary>
+    public Net.MigrationState Migration { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;
