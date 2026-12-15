@@ -112,6 +112,7 @@ public static class SaveCodec
         if (s.Version < 40) s.Plots ??= new();   // v40 (GROW1): building plots start empty on older saves
         if (s.Version < 41) s.DelegatedProjects ??= new();   // v41 (EA4): no projects handed to crews on older saves
         if (s.Version < 42) s.Racks ??= new();               // v42 (DC3): Halden & site racks initialised on demand
+        if (s.Version < 43) s.Topology ??= new();            // v43 (DC4): pin board initialised on demand
         s.Version = GameState.CurrentVersion;
         return s;
     }

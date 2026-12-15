@@ -46,4 +46,37 @@ public partial class GameRoot
         _dc.CoreRack.Rebuild();
         GD.Print("RACK SHOTS OK");
     }
+
+    private async Task PinBoardShots(string path, Func<string, Vector3, Vector3, Vector3?, Task> shot)
+    {
+        if (_dc is null) return;
+        var s = Sim.State;
+        foreach (var id in new[] { "proj-dc-slab", "proj-dc-shell", "proj-dc-power", "proj-dc-cooling", "proj-dc-meetme", "proj-dc-core" })
+            if (_content.Project(id) is { } p && !ProjectRules.Done(s, id)) ProjectRules.GodBuild(s, _content, p);
+
+        TopologyRules.EnsureBoard(s);
+        // 1. Mid-Act 5 board: dual-homed Valley/Eastgate (green), single-homed Cold/Millbrook/Kestrel/Farland (amber),
+        //    one pencil-grey planned ring string (millbrook <-> eastgate), and one red cable-cut string (cold <-> valley)!
+        TopologyRules.PlanString(s, "millbrook", "eastgate", LinkKind.Fibre);
+        TopologyRules.CutString(s, "link-cold-valley", "NezTel digger");
+        _dc.PinBoard.Bind(s, _ => { }, () => { });
+        SyncProjects();
+
+        Vector3 L(float x, float y, float z) => _dc.ToGlobal(new Vector3(x, y, z));
+        await shot("-pinboard-mid", L(-10.8f, 1.56f, 6.25f), L(-10.9f, 1.48f, 4.10f), null);
+
+        // 2. Full dual-homed ring mesh + Big Switch thrown: every site steady green, every string & border blazing with fairy lights!
+        TopologyRules.RepairCut(s, "link-cold-valley");
+        foreach (var str in s.Topology.Strings.Where(x => x.Stage == StringStage.Planned).ToList())
+            TopologyRules.BuildString(s, str.Id, autoLight: true);
+        foreach (var (a, b, k) in new[] { ("cold", "core", LinkKind.Fibre), ("kestrel", "millbrook", LinkKind.Fibre), ("farland", "core", LinkKind.Ocean) })
+        {
+            var wo = TopologyRules.PlanString(s, a, b, k);
+            if (wo is not null) TopologyRules.BuildString(s, wo.StringId, autoLight: true);
+        }
+        s.Topology.BigSwitchThrown = true;
+        _dc.PinBoard.Rebuild();
+        await shot("-pinboard-lit", L(-10.8f, 1.56f, 6.25f), L(-10.9f, 1.48f, 4.10f), null);
+        GD.Print("PINBOARD SHOTS OK");
+    }
 }

@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-14: DC4, the pin board (gameplay lane)
+
+- **Built:** `src/Telo.Sim/Net/TopologyRules.cs` (saves v43 `GameState.Topology` + `SaveCodec` migration): built-site pins, copper/microwave/fibre/ocean strings (`Planned` → `Built` → `Lit`), work order printing (`WorkOrders`), Farland ocean-only validation, exact 2-edge-connected dual-homing BFS (`IsDualHomed`, `AllDualHomed`), and cable-cut / shared-duct outage simulation (`CutString`, `RepairCut`, `DarkPins`). Wired interactive `game/scripts/World/PinBoardView.cs` onto Halden's Planning Room `dc.pinboard` (`DataCentre.cs`, `Halden.cs`) with live blinking amber single-homed pins, steady green dual-homed pins, red offline pins, threaded glowing fairy-light bulbs, 4 clickable string reels on the shelf, and the Big Red Switch lighting the cork frame border; added `--shots=pinboard` (`game/scripts/Dev/DcShots.cs`).
+- **Checked:** `TopologyTests` (3/3 passed: single-homed cut darkens while dual-homed survives, work order printing + Farland ocean rule + v43 save round-trip, shared-duct double cut), `--shots=pinboard` (`-pinboard-mid` and `-pinboard-lit` visually verified), `tools/check.sh` (189 sim tests, `SMOKE OK`, docs), `tools/inworld-check.sh`, and `tools/done.sh DC4 gameplay`.
+- **Bar:** DATA_CENTRE_DESIGN.md §3 (cork board with pins, coloured/dashed/grey strings, blinking single-homed tell, glowing fairy lights, work orders, Big Switch); D51 (worked standing under crosshair, zero floating UI); D80 (wired straight onto real `dc.pinboard` model).
+- **Left:** DC5 (crossed patches), DC6 (follow the lights), DC7 (the DC team), DC8 (colo & load dial).
+
 ## 2026-12-14: DC3, the rack (gameplay lane)
 
 - **Built:** `src/Telo.Sim/Net/RackRules.cs` (saves v42 `GameState.Racks` + `SaveCodec` migration): 42U Core and 12U remote racks, PatchPanel/Router/Switch/FibreTray/Server boxes, U-slot bounds & overlap checks, A/B power feeds, fibre pen cleaning, copper/fibre patch leads, dressed vs spaghetti heat (`RackTempC`), `PortLamp` (`Off`/`Green`/`Amber`/`TwoTone`), `IsLinkUp` requiring clean powered patches at both ends, and `RunGeneratorTest` darkening single-fed boxes. Wired interactive `game/scripts/World/RackStation.cs` directly onto Halden's real `dc.rack-42u`, twin `dc.pdu`, `dc.box-*`, `dc.trolley`, `dc.fibre-pen`, and `dc.test-plug` models (`DataCentre.cs`, `Halden.cs`), plus `--shots=rack` (`game/scripts/Dev/DcShots.cs`).

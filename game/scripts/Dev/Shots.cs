@@ -216,6 +216,8 @@ public partial class GameRoot
         if (OS.GetCmdlineUserArgs().Contains("--shots=plots")) { await PlotShots(path, Shot); GetTree().Quit(); return; }
         // --shots=rack (DC3): Halden's 42U Core Rack (dressed vs spaghetti leads, A/B power + Sunday generator test)
         if (OS.GetCmdlineUserArgs().Contains("--shots=rack")) { await RackShots(path, Shot); GetTree().Quit(); return; }
+        // --shots=pinboard (DC4): Halden's Planning Room Pin Board (mid-act cuts/planned strings vs full dual-homed fairy lights)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=pinboard")) { await PinBoardShots(path, Shot); GetTree().Quit(); return; }
         // --shots=sol (OJ1, DP3): Sol's shop front, the repairs card (from Act 3) and the modem prices (from the 2400): use --from=act5
         if (OS.GetCmdlineUserArgs().Contains("--shots=sol") && _town.Lots.FirstOrDefault(l => l.Lot.Kind == Telo.Sim.Content.LotKind.Shop) is { } sol)
         {

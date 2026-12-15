@@ -338,7 +338,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 42;
+    public const int CurrentVersion = 43;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -525,6 +525,8 @@ public sealed class GameState
     public Dictionary<string, Net.RackState> Racks { get; set; } = new();
     /// <summary>DC8 (v42): rented customer colocation racks in Halden's Hall (contributes to kW load & monthly revenue).</summary>
     public int ColoRacks { get; set; }
+    /// <summary>DC4 (v43): Halden Planning Room pin board topology (pins, strings, work orders, big switch).</summary>
+    public Net.TopologyState Topology { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;

@@ -62,6 +62,8 @@ public partial class DataCentre : Node3D
     public Node3D CardAnchor { get; }
     /// <summary>DC3: interactive 42U Core Rack station in Halden's Hall.</summary>
     public RackStation CoreRack { get; }
+    /// <summary>DC4: interactive cork Pin Board in Halden's Planning Room.</summary>
+    public PinBoardView PinBoard { get; private set; } = null!;
     private readonly HashSet<Node3D> _ghosted = new();
     private readonly Node3D _pegs, _slab, _frame, _hall, _inside, _plant, _cooling, _meetme, _core, _racks, _cage, _litOnly;
     private readonly List<Node3D> _cabin = new(), _columns = new(), _rafters = new();
@@ -424,7 +426,8 @@ public partial class DataCentre : Node3D
 
     private void BuildPlanningRoom()
     {
-        Place(_inside, "dc.pinboard", new Vector3(-11f, 1.55f, 4.1f));
+        PinBoard = new PinBoardView { Position = new Vector3(-11f, 1.55f, 4.1f) };
+        _inside.AddChild(PinBoard);
         Place(_inside, "dc.clip-rail", new Vector3(-7.4f, 1.45f, 4.11f));
         Place(_inside, "dc.noc-desk", new Vector3(-11f, 0, 6.9f));
         // a plan chest and a kettle on it: an office, not yet a control room
