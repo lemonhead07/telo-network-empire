@@ -110,6 +110,12 @@ public static class SaveCodec
             s.PortCardsFitted ??= new(); s.PortCardsStock ??= new();
         }
         if (s.Version < 40) s.Plots ??= new();   // v40 (GROW1): building plots start empty on older saves
+        if (s.Version < 41) s.DelegatedProjects ??= new();   // v41 (EA4): no projects handed to crews on older saves
+        if (s.Version < 42) s.Racks ??= new();               // v42 (DC3): Halden & site racks initialised on demand
+        if (s.Version < 43) s.Topology ??= new();            // v43 (DC4): pin board initialised on demand
+        if (s.Version < 44) s.DcOps ??= new();               // v44 (DC7/DC8): cross-connects, remote hands, 2nd generator
+        if (s.Version < 45) s.Migration ??= new();           // v45 (DC9b): Migration Night server checklist
+        if (s.Version < 46) { s.FrameCutover ??= new(); s.RecordDrifts ??= new(); }   // v46 (SB4 + RC1)
         s.Version = GameState.CurrentVersion;
         return s;
     }

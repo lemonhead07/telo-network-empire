@@ -338,7 +338,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 40;
+    public const int CurrentVersion = 46;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -519,6 +519,22 @@ public sealed class GameState
     /// <summary>The switchboard (v7).</summary>
     /// <summary>GROW1 (v40): construction stages of empty building plots, keyed by lot id.</summary>
     public Dictionary<string, Town.PlotState> Plots { get; set; } = new();
+    /// <summary>EA4 (v41): started projects handed over to specialist crews (linecrew, rigger, dcteam).</summary>
+    public HashSet<string> DelegatedProjects { get; set; } = new();
+    /// <summary>DC3 (v42): physical racks (Halden 42U core + remote 12U racks), boxes, ports, and patch leads.</summary>
+    public Dictionary<string, Net.RackState> Racks { get; set; } = new();
+    /// <summary>DC8 (v42): rented customer colocation racks in Halden's Hall (contributes to kW load & monthly revenue).</summary>
+    public int ColoRacks { get; set; }
+    /// <summary>DC4 (v43): Halden Planning Room pin board topology (pins, strings, work orders, big switch).</summary>
+    public Net.TopologyState Topology { get; set; } = new();
+    /// <summary>DC7/DC8 (v44): DC team ops, Meet-Me cross-connects, remote hands tickets, and 2nd standby generator.</summary>
+    public Net.DcOpsState DcOps { get; set; } = new();
+    /// <summary>DC9b (v45): timed 01:00–05:00 Migration Night server move from the fish cold store to Halden.</summary>
+    public Net.MigrationState Migration { get; set; } = new();
+    /// <summary>SB4 (v46): proper steel frame pre-jumpering & cutover night state.</summary>
+    public Net.CutoverState FrameCutover { get; set; } = new();
+    /// <summary>RC1 (v46): line-plan pair records that drifted from delegated staff writes.</summary>
+    public List<Net.RecordDrift> RecordDrifts { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;

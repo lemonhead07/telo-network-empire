@@ -101,7 +101,9 @@ public sealed class Simulation
         if (s.Day % 7 == 0 && Onboarding.Reached(s, Content, OnboardingStep.Free)) Upgrades.Week(s, Content);   // two steps behind: restless
         OldTowns.Day(s, Content);             // a town two steps behind: leafleted, and losing lines each week (DP6)
         Nez.NezMoves.Day(s, Content);         // NezTel answers back: the pole fee, the price cut, the loyalty offer (DP4)
-        Build.ProjectRules.Day(s, Content);   // towns your projects opened sign up
+        Build.CrewRules.Night(s, Content, _rng);   // EA4: hired crews finish one step overnight on handed-over projects (85-88% accuracy)
+        Net.DataCentreOps.Night(s, Content, _rng); // DC7/DC8: Moss plans pencil strings, Dana clears remote hands
+        Build.ProjectRules.Day(s, Content);        // towns your projects opened sign up
         if (s.Date.IsFirstOfMonth) MonthEnd();
         while (ActRules.TryAdvance(s, Content)) { AlmanacRules.RefreshStatuses(s, Content); Act.WorldYear.Refresh(s, Content); }
         TownRules.HandOver(s, Content, Benches.Values.Where(b => b.Kind != "order").Select(b => b.RefId));   // from Act 3 odd jobs go to Sol's (OJ1)
@@ -111,9 +113,9 @@ public sealed class Simulation
         s.RngState = _rng.State;
     }
 
-    /// <summary>What the month's billing brings in: every connected line, and what built projects earn.</summary>
+    /// <summary>What the month's billing brings in: every connected line, built projects, and DC8 colo + cross-connects.</summary>
     public static long MonthBilled(GameState s, ContentDb c) =>
-        s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee) + Build.ProjectRules.MonthlyRevenue(s, c);
+        s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee) + Build.ProjectRules.MonthlyRevenue(s, c) + Net.DataCentreOps.MonthlyRevenue(s);
 
     /// <summary>The late payers: the share of the customers' bills that never comes in, by how billing is done (<see cref="WorkRules.UnpaidPermille"/>).</summary>
     public static long MonthUnpaid(GameState s, ContentDb c) =>
@@ -121,7 +123,7 @@ public sealed class Simulation
 
     /// <summary>The month's bills, but for the Board's mail bill (it adds up a few pence at a time as the month goes).</summary>
     public static long MonthBills(GameState s, ContentDb c) =>
-        Build.ProjectRules.MonthlyCost(s, c) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0) + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s) + Net.CapacityRules.MonthlyPortUpkeep(s) + Nez.NezMoves.Bills(s);
+        Build.ProjectRules.MonthlyCost(s, c) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0) + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s) + Net.CapacityRules.MonthlyPortUpkeep(s) + Nez.NezMoves.Bills(s) + Net.DataCentreOps.MonthlyPowerBill(s);
 
     private void MonthEnd()
     {

@@ -214,6 +214,14 @@ public partial class GameRoot
         if (OS.GetCmdlineUserArgs().Contains("--shots=ages")) { await AgeShots(path, Shot); GetTree().Quit(); return; }
         // --shots=plots (GROW1 + CREW1): all 6 plot stages and 4 animated crews (PlotShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=plots")) { await PlotShots(path, Shot); GetTree().Quit(); return; }
+        // --shots=rack (DC3): Halden's 42U Core Rack (dressed vs spaghetti leads, A/B power + Sunday generator test)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=rack")) { await RackShots(path, Shot); GetTree().Quit(); return; }
+        // --shots=pinboard (DC4): Halden's Planning Room Pin Board (mid-act cuts/planned strings vs full dual-homed fairy lights)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=pinboard")) { await PinBoardShots(path, Shot); GetTree().Quit(); return; }
+        // --shots=dc-plant (DC8): Halden's Plant Room Load Dial (normal vs overload + 2nd standby generator)
+        if (OS.GetCmdlineUserArgs().Contains("--shots=dc-plant")) { await PlantShots(path, Shot); GetTree().Quit(); return; }
+        // --shots=masts (EA2d, Act 6): aerial & hilltop shots of mobile masts with terrain-clipped LOS coverage rings
+        if (OS.GetCmdlineUserArgs().Contains("--shots=masts")) { await MastShots(path, Shot); GetTree().Quit(); return; }
         // --shots=sol (OJ1, DP3): Sol's shop front, the repairs card (from Act 3) and the modem prices (from the 2400): use --from=act5
         if (OS.GetCmdlineUserArgs().Contains("--shots=sol") && _town.Lots.FirstOrDefault(l => l.Lot.Kind == Telo.Sim.Content.LotKind.Shop) is { } sol)
         {
