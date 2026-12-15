@@ -152,7 +152,8 @@ public partial class GameRoot : Node3D
         BuildRoom(_town.Hq);
         BuildRadio(_town.Hq);   // the radio on the shelf of radio parts: the storm forecast (Storms.cs)
         BuildLeaflet(_town.Hq); // NezTel's leaflet inside the door while a town is losing lines (OldTownsView.cs)
-        BuildSolShelf();        // Sol's shelf of boxes (CAL1, Shops.cs)
+        BuildSolShelf();        // Sol's shelf of boxes (CAL1/SHOP1, Shops.cs)
+        BuildExtraShops();      // Dunn's Disposals, Millbrook's shops & Warehouse 9 (SHOP1, Shops.cs)
         BuildCouncilNotice(_town.Hq);   // the council's notice by the door: the pole fee (NezMovesView.cs)
 
         _player = new FirstPersonController { SeaRadius = radius, FeetHeld = () => _frontDoor, StepSound = GroundSound };   // the pause stops the tree, so nothing else holds you

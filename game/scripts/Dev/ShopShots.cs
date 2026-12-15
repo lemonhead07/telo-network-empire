@@ -76,6 +76,35 @@ public partial class GameRoot
         Lift(_magazinePaper!);
         await Save("-shop-magazine");
         PapersHome();
+
+        // Desk close-up showing real room.catalogue + room.order-form props
+        WatchShops();
+        await Stand(room, new Vector3(0.75f, 0.1f, back + 1.35f), new Vector3(0.74f, 0.74f, back + 0.65f));
+        await Save("-shop-desk");
+
+        // SHOP1: exterior shots of Dunn's Disposals (Act 1), Millbrook's Silicon Cellar + Trade Counter (Act 2), Warehouse 9 (Act 4)
+        cam.Current = true; _player.Camera.Current = false;
+        _shopActOverride = 4;
+        SyncExtraShops();
+        _sky.SetHour(13.5f);
+        SyncNightLights();
+        async Task ExtShot(string suffix, Vector3 from, Vector3 look)
+        {
+            cam.GlobalPosition = from;
+            cam.LookAt(look, from.Normalized());
+            await Frames(6);
+            GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", suffix + ".png"));
+        }
+        if (_extraShops.FirstOrDefault(x => x.PropId == "shop.dunns") is { } dunns)
+            await ExtShot("-shop-dunns", dunns.Host.ToGlobal(new Vector3(-5.8f, 3.0f, 11.4f)), dunns.Host.ToGlobal(new Vector3(0.0f, 1.8f, 0.5f)));
+        if (_extraShops.FirstOrDefault(x => x.PropId == "shop.silicon-cellar") is { } cellar)
+            await ExtShot("-shop-millbrook", cellar.Host.ToGlobal(new Vector3(-5.5f, 4.2f, 18.0f)), cellar.Host.ToGlobal(new Vector3(-6.0f, 2.2f, 0.5f)));
+        if (_extraShops.FirstOrDefault(x => x.PropId == "shop.warehouse9") is { } wh9)
+            await ExtShot("-shop-warehouse9", wh9.Host.ToGlobal(new Vector3(-4.5f, 4.0f, 15.5f)), wh9.Host.ToGlobal(new Vector3(0.0f, 2.4f, 0.5f)));
+
+        _shopActOverride = null;
+        SyncExtraShops();
         s.WorldYear = year;
+        GD.Print("SHOP SHOTS OK");
     }
 }
