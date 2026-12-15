@@ -1,4 +1,5 @@
 using Godot;
+using Telo.Game.World;
 using Telo.Sim.Build;
 using Telo.Sim.Net;
 
@@ -105,5 +106,37 @@ public partial class GameRoot
         SyncProjects();
         await shot("-plant-gen2", L(8.4f, 1.85f, -3.4f), L(11.4f, 1.15f, -7.4f), null);
         GD.Print("PLANT SHOTS OK");
+    }
+
+    private async Task MastShots(string path, Func<string, Vector3, Vector3, Vector3?, Task> shot)
+    {
+        var masts = MastCoverage.FindHilltops(_planet, 5);
+        var view = Telo.Game.World.MastView.Build(_planet, masts);
+        _town.Root.AddChild(view);
+        _sky.SetHour(19.6f);   // golden sunset light makes cyan terrain-clipped rings & red beacons pop!
+        SyncNightLights();
+
+        // High aerial shot looking over Town, ridges, and sea with hilltop masts + terrain-clipped coverage rings
+        var c = PlanetBuilder.ToGodot(_planet.Town.Dir).Normalized();
+        var east = Vector3.Up.Cross(c).Normalized();
+        var north = c.Cross(east).Normalized();
+        float R = (float)_planet.RadiusM;
+        var camPos = c * (R + 680f) + east * 420f - north * 680f;
+        var lookAt = c * (R + 20f) - east * 80f + north * 120f;
+        await shot("-masts-aerial", camPos, lookAt, null);
+
+        // Close hilltop shot of Home Ridge Mast overlooking the valley
+        if (masts.Count > 0)
+        {
+            var m0 = masts[0];
+            var mu = PlanetBuilder.ToGodot(m0.Dir).Normalized();
+            var me = Vector3.Up.Cross(mu).Normalized();
+            var mn = mu.Cross(me).Normalized();
+            float mh = (float)m0.GroundHeightM;
+            await shot("-masts-hilltop", mu * (R + mh + 34f) + me * 42f - mn * 48f, mu * (R + mh + 16f), null);
+        }
+
+        view.QueueFree();
+        GD.Print($"MASTS SHOTS OK ({masts.Count} masts, {MastCoverage.CoveredSites(_planet, masts).Count} sites covered)");
     }
 }

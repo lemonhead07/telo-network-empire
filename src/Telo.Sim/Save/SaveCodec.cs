@@ -115,6 +115,7 @@ public static class SaveCodec
         if (s.Version < 43) s.Topology ??= new();            // v43 (DC4): pin board initialised on demand
         if (s.Version < 44) s.DcOps ??= new();               // v44 (DC7/DC8): cross-connects, remote hands, 2nd generator
         if (s.Version < 45) s.Migration ??= new();           // v45 (DC9b): Migration Night server checklist
+        if (s.Version < 46) { s.FrameCutover ??= new(); s.RecordDrifts ??= new(); }   // v46 (SB4 + RC1)
         s.Version = GameState.CurrentVersion;
         return s;
     }

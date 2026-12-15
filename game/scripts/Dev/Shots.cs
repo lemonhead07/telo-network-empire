@@ -220,6 +220,8 @@ public partial class GameRoot
         if (OS.GetCmdlineUserArgs().Contains("--shots=pinboard")) { await PinBoardShots(path, Shot); GetTree().Quit(); return; }
         // --shots=dc-plant (DC8): Halden's Plant Room Load Dial (normal vs overload + 2nd standby generator)
         if (OS.GetCmdlineUserArgs().Contains("--shots=dc-plant")) { await PlantShots(path, Shot); GetTree().Quit(); return; }
+        // --shots=masts (EA2d, Act 6): aerial & hilltop shots of mobile masts with terrain-clipped LOS coverage rings
+        if (OS.GetCmdlineUserArgs().Contains("--shots=masts")) { await MastShots(path, Shot); GetTree().Quit(); return; }
         // --shots=sol (OJ1, DP3): Sol's shop front, the repairs card (from Act 3) and the modem prices (from the 2400): use --from=act5
         if (OS.GetCmdlineUserArgs().Contains("--shots=sol") && _town.Lots.FirstOrDefault(l => l.Lot.Kind == Telo.Sim.Content.LotKind.Shop) is { } sol)
         {
