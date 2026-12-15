@@ -2,6 +2,16 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-16: WORLD-PACK2 — 28 more Blender models (Specialist Fleet, Civic Landmarks, Coastal Quays, Countryside Wonders & Wildlife) + ExploreRules (gameplay lane)
+
+- **Built:** Two more low-poly Blender model packs (28 new `.glb` models, 84 total across WORLD-PACK1+2, all registered in `props.json` and `surfaces.json`, contact sheets `lineup-fleet-civic.jpg` & `lineup-wilderness.jpg`):
+  - `tools/models/fleet_civic.py` (14 models): `landmark.garage` (Alf's Garage & MOT), `landmark.chippy` (The Golden Cod), `landmark.cinema` (The Rex Art-Deco Cinema), `landmark.library` (Carnegie Public Library), `landmark.fete-tent`, `vehicle.hill-rig` (4x4 Telco Hill Rig), `vehicle.bucket-truck` (Cherry-Picker Truck), `vehicle.work-boat` (TELO Harbour Motor Launch), `landmark.boathouse`, `landmark.beach-huts`, `prop.bunting-arch`, `prop.park-gate`, `prop.crab-pots`, `prop.buoy-bell`.
+  - `tools/models/wilderness.py` (14 models): `landmark.stone-circle` (The Seven Sisters), `landmark.ruined-tower`, `landmark.campsite`, `landmark.signal-box` (Valley Junction), `landmark.wind-pump` (spinning `rotor-pivot`), `landmark.orchard-shed`, `landmark.rest-shelter`, `animal.horse`, `animal.deer`, `animal.ducks`, `animal.fox`, `prop.wood-pile`, `prop.milk-churns`, `prop.lookout-scope`.
+  - Pure C# sim (`src/Telo.Sim/Town/ExploreRules.cs`, saves v49): 12 discoverable Planet Wonders, Alf's Garage `$15` daily van tune-up (+18% speed & full tank), 3 commissionable specialist fleet vehicles (4x4 Hill Rig, Cherry-Picker Truck, Harbour Motor Launch for instant channel crossings at Eastgate/Farland quays), The Rex Cinema matinees, and Carnegie Library telecom manuals. Wired across every town, quay, and countryside ridge in `game/scripts/WorldPack2View.cs` + `Ferry.cs` (`DecorateQuays`) + `--shots=world2`.
+- **Checked:** `WorldPackTests` + full `tools/check.sh` (0 warnings, 216/216 sim tests, `SMOKE OK`, docs), `tools/inworld-check.sh` (`INWORLD OK`), both contact sheets & all 8 `--shots=world2` vistas visually verified.
+- **Bar:** D51 (100% grounded in-world under crosshair, zero floating HUD); D80 (all 28 models built in Blender first, previewed, then wired directly in-game); CLAUDE.md purity/determinism/saves v49.
+- **Left:** Ready for the owner to explore the transformed world and merge `feature/gameplay → master`!
+
 ## 2026-12-16: WORLD-PACK1 — 56 new Blender models + Ironworks Gym, Living Street Life, World Landmarks & Town Investments (gameplay lane)
 
 - **Built:** Four bespoke low-poly Blender model packs (56 new `.glb` models, all registered in `props.json` and `surfaces.json`, 4 contact sheets `lineup-gym.jpg`, `lineup-streetlife.jpg`, `lineup-worldcraft.jpg`, `lineup-worldlife.jpg`):

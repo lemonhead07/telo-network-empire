@@ -165,6 +165,7 @@ public partial class GameRoot
                 window.HoldSeconds = () => Ferries.WhyNot(Sim.State, _planet, x) is null ? Hold(6) : 0f;   // a ticket, and the van up the bow door
                 window.OnUse = () => _ = Sail(view);
             }
+        DecorateQuays();
         SyncQuays();
     }
 

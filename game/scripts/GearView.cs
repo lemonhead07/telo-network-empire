@@ -138,7 +138,7 @@ public partial class GameRoot
             {
                 var s = Sim.State;
                 Sfx.Play("ui.click", _homePcProp!.GlobalPosition);
-                _pip.Say($"MICRO-84: {s.Gear.Owned.Count}/{GearRules.Catalog.Count} gear owned · Van fuel {s.Gear.Fuel:0}% · {s.Gear.RefurbishedTotal} refurbs · {s.TotalSubscribers} subs.");
+                _pip.Say($"MICRO-84: {s.Gear.Owned.Count}/{GearRules.Catalog.Count} gear · {s.Explore.Discovered.Count}/{ExploreRules.Wonders.Count} wonders · {s.Explore.FleetOwned.Count}/{ExploreRules.Fleet.Count} fleet · Van fuel {s.Gear.Fuel:0}% · {s.TotalSubscribers} subs.");
             },
         };
         _homePcProp.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.62f, 1.15f, 0.56f) }, Position = new Vector3(0, 0.58f, 0) });
@@ -333,8 +333,8 @@ public partial class GameRoot
         _player.FloorMaxAngle = Mathf.DegToRad(GearRules.ClimbFloorAngleDeg(s));
         _player.TorchOn = GearRules.Has(s, "gear.torch") && s.Gear.TorchOn;
 
-        _van.OffRoadLimit = GearRules.VanOffRoadSpeed(s);
-        _van.FuelCap = GearRules.VanFuelSpeedCap(s);
+        _van.OffRoadLimit = GearRules.VanOffRoadSpeed(s) * ExploreRules.OffRoadBonus(s);
+        _van.FuelCap = GearRules.VanFuelSpeedCap(s) * ExploreRules.VanSpeedMultiplier(s);
         _van.ApplyUpgrades(
             GearRules.Has(s, "van.tyres"),
             GearRules.Has(s, "van.roofrack"),

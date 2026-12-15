@@ -77,4 +77,32 @@ public sealed class WorldPackTests
         Assert.Contains("cab-1", loaded.StreetLife.LatchedCabinets);
         Assert.Equal(1, loaded.StreetLife.DogPats);
     }
+
+    [Fact]
+    public void Explore_wonders_specialist_fleet_and_v49_save_roundtrip()
+    {
+        var s = new GameState { Seed = 1983, Cash = 1500, Day = 30, ActIndex = 2 };
+
+        var (isNew, _) = ExploreRules.Discover(s, "wonder.stone-circle");
+        Assert.True(isNew);
+        Assert.False(ExploreRules.Discover(s, "wonder.stone-circle").IsNew);
+        Assert.Equal(4, s.Fitness.CardioXp);
+
+        Assert.True(ExploreRules.GarageTuneUp(s).Ok);
+        Assert.True(ExploreRules.VanSpeedMultiplier(s) > 1.15f);
+
+        Assert.True(ExploreRules.BuyFleet(s, "fleet.hillrig").Ok);
+        Assert.True(ExploreRules.BuyFleet(s, "fleet.workboat").Ok);
+        Assert.True(ExploreRules.BuyFleet(s, "fleet.buckettruck").Ok);
+        Assert.True(ExploreRules.OffRoadBonus(s) > 1.2f);
+        Assert.True(ExploreRules.FleetHoldMultiplier(s) < 0.85f);
+
+        Assert.True(ExploreRules.WatchCinema(s).Ok);
+        Assert.True(ExploreRules.ReadLibraryManual(s).Ok);
+
+        var loaded = SaveCodec.FromJson(SaveCodec.ToJson(s));
+        Assert.Equal(GameState.CurrentVersion, loaded.Version);
+        Assert.True(ExploreRules.HasWonder(loaded, "wonder.stone-circle"));
+        Assert.True(ExploreRules.HasFleet(loaded, "fleet.workboat"));
+    }
 }

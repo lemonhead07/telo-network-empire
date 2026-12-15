@@ -338,7 +338,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 48;
+    public const int CurrentVersion = 49;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -543,6 +543,8 @@ public sealed class GameState
     public Town.StreetLifeState StreetLife { get; set; } = new();
     /// <summary>TOWN1 (v48): company marketing, crew morale & visible civic world investments.</summary>
     public Town.TownInvestState TownInvest { get; set; } = new();
+    /// <summary>WORLD-PACK2 (v49): planet wonder discoveries, specialist fleet & daily garage/cinema/library buffs.</summary>
+    public Town.ExploreState Explore { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;

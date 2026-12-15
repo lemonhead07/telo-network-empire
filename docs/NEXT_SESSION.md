@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-16, after **WORLD-PACK1** (56 new Blender models across 4 packs + Ironworks Gym & Fitness, Living Street/Roadside Life, World Skyline Landmarks, Town Investments & Marketing, saves v48, 215 sim tests, `--smoke`, `--shots=world`, `INWORLD OK`) — on top of **GEAR1** and ALL Early Access Launch Path items (G0–G10, P0–P8c)! The game is v0.1.0.*
+*Left off: 2026-12-16, after **WORLD-PACK1 + WORLD-PACK2** (**84 new Blender models** across 6 packs: Ironworks Gym & Fitness, Living Street/Roadside Life, World Skyline Landmarks, Civic Buildings & 1980s Vehicles, Specialist Fleet & Coastal Quays, Wilderness Wonders & Wildlife + `ExploreRules`, saves v49, 216 sim tests, `--smoke`, `--shots=world` & `--shots=world2`, `INWORLD OK`) — on top of **GEAR1** and ALL Early Access Launch Path items (G0–G10, P0–P8c)! The game is v0.1.0.*
 
 ## Start here
 

@@ -5616,6 +5616,370 @@
    "pivot": "ground, bottom centre; front +Z",
    "tris": 244,
    "status": "modelled"
+  },
+  {
+   "id": "landmark.garage",
+   "name": "Alf's Corner Garage & MOT Bay",
+   "what": "Brick 1980s corner service garage with open bay door, red hydraulic car lift, oil drums, and tyre stack.",
+   "size": [
+    10.45,
+    5.81,
+    8.3
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 1406,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.chippy",
+   "name": "The Golden Cod Fish & Chips",
+   "what": "Coastal blue-and-cream fish & chip shop with striped awning, steel fryer flue, and sidewalk menu board.",
+   "size": [
+    7.95,
+    6.81,
+    7.273
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 1554,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.cinema",
+   "name": "The Rex Art-Deco Cinema",
+   "what": "1980s cream-and-burgundy Art-Deco cinema with glowing ELECTRIC DREAMS marquee, ticket booth, and movie poster cases.",
+   "size": [
+    12.4,
+    8.095,
+    11.4
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 1820,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.library",
+   "name": "Carnegie Public Library",
+   "what": "Red-brick small-town library with carved stone entrance, tall reading-room windows, and blue book-return box.",
+   "size": [
+    10.45,
+    6.88,
+    8.7
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 1006,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.fete-tent",
+   "name": "Village Fete Striped Marquee",
+   "what": "Red-and-cream striped village fete pavilion tent with cake trestle tables and pennant flags.",
+   "size": [
+    6.81,
+    4.2,
+    4.992
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 512,
+   "status": "modelled"
+  },
+  {
+   "id": "vehicle.hill-rig",
+   "name": "4x4 Telco Hill Rig",
+   "what": "Olive-and-cream heavy-duty 4x4 off-road truck with chunky mud tyres, front bullbar, spotlights, roof rack, and spare tyre.",
+   "size": [
+    2.16,
+    2.398,
+    4.55
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 600,
+   "status": "modelled"
+  },
+  {
+   "id": "vehicle.bucket-truck",
+   "name": "TELO Cherry-Picker Bucket Truck",
+   "what": "Teal-and-amber utility truck with articulated hydraulic boom arm and white operator bucket.",
+   "size": [
+    2.34,
+    3.56,
+    5.865
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 576,
+   "status": "modelled"
+  },
+  {
+   "id": "vehicle.work-boat",
+   "name": "TELO Harbour Motor Launch",
+   "what": "6.2 m teal-and-white coastal motor launch with enclosed wheelhouse, radar arch, life-ring, and outboard.",
+   "size": [
+    2.3,
+    3.13,
+    5.935
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 208,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.boathouse",
+   "name": "Coastal Timber Boathouse",
+   "what": "Painted blue-and-white timber boathouse with double boat doors, wooden slipway, and orange lifebuoy.",
+   "size": [
+    6.75,
+    5.679,
+    13.296
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 150,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.beach-huts",
+   "name": "Pastel Seaside Beach Huts",
+   "what": "Trio of coral, sky-blue, and butter-yellow classic beach huts with wooden decking and deck chairs.",
+   "size": [
+    7.59,
+    2.832,
+    2.931
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 216,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.bunting-arch",
+   "name": "Overhead Village Bunting",
+   "what": "Twin white timber poles strung with colourful red, gold, and teal village festival bunting flags.",
+   "size": [
+    6.6,
+    3.97,
+    0.2
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 420,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.park-gate",
+   "name": "Town Park Archway Gate",
+   "what": "Brick piers with glowing lanterns and wrought-iron archway reading TOWN PARK.",
+   "size": [
+    4.8,
+    3.29,
+    1.261
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 628,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.crab-pots",
+   "name": "Harbour Crab Pots & Rope",
+   "what": "Stacked wicker lobster creels, coiled hemp mooring rope, and painted blue fish crates.",
+   "size": [
+    2.621,
+    0.965,
+    1.457
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 172,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.buoy-bell",
+   "name": "Channel Bell Buoy",
+   "what": "Floating red-and-white steel harbour bell buoy with brass bell and amber top navigation lantern.",
+   "size": [
+    2.24,
+    3.43,
+    2.24
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 276,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.stone-circle",
+   "name": "Ancient Standing Stone Circle",
+   "what": "Seven moss-flecked granite megaliths standing in a hilltop circle around a weathered altar slab.",
+   "size": [
+    9.971,
+    3.877,
+    9.736
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 192,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.ruined-tower",
+   "name": "Ruined Stone Watchtower",
+   "what": "Crumbling 8.8 m medieval stone watchtower with jagged battlements, creeping ivy, and fallen masonry.",
+   "size": [
+    7.434,
+    8.4,
+    5.9
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 280,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.campsite",
+   "name": "1980s Woodland Campsite",
+   "what": "Orange and teal canvas A-frame tents pitched around a stone campfire ring with glowing embers and log benches.",
+   "size": [
+    7.633,
+    1.514,
+    5.05
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 336,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.signal-box",
+   "name": "Old Valley Railway Signal Box",
+   "what": "Two-storey brick-and-cream timber railway signal box with wrap-around windows, stairs, and red semaphore arm.",
+   "size": [
+    7.8,
+    6.865,
+    4.5
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 762,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.wind-pump",
+   "name": "Farm Galvanised Wind-Pump Mill",
+   "what": "Lattice steel farm wind-pump tower with spinning 10-blade rotor-pivot, red tail vane, and water trough.",
+   "size": [
+    4.38,
+    9.543,
+    3.59
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 492,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.orchard-shed",
+   "name": "Apple Orchard Cider Shed",
+   "what": "Weathered timber orchard shed with galvanised awning and wooden crates piled with red and green apples.",
+   "size": [
+    5.05,
+    3.98,
+    5.462
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 174,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.rest-shelter",
+   "name": "Roadside Picnic & Map Shelter",
+   "what": "Timber shingled countryside rest pavilion with built-in picnic table and painted regional map board.",
+   "size": [
+    4.85,
+    3.59,
+    3.6
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 162,
+   "status": "modelled"
+  },
+  {
+   "id": "animal.horse",
+   "name": "Chestnut Pasture Horse",
+   "what": "Warm chestnut meadow horse with dark mane, white blaze, and flowing tail.",
+   "size": [
+    0.64,
+    2.12,
+    2.426
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 208,
+   "status": "modelled"
+  },
+  {
+   "id": "animal.deer",
+   "name": "Woodland Red Stag",
+   "what": "Graceful tawny woodland stag with branching antlers standing alert near the forest edge.",
+   "size": [
+    0.907,
+    2.294,
+    1.72
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 200,
+   "status": "modelled"
+  },
+  {
+   "id": "animal.ducks",
+   "name": "Pond Mallard Ducks & Reeds",
+   "what": "Three painted mallard ducks nestled beside tall green bulrush cattail reeds.",
+   "size": [
+    2.245,
+    1.152,
+    1.371
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 216,
+   "status": "modelled"
+  },
+  {
+   "id": "animal.fox",
+   "name": "Red Town Fox",
+   "what": "Russet countryside fox with white-tipped bushy tail and black-tipped pointed ears.",
+   "size": [
+    0.24,
+    0.685,
+    1.473
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 144,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.wood-pile",
+   "name": "Split-Log Woodshed & Stump",
+   "what": "Roofed timber firewood store stacked with split logs beside a chopping stump.",
+   "size": [
+    2.673,
+    1.644,
+    0.958
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 696,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.milk-churns",
+   "name": "Roadside Dairy Milk Churns",
+   "what": "Raised timber roadside dairy platform holding three silver galvanised milk churns.",
+   "size": [
+    1.65,
+    1.43,
+    0.92
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 432,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.lookout-scope",
+   "name": "Hilltop Brass Lookout Telescope",
+   "what": "Scenic brass viewing telescope mounted on a carved granite viewpoint column.",
+   "size": [
+    0.799,
+    1.635,
+    0.84
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 224,
+   "status": "modelled"
   }
  ]
 }
