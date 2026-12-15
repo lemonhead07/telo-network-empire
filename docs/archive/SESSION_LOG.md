@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-15: DC6, follow the lights fault tracing (gameplay lane)
+
+- **Built:** `src/Telo.Sim/Minigames/Trace/TraceGame.cs`: deterministic fault-tracing minigame implementing all 7 `DATA_CENTRE_DESIGN.md` §5b causes (`LooseLead`, `DirtyFibre`, `BadLead`, `CrossedPatch`, `DeadModule`, `SingleFedPower`, `FieldCut`), port lamp states, `LoopbackTest(coreEnd)` halving, proper fixes vs 6 chaos bodges (`SingleFedPower` refuses bodge), dual-homed satisfaction shield (`SatisfactionCostOf`), and `Delegate` (with `nightShiftOnly` paging the player on hard causes).
+- **Checked:** `TraceGameTests` (5/5 passed: determinism, all 7 proper fixes, all 6 bodges + single-fed refusal, dual-homed satisfaction cost strictly below single-homed, Night Shift delegation/paging), `tools/check.sh` (198 sim tests, `SMOKE OK`, docs), `tools/inworld-check.sh`, and `tools/done.sh DC6 gameplay`.
+- **Bar:** DATA_CENTRE_DESIGN.md §5b (7 causes, loopback halving, bodges -> latent defects, dual-homed reward, soft clock, no fail screen); CLAUDE.md minigame rules.
+- **Left:** DC7 (the DC team: Dana, Moss, Night Shift) and DC8 (colo, cross-connects, remote hands, Plant Room load dial).
+
 ## 2026-12-15: DC5, crossed patches minigame (gameplay lane)
 
 - **Built:** `src/Telo.Sim/Minigames/Patch/PatchGame.cs` (`Generate`, `TestPlug`, `Swap`, `RelabelBodge`, `Evaluate`, `Delegate`, `CrewPatchRack`): deterministic 4–12 lead Bring-It-Up puzzle where crew/factory swaps produce crossed leads, spaghetti slows tracing, swapping resolves cleanly with 0 defects, and chaos re-labelling completes quickly while leaving a latent defect. Wired `[R]` chaos re-label bodge directly onto two-tone crossed ports in `game/scripts/World/RackStation.cs`.

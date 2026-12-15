@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-15, after DC5 (crossed patches: `Minigames/Patch/PatchGame.cs`, test plug, swap vs chaos re-label bodge, `CrewPatchRack`, `RackStation` bodge hook), DC4 (the pin board), DC3 (the rack), EA4 (delegated crews), and SHOP1 (all 15 shop/shelf/box/room models wired). Saves are v43. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+*Left off: 2026-12-15, after DC6 (follow the lights: `Minigames/Trace/TraceGame.cs`, 7 causes, loopback test, fixes vs bodges, dual-homed shield), DC5 (crossed patches), DC4 (the pin board), DC3 (the rack), EA4 (delegated crews), and SHOP1 (all 15 shop/shelf/box/room models wired). Saves are v43. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
 
 ## Start here
 
