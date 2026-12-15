@@ -79,4 +79,31 @@ public partial class GameRoot
         await shot("-pinboard-lit", L(-10.8f, 1.56f, 6.25f), L(-10.9f, 1.48f, 4.10f), null);
         GD.Print("PINBOARD SHOTS OK");
     }
+
+    private async Task PlantShots(string path, Func<string, Vector3, Vector3, Vector3?, Task> shot)
+    {
+        if (_dc is null) return;
+        var s = Sim.State;
+        foreach (var id in new[] { "proj-dc-slab", "proj-dc-shell", "proj-dc-power", "proj-dc-cooling", "proj-dc-meetme", "proj-dc-core" })
+            if (_content.Project(id) is { } p && !ProjectRules.Done(s, id)) ProjectRules.GodBuild(s, _content, p);
+
+        RackRules.EnsureCoreRack(s);
+        s.ColoRacks = 2;
+        s.DcOps.HasSecondGenerator = false;
+        SyncProjects();
+        Vector3 L(float x, float y, float z) => _dc.ToGlobal(new Vector3(x, y, z));
+        // 1. Normal load on the Plant Room dial (needle green, 1 generator)
+        await shot("-plant-normal", L(9.2f, 1.72f, -6.5f), L(7.16f, 1.60f, -7.0f), null);
+
+        // 2. Heavy Colo load -> OVERLOAD red needle, then commission 2nd Standby Generator!
+        s.ColoRacks = 8;
+        SyncProjects();
+        await shot("-plant-overload", L(9.2f, 1.72f, -6.5f), L(7.16f, 1.60f, -7.0f), null);
+
+        s.Cash = 10000;
+        DataCentreOps.InstallSecondGenerator(s);
+        SyncProjects();
+        await shot("-plant-gen2", L(8.4f, 1.85f, -3.4f), L(11.4f, 1.15f, -7.4f), null);
+        GD.Print("PLANT SHOTS OK");
+    }
 }

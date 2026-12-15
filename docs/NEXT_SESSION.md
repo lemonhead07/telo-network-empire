@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-15, after DC6 (follow the lights: `Minigames/Trace/TraceGame.cs`, 7 causes, loopback test, fixes vs bodges, dual-homed shield), DC5 (crossed patches), DC4 (the pin board), DC3 (the rack), EA4 (delegated crews), and SHOP1 (all 15 shop/shelf/box/room models wired). Saves are v43. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+*Left off: 2026-12-15, after **ALL Early Access Launch Path items** (Geometry G0–G10 incl. SHOP1, and Gameplay P0–P8c incl. EA4, DC3, DC4, DC5, DC6, DC7, DC8)! 201 sim tests and `--smoke` pass. Saves are v44. The game is v0.1.0. Ready for the owner's playtest (P5) and fix pass!*
 
 ## Start here
 
@@ -23,11 +23,15 @@
 2. **Dreams:** hours in `dreams.json` are the game's clock (sunset 21:00); quick preview: `--shots=dreams` in `SYSTEMS.md`; four of six still to record (`make_clip.sh <dir> dream:<id>`).
 3. **Clips:** `tools/press/make_clip.sh <dir> <ids>` (1920×1080; `PHONE=1` 1080×1920); about 75 s of rendering per second of video here, so split batches over ~90 s; `FPS=10 GFX=low` previews. Every visible session ends with a clip and a caption in `marketing/POSTS.md` (D55, Q7).
 
-**Gameplay lane:** P4f (**The calendar**) is now **complete** (YR1, CAL1, FIT1, JOB1, FX1, **NET1**)!
-1. **Done 2026-12-14: NET1**, pairs and ports (`Net/CapacityRules.cs`, `game/scripts/CapacityView.cs`, saves v39): cables and pillars fill up (`pillarPairs`), refusing new connections until relieved by a pair gain unit ($85, slow modems) or an optional relief-cable project (`proj-aug-*`, `net.aug-drum`), then cut over onto clean copper; exchange ports by kind (line cards, modem bank, ISDN, DSLAM) bought at Sol's and slotted into the rack; line plan marks and D80 models wired in-game. Verified on seeds 1983, 7, 42 (`ScriptPlayerTests`).
+**Gameplay lane:** **Every Launch Path gameplay item (P0–P8c: Calendar YR1–NET1, IW3, GROW1, EA4, and Data Centre DC3–DC8) is now DONE!**
+1. **Done 2026-12-14–15:**
+   - **EA4** (hand projects to crews: Line Crew, Riggers, DC Team, saves v41);
+   - **DC3** (42U/12U interactive `RackStation` on `dc.rack-42u`, A/B power, generator test, dressed vs spaghetti, saves v42, `--shots=rack`);
+   - **DC4** (interactive `PinBoardView` on `dc.pinboard`, 2-edge-connected dual-homing, cuts & fairy lights, saves v43, `--shots=pinboard`);
+   - **DC5** (Crossed Patches minigame + rack chaos re-label bodge) & **DC6** (Follow the Lights 7-cause fault trace + dual-homed shield);
+   - **DC7** (Dana Wilke, Moss Achebe, Night Shift NOC in `work.json`) & **DC8** (colo, $30/mo cross-connects, remote hands, live rotating `dc.load-dial` needle & 2nd standby generator, saves v44, `--shots=dc-plant`).
+2. **Next:** The **owner's playtest** (P5) and fix pass, then Steam demo submission and Act 6 / post-launch updates (`AFTER_LAUNCH.md`).
    - **For the owner (PT1):** the playtest build: Actions → Release → Run workflow, a version like 0.2.0, tick *playtest* (`Play from Act 3` sits beside the normal start, and never saves).
-2. **Next:** The **owner's playtest** (P5), then the fix pass; then **P8c** (IW3 — models already built in `network.py`!, GROW1 — models already built in `grow.py`!, EA4 crews, DC3–DC8).
-4. **The pace** (engineering backlog, Q14): after HO4 the run is 22–24 h.
 
 **Recent work, newest first** (details in `docs/archive/SESSION_LOG.md` and `docs/archive/BUILD_PLAN_DONE.md`):
 - **2026-12-07, JOB1, install types:** eight procedures as data; key systems, alarm lines, data lines, ISDN and ringer boosters to fit; what's being fitted on the rug.

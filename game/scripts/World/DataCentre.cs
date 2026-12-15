@@ -64,6 +64,12 @@ public partial class DataCentre : Node3D
     public RackStation CoreRack { get; }
     /// <summary>DC4: interactive cork Pin Board in Halden's Planning Room.</summary>
     public PinBoardView PinBoard { get; private set; } = null!;
+    /// <summary>DC8: interactive Plant Room load dial (live kW needle + 2nd generator commission) and Meet-Me cross-connect ODF.</summary>
+    public Interactable LoadDialSpot { get; private set; } = null!;
+    public Interactable CrossConnectSpot { get; private set; } = null!;
+    private Node3D? _secondGenerator;
+    private Node3D? _loadNeedle;
+    private Label3D? _loadReadout;
     private readonly HashSet<Node3D> _ghosted = new();
     private readonly Node3D _pegs, _slab, _frame, _hall, _inside, _plant, _cooling, _meetme, _core, _racks, _cage, _litOnly;
     private readonly List<Node3D> _cabin = new(), _columns = new(), _rafters = new();
@@ -137,9 +143,38 @@ public partial class DataCentre : Node3D
         // what each project puts in its room
         _plant = Group("Plant", _hall);
         Place(_plant, "dc.generator", new Vector3(11.4f, 0, -9.6f));
+        // DC8: second standby generator (appears once commissioned for heavy colo loads!)
+        _secondGenerator = Props.Make("dc.generator");
+        _secondGenerator.Name = "Generator2";
+        _secondGenerator.Position = new Vector3(11.4f, 0, -5.8f);
+        _secondGenerator.Visible = false;
+        _plant.AddChild(_secondGenerator);
+        Sign(_secondGenerator, "GEN 2 · STANDBY B", new Vector3(0, 2.2f, 0.8f), 0, 0.0024f);
+
         Place(_plant, "dc.ups-batteries", new Vector3(15.2f, 0, -5.2f), -90);
         Place(_plant, "dc.ups-batteries", new Vector3(15.2f, 0, -3.3f), -90);
-        Place(_plant, "dc.load-dial", new Vector3(7.16f, 1.7f, -7f), 90);
+        var dialHost = new Node3D { Name = "LoadDialHost", Position = new Vector3(7.16f, 1.7f, -7f), RotationDegrees = new Vector3(0, 90, 0) };
+        var dialModel = Props.Make("dc.load-dial");
+        // Hide the static baked needle mesh so our live rotating needle takes over cleanly
+        foreach (var n in Props.Parts(dialModel, "needle")) n.Visible = false;
+        dialHost.AddChild(dialModel);
+        _loadNeedle = new Node3D { Name = "LiveNeedle", Position = new Vector3(0, 0.06f, 0.068f) };
+        _loadNeedle.AddChild(new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(0.018f, 0.24f, 0.012f) },
+            Position = new Vector3(0, 0.11f, 0),
+            MaterialOverride = Glow(new Color(0.98f, 0.20f, 0.16f), 1.8f),
+        });
+        dialHost.AddChild(_loadNeedle);
+        _loadReadout = new Label3D
+        {
+            Text = "LOAD: 2.8 / 18 kW", Position = new Vector3(0, -0.52f, 0.05f),
+            FontSize = 36, PixelSize = 0.0018f, Modulate = new Color(0.70f, 1.0f, 0.72f), OutlineSize = 5, OutlineModulate = Colors.Black,
+        };
+        dialHost.AddChild(_loadReadout);
+        LoadDialSpot = Spot(new Vector3(0, 0, 0.15f), new Vector3(0.9f, 1.0f, 0.35f));
+        dialHost.AddChild(LoadDialSpot);
+        _plant.AddChild(dialHost);
         var feed = new LowPoly().Box(new Vector3(15.3f, 1.1f, -9.4f), new Vector3(0.5f, 2.2f, 1.2f), new Color(0.3f, 0.33f, 0.36f))
             .Box(new Vector3(15.04f, 1.6f, -9.4f), new Vector3(0.02f, 0.3f, 0.5f), new Color(0.95f, 0.8f, 0.1f));
         _plant.AddChild(feed.Instance("GridFeed"));
@@ -155,6 +190,8 @@ public partial class DataCentre : Node3D
         _meetme = Group("MeetMe", _hall);
         Place(_meetme, "dc.odf-wall", new Vector3(-15.46f, 0, -8.5f), 90);
         Place(_meetme, "dc.odf-wall", new Vector3(-15.46f, 0, -6.0f), 90);
+        CrossConnectSpot = Spot(new Vector3(-15.0f, 1.3f, -7.25f), new Vector3(0.6f, 2.0f, 3.6f));
+        _meetme.AddChild(CrossConnectSpot);
         var ducts = new LowPoly();
         for (int i = 0; i < 4; i++)
         {
@@ -255,6 +292,20 @@ public partial class DataCentre : Node3D
         }
         _litOnly.Visible = lit;
         Card.CollisionLayer = lit ? 2u : 0u;
+        LoadDialSpot.CollisionLayer = _plant.Visible ? 2u : 0u;
+        CrossConnectSpot.CollisionLayer = _meetme.Visible ? 2u : 0u;
+        if (_secondGenerator is not null) _secondGenerator.Visible = s.DcOps.HasSecondGenerator;
+        if (_loadNeedle is not null && _loadReadout is not null)
+        {
+            double kw = Telo.Sim.Net.DataCentreOps.PlantLoadKw(s);
+            double cap = Telo.Sim.Net.DataCentreOps.GeneratorCapacityKw(s);
+            bool over = Telo.Sim.Net.DataCentreOps.NeedsSecondGenerator(s);
+            float frac = Mathf.Clamp((float)(kw / cap), 0f, 1.15f);
+            // Sweep needle from +65 deg (0 kW, left) clockwise to -68 deg (overload red zone, right)
+            _loadNeedle.RotationDegrees = new Vector3(0, 0, 65f - frac * 118f);
+            _loadReadout.Text = over ? $"OVERLOAD! {kw:0.0} / {cap:0} kW" : $"LOAD: {kw:0.0} / {cap:0} kW";
+            _loadReadout.Modulate = over ? new Color(1.0f, 0.25f, 0.20f) : frac > 0.78f ? new Color(1.0f, 0.78f, 0.22f) : new Color(0.65f, 1.0f, 0.70f);
+        }
 
         // light: work lamps while you build, the full lights once the board is lit
         _strip.AlbedoColor = lit ? new Color(0.95f, 0.97f, 1f) : new Color(1f, 0.88f, 0.7f);

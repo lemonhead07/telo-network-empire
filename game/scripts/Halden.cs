@@ -44,9 +44,40 @@ public partial class GameRoot
         _dc.Card.OnUse = () => Lift(_cardPaper!);   // read in your hands, like the notebook (IW1, Hands.cs)
         _cardPaper = Paper(_dc.Card, _cardScreen, "the card", () => InterfaceTier.Paper, new Color(0.86f, 0.82f, 0.72f), 0.012f, fill: 0.46f);
         _dcWasLit = ProjectRules.Done(Sim.State, "proj-dc-lit");
-        // DC3 + DC4: bind the interactive 42U Core Rack and Planning Room Pin Board
+        // DC3 + DC4 + DC8: bind Core Rack, Planning Room Pin Board, Plant Room Load Dial & Meet-Me Cross-Connects
         _dc.CoreRack.Bind(Telo.Sim.Net.RackRules.EnsureCoreRack(Sim.State), msg => _pip?.Say(msg), () => SyncHalden());
         _dc.PinBoard.Bind(Sim.State, msg => _pip?.Say(msg), () => SyncHalden());
+        _dc.LoadDialSpot.Prompt = () =>
+        {
+            var s = Sim.State;
+            double kw = Telo.Sim.Net.DataCentreOps.PlantLoadKw(s), cap = Telo.Sim.Net.DataCentreOps.GeneratorCapacityKw(s);
+            if (!s.DcOps.HasSecondGenerator && Telo.Sim.Net.DataCentreOps.NeedsSecondGenerator(s))
+                return $"PLANT OVERLOAD ({kw:0.0}/{cap:0} kW) — press E to commission 2nd Standby Generator (${Telo.Sim.Net.DataCentreOps.SecondGeneratorCost})";
+            if (!s.DcOps.HasSecondGenerator)
+                return $"Hall Load: {kw:0.0} / {cap:0} kW ({s.ColoRacks} colo racks). Press E to install 2nd Generator (${Telo.Sim.Net.DataCentreOps.SecondGeneratorCost})";
+            return $"Hall Load: {kw:0.0} / {cap:0} kW — Dual Standby Generators online ({s.ColoRacks} colo racks)";
+        };
+        _dc.LoadDialSpot.OnUse = () =>
+        {
+            if (Telo.Sim.Net.DataCentreOps.InstallSecondGenerator(Sim.State))
+            {
+                Audio.Sfx.Play("work.done", _dc.LoadDialSpot.GlobalPosition);
+                _pip?.Say("Second standby generator commissioned! Plant Room capacity doubled to 36 kW.");
+                SyncHalden();
+            }
+            else if (!Sim.State.DcOps.HasSecondGenerator)
+                _pip?.Say($"Need ${Telo.Sim.Net.DataCentreOps.SecondGeneratorCost} cash to install the second generator.");
+        };
+        _dc.CrossConnectSpot.Prompt = () =>
+            $"Meet-Me ODF ({Sim.State.DcOps.CrossConnects.Count} cross-connects, ${Sim.State.DcOps.CrossConnects.Count * Telo.Sim.Net.DataCentreOps.CrossConnectFee}/mo) — press E to patch a new customer cross-connect (+${Telo.Sim.Net.DataCentreOps.CrossConnectFee}/mo)";
+        _dc.CrossConnectSpot.OnUse = () =>
+        {
+            int n = Sim.State.DcOps.CrossConnects.Count + 1;
+            Telo.Sim.Net.DataCentreOps.AddCrossConnect(Sim.State, $"Colo Cage {n}", $"Carrier {n}");
+            Audio.Sfx.Play("tool.clip", _dc.CrossConnectSpot.GlobalPosition);
+            _pip?.Say($"Cross-connect #{n} patched in the Meet-Me Room — $30/month forever!");
+            SyncHalden();
+        };
         // the routes home glow from the roof at night, once the board is lit: to each homing project's far end
         _dc.BuildRoutes(_planet, _projects.Where(p => p.Key.StartsWith("proj-home-")).Select(p => p.Value.GlobalPosition));
     }
