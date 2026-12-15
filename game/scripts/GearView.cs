@@ -197,7 +197,7 @@ public partial class GameRoot
             GearRules.ConsumeFuel(Sim.State, metres);
             _van.FuelCap = GearRules.VanFuelSpeedCap(Sim.State);
         };
-        _cargo.HeavyPace = () => GearRules.CarryPace(Sim.State);
+        _cargo.HeavyPace = () => Mathf.Min(1.05f, GearRules.CarryPace(Sim.State) + FitnessRules.CarryPaceBonus(Sim.State));
 
         SyncGearWorld();
     }
@@ -326,9 +326,10 @@ public partial class GameRoot
     {
         var s = Sim.State;
         bool inStorm = s.Down.Count > 0;
-        _player.WalkMult = GearRules.WalkMultiplier(s, inStorm);
-        _player.SprintMult = GearRules.SprintMultiplier(s, inStorm);
-        _player.SlideMult = GearRules.SlideSpeedMultiplier(s);
+        _player.WalkMult = GearRules.WalkMultiplier(s, inStorm) * TownInvestRules.WalkBonusMultiplier(s);
+        _player.SprintMult = GearRules.SprintMultiplier(s, inStorm) * FitnessRules.SprintMultiplier(s);
+        _player.SlideMult = GearRules.SlideSpeedMultiplier(s) * FitnessRules.SlideMultiplier(s);
+        _player.JumpMult = FitnessRules.JumpMultiplier(s);
         _player.FloorMaxAngle = Mathf.DegToRad(GearRules.ClimbFloorAngleDeg(s));
         _player.TorchOn = GearRules.Has(s, "gear.torch") && s.Gear.TorchOn;
 

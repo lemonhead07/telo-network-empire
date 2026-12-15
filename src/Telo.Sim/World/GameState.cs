@@ -338,7 +338,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 47;
+    public const int CurrentVersion = 48;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -537,6 +537,12 @@ public sealed class GameState
     public List<Net.RecordDrift> RecordDrifts { get; set; } = new();
     /// <summary>GEAR1 (v47): personal gear, fleet upgrades, workshop HQ props, daily rituals & van fuel.</summary>
     public Town.GearState Gear { get; set; } = new();
+    /// <summary>GYM1 (v48): Ironworks Gym workouts, permanent fitness XP, tea/pie snacks & Local Mile PB.</summary>
+    public Town.FitnessState Fitness { get; set; } = new();
+    /// <summary>ALIVE1 (v48): roadside salvage crates, loose street cabinets, ringing phone boxes, pub dog & benches.</summary>
+    public Town.StreetLifeState StreetLife { get; set; } = new();
+    /// <summary>TOWN1 (v48): company marketing, crew morale & visible civic world investments.</summary>
+    public Town.TownInvestState TownInvest { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;

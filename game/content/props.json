@@ -4888,6 +4888,734 @@
    "pivot": "bottom centre; front +Z",
    "tris": 156,
    "status": "modelled"
+  },
+  {
+   "id": "building.gym",
+   "name": "Main Street Ironworks Gym",
+   "what": "Walkable 1980s small-town brick athletics hall with open double doors, skylight gable roof, painted sign, timber floor, rubber lifting mats, and wall mirror.",
+   "size": [
+    11.55,
+    6.2,
+    9.293
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 1866,
+   "status": "modelled"
+  },
+  {
+   "id": "gym.barbell",
+   "name": "Ironworks Squat Rack & Barbell",
+   "what": "Cast-iron squat rack with safety arms, Olympic barbell loaded with red/blue/gold plates, and a red leather lifting bench.",
+   "size": [
+    2.1,
+    2.14,
+    1.35
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 592,
+   "status": "modelled"
+  },
+  {
+   "id": "gym.treadmill",
+   "name": "1980s Motorized Treadmill",
+   "what": "Chunky retro beige-and-teal treadmill with slanted rubber belt, steel handrails, and green LED tempo bar.",
+   "size": [
+    0.76,
+    1.35,
+    1.818
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 264,
+   "status": "modelled"
+  },
+  {
+   "id": "gym.pullup",
+   "name": "Pull-Up & Dip Station",
+   "what": "Steel chin-up and dip tower frame with leather pads and a standing magnesium chalk bowl.",
+   "size": [
+    1.795,
+    2.25,
+    1.18
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 428,
+   "status": "modelled"
+  },
+  {
+   "id": "gym.plyobox",
+   "name": "Plyo Jump Boxes & Kettlebells",
+   "what": "Timber plyometric jump boxes with rubber non-slip tops and cast-iron coloured kettlebells.",
+   "size": [
+    1.22,
+    0.625,
+    0.85
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 300,
+   "status": "modelled"
+  },
+  {
+   "id": "gym.chalkboard",
+   "name": "Gym PB Chalkboard",
+   "what": "Timber-framed green slate chalkboard with chalk tray, duster, and pinned membership punch card.",
+   "size": [
+    2.13,
+    1.43,
+    0.14
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 172,
+   "status": "modelled"
+  },
+  {
+   "id": "gym.boombox",
+   "name": "1980s Gym Boombox",
+   "what": "Silver twin-cassette boombox with twin speakers, glowing amber dial, and telescoping aerial on a wooden shelf.",
+   "size": [
+    0.915,
+    0.723,
+    0.32
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 436,
+   "status": "modelled"
+  },
+  {
+   "id": "gym.lockers",
+   "name": "Teal Gym Lockers & Water Cooler",
+   "what": "Four-door steel gym locker bank with wooden changing bench and blue-jug water cooler.",
+   "size": [
+    2.15,
+    1.88,
+    1.15
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 360,
+   "status": "modelled"
+  },
+  {
+   "id": "gym.punchbag",
+   "name": "Heavy Leather Punching Bag",
+   "what": "Red stitched-leather punching bag hung by steel chains from a bolted wall bracket.",
+   "size": [
+    0.382,
+    1.66,
+    0.741
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 372,
+   "status": "modelled"
+  },
+  {
+   "id": "gym.trophy",
+   "name": "Local Mile Champion Trophy",
+   "what": "Gleaming brass cup on a mahogany plinth awarded for beating Lenny's Local Mile sprint record.",
+   "size": [
+    0.216,
+    0.29,
+    0.147
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 328,
+   "status": "modelled"
+  },
+  {
+   "id": "vehicle.tea-van",
+   "name": "Betty's Mobile Tea & Pie Van",
+   "what": "1980s cream-and-mint mobile tea and meat-pie van with open striped hatch, shiny tea urn, pie cabinet, and A-frame chalkboard.",
+   "size": [
+    4.37,
+    2.68,
+    2.852
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 1448,
+   "status": "modelled"
+  },
+  {
+   "id": "animal.pub-dog",
+   "name": "Barnaby the Pub Dog",
+   "what": "Scruffy tan-and-cream pub dog sitting happily in a red neckerchief with a wagging tail-pivot.",
+   "size": [
+    0.372,
+    0.69,
+    0.772
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 240,
+   "status": "modelled"
+  },
+  {
+   "id": "animal.seagull",
+   "name": "Coastal Seagull on Bollard",
+   "what": "Low-poly white-and-slate coastal seagull perched atop a weathered harbour mooring bollard.",
+   "size": [
+    0.3,
+    0.915,
+    0.477
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 184,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.noticeboard",
+   "name": "Community Noticeboard",
+   "what": "Timber-framed gabled noticeboard on oak posts with cork backing and brightly coloured pinned postcards and local ads.",
+   "size": [
+    1.76,
+    2.136,
+    0.621
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 644,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.sprint-post",
+   "name": "Local Mile Sprint Post",
+   "what": "Yellow-and-black chequered timing post with arrow signboard and brass start/finish bell.",
+   "size": [
+    0.87,
+    1.96,
+    0.36
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 500,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.salvage-crate",
+   "name": "Roadside Salvage Crate",
+   "what": "Open timber crate overflowing with copper coils, a spare bakelite handset, and a salvage tag.",
+   "size": [
+    0.78,
+    0.5,
+    0.58
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 316,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.loose-cab",
+   "name": "Loose Street Junction Cabinet",
+   "what": "Weathered green telecom street cabinet with ajar crooked door showing coloured jumper strips and a safety cone.",
+   "size": [
+    1.402,
+    1.34,
+    0.9
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 180,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.pub-table",
+   "name": "Pub Beer-Garden Table",
+   "what": "Rustic wooden picnic table shaded by a red-and-cream umbrella with two frothy pint glasses.",
+   "size": [
+    2.14,
+    2.477,
+    2.14
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 468,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.postbox",
+   "name": "Red Pillar Postbox",
+   "what": "Classic cylindrical red cast-iron pillar postbox with domed cap and collection plate.",
+   "size": [
+    0.565,
+    1.62,
+    0.58
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 268,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.bus-shelter",
+   "name": "1980s Village Bus Shelter",
+   "what": "Dark-green steel and glass bus shelter with wooden bench, timetable frame, and yellow BUS flag post.",
+   "size": [
+    4.0,
+    2.58,
+    1.87
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 504,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.park-bench",
+   "name": "Scenic Lookout Bench",
+   "what": "Slatted oak and cast-iron park bench with armrests for streets and hilltop viewpoints.",
+   "size": [
+    1.76,
+    0.978,
+    0.546
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 168,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.milestone",
+   "name": "Carved Roadside Milestone",
+   "what": "Weathered arched granite roadside milestone stone marking distance between settlements.",
+   "size": [
+    0.58,
+    1.0,
+    0.36
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 80,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.litter-bin",
+   "name": "Cast-Iron Street Bin",
+   "what": "Dark-green cast-iron street litter bin with gold band and domed top.",
+   "size": [
+    0.457,
+    0.96,
+    0.48
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 156,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.bike-rack",
+   "name": "Steel Street Bike Rack",
+   "what": "Three-hoop galvanised steel bicycle rack mounted on a concrete kerb.",
+   "size": [
+    1.76,
+    0.782,
+    0.42
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 264,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.clock-tower",
+   "name": "Town Clock & Memorial Tower",
+   "what": "Square dressed stone clock tower with four dials, pitched verdigris-copper spire, and brass weathervane.",
+   "size": [
+    3.8,
+    10.85,
+    3.8
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 340,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.bandstand",
+   "name": "Town Park Gazebo Bandstand",
+   "what": "Octagonal stone-and-timber park bandstand with eight cream columns, balustrades, and green slate roof.",
+   "size": [
+    6.3,
+    5.55,
+    6.3
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 976,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.water-tower",
+   "name": "Valley Water Tower",
+   "what": "Tall cross-braced steel trestle supporting a hooped redwood water tank and galvanised conical roof.",
+   "size": [
+    5.3,
+    12.89,
+    5.3
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 872,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.windmill",
+   "name": "Countryside Stone Windmill",
+   "what": "Whitewashed tapered stone windmill with green timber cap and rotating sails-pivot canvas sails.",
+   "size": [
+    6.817,
+    11.058,
+    6.1
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 356,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.lighthouse",
+   "name": "Farland Coastal Lighthouse",
+   "what": "Red-and-white striped stone lighthouse with keeper cottage annex, iron gallery balcony, and amber lantern room.",
+   "size": [
+    9.25,
+    15.65,
+    6.4
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 904,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.harbour-crane",
+   "name": "Farland Quay Dockside Crane",
+   "what": "Heavy teal-and-amber dockside jib crane on concrete plinth with hanging hook and stacked wooden cargo crates.",
+   "size": [
+    4.7,
+    9.674,
+    8.471
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 348,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.market-stall",
+   "name": "Millbrook Striped Market Stall",
+   "what": "Wooden market stall with red-and-cream striped canopy and crates of fresh fruit, greens, and bread.",
+   "size": [
+    3.11,
+    2.625,
+    2.037
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 240,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.billboard",
+   "name": "Roadside TELO Hoarding Billboard",
+   "what": "Large timber-and-steel roadside advertising billboard painted TELO - LOCAL LINES THAT LAST with top floodlamps.",
+   "size": [
+    6.2,
+    5.218,
+    2.853
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 1488,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.fc-board",
+   "name": "Wrenfold FC Goalpost & Sponsor Board",
+   "what": "White football goalpost, pitch-side TELO WRENFOLD FC sponsor hoarding, and tall steel floodlight mast.",
+   "size": [
+    9.64,
+    7.876,
+    1.563
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 928,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.hay-bales",
+   "name": "Rolled Hay Bales & Farm Cart",
+   "what": "Cluster of three golden rolled hay bales beside a rustic wooden spoked-wheel farm cart.",
+   "size": [
+    4.785,
+    2.34,
+    3.607
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 312,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.tractor",
+   "name": "Vintage Red Farm Tractor",
+   "what": "Classic 1980s red agricultural tractor with chunky rear tyres, yellow grille, exhaust stack, and rollbar roof.",
+   "size": [
+    2.18,
+    2.45,
+    3.0
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 544,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.boats-moored",
+   "name": "Moored Coastal Fishing Boat",
+   "what": "White-and-blue wooden fishing dinghy with timber thwarts, orange lifering, and stern outboard motor.",
+   "size": [
+    1.5,
+    0.9,
+    3.495
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 156,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.flower-planter",
+   "name": "Street Flower Planter",
+   "what": "Timber-and-stone street planter box overflowing with red, gold, and purple flowers.",
+   "size": [
+    1.65,
+    0.94,
+    0.76
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 108,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.town-sign",
+   "name": "Welcome Town Boundary Sign",
+   "what": "Gabled green-and-cream painted town entrance signboard mounted on twin oak posts.",
+   "size": [
+    2.1,
+    2.201,
+    0.467
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 84,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.fountain",
+   "name": "Stone Town Square Fountain",
+   "what": "Carved octagonal tiered limestone fountain with sparkling blue water and brass spout.",
+   "size": [
+    3.3,
+    2.2,
+    3.3
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 196,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.bridge-arch",
+   "name": "Stone Footpath Stile & Arch",
+   "what": "Low mossy stone wall gap with wooden footpath stile steps and yellow waymarker arrow.",
+   "size": [
+    4.22,
+    1.44,
+    0.7
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 108,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.town-hall",
+   "name": "Town Hall",
+   "what": "Sandstone and brick municipal Town Hall with classical columned portico, cupola, and tall civic flagpole.",
+   "size": [
+    13.6,
+    9.0,
+    11.15
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 1106,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.bakery",
+   "name": "Mavis's Corner Bakery",
+   "what": "Terracotta-and-cream corner bakery with striped awning, brick bakehouse chimney, and fresh loaves in the window.",
+   "size": [
+    8.05,
+    6.45,
+    7.506
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 998,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.radio-mast-hill",
+   "name": "Hilltop Broadcast Radio Mast",
+   "what": "18 m red-and-white guyed lattice broadcast mast with hilltop equipment hut, dish, and aviation warning beacon.",
+   "size": [
+    10.075,
+    17.62,
+    10.696
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 1340,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.bridge-pier",
+   "name": "Farland Timber Fishing Pier",
+   "what": "Weathered oak harbour pier on timber pilings with rope railings and brass-capped mooring bollards.",
+   "size": [
+    3.4,
+    3.01,
+    9.2
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 688,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.stone-well",
+   "name": "Village Wishing Well",
+   "what": "Old sandstone village wishing well with pitched tiled roof, wooden windlass, and hanging oak bucket.",
+   "size": [
+    2.05,
+    2.743,
+    1.96
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 264,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.war-memorial",
+   "name": "Village Stone Obelisk",
+   "what": "Stepped carved sandstone village obelisk memorial with slate plaque and mossy poppy wreath.",
+   "size": [
+    2.4,
+    4.69,
+    2.4
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 136,
+   "status": "modelled"
+  },
+  {
+   "id": "landmark.greenhouse",
+   "name": "Timber & Glass Greenhouse",
+   "what": "Brick-base glasshouse with white timber mullions, potting benches, and lush green tomato plants inside.",
+   "size": [
+    3.373,
+    2.99,
+    4.6
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 264,
+   "status": "modelled"
+  },
+  {
+   "id": "animal.sheep",
+   "name": "Flock of Grazing Sheep",
+   "what": "Cluster of three fluffy white low-poly pasture sheep with black faces and legs.",
+   "size": [
+    3.845,
+    0.82,
+    1.916
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 252,
+   "status": "modelled"
+  },
+  {
+   "id": "animal.cow",
+   "name": "Friesian Dairy Cow",
+   "what": "Black-and-white Friesian meadow cow with pink muzzle and swishing tail.",
+   "size": [
+    0.82,
+    1.44,
+    2.419
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 232,
+   "status": "modelled"
+  },
+  {
+   "id": "animal.cat-street",
+   "name": "Tuxedo Street Cat on Wall",
+   "what": "Friendly tuxedo cat perched neatly atop a brick garden gate pillar.",
+   "size": [
+    0.56,
+    1.425,
+    0.56
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 136,
+   "status": "modelled"
+  },
+  {
+   "id": "vehicle.bus-80s",
+   "name": "1980s Country Bus (Route 42)",
+   "what": "Green-and-cream single-decker country bus with illuminated 42 MILLBROOK destination blind.",
+   "size": [
+    2.55,
+    2.798,
+    7.51
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 1252,
+   "status": "modelled"
+  },
+  {
+   "id": "vehicle.post-van",
+   "name": "Classic Red Post Van",
+   "what": "1980s red small-town mail van with gold stripe and rounded bonnet.",
+   "size": [
+    1.91,
+    1.69,
+    3.785
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 416,
+   "status": "modelled"
+  },
+  {
+   "id": "vehicle.milk-float",
+   "name": "Electric Milk Float",
+   "what": "Cream-and-blue 1980s electric milk float loaded with red and blue crates of white milk bottles.",
+   "size": [
+    1.75,
+    1.96,
+    3.445
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 436,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.street-kiosk",
+   "name": "Chronicle Newspaper Kiosk",
+   "what": "Green timber corner newsstand with CHRONICLE NEWS sign and stacks of morning newspapers.",
+   "size": [
+    3.05,
+    2.767,
+    2.542
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 760,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.picnic-blanket",
+   "name": "Gingham Picnic Blanket",
+   "what": "Red-and-cream gingham blanket spread on the grass with wicker picnic basket and thermos.",
+   "size": [
+    2.2,
+    0.4,
+    1.8
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 156,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.wheelbarrow",
+   "name": "Garden Wheelbarrow & Can",
+   "what": "Teal steel garden wheelbarrow loaded with soil beside a green watering can.",
+   "size": [
+    1.054,
+    0.735,
+    1.664
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 244,
+   "status": "modelled"
   }
  ]
 }

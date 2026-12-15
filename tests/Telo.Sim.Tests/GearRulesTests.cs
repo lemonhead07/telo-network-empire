@@ -95,7 +95,7 @@ public class GearRulesTests
         // Save v47 round-trip
         var json = SaveCodec.ToJson(s);
         var loaded = SaveCodec.FromJson(json, sim.Content);
-        Assert.Equal(47, loaded.Version);
+        Assert.Equal(GameState.CurrentVersion, loaded.Version);
         Assert.True(GearRules.Has(loaded, "fleet.bike"));
         Assert.True(GearRules.Has(loaded, "van.livery"));
         Assert.Equal(100f, loaded.Gear.Fuel);

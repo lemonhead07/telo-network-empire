@@ -169,6 +169,7 @@ public partial class GameRoot : Node3D
         _van.Door.Prompt = () => _cargo.Held is { } h ? $"Put the {h.Label} back on the van" : "Drive the van";
         _van.Door.OnUse = () => { if (_cargo.Held is not null) _cargo.StowHeld(sound: true); else EnterVan(); };
         BuildGearWorld(_town.Hq);   // GEAR1: personal gear, BMX bike, van upgrades, petrol pump & room HQ (GearView.cs)
+        BuildWorldPack(_town.Hq);   // WORLD-PACK1: Ironworks Gym, Street Life, World Landmarks & Town Investments (WorldPackView.cs)
 
         // people who walk (EA2c): out to Sol's or round to a neighbour, as their routine in the sim says
         _walkers = new Walkers(Sim, _content, _planet, _town)
@@ -1199,6 +1200,7 @@ public partial class GameRoot : Node3D
         _sky.SetHour(SkyHour(Hour) - (_sky.Dream > 0 && GetViewport().GetCamera3D() is { } eye ? _sky.HoursFromTown(eye.GlobalPosition) : 0));
         UpdateStorm((float)delta);   // the sky greys and the gale rises on a storm day (Storms.cs)
         TickCrews(delta);            // CREW1: animated builders, mixer, cherry picker, removal van (GrowthView.cs)
+        TickWorldPack((float)delta); // WORLD-PACK1: rotating windmill, lighthouse beacon, wagging pub dog, ringing phone box
         _wallClock.Show(Hour, _holdClock ? 0 : (float)delta);
         _phone.Visible = _deviceUp || !AnyScreenOpen;
         if (_autosaveDue) { _autosaveDue = false; Autosave(); }
@@ -1226,6 +1228,7 @@ public partial class GameRoot : Node3D
             WatchPillars();  // pillar pair gain units and exchange port card shelf (CapacityView.cs, NET1)
             WatchShops();    // Sol's shelf, the parcel on the step, the magazine on the mat (Shops.cs, CAL1)
             SyncGearWorld(); // GEAR1: HQ props, salvage bench, BMX bike, van upgrades & movement stats (GearView.cs)
+            SyncWorldPack(); // WORLD-PACK1: gym PB board, HQ trophy, civic investments & roadside finds (WorldPackView.cs)
             WatchNezMoves(); // the council notice, NezTel's van on its street, PIP on NezTel's moves (NezMovesView.cs)
             WatchHouseTells(); // what each house needs of the standard, on the house (HouseTellsView.cs, IN1)
             WatchSheets();     // the job spike on the desk, PIP on callbacks (JobSheetsView.cs, IN3)
