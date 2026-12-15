@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-14, after DC4 (the pin board: `Net/TopologyRules.cs`, saves v43, 2-edge-connected dual-homing, cuts & work orders, interactive `World/PinBoardView.cs` on `dc.pinboard` with glowing fairy lights & Big Switch, `--shots=pinboard`), DC3 (the rack), EA4 (delegated crews), and SHOP1 (all 15 shop/shelf/box/room models wired). Saves are v43. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
+*Left off: 2026-12-15, after DC5 (crossed patches: `Minigames/Patch/PatchGame.cs`, test plug, swap vs chaos re-label bodge, `CrewPatchRack`, `RackStation` bodge hook), DC4 (the pin board), DC3 (the rack), EA4 (delegated crews), and SHOP1 (all 15 shop/shelf/box/room models wired). Saves are v43. The game is v0.1.0. The owner is **racing to market**: read the standing rule at the top of `CLAUDE.md`.*
 
 ## Start here
 

@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-15: DC5, crossed patches minigame (gameplay lane)
+
+- **Built:** `src/Telo.Sim/Minigames/Patch/PatchGame.cs` (`Generate`, `TestPlug`, `Swap`, `RelabelBodge`, `Evaluate`, `Delegate`, `CrewPatchRack`): deterministic 4–12 lead Bring-It-Up puzzle where crew/factory swaps produce crossed leads, spaghetti slows tracing, swapping resolves cleanly with 0 defects, and chaos re-labelling completes quickly while leaving a latent defect. Wired `[R]` chaos re-label bodge directly onto two-tone crossed ports in `game/scripts/World/RackStation.cs`.
+- **Checked:** `PatchGameTests` (4/4 passed: determinism, clean test+swap solve, chaos re-label latent defect, crew-patched rack two-tone lamps + delegation defects), `tools/check.sh` (193 sim tests, `SMOKE OK`, docs), `tools/inworld-check.sh`, and `tools/done.sh DC5 gameplay`.
+- **Bar:** DATA_CENTRE_DESIGN.md §5a (Bring It Up live/dead/crossed, test plug tone probe, swap vs re-label chaos bodge, soft clock, no fail screen); CLAUDE.md minigame rules (4 tests, 85% delegation accuracy); D51 (in-world on `RackStation`, zero floating UI).
+- **Left:** DC6 (follow the lights), DC7 (the DC team), DC8 (colo & load dial).
+
 ## 2026-12-14: DC4, the pin board (gameplay lane)
 
 - **Built:** `src/Telo.Sim/Net/TopologyRules.cs` (saves v43 `GameState.Topology` + `SaveCodec` migration): built-site pins, copper/microwave/fibre/ocean strings (`Planned` → `Built` → `Lit`), work order printing (`WorkOrders`), Farland ocean-only validation, exact 2-edge-connected dual-homing BFS (`IsDualHomed`, `AllDualHomed`), and cable-cut / shared-duct outage simulation (`CutString`, `RepairCut`, `DarkPins`). Wired interactive `game/scripts/World/PinBoardView.cs` onto Halden's Planning Room `dc.pinboard` (`DataCentre.cs`, `Halden.cs`) with live blinking amber single-homed pins, steady green dual-homed pins, red offline pins, threaded glowing fairy-light bulbs, 4 clickable string reels on the shelf, and the Big Red Switch lighting the cork frame border; added `--shots=pinboard` (`game/scripts/Dev/DcShots.cs`).

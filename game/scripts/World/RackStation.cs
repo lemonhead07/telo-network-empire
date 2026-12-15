@@ -271,6 +271,8 @@ public partial class RackStation : Node3D
     private string? PortAltPrompt(RackBox box, int portIdx)
     {
         if (_rack is null) return null;
+        if (RackRules.PortLamp(_rack, box, portIdx) == LampState.TwoTone)
+            return $"Re-label port sticker to match wrong cable (chaos bodge — fast now, lies to next tech)";
         var lead = RackRules.LeadAt(_rack, box.Id, portIdx);
         if (lead is { Dressed: false }) return "Dress this spaghetti lead neatly through the side cable arms";
         if (box.Screws < 4) return $"Fasten loose mounting screw on {box.Label} ({box.Screws}/4)";
@@ -341,6 +343,21 @@ public partial class RackStation : Node3D
     private void AltPort(RackBox box, int portIdx, Vector3 at)
     {
         if (_rack is null) return;
+        if (RackRules.PortLamp(_rack, box, portIdx) == LampState.TwoTone && RackRules.LeadAt(_rack, box.Id, portIdx) is { } crossedLead)
+        {
+            var otherBoxId = crossedLead.FromBoxId == box.Id ? crossedLead.ToBoxId : crossedLead.FromBoxId;
+            int otherPortIdx = crossedLead.FromBoxId == box.Id ? crossedLead.ToPort : crossedLead.FromPort;
+            var otherPort = RackRules.PortOf(_rack, otherBoxId, otherPortIdx);
+            if (otherPort is not null)
+            {
+                box.Ports[portIdx].ExpectedLinkId = otherPort.LinkId;
+                otherPort.ExpectedLinkId = box.Ports[portIdx].LinkId;
+                Sfx.Play("paper.page", at);
+                _say?.Invoke($"Re-labelled {box.Ports[portIdx].Label} to match the crossed lead. Looks green today — trouble for whoever traces this rack next.");
+                Rebuild(); _onChanged?.Invoke();
+                return;
+            }
+        }
         var lead = RackRules.LeadAt(_rack, box.Id, portIdx);
         if (lead is { Dressed: false })
         {
