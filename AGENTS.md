@@ -18,13 +18,14 @@ All sessions — Antigravity, Claude Code, local worktrees, and cloud containers
      tools/board.sh claim <ITEM> <lane> "<short title>" --touches "file1,file2"
      ```
    - `claim` automatically refuses if another active branch holds the same item or overlapping files. Re-run `claim` on long sessions (>3 h) to refresh the TTL.
-3. **Use the board liberally for ideas, decisions, discoveries, and handoffs.**
-   - Whenever the owner drops an idea or design thought — even mid-chat on another topic — push a **detailed, well-structured note** straight to the board right away (pipe multi-paragraph markdown on stdin):
+3. **Always note ideas, comment on them, then claim and build in the best order you decide (Owner rule, 2026-12-15).**
+   - Whenever the owner drops an idea or picks a direction — even mid-chat — push a **detailed, well-structured note** straight to the board right away (with your design commentary, trade-offs, affected systems, and chosen build order):
      ```bash
      tools/board.sh post idea "<short title>" --lane gameplay <<'EOF'
-     Detailed notes, context, trade-offs, affected systems, and open questions...
+     Detailed notes, commentary, trade-offs, affected systems, and build order...
      EOF
      ```
+   - After noting and commenting on the idea, **do not stall waiting for micro-confirmation**: immediately claim the highest-value task (`tools/board.sh claim ...`) and execute it end-to-end in the best order you decide.
    - Also post `decision`, `note`, `question`, `blocker`, or `handoff` entries whenever you uncover a gotcha, leave follow-up work, or settle a direction other chats should know immediately.
 4. **Always close your claim when done or pausing.**
    - Finished: `tools/board.sh done <ITEM> "<one-line summary>" --lane <lane>` (with detailed handoff/verification notes in `--body` or stdin).

@@ -8,9 +8,11 @@ namespace Telo.Game.Player;
 public partial class FirstPersonController : SphereBody
 {
     public const float WalkSpeed = 2.8f, SprintSpeed = 5.2f, SwimSpeed = 1.7f, JumpVelocity = 3.8f;
+    public const float CrouchSpeed = 1.9f, CrouchEyeHeight = 1.05f, SlideDuration = 0.55f, SlideCooldown = 0.85f;
     public const float FlySpeed = 45f, FlyFastSpeed = 260f;
 
     public Camera3D Camera { get; private set; } = null!;
+    private SpotLight3D _torch = null!;
     private RayCast3D _ray = null!, _look = null!;
     /// <summary>
     /// Things you can read from further off than arm's length (people in the street) sit on this physics layer alone. The long
@@ -37,6 +39,16 @@ public partial class FirstPersonController : SphereBody
     public bool Active { get; private set; } = true;
     /// <summary>Walking speed multiplier (carrying something heavy slows you down).</summary>
     public float Pace { get; set; } = 1f;
+    /// <summary>GEAR1 live movement multipliers (set from GearRules in GameRoot).</summary>
+    public float WalkMult { get; set; } = 1f;
+    public float SprintMult { get; set; } = 1f;
+    public float SlideMult { get; set; } = 1.35f;
+    public bool TorchOn { get => _torch is not null && _torch.Visible; set { if (_torch is not null) _torch.Visible = value; } }
+    public bool Crouching { get; private set; }
+    public bool Sliding => _slideLeft > 0f;
+    private Vector3 _horizVel;
+    private float _bobPhase, _bobAmp, _landDip, _slideLeft, _slideCool, _eyeCur = EyeHeight;
+    private Vector3 _slideDir;
     /// <summary>Physics steps the body has taken (developer tools: a stalled walk asks whether it is being stepped at all).</summary>
     public ulong Steps { get; private set; }
 
@@ -66,6 +78,8 @@ public partial class FirstPersonController : SphereBody
         AddChild(_shape);
         Camera = new Camera3D { Position = new Vector3(0, EyeHeight, 0), Fov = 72, Current = true, Near = 0.08f, Far = 60000 };
         AddChild(Camera);
+        _torch = new SpotLight3D { Visible = false, Position = new Vector3(0.08f, 0.06f, -0.08f), LightColor = new Color(1f, 0.92f, 0.72f), LightEnergy = 2.6f, SpotRange = 22f, SpotAngle = 36f, ShadowEnabled = false };
+        Camera.AddChild(_torch);
         _ray = new RayCast3D { TargetPosition = new Vector3(0, 0, -2.6f), CollisionMask = 3 };
         Camera.AddChild(_ray);
         _look = new RayCast3D { TargetPosition = new Vector3(0, 0, -LookReach), CollisionMask = 1 | LookLayer };
@@ -130,11 +144,51 @@ public partial class FirstPersonController : SphereBody
         }
         else
         {
-            if (Input.IsActionJustPressed("jump") && (IsOnFloor() || InWater) && !FeetHeld() && _headLift <= 0.01f) VerticalSpeed = JumpVelocity;
-            var dir = (GlobalBasis * new Vector3(input.X, 0, input.Y)).Normalized();
-            float speed = InWater ? SwimSpeed : Input.IsActionPressed("sprint") ? SprintSpeed : WalkSpeed;
-            MoveOnPlanet(dir * speed * Pace, delta);
-            Footsteps((float)delta, Input.IsActionPressed("sprint"));
+            float dt = (float)delta;
+            bool crouchKey = !FeetHeld() && _headLift <= 0.01f && Input.IsActionPressed("crouch");
+            bool sprintKey = !FeetHeld() && _headLift <= 0.01f && Input.IsActionPressed("sprint");
+            if (_slideCool > 0f) _slideCool -= dt;
+
+            // Start a snappy crouch-slide when pressing crouch while sprinting on the ground
+            if (Input.IsActionJustPressed("crouch") && sprintKey && IsOnFloor() && !InWater && _slideCool <= 0f && input.LengthSquared() > 0.25f)
+            {
+                _slideDir = (GlobalBasis * new Vector3(input.X, 0, input.Y)).Normalized();
+                _slideLeft = SlideDuration;
+                _slideCool = SlideCooldown;
+                Sfx.Play("step.land", db: -6, pitch: 1.25f);
+            }
+            if (_slideLeft > 0f) _slideLeft = Mathf.Max(0f, _slideLeft - dt);
+            Crouching = crouchKey || _slideLeft > 0f;
+
+            if (Input.IsActionJustPressed("jump") && (IsOnFloor() || InWater) && !FeetHeld() && _headLift <= 0.01f)
+            {
+                VerticalSpeed = JumpVelocity * (_slideLeft > 0f ? 1.12f : 1f);
+                _slideLeft = 0f;
+            }
+
+            Vector3 desired;
+            if (_slideLeft > 0f)
+            {
+                float slideSpeed = SprintSpeed * SprintMult * SlideMult * Pace * Mathf.Lerp(0.65f, 1.05f, _slideLeft / SlideDuration);
+                desired = _slideDir * slideSpeed;
+                _horizVel = desired;
+            }
+            else
+            {
+                var dir = (GlobalBasis * new Vector3(input.X, 0, input.Y)).Normalized();
+                float speed = InWater ? SwimSpeed
+                    : Crouching ? CrouchSpeed * WalkMult
+                    : sprintKey ? SprintSpeed * SprintMult
+                    : WalkSpeed * WalkMult;
+                desired = dir * speed * Pace;
+                // Crisp momentum curve: snappy accel/stop (keeps autoplay exact) while removing robotic instant-snap
+                float rate = desired.LengthSquared() > _horizVel.LengthSquared() ? 18f : 16f;
+                _horizVel = _horizVel.MoveToward(desired, rate * dt * Mathf.Max(1f, speed * 0.6f));
+            }
+
+            MoveOnPlanet(_horizVel, delta);
+            Footsteps(dt, sprintKey && !Crouching);
+            UpdateCameraFeel(dt, sprintKey && !Crouching && input.LengthSquared() > 0.1f && IsOnFloor());
         }
         Focus = _ray.IsColliding() ? _ray.GetCollider() as Interactable : null;
         if (Focus is null && _look.IsColliding() && _look.GetCollider() is Interactable far && (far.CollisionLayer & LookLayer) != 0) Focus = far;
@@ -183,7 +237,7 @@ public partial class FirstPersonController : SphereBody
         if (d > 1.5f) d = 0;   // put somewhere (out of the van, into bed, off the ferry): not a step
         if (InWater) { _air = 0; return; }
         if (!IsOnFloor()) { _air += delta; return; }
-        if (_air > 0.35f) { Sfx.Play("step.land", db: -2); _stride = 0; }
+        if (_air > 0.35f) { Sfx.Play("step.land", db: -2); _stride = 0; _landDip = -0.10f; }
         _air = 0;
         _stride += d;
         float every = sprint ? SprintStride : WalkStride;
@@ -191,6 +245,27 @@ public partial class FirstPersonController : SphereBody
         _stride = Mathf.Min(_stride - every, every);
         _leftFoot = !_leftFoot;
         Sfx.Play(StepSound(at), db: sprint ? 0 : -2, pitch: _leftFoot ? 0.97f : 1.03f);
+    }
+
+    /// <summary>Subtle stride head-bob, soft landing dip, crouch eye-height, and gentle sprint FOV kick.</summary>
+    private void UpdateCameraFeel(float dt, bool sprinting)
+    {
+        if (Camera is null || _headLift > 0.01f) return;
+        float horiz = (_horizVel - Up * _horizVel.Dot(Up)).Length();
+        float targetEye = Crouching ? CrouchEyeHeight : EyeHeight;
+        _eyeCur = Mathf.Lerp(_eyeCur, targetEye, Mathf.Min(1f, 12f * dt));
+        _landDip = Mathf.Lerp(_landDip, 0f, Mathf.Min(1f, 10f * dt));
+
+        bool bobbing = IsOnFloor() && !InWater && !Sliding && horiz > 0.6f;
+        float targetAmp = bobbing ? (sprinting ? 0.038f : 0.020f) : 0f;
+        _bobAmp = Mathf.Lerp(_bobAmp, targetAmp, Mathf.Min(1f, 10f * dt));
+        if (bobbing) _bobPhase += dt * (sprinting ? 11.5f : 7.6f);
+        float bobY = Mathf.Sin(_bobPhase) * _bobAmp;
+        float bobX = Mathf.Cos(_bobPhase * 0.5f) * _bobAmp * 0.45f;
+        Camera.Position = new Vector3(bobX, _eyeCur + _landDip + bobY, 0);
+
+        float targetFov = Sliding ? 79f : sprinting ? 76.5f : 72f;
+        Camera.Fov = Mathf.Lerp(Camera.Fov, targetFov, Mathf.Min(1f, 7f * dt));
     }
 
     /// <summary>Play a work sound from the thing being worked (unset: <paramref name="usual"/>). Returns the seconds before the next may play.</summary>

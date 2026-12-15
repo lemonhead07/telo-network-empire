@@ -576,7 +576,27 @@
   "yard-roof": "corrugated",
   "yard-wall": "corrugated",
   "yard-wood": "wood",
-  "yellow": "metal"
+  "yellow": "metal",
+  "basket-tan": "wood",
+  "bike-chrome": "metal",
+  "bike-red": "metal",
+  "bike-saddle": "fabric",
+  "bike-tyre": "plain",
+  "cat-cream": "cloth",
+  "cat-ginger": "cloth",
+  "coffee-body": "plain",
+  "coffee-dark": "plain",
+  "coffee-mug": "plain",
+  "crt-green": "plain",
+  "cushion-red": "fabric",
+  "esd-green": "plain",
+  "pc-beige": "plain",
+  "pipe-galv": "metal",
+  "pump-cream": "metal",
+  "pump-red": "metal",
+  "solder-blue": "metal",
+  "telo-amber": "metal",
+  "telo-teal": "metal"
  },
  "models": {
   "house.b": {

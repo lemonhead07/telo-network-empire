@@ -202,6 +202,7 @@ public partial class GameRoot
         if (OS.GetCmdlineUserArgs().Contains("--shots=surfaces")) { await SurfaceShots(Shot); GetTree().Quit(); return; }
         // --shots=shops (CAL1): Sol's shelf of boxes, sold out, a later year; the parcel, the trade catalogue and the magazine (ShopShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=shops")) { await ShopShots(path, cam); GetTree().Quit(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--shots=gear")) { await GearShots(path, cam); GetTree().Quit(); return; }
         // --shots=readings (FIT1, best with --from=act4): the test set's needle on a line, the cables' tags, a coil pit (ReadingShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=readings")) { await ReadingShots(path, cam); GetTree().Quit(); return; }
         // --shots=streetfault (FX1, best with --from=act3): the frame's test set on a dead pair, the pits wrong and right, the plan's pins (FaultShots.cs)

@@ -17,6 +17,11 @@ public partial class Van : SphereBody
     public bool Driven { get; private set; }
     public float Speed { get; private set; }
     private Node3D _visual = null!;
+    private Node3D? _pipeTube, _shelving, _liveryDecal;
+    /// <summary>GEAR1 dynamic upgrade limits (driven from GearRules in GameRoot).</summary>
+    public float OffRoadLimit { get; set; } = OffRoadSpeed;
+    public float FuelCap { get; set; } = 999f;
+    public Action<float>? OnDistanceDriven { get; set; }
     /// <summary>Is this world position on a road or in a settlement? Off-road the van is half as fast.</summary>
     public Func<Vector3, bool> IsPaved { get; set; } = _ => true;
     public bool OnRoad { get; private set; } = true;
@@ -31,6 +36,40 @@ public partial class Van : SphereBody
         _visual = Props.Make("vehicle.van", BoxVan);
         _wheels = Props.Parts(_visual, "wheel-");
         AddChild(_visual);
+
+        // GEAR1 visual upgrade attachments (toggled via ApplyUpgrades when bought)
+        if (Props.HasModel("van.pipe-tube"))
+        {
+            _pipeTube = Props.Make("van.pipe-tube");
+            _pipeTube.Name = "PipeTube";
+            _pipeTube.Position = new Vector3(-0.62f, 2.04f, 0.22f);
+            _pipeTube.Visible = false;
+            _visual.AddChild(_pipeTube);
+        }
+        if (Props.HasModel("van.shelving"))
+        {
+            _shelving = Props.Make("van.shelving");
+            _shelving.Name = "RearShelving";
+            _shelving.Position = new Vector3(0f, 0.56f, 1.55f);
+            _shelving.Visible = false;
+            _visual.AddChild(_shelving);
+        }
+        var teal = new Color(0.10f, 0.44f, 0.48f);
+        var amber = new Color(0.94f, 0.64f, 0.14f);
+        var liv = new Node3D { Name = "TeloLivery", Visible = false };
+        liv.AddChild(new LowPoly()
+            .Box(new Vector3(0, 1.02f, 0.30f), new Vector3(1.98f, 0.34f, 3.55f), teal)
+            .Box(new Vector3(0, 0.80f, 0.30f), new Vector3(1.99f, 0.09f, 3.56f), amber)
+            .Instance("Stripes"));
+        foreach (float side in new[] { -1f, 1f })
+            liv.AddChild(new Label3D
+            {
+                Text = "TELO NETWORKS", Position = new Vector3(side * 1.005f, 1.03f, 0.30f),
+                RotationDegrees = new Vector3(0, side > 0 ? 90 : -90, 0), FontSize = 64, PixelSize = 0.0034f,
+                Modulate = amber, OutlineSize = 0, Shaded = true,
+            });
+        _visual.AddChild(liv);
+        _liveryDecal = liv;
 
         Camera = new Camera3D { Position = new Vector3(0, 3.6f, 8.2f), RotationDegrees = new Vector3(-12, 0, 0), Fov = 70, Near = 0.1f, Far = 60000 };
         AddChild(Camera);
@@ -97,6 +136,14 @@ public partial class Van : SphereBody
         _engine.Db = -4f + 4f * Mathf.Abs(throttle) + 2f * revs + (OnRoad ? 0f : 2f);
     }
 
+    public void ApplyUpgrades(bool offRoadTyres, bool pipeTube, bool shelving, bool livery)
+    {
+        FloorMaxAngle = Mathf.DegToRad(offRoadTyres ? 44f : 36f);
+        if (_pipeTube is not null) _pipeTube.Visible = pipeTube;
+        if (_shelving is not null) _shelving.Visible = shelving;
+        if (_liveryDecal is not null) _liveryDecal.Visible = livery;
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
@@ -104,7 +151,9 @@ public partial class Van : SphereBody
         float steer = Driven ? Input.GetAxis("move_right", "move_left") : 0;
 
         OnRoad = IsPaved(GlobalPosition);
-        float target = throttle > 0 ? (OnRoad ? MaxSpeed : OffRoadSpeed) * throttle : ReverseSpeed * throttle;
+        float maxRoad = Mathf.Min(MaxSpeed, FuelCap);
+        float maxOff = Mathf.Min(OffRoadLimit, FuelCap);
+        float target = throttle > 0 ? (OnRoad ? maxRoad : maxOff) * throttle : ReverseSpeed * throttle;
         if (InWater) target = Mathf.Clamp(target, -WaterSpeed, WaterSpeed);
         float rate = Mathf.Abs(target) < Mathf.Abs(Speed) || Mathf.Sign(target) != Mathf.Sign(Speed) ? Brake : Accel;
         _lastSpeed = Speed;
@@ -117,6 +166,7 @@ public partial class Van : SphereBody
         // What we actually achieved (walls and steep slopes eat speed).
         float actual = Velocity.Dot(Forward);
         if (Mathf.Abs(actual) < Mathf.Abs(Speed)) Speed = Mathf.Lerp(Speed, actual, 0.3f);
+        if (Driven && Mathf.Abs(actual) > 0.4f) OnDistanceDriven?.Invoke(Mathf.Abs(actual) * dt);
 
         // Roll the wheels (a model's wheel-* nodes; the box van has none). Front is -Z, so forward turns them about -X.
         foreach (var w in _wheels) w.RotateObjectLocal(Vector3.Right, -Speed / WheelRadius * dt);

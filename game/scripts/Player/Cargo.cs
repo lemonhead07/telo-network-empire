@@ -36,6 +36,8 @@ public sealed class Cargo
     public List<Carryable> Items { get; } = new();
     public Carryable? Held { get; private set; }
     public event Action<Carryable>? PickedUp;
+    /// <summary>Dynamic two-handed carry pace multiplier (GEAR1 tool belt / roof rack boost).</summary>
+    public Func<float> HeavyPace { get; set; } = () => TwoHandedPace;
     /// <summary>Called before kit is picked up: whatever else is in your hands (a page you were reading) is put down first.</summary>
     public Action? MakeRoom { get; set; }
 
@@ -154,7 +156,7 @@ public sealed class Cargo
         }
         Move(item, _player, item.HeldPose, Carryable.Place.Held);
         Held = item;
-        _player.Pace = item.TwoHanded ? TwoHandedPace : 1f;
+        _player.Pace = item.TwoHanded ? HeavyPace() : 1f;
         PickedUp?.Invoke(item);
     }
 
