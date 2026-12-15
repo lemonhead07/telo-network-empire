@@ -116,6 +116,7 @@ public static class SaveCodec
         if (s.Version < 44) s.DcOps ??= new();               // v44 (DC7/DC8): cross-connects, remote hands, 2nd generator
         if (s.Version < 45) s.Migration ??= new();           // v45 (DC9b): Migration Night server checklist
         if (s.Version < 46) { s.FrameCutover ??= new(); s.RecordDrifts ??= new(); }   // v46 (SB4 + RC1)
+        if (s.Version < 47) s.Gear ??= new();   // v47 (GEAR1): personal gear, fleet upgrades, workshop HQ & fuel
         s.Version = GameState.CurrentVersion;
         return s;
     }

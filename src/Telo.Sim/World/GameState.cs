@@ -338,7 +338,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 46;
+    public const int CurrentVersion = 47;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -535,6 +535,8 @@ public sealed class GameState
     public Net.CutoverState FrameCutover { get; set; } = new();
     /// <summary>RC1 (v46): line-plan pair records that drifted from delegated staff writes.</summary>
     public List<Net.RecordDrift> RecordDrifts { get; set; } = new();
+    /// <summary>GEAR1 (v47): personal gear, fleet upgrades, workshop HQ props, daily rituals & van fuel.</summary>
+    public Town.GearState Gear { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;

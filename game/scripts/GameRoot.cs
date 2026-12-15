@@ -57,7 +57,7 @@ public partial class GameRoot : Node3D
         set { float m = Mathf.Clamp(value / DayLengthSeconds * SleepRules.Bedtime, 0, Clock.MinutesPerDay - 1); Sim.State.Minute = (int)m; _minuteFrac = m - (int)m; }
     }
     /// <summary>Real seconds of holding E for a job step of this many game minutes: as long as the clock says, within reason, and longer when you're tired.</summary>
-    private float Hold(float minutes) => (float)DayClock.HoldSeconds(Sim.State, minutes, DayLengthSeconds / SleepRules.Bedtime);
+    private float Hold(float minutes) => (float)DayClock.HoldSeconds(Sim.State, minutes, DayLengthSeconds / SleepRules.Bedtime) * GearRules.HoldDurationScale(Sim.State);
 
     /// <summary>
     /// Where the sun is for a clock hour. Daylight is stretched over the waking day so most of it is light: the sun is up
@@ -168,6 +168,7 @@ public partial class GameRoot : Node3D
         _cargo.MakeRoom = () => { if (Reading is { } page) PutDownPaper(page); _switch.EmptyHand(); _verbHand.LetGo(); };   // one thing in your hands: kit puts the rest down
         _van.Door.Prompt = () => _cargo.Held is { } h ? $"Put the {h.Label} back on the van" : "Drive the van";
         _van.Door.OnUse = () => { if (_cargo.Held is not null) _cargo.StowHeld(sound: true); else EnterVan(); };
+        BuildGearWorld(_town.Hq);   // GEAR1: personal gear, BMX bike, van upgrades, petrol pump & room HQ (GearView.cs)
 
         // people who walk (EA2c): out to Sol's or round to a neighbour, as their routine in the sim says
         _walkers = new Walkers(Sim, _content, _planet, _town)
@@ -1167,6 +1168,7 @@ public partial class GameRoot : Node3D
         _verbHand.LetGo(quiet: true);   // a cable end slips back to its last clip, a part goes back by the crates (HO2)
         PapersHome();   // a night's sleep puts every page back where it lives (IW1)
         if (_van.Driven) ExitVan(quiet: true);
+        if (RidingBike) ExitBike(quiet: true);
         if (collapsed)
         {
             _cargo.StowHeld();
@@ -1201,7 +1203,7 @@ public partial class GameRoot : Node3D
         _phone.Visible = _deviceUp || !AnyScreenOpen;
         if (_autosaveDue) { _autosaveDue = false; Autosave(); }
 
-        SphereBody who = _van.Driven ? _van : _player;
+        SphereBody who = _van.Driven ? _van : RidingBike ? _bike! : _player;
 
         _slowTick -= (float)delta;
         if (_slowTick <= 0 || !_hasGuidanceCache)
@@ -1223,6 +1225,7 @@ public partial class GameRoot : Node3D
             WatchJoints();   // joint pits: shown once landed, lids up where tested, the wet sleeve (StreetFaultsView.cs, FX1)
             WatchPillars();  // pillar pair gain units and exchange port card shelf (CapacityView.cs, NET1)
             WatchShops();    // Sol's shelf, the parcel on the step, the magazine on the mat (Shops.cs, CAL1)
+            SyncGearWorld(); // GEAR1: HQ props, salvage bench, BMX bike, van upgrades & movement stats (GearView.cs)
             WatchNezMoves(); // the council notice, NezTel's van on its street, PIP on NezTel's moves (NezMovesView.cs)
             WatchHouseTells(); // what each house needs of the standard, on the house (HouseTellsView.cs, IN1)
             WatchSheets();     // the job spike on the desk, PIP on callbacks (JobSheetsView.cs, IN3)
@@ -1287,10 +1290,11 @@ public partial class GameRoot : Node3D
         }
 
         var biome = _cachedBiome;
-        string where = $"{biome}  alt {who.Altitude:0} m" + (_van.Driven ? $"  {Mathf.Abs(_van.Speed) * 3.6f:0} km/h{(_van.OnRoad ? "" : " (off-road)")}" : _player.Flying ? "  SURVEY FLIGHT" : "");
+        string where = $"{biome}  alt {who.Altitude:0} m" + (_van.Driven ? $"  {Mathf.Abs(_van.Speed) * 3.6f:0} km/h{(_van.OnRoad ? "" : " (off-road)")}  fuel {Sim.State.Gear.Fuel:0}%" : RidingBike ? $"  {Mathf.Abs(_bike!.Speed) * 3.6f:0} km/h (BMX)" : _player.Flying ? "  SURVEY FLIGHT" : "");
         // what the crosshair is on and what E does: on PIP's phone, never under the crosshair (IW1, IW2)
         string here = AnyScreenOpen ? ""
             : _van.Driven ? "E get out   W/S drive   A/D steer"
+            : RidingBike ? "E dismount   W/S pedal   A/D steer   Space bell"
             : _player.Focus is { } f && f.Prompt() is { Length: > 0 } said ? (!f.CanUse() ? "" : f.HoldSeconds() > 0 ? "Hold E  " : "E  ") + said + (f.AltPrompt() is { } alt ? $"   R  {alt}" : "")
             : Reading is { } inHand ? $"Reading {inHand.Label}   G puts it down" + (inHand.View.PageTotal > 1 ? "   wheel turns" : "")
             : _switch.HandFull ? _switch.HandText()
@@ -1312,7 +1316,9 @@ public partial class GameRoot : Node3D
     {
         if (AnyScreenOpen) return;
         if (_van.Driven && e.IsActionPressed("interact")) { ExitVan(); GetViewport().SetInputAsHandled(); }
-        else if (e.IsActionPressed("drop") && !_van.Driven) { if (Reading is { } page) PutDownPaper(page); else if (!_verbHand.Empty) _verbHand.LetGo(); else _cargo.Drop(); }
+        else if (RidingBike && e.IsActionPressed("interact")) { ExitBike(); GetViewport().SetInputAsHandled(); }
+        else if (HandleGearInput(e)) { GetViewport().SetInputAsHandled(); }
+        else if (e.IsActionPressed("drop") && !_van.Driven && !RidingBike) { if (Reading is { } page) PutDownPaper(page); else if (!_verbHand.Empty) _verbHand.LetGo(); else _cargo.Drop(); }
         // god keys (the owner's testing tool) work in the editor and debug runs only, never in a player's build (EA6)
         else if (!OS.IsDebugBuild() && e.IsAction("god_help", true) | e.IsAction("god_cash", true) | e.IsAction("god_day", true) | e.IsAction("god_stage", true) | e.IsAction("god_act", true)) { }
         else if (e.IsActionPressed("god_help")) _pip.Say("God keys. F2: $500. F3: next day. F4: finish what the game is asking for. F6: jump to the next act.");
