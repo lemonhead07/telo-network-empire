@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-16: DOC-CLEANUP — Docs, TODOs & roadmap sweep (gameplay lane)
+
+- **Built:** Archived completed `docs/CLEANUP_PLAN.md` → `docs/archive/CLEANUP_PLAN.md`; pruned 16 settled/shipped rows from `docs/OWNER_QUESTIONS.md` (26 → 10 genuine open questions); removed 15 already-shipped items from `docs/AFTER_LAUNCH.md`; updated `docs/BUILD_PLAN.md` (ticked G7, added P8d, removed 8 resolved engineering backlog entries and empty stub headers, cut 29 → 10 KB); pruned duplicate and shipped items from `docs/IDEAS.md` (57 → 9 KB); refreshed `docs/NEXT_SESSION.md` (8 → 4 KB), `CLAUDE.md` (fixed stale IW3 floating-marks claim, trimmed comfortably under 15 KB), `docs/README.md`, `docs/LAUNCH.md`, `docs/ASSET_LIST.md`, and documented all saves v40–v49 systems (`AGE1/GROW1/CREW1/SHOP1`, `EA4`, `DC0/DC3–DC9b`, `SB4/BH1/RC1/EA2d`, `GEAR1`, `WORLD-PACK1–2`) in `docs/SYSTEMS.md`.
+- **Checked:** `tools/check.sh docs` (all budgets & links OK) and `tools/check.sh quick` (0 warnings).
+- **Bar:** D64 (keep start-up docs lean and truthful); no game rules, IDs, or saves touched.
+- **Left:** Ready for owner review, `tools/branches.sh cleanup --apply` (optional 2 merged remote branches), and P5 owner playtest.
+
 ## 2026-12-16: WORLD-PACK2 — 28 more Blender models (Specialist Fleet, Civic Landmarks, Coastal Quays, Countryside Wonders & Wildlife) + ExploreRules (gameplay lane)
 
 - **Built:** Two more low-poly Blender model packs (28 new `.glb` models, 84 total across WORLD-PACK1+2, all registered in `props.json` and `surfaces.json`, contact sheets `lineup-fleet-civic.jpg` & `lineup-wilderness.jpg`):

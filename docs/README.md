@@ -32,10 +32,9 @@ Known cases:
 | `DECISIONS.md` | Every locked decision, D1 onwards, with the why. Check before re-arguing anything. |
 | `OWNER_QUESTIONS.md` | Open questions for the owner, each with the default being built on. Sessions never wait for an answer. |
 | `IDEAS.md` | Curated/shaped backlog. New raw ideas go straight to `agent-board` (`tools/board.sh post idea`) and are folded in during idea sessions. |
-| `AFTER_LAUNCH.md` | Plans for after early access (DC3–DC8, shop days, the tech-tree track, crews…). |
+| `AFTER_LAUNCH.md` | Genuine unbuilt post-Early Access roadmap (RD2–RD3, Act 6–7, IW4, WALL2, SB5, QU3, Contracts, Spine/Tech Tree, Shop Days). |
 | `SESSIONS.md` | Idea and dev sessions: what each does, the Definition of Ready, ending a session. |
 | `BRANCHES.md` | The two lanes into `master`, `tools/branches.sh`, pull requests. |
-| `CLEANUP_PLAN.md` | The 2026-11-29 clean-up (CU1–CU6). Archive it once CU3–CU5 are done. |
 | `LAUNCH.md` | Launch dates, the owner's Steam jobs, price, Ko-fi, money and tax pointers. |
 | `POLISH.md` | The polish bar for launch (D56–D58): looks finished, every task hands-on. |
 | `IN_WORLD.md` | Everything in the world under the crosshair (D51): the screen review, IW1–IW4. |
@@ -50,7 +49,7 @@ Known cases:
 | `THE_FRAME.md` | The switchboard becomes the frame (D71): street pairs on one side, numbers on the other, jumpers between; clues that say what's next; landing cables, fitting modules, the cutover. Items SB1–SB5. |
 | `WORK_POINTS.md` | How a held step becomes 2–5 work points on the thing (HO1). |
 | `TOWNS_AND_ROADS.md` | Roads that meet the streets (RD1–RD3), and new towns from a recipe. |
-| `ASSET_LIST.md` | What to model, texture and animate, and in what order. |
+| `ASSET_LIST.md` | Original Nov 2026 asset wishlist & trailer shot list (mostly shipped across `tools/models/`; kept with completion status). |
 | `MODELS_AND_VARIETY.md` | Props by name: each feature carries its model requests; variety for the same job. |
 | `marketing/` | Text to paste: the Steam page, Ko-fi, posts. |
 | `img/`, `props/` | Pictures for the docs, model previews (`img/props/`), and the switchboard's prop spec. |
@@ -66,7 +65,7 @@ Known cases:
 | `DESK_AND_DAY_DESIGN.md` | Panels become objects, time is lived, tickets handed to staff in person (D23–D27). |
 | `NEZ_AND_THE_SPINE.md` | Actions anyone can perform, Nez the opponent, one plot line, the phone, the day planner (first slice built 2026-11-15). |
 | `BOOKINGS_AND_NEZTEL.md` | The story: you are Nez, living time backwards; NezTel is your worse future (D35–D39). |
-| `DATA_CENTRE_DESIGN.md` | Act 5, The Core: the data centre that ends early access (DC1, DC2, DC9 built; the rest after launch). |
+| `DATA_CENTRE_DESIGN.md` | Act 5, The Core: the data centre that ends early access (DC0–DC9b all built). |
 | `SHOP_DAYS.md` | Shop days (D45, provisional): its clock was replaced by D63; SD3+ are in `AFTER_LAUNCH.md`. |
 | `BUSINESS_PLAN.md` | The first business plan: Steam's cut and per-copy figures. `LAUNCH.md` replaces its plans. |
 
@@ -76,4 +75,5 @@ Known cases:
 |---|---|
 | `archive/SESSION_LOG.md` | What each session did, newest first (the old body of `NEXT_SESSION.md`). |
 | `archive/BUILD_PLAN_DONE.md` | Finished and dropped build items, and the November milestones, word for word. |
+| `archive/CLEANUP_PLAN.md` | The completed 2026-11-29 clean-up plan (CU1–CU6); archived 2026-12-16. |
 | `archive/REVIEW.md` | The first review of the vision (2026-11-11): "cut the first release down". Its advice became the launch plan. |

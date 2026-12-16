@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One command that says whether the game is healthy (CU1, docs/CLEANUP_PLAN.md). Ends with "CHECK OK" or "CHECK FAIL: <step>".
+# One command that says whether the game is healthy (CU1, docs/archive/CLEANUP_PLAN.md). Ends with "CHECK OK" or "CHECK FAIL: <step>".
 #
 #   tools/check.sh          build + sim tests + headless --smoke + docs (about 80 s). Run before a commit that changes rules.
 #   tools/check.sh quick    the game build only (about 15 s): run after every change. Fails on any warning.
