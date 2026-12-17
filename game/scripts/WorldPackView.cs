@@ -581,6 +581,10 @@ public partial class GameRoot
             CollisionLayer = 2, CollisionMask = 0,
             Prompt = () =>
             {
+                if (!StoryGuideRules.IsWorldFeatureUnlocked(Sim.State, _content, WorldFeature.Noticeboards))
+                    return StoryGuideRules.LockedWorldNote(WorldFeature.Noticeboards);
+                if (!StoryGuideRules.IsWorldFeatureUnlocked(Sim.State, _content, WorldFeature.CivicInvestments))
+                    return $"{placeName} Community Noticeboard — read local news (Civic Fund opens in Act 1)";
                 var pick = TownInvestRules.CurrentPick(Sim.State);
                 return pick is null
                     ? $"{placeName} Community Noticeboard — read local news (all civic projects funded!)"
@@ -588,15 +592,23 @@ public partial class GameRoot
             },
             AltPrompt = () =>
             {
+                if (!StoryGuideRules.IsWorldFeatureUnlocked(Sim.State, _content, WorldFeature.CivicInvestments)) return null;
                 var pick = TownInvestRules.CurrentPick(Sim.State);
                 return pick is null ? null : $"Fund {pick.Name} (${pick.Price})";
             },
             OnUse = () =>
             {
+                if (!StoryGuideRules.IsWorldFeatureUnlocked(Sim.State, _content, WorldFeature.Noticeboards))
+                {
+                    Sfx.Play("ui.click", host.GlobalPosition + host.GlobalBasis.Y);
+                    _pip.Say(StoryGuideRules.LockedWorldNote(WorldFeature.Noticeboards));
+                    return;
+                }
                 Sfx.Play("ui.click", host.GlobalPosition + host.GlobalBasis.Y);
                 var next = TownInvestRules.CyclePick(Sim.State);
                 string tip = StreetLifeRules.ReadNoticeboard(Sim.State, boardId, placeName);
-                string fund = next is null ? "" : $" | Civic Fund [R]: {next.Name} (${next.Price} at {next.Where})";
+                bool civicOpen = StoryGuideRules.IsWorldFeatureUnlocked(Sim.State, _content, WorldFeature.CivicInvestments);
+                string fund = (!civicOpen || next is null) ? "" : $" | Civic Fund [R]: {next.Name} (${next.Price} at {next.Where})";
                 _pip.Say(tip + fund);
             },
             OnAlt = () =>

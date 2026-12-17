@@ -743,7 +743,19 @@
   "parcel-kraft": "paper",
   "parcel-string": "cloth",
   "pin-red": "plastic",
-  "glass-case": "plain"
+  "glass-case": "plain",
+  "story-pine": "wood",
+  "story-cork": "wood",
+  "story-cream": "paper",
+  "story-header": "metal",
+  "story-brass": "metal",
+  "story-shade": "metal",
+  "story-kraft": "paper",
+  "story-wax": "plastic",
+  "manual-teal": "cloth",
+  "manual-amber": "cloth",
+  "manual-pages": "paper",
+  "manual-ring": "metal"
  },
  "models": {
   "house.b": {

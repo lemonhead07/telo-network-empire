@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-17, after **LIVE1 (Living World & Pace Pack)** (4 new Blender models `prop.cassette-tape`, `prop.bus-timetable`, `prop.errand-board`, `prop.errand-parcel`, moving road traffic, catchable Route 42 bus stops, 12 daily noticeboard errands, Saturday Village Market & Fete bargains, 5 collectible 1980s Walkman cassette tapes, remote answering-machine checks via Red Phone Box / Brick Mobile `[P]`, and Crew Overtime Surge `$75`; saves v50, 219/219 sim tests, `SMOKE OK`, `INWORLD OK`) — on top of `DOC-CLEANUP`, `WORLD-PACK1–2`, `GEAR1`, Bonus Pack 1, and ALL Early Access Launch Path items. Game is v0.1.0.*
+*Left off: 2026-12-17, after **PROG1 (Visual Readability & Progressive Story Discovery Pass)** (3 new Blender models `room.story-board`, `room.field-manual`, `room.guide-plaque`, live readable "WHAT'S NEXT — THE LINE" chapter & instruction board under a brass reading lamp, growing in-hand TELO Field Manual with zero future spoilers, Switchboard & Van laminated quick-ref plaques, warm diegetic `NextBeacon` room light, Memory Wall kraft `???` sealed envelopes for future acts, and progressive room/town feature unlocks across Ch 1–6 & Act 1+; saves v50, 221/221 sim tests, `SMOKE OK`, `INWORLD OK`) — on top of `LIVE1`, `DOC-CLEANUP`, `WORLD-PACK1–2`, `GEAR1`, Bonus Pack 1, and ALL Early Access Launch Path items. Game is v0.1.0.*
 
 ## Start here
 
@@ -24,6 +24,7 @@
 - **Next:** **P5 — Owner playtest & fix pass** (Acts 0–2 + Act 3 `PT1` build via Actions → Release → tick *playtest*), then Steam store page & Devlog 1, followed by data-driven world-pack refactoring / Act 6 (`docs/AFTER_LAUNCH.md`).
 
 **Recent work (full history in `docs/archive/SESSION_LOG.md` & `docs/archive/BUILD_PLAN_DONE.md`):**
+- **2026-12-17:** `PROG1` (Visual Readability & Progressive Story Discovery: 3 Blender models, live "WHAT'S NEXT" Story & Instruction Board, growing in-hand Field Manual, Switchboard/Van plaques, warm diegetic `NextBeacon`, Memory Wall sealed `???` envelopes, progressive room & world unlocks; 221 tests, `--shots=story`).
 - **2026-12-17:** `LIVE1` (Living World & Pace Pack: 4 Blender models, moving road traffic, catchable Route 42 bus stops, 12 daily errands, Saturday market bargains, 5 Walkman cassette tapes, remote machine check `[R]`/`[P]`, Crew Overtime double shifts; saves v50, 219 tests, `--shots=live`).
 - **2026-12-16:** `DOC-CLEANUP` (archived `CLEANUP_PLAN.md`, pruned 16 settled owner questions, 15 shipped items from `AFTER_LAUNCH.md`, cleaned `BUILD_PLAN.md` & `IDEAS.md`, synced `SYSTEMS.md`, `LAUNCH.md`, `ASSET_LIST.md`, `CLAUDE.md`).
 - **2026-12-15–16:** `WORLD-PACK2` (28 models + `ExploreRules`, saves v49), `WORLD-PACK1` (56 models + Fitness/StreetLife/TownInvest, saves v48), `GEAR1` (9 models + 19 upgrades + movement/BMX/HQ, saves v47), Bonus Pack (`SB4`, `BH1`, `RC1`, `EA2d`, `DC9b`, `DC0`, `MK1` refresh + Devlog 1, saves v45–46), `DC3–DC8`, `EA4`, `GROW1/CREW1`, `SHOP1`, `AGE1`, `IW3`, `NET1`.

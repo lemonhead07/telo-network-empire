@@ -36,6 +36,7 @@ public partial class GameRoot
     private readonly Dictionary<string, (Node3D Host, Interactable Spot)> _errandParcels = new();
     private readonly Dictionary<string, (Node3D Host, Node3D Visual, Interactable Spot)> _tapePickups = new();
     private readonly List<Node3D> _saturdayOnlyNodes = new();
+    private readonly List<Node3D> _errandBoardNodes = new();
     private string _liveSig = "";
 
     private void BuildLivingWorld()
@@ -46,6 +47,7 @@ public partial class GameRoot
         _errandParcels.Clear();
         _tapePickups.Clear();
         _saturdayOnlyNodes.Clear();
+        _errandBoardNodes.Clear();
 
         BuildTrafficVehicles();
         BuildBusStops();
@@ -188,16 +190,25 @@ public partial class GameRoot
                 CollisionMask = 0,
                 Prompt = () =>
                 {
+                    if (!StoryGuideRules.IsWorldFeatureUnlocked(Sim.State, _content, WorldFeature.BusService))
+                        return StoryGuideRules.LockedWorldNote(WorldFeature.BusService);
                     var dest = LivingWorldRules.CurrentBusDest(Sim.State, stop.Id);
                     return $"Route 42 Bus Stop ({stop.Name}) — next destination: {dest.Name} ([E] change stop)";
                 },
                 AltPrompt = () =>
                 {
+                    if (!StoryGuideRules.IsWorldFeatureUnlocked(Sim.State, _content, WorldFeature.BusService)) return null;
                     var dest = LivingWorldRules.CurrentBusDest(Sim.State, stop.Id);
                     return dest.Id == stop.Id ? null : $"Catch Route 42 Bus to {dest.Name} (${LivingWorldRules.BusFare} fare)";
                 },
                 OnUse = () =>
                 {
+                    if (!StoryGuideRules.IsWorldFeatureUnlocked(Sim.State, _content, WorldFeature.BusService))
+                    {
+                        Sfx.Play("ui.click", host.GlobalPosition + host.GlobalBasis.Y);
+                        _pip.Say(StoryGuideRules.LockedWorldNote(WorldFeature.BusService));
+                        return;
+                    }
                     var next = LivingWorldRules.CycleBusDest(Sim.State, stop.Id);
                     Sfx.Play("ui.click", host.GlobalPosition + host.GlobalBasis.Y);
                     _pip.Say($"Route 42 timetable: selected {next.Name}. Press [R] to hop aboard (${LivingWorldRules.BusFare}).");
@@ -274,6 +285,7 @@ public partial class GameRoot
             };
             inter.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.9f, 1.7f, 0.5f) } });
             host.AddChild(inter);
+            _errandBoardNodes.Add(host);
         }
 
         // Place twine-tied errand parcels at every errand's destination (shown whenever that errand is active!)
@@ -476,22 +488,28 @@ public partial class GameRoot
     {
         if (_liveRoot is null) return;
         var s = Sim.State;
-        bool isSat = LivingWorldRules.IsMarketDay(s);
+        bool errandsOpen = StoryGuideRules.IsWorldFeatureUnlocked(s, _content, WorldFeature.DailyErrands);
+        bool tapesOpen = StoryGuideRules.IsWorldFeatureUnlocked(s, _content, WorldFeature.WalkmanTapes);
+        bool marketOpen = StoryGuideRules.IsWorldFeatureUnlocked(s, _content, WorldFeature.SaturdayMarket);
+        bool isSat = marketOpen && LivingWorldRules.IsMarketDay(s);
         string activeErrand = LivingWorldRules.ActiveErrand(s)?.Id ?? "";
-        string sig = $"{s.Day}|{isSat}|{activeErrand}|{s.Living.TapesFound.Count}";
+        string sig = $"{s.Day}|{s.ActIndex}|{errandsOpen}|{tapesOpen}|{isSat}|{activeErrand}|{s.Living.TapesFound.Count}";
         if (sig == _liveSig) return;
         _liveSig = sig;
 
+        foreach (var b in _errandBoardNodes)
+            if (IsInstanceValid(b)) b.Visible = errandsOpen;
+
         foreach (var (eid, (host, inter)) in _errandParcels)
         {
-            bool show = eid == activeErrand;
+            bool show = errandsOpen && eid == activeErrand;
             host.Visible = show;
             inter.CollisionLayer = show ? 2u : 0u;
         }
 
         foreach (var (tid, (host, _, inter)) in _tapePickups)
         {
-            bool remaining = !LivingWorldRules.HasTape(s, tid);
+            bool remaining = tapesOpen && !LivingWorldRules.HasTape(s, tid);
             host.Visible = remaining;
             inter.CollisionLayer = remaining ? 2u : 0u;
         }

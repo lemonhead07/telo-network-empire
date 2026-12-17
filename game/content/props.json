@@ -6032,6 +6032,45 @@
    "pivot": "ground, bottom centre; front +Z",
    "tris": 72,
    "status": "modelled"
+  },
+  {
+   "id": "room.story-board",
+   "name": "What's Next Story & Instruction Board",
+   "what": "Pine-framed cork clue board with brass reading lamp, pinned chapter instructions, and sealed mystery envelopes.",
+   "size": [
+    1.045,
+    1.234,
+    0.295
+   ],
+   "pivot": "centre-back; front +Z",
+   "tris": 264,
+   "status": "modelled"
+  },
+  {
+   "id": "room.field-manual",
+   "name": "TELO Field Instruction Manual",
+   "what": "Teal-and-amber ring-bound company manual that grows with new pages as you unlock chapters.",
+   "size": [
+    0.287,
+    0.056,
+    0.389
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 168,
+   "status": "modelled"
+  },
+  {
+   "id": "room.guide-plaque",
+   "name": "Laminated Station Quick-Ref Plaque",
+   "what": "Brass-rimmed cream quick-reference instruction plaque mounted beside the Switchboard and Van kit.",
+   "size": [
+    0.44,
+    0.3,
+    0.018
+   ],
+   "pivot": "centre-back; front +Z",
+   "tris": 84,
+   "status": "modelled"
   }
  ]
 }
