@@ -338,7 +338,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 51;
+    public const int CurrentVersion = 52;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -549,6 +549,8 @@ public sealed class GameState
     public Town.LivingWorldState Living { get; set; } = new();
     /// <summary>IW4 (v51): Physical room delivery inbox (Doormat Mail Tray, 1985 Thermal Fax, Transistor Desk Radio).</summary>
     public Town.DeliveryInbox Inbox { get; set; } = new();
+    /// <summary>CONTRACTS (v52): Commercial telecom tenders, active NTU commissions &amp; monthly SLA retainers.</summary>
+    public Town.ContractState Contracts { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;

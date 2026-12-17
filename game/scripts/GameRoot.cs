@@ -174,6 +174,7 @@ public partial class GameRoot : Node3D
         BuildLivingWorld();         // LIVE1: moving road traffic, Route 42 bus stops, daily errands, Saturday market & Walkman tapes
         BuildStoryPass(_town.Hq);   // PROG1: readable Story & Instruction Board, Field Manual, plaques & progressive room/world lifecycle
         BuildEventDelivery(_town.Hq); // IW4: physical story event deliverers (Mail Tray, 1985 Thermal Fax, Transistor Desk Radio)
+        BuildContracts(_town.Hq);     // CONTRACTS: Commercial Tenders Brass Clipboard & world Leased-Line NTU cabinets
 
         // people who walk (EA2c): out to Sol's or round to a neighbour, as their routine in the sim says
         _walkers = new Walkers(Sim, _content, _planet, _town)
@@ -1209,6 +1210,7 @@ public partial class GameRoot : Node3D
         TickLivingWorld((float)delta);// LIVE1: moving Route 42 bus, Royal Post van, milk float & spinning cassette tapes
         TickStoryPass((float)delta); // PROG1: warm pulsing diegetic NextBeacon room lamp
         TickEventDelivery((float)delta); // IW4: blinking Fax RECEIVE LED & warm pulsing Radio dial
+        TickContracts((float)delta);     // CONTRACTS: blinking amber SYNC LEDs on active commercial NTUs
         _wallClock.Show(Hour, _holdClock ? 0 : (float)delta);
         _phone.Visible = _deviceUp || !AnyScreenOpen;
         if (_autosaveDue) { _autosaveDue = false; Autosave(); }
@@ -1240,6 +1242,7 @@ public partial class GameRoot : Node3D
             SyncLivingWorld(); // LIVE1: active errand parcel, collected Walkman tapes & Saturday market stalls
             SyncStoryPass();   // PROG1: live Story Board instructions, Field Manual & progressive room tool reveal
             SyncEventDelivery(); // IW4: physical Mail Tray, Thermal Fax & Desk Radio unread state & arrival audio
+            SyncContracts();     // CONTRACTS: Commercial Tenders clipboard summary & NTU cabinet visibility
             WatchNezMoves(); // the council notice, NezTel's van on its street, PIP on NezTel's moves (NezMovesView.cs)
             WatchHouseTells(); // what each house needs of the standard, on the house (HouseTellsView.cs, IN1)
             WatchSheets();     // the job spike on the desk, PIP on callbacks (JobSheetsView.cs, IN3)

@@ -208,6 +208,7 @@ public partial class GameRoot
         if (OS.GetCmdlineUserArgs().Contains("--shots=live")) { await LiveShots(path, cam); GetTree().Quit(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--shots=story")) { await StoryShots(path, cam); GetTree().Quit(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--shots=delivery")) { await DeliveryShots(path, cam); GetTree().Quit(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--shots=contracts")) { await ContractShots(path, cam); GetTree().Quit(); return; }
         // --shots=readings (FIT1, best with --from=act4): the test set's needle on a line, the cables' tags, a coil pit (ReadingShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=readings")) { await ReadingShots(path, cam); GetTree().Quit(); return; }
         // --shots=streetfault (FX1, best with --from=act3): the frame's test set on a dead pair, the pits wrong and right, the plan's pins (FaultShots.cs)

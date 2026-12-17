@@ -113,9 +113,9 @@ public sealed class Simulation
         s.RngState = _rng.State;
     }
 
-    /// <summary>What the month's billing brings in: every connected line, built projects, and DC8 colo + cross-connects.</summary>
+    /// <summary>What the month's billing brings in: every connected line, built projects, DC8 colo + cross-connects, and commercial SLAs.</summary>
     public static long MonthBilled(GameState s, ContentDb c) =>
-        s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee) + Build.ProjectRules.MonthlyRevenue(s, c) + Net.DataCentreOps.MonthlyRevenue(s);
+        s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee) + Build.ProjectRules.MonthlyRevenue(s, c) + Net.DataCentreOps.MonthlyRevenue(s) + Town.ContractRules.MonthlyRevenue(s);
 
     /// <summary>The late payers: the share of the customers' bills that never comes in, by how billing is done (<see cref="WorkRules.UnpaidPermille"/>).</summary>
     public static long MonthUnpaid(GameState s, ContentDb c) =>

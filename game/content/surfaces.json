@@ -770,7 +770,17 @@
   "iw4-led-green": "paint",
   "iw4-walnut": "wood",
   "iw4-chrome": "metal",
-  "iw4-dial": "paint"
+  "iw4-dial": "paint",
+  "con-mahogany": "wood",
+  "con-brass": "metal",
+  "con-navy": "paint",
+  "con-cream": "paper",
+  "con-wax": "paint",
+  "con-steel": "metal",
+  "con-enamel": "metal",
+  "con-led-g": "paint",
+  "con-led-a": "paint",
+  "con-dark": "plastic"
  },
  "models": {
   "house.b": {

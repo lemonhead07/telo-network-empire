@@ -6110,6 +6110,32 @@
    "pivot": "bottom centre; front +Z",
    "tris": 300,
    "status": "modelled"
+  },
+  {
+   "id": "room.tender-clip",
+   "name": "Commercial Tenders Clipboard",
+   "what": "Wall-mounted mahogany and brass clipboard holding navy-headed commercial tender briefs with crimson wax seals.",
+   "size": [
+    0.52,
+    0.68,
+    0.049
+   ],
+   "pivot": "centre-back; front +Z",
+   "tris": 144,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.contract-box",
+   "name": "Commercial Leased-Line NTU Cabinet",
+   "what": "Freestanding 1980s cream-and-navy business leased-line termination box with brass badge, keylock, and twin status LEDs.",
+   "size": [
+    0.54,
+    1.275,
+    0.36
+   ],
+   "pivot": "floor centre; front +Z",
+   "tris": 276,
+   "status": "modelled"
   }
  ]
 }
