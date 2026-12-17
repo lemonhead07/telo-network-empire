@@ -24,9 +24,8 @@ First-person, open-world telecom business sim, 1983–2035, set on **one small p
 src/Telo.Sim/          Pure C# simulation (net8.0). ALL game rules live here.
 tests/Telo.Sim.Tests/  xUnit tests for the sim. Loads the real game/content JSON.
 game/                  Godot 4.7 .NET project. The presentation layer: it shows the sim and drives it, but holds no rules.
-  content/*.json       Data: acts, announcements, almanac, work (automation stages), premises (Last Mile), lots, products (the catalogue)
-  content/tree/*.json  (planned, TECH_TREE.md) One file per tech-tree branch: nodes → tasks → hand-off stages. Replaces work.json
-  shaders/*.gdshader   The ground (terrain) and worn earth (earth), LOOK1
+  content/*.json       Data: acts, ages, announcements, almanac, catalogue, installs, lots, places, products, projects, props, quests, surfaces, work
+  shaders/*.gdshader   Ground (terrain), worn earth (earth), and surface textures (LOOK1–2)
   scripts/GameRoot.cs  Composition root: loads content, owns Simulation, builds room, wires views
   scripts/UI/          HUD + in-world screens (the Board's terminal, Almanac, Notebook). TierStyle = paper/terminal/db/dashboard look
   scripts/World/       PlanetBuilder (terrain/ocean/trees), PlanetSky, TownBuilder, RoomBuilder, LowPoly (code-built models), Interactable
@@ -91,14 +90,14 @@ The owner wants fast iteration. **Do not run the test suite or the smoke test af
 
 The owner wants to avoid GUIs. Anything you read or click is the surface of an object in the world.
 
-**Direction (D51, owner 2026-11-26): everything in the world, under the crosshair.** The camera is always the player's (no lean-in, no frozen walk), the crosshair is the only cursor (the centre ray's hit on a fixed screen is the pointer; small paper things like the Notebook and Almanac are picked up and read in your hands, wheel for pages, number keys to choose), the clock never stops for an interface, things show their own state and PIP's words go on the phone (no bubbles, no text under the crosshair, no floating markers), and story arrives as events delivered by things. Only the pause (Esc) is exempt. The rule, a review of every screen and the conversion items IW1–IW4: `docs/IN_WORLD.md`. Since IW1 and IW2 (2026-11-30) paper is read in your hands and the Board's terminal, the title letter and the switchboard are worked by the crosshair; nothing leans in, and only the ▼ $ ! marks still float (IW3). `tools/inworld-check.sh` lists what still breaks the rule. **Anything new is built the new way**, the rack and the pin board included.
+**Direction (D51, owner 2026-11-26): everything in the world, under the crosshair.** The camera is always the player's (no lean-in, no frozen walk), the crosshair is the only cursor (centre ray on fixed screens; small paper held in your hands, wheel for pages, number keys to choose), the clock never stops for an interface, things show their own state and PIP's words go on the phone (no bubbles, no text under the crosshair, no floating markers). Only the pause (Esc) is exempt. IW1–IW3 are complete (`tools/inworld-check.sh` enforces `INWORLD OK` — zero floating marks). **Anything new must be built in-world.**
 
-- **Placeholders are fine.** The owner wants gameplay first and polish later: boxes with labels are acceptable for new buildings and props.
-- How screens work (`WorldScreen`, `HeldPaper`, `Hands.cs`, `ModalView`, the crosshair, the switchboard): `docs/SYSTEMS.md` → "In the world: today's screens".
+- **Placeholders are fine for quick internal tests,** though shipped features follow D80 visual-first Blender modelling.
+- Screen wiring (`WorldScreen`, `HeldPaper`, `Hands.cs`, `ModalView`, `SwitchboardStation`): `docs/SYSTEMS.md` → "In the world: today's screens".
 
 ## Systems
 
-Every built system and how it works (the town and the first hour, the Board and the switchboard, time and people, tickets and staff, installs, kit and faults, pole lines and projects, the Yard, villages, far towns, the ferry, the front door, Halden and the data centre), the sim architecture cheatsheet, and the recipes for adding a tech-tree node or a building minigame are in **`docs/SYSTEMS.md`**, one heading per area. Read the section for what you are about to change before changing it, and update it in the same commit when the system changes.
+Every built system (Acts 0–5, Calendar, Data Centre DC0–DC9b, SB4/BH1/RC1/EA2d, GEAR1, WORLD-PACK1–2, saves v49), the sim architecture cheatsheet, and recipes live in **`docs/SYSTEMS.md`**. Read the section for what you are about to change before changing it, and update it in the same commit when a system changes.
 
 ## Assets: visual-first in Blender, then wire in-game
 

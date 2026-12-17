@@ -4,33 +4,22 @@
 
 ## 1. Where we are
 
-The whole of early access plays start to finish: Acts 0–5, about 26 hours for the test bot (a perfect player), ending when you light the data centre and find the thank-you card on the night-shift desk. There's a title screen, saves, settings and a release workflow that builds Windows and Linux zips. **What players would notice first:** the floating ▼ $ ! marks over houses (IW3, now before launch, D77). Nothing leans in any more (IW1, IW2).
+The whole of early access plays start to finish: Acts 0–5 (~24–26 hours for the test bot across seeds), ending with timed Migration Night (`DC9b`), lighting the data centre, and finding the thank-you card on the night-shift desk. Every planned Launch Path item (G0–G10, P0–P8c) plus Bonus Pack 1 (`DC9b`, `DC0`, `SB4`, `BH1`, `RC1`, `EA2d`), `GEAR1`, `WORLD-PACK1`, and `WORLD-PACK2` are built (saves v49, 216/216 tests, `INWORLD OK` — zero floating marks, zero lean-ins, 100+ Blender models). Steam press kit & Devlog 1 are refreshed and ready (`docs/marketing/`).
 
 ## 2. What's left before early access
 
 ### In the game (the launch path in `BUILD_PLAN.md`)
 
-The owner wants it **polished before anything goes out** (D56): it should look finished, and every task should be real hands-on work (`docs/POLISH.md`). Two lanes work at once:
+All planned Launch Path features are **done** (`BUILD_PLAN.md` G0–G10, P0–P8d):
 
-| Lane | Item | What it fixes | Size |
-|---|---|---|---|
-| Geometry | ✅ **LOOK1** light and land (done 26 Nov, ahead of its week) | Flat midday light; hills that are big flat triangles | 1 session |
-| Geometry | **MK1** store pictures | Steam needs capsules and at least 5 screenshots; today's are test shots | 1 session |
-| Geometry | **LOOK2** surfaces | No textures anywhere: tiles, brick, asphalt, carpet, concrete | 1–2 sessions |
-| Geometry | ✅ **ROOM1** rooms that are lived in (done 4 Dec) | Bare grey data-centre rooms, placeholder furniture in houses | 1 session |
-| Geometry | ✅ **ROOM2** the last boxes (done 6 Dec) | Sol's, the farm, the Yard, the ferry, the title letter, staff | 1 session |
-| Geometry | ✅ **RD1** roads that meet the streets (done 6 Dec) | Every road carries straight on from a street end | 1 session |
-| Geometry | **MK2** clips and trailer | Something to post, and a trailer for the page | 1–2 sessions |
-| Gameplay | ✅ **EA7** sound (done 2026-11-26) | A silent game feels unfinished in ten seconds | 1 session |
-| Gameplay | **HO1** no more progress bars | ~250 bare holds across 32 projects | 1 session |
-| Gameplay | **IW1** screens under the crosshair | The new feel (D51) | 1–2 sessions |
-| Gameplay | **HO2** verbs you can feel, Acts 0–1 | Carry, run, connect, test, climb, hand over, wait | 1–2 sessions |
-| Gameplay | **Owner playtest** + fix pass | The bot plays perfectly; people don't | 1 evening + 1 session |
-| Gameplay | **HO4** no jobs at the door | Repairs and the shop and farm odd jobs | 1 session |
-| Gameplay | **LK1** launch kit, **DEMO1** the demo | Save folder, credits, bug reports; the Act 0 demo | 2 sessions |
-| Gameplay | **HO3** verbs for Acts 2–5 | The last 25 projects; what's left by March ships as an update | 1–2 sessions |
+| Lane | Item | Status |
+|---|---|---|
+| Geometry | **LOOK1, LOOK2, MK1 (refreshed 15 Dec), SB3, ROOM1, ROOM2, RD1, DR1, MK2, AGE1, CREW1, SHOP1, G7/World Packs** | ✅ Done |
+| Gameplay | **EA7, AP1, TIME1–2, HO1–4, IW1–3, EV1, QU1–2, WD1, SB1–2, SB4, TREE1, MAP1, DP1–6, OJ1, PT1, IN1–3, LK1, DEMO1, Calendar YR1–NET1, GROW1, EA4, DC0–DC9b, BH1, RC1, EA2d, GEAR1, WORLD-PACK1–2** | ✅ Done |
+| Owner + Dev | **P5: Owner playtest & fix pass** | **Next** (1 evening Acts 0–2 + Act 3 `PT1`, then polish/fix pass) |
+| Both | **P9: Demo submission (early May), Features freeze (1 Jun), June Next Fest (14–21 Jun), Early Access (Thu 15 Jul 2027)** | Scheduled |
 
-Small things for the fix pass: "Sol's Electronics's" on the "what next" line (engineering backlog), a confirm before a save overwrites a slot, PIP's bubble covering the switchboard.
+Remaining small items for the playtest fix pass: confirm dialog before overwriting a save slot, recording the last 4 of 6 dream clips for devlogs, and tuning anything the owner's hands-on playtest flags (lighting at Medium/High, audio mix, day length/pace).
 
 ### Around the game (only the owner can do these)
 

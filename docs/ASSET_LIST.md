@@ -1,6 +1,8 @@
 # Asset List and Trailer Plan
 
-What needs to be modelled, textured and animated to take TELO from placeholder boxes to something that can be shown.
+> **Status update (2026-12-16):** This wishlist was written on 2026-11-12 before modelling began. **Almost every Priority A & B item below is now BUILT and wired in-game** across 19 Blender scripts in `tools/models/` (`town.py`, `room.py`, `village.py`, `dc.py`, `modern.py`, `ages.py`, `grow.py`, `shop.py`, `network.py`, `gear.py`, `gym.py`, `streetlife.py`, `worldcraft.py`, `worldlife.py`, `fleet_civic.py`, `wilderness.py`), 21 procedural surfaces (`LOOK2`), procedural audio (`EA7`), and the clip/trailer pipeline (`MK2`, `tools/press/`). Remaining unmodelled `FALLBACK code` stand-ins are tracked in `docs/IDEAS.md` → *Geometry, Models & Visuals*.
+
+What originally needed to be modelled, textured and animated to take TELO from placeholder boxes to something that can be shown.
 Written 2026-11-12 after the owner's first 10-minute playtest ("pacing good, missing polish").
 
 **How assets get made.** Models are built in Blender from Python scripts (`blender -b --python tools/<name>.py`) and exported as `.glb` into `game/assets/`, so every model can be regenerated and tweaked from code. Textures are small painted or generated images (128–512 px). Blender 4.0 is installed in the cloud environment.

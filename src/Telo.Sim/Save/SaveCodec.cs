@@ -117,6 +117,8 @@ public static class SaveCodec
         if (s.Version < 45) s.Migration ??= new();           // v45 (DC9b): Migration Night server checklist
         if (s.Version < 46) { s.FrameCutover ??= new(); s.RecordDrifts ??= new(); }   // v46 (SB4 + RC1)
         if (s.Version < 47) s.Gear ??= new();   // v47 (GEAR1): personal gear, fleet upgrades, workshop HQ & fuel
+        if (s.Version < 48) { s.Fitness ??= new(); s.StreetLife ??= new(); s.TownInvest ??= new(); }   // v48 (WORLD-PACK1)
+        if (s.Version < 49) s.Explore ??= new();   // v49 (WORLD-PACK2): planet wonder discoveries & specialist fleet
         s.Version = GameState.CurrentVersion;
         return s;
     }

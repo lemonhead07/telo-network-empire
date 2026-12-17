@@ -43,6 +43,8 @@ public partial class FirstPersonController : SphereBody
     public float WalkMult { get; set; } = 1f;
     public float SprintMult { get; set; } = 1f;
     public float SlideMult { get; set; } = 1.35f;
+    public float JumpMult { get; set; } = 1f;
+    public Action<float>? OnFootDistance { get; set; }
     public bool TorchOn { get => _torch is not null && _torch.Visible; set { if (_torch is not null) _torch.Visible = value; } }
     public bool Crouching { get; private set; }
     public bool Sliding => _slideLeft > 0f;
@@ -162,7 +164,7 @@ public partial class FirstPersonController : SphereBody
 
             if (Input.IsActionJustPressed("jump") && (IsOnFloor() || InWater) && !FeetHeld() && _headLift <= 0.01f)
             {
-                VerticalSpeed = JumpVelocity * (_slideLeft > 0f ? 1.12f : 1f);
+                VerticalSpeed = JumpVelocity * JumpMult * (_slideLeft > 0f ? 1.12f : 1f);
                 _slideLeft = 0f;
             }
 
@@ -186,7 +188,13 @@ public partial class FirstPersonController : SphereBody
                 _horizVel = _horizVel.MoveToward(desired, rate * dt * Mathf.Max(1f, speed * 0.6f));
             }
 
+            var prevPos = GlobalPosition;
             MoveOnPlanet(_horizVel, delta);
+            if (!InWater && IsOnFloor())
+            {
+                float d = (GlobalPosition - prevPos).Length();
+                if (d > 0.002f && d < 3f) OnFootDistance?.Invoke(d);
+            }
             Footsteps(dt, sprintKey && !Crouching);
             UpdateCameraFeel(dt, sprintKey && !Crouching && input.LengthSquared() > 0.1f && IsOnFloor());
         }
