@@ -23,6 +23,8 @@ public partial class MemoryWall : Node3D
     public Func<string?> Away { get; set; } = () => null;
     /// <summary>A card you have dreamt of (DR1): a small pencil moon in its corner.</summary>
     public Func<string, bool> Dreamt { get; set; } = _ => false;
+    /// <summary>PROG1 progressive fog-of-discovery: Ahead cards beyond this act render as sealed kraft '???' envelopes.</summary>
+    public Func<int> MaxAct { get; set; } = () => 99;
 
     private static readonly Color Ink = new(0.12f, 0.16f, 0.42f), OldInk = new(0.22f, 0.14f, 0.08f), Pencil = new(0.38f, 0.38f, 0.4f),
         RedInk = new(0.72f, 0.1f, 0.08f), Paper = new(0.95f, 0.93f, 0.85f), Blank = new(0.9f, 0.9f, 0.87f), Yellowed = new(0.9f, 0.82f, 0.62f),
@@ -61,7 +63,8 @@ public partial class MemoryWall : Node3D
         if (Lay is null) return;
         var wall = Lay();
         string away = Away() ?? "";
-        string sig = away + "|" + string.Join(",", wall.Cards.Select(k => (int)k.State + (Dreamt(k.Id) ? "m" : "")));
+        int maxAct = MaxAct();
+        string sig = away + "|" + maxAct + "|" + string.Join(",", wall.Cards.Select(k => (int)k.State + (Dreamt(k.Id) ? "m" : "")));
         _now = wall.Cards.ToDictionary(k => k.Id);
         if (sig == _shown) return;
         _shown = sig;
@@ -70,7 +73,8 @@ public partial class MemoryWall : Node3D
         {
             if (!_cards.TryGetValue(k.Id, out var card)) _cards[k.Id] = card = Make(k, pitchX, pitchY);
             card.Look.QueueFree();
-            var look = Draw(k, Size(k, pitchX, pitchY), away == k.Id, Dreamt(k.Id));
+            bool sealedAhead = k.State == CardState.Ahead && k.Act > maxAct;
+            var look = Draw(k, Size(k, pitchX, pitchY), away == k.Id, Dreamt(k.Id), sealedAhead);
             card.Hot.AddChild(look);
             card.Hot.CollisionLayer = away == k.Id ? 0u : 2u;
             _cards[k.Id] = (card.Hot, look, card.Pin);
@@ -116,10 +120,20 @@ public partial class MemoryWall : Node3D
         return (hot, new Node3D(), pin);
     }
 
-    /// <summary>How the card looks now: written up and ticked, written with a red pin, blank with one word, or foreseen.</summary>
-    private static Node3D Draw(TreeCard k, Vector2 size, bool away, bool moon = false)
+    /// <summary>How the card looks now: written up and ticked, written with a red pin, blank with one word, sealed kraft '???', or foreseen.</summary>
+    private static Node3D Draw(TreeCard k, Vector2 size, bool away, bool moon = false, bool sealedAhead = false)
     {
         var look = new Node3D { Name = "Look", Visible = !away };
+        if (sealedAhead)
+        {
+            var kraft = new Color(0.62f, 0.47f, 0.29f);
+            var sealLp = new LowPoly().Box(Vector3.Zero, new Vector3(size.X, size.Y, 0.002f), kraft);
+            if (k.Kind != CardKind.Product)
+                sealLp.Box(new Vector3(0, -size.Y * 0.14f, 0.0016f), new Vector3(0.016f, 0.016f, 0.0014f), RedInk);
+            look.AddChild(sealLp.Instance("SealedEnvelope"));
+            Write(look, k.Kind == CardKind.Act ? "SEALED" : "???", new Vector2(0, 0.004f), k.Kind == CardKind.Product ? 36 : 46, 0.00032f, OldInk, 260);
+            return look;
+        }
         bool written = k.State != CardState.Ahead;
         var paper = k.Kind == CardKind.Act ? Manila : k.State switch { CardState.Ahead => Blank, CardState.Foreseen => Yellowed, _ => Paper };
         var lp = new LowPoly().Box(Vector3.Zero, new Vector3(size.X, size.Y, 0.002f), paper);

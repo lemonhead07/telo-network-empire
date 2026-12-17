@@ -5980,6 +5980,136 @@
    "pivot": "ground, bottom centre; front +Z",
    "tris": 224,
    "status": "modelled"
+  },
+  {
+   "id": "prop.cassette-tape",
+   "name": "1980s Walkman Cassette Tape",
+   "what": "Collectible chrome cassette tape with amber-and-teal retro label and twin spoked reels.",
+   "size": [
+    0.34,
+    0.222,
+    0.073
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 192,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.bus-timetable",
+   "name": "Route 42 Bus Stop & Timetable",
+   "what": "Green-and-cream enamel Route 42 bus stop flag pole with glazed timetable board.",
+   "size": [
+    0.7,
+    2.5,
+    0.28
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 216,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.errand-board",
+   "name": "Local Errands Mini-Board",
+   "what": "Yellow-framed cork board with pinned daily community errand cards.",
+   "size": [
+    0.68,
+    1.56,
+    0.134
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 120,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.errand-parcel",
+   "name": "Twine-Tied Errand Parcel",
+   "what": "Brown kraft paper parcel tied with red string and a cream address tag.",
+   "size": [
+    0.455,
+    0.337,
+    0.355
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 72,
+   "status": "modelled"
+  },
+  {
+   "id": "room.story-board",
+   "name": "What's Next Story & Instruction Board",
+   "what": "Pine-framed cork clue board with brass reading lamp, pinned chapter instructions, and sealed mystery envelopes.",
+   "size": [
+    1.045,
+    1.234,
+    0.295
+   ],
+   "pivot": "centre-back; front +Z",
+   "tris": 264,
+   "status": "modelled"
+  },
+  {
+   "id": "room.field-manual",
+   "name": "TELO Field Instruction Manual",
+   "what": "Teal-and-amber ring-bound company manual that grows with new pages as you unlock chapters.",
+   "size": [
+    0.287,
+    0.056,
+    0.389
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 168,
+   "status": "modelled"
+  },
+  {
+   "id": "room.guide-plaque",
+   "name": "Laminated Station Quick-Ref Plaque",
+   "what": "Brass-rimmed cream quick-reference instruction plaque mounted beside the Switchboard and Van kit.",
+   "size": [
+    0.44,
+    0.3,
+    0.018
+   ],
+   "pivot": "centre-back; front +Z",
+   "tris": 84,
+   "status": "modelled"
+  },
+  {
+   "id": "room.mail-tray",
+   "name": "Door-Mat Post & Mail Tray",
+   "what": "Woven coir doormat with oak letter catch-tray and brass POST plate just inside your front door.",
+   "size": [
+    0.62,
+    0.08,
+    0.4
+   ],
+   "pivot": "floor centre; front +Z",
+   "tris": 144,
+   "status": "modelled"
+  },
+  {
+   "id": "room.fax-machine",
+   "name": "1985 Thermal Desk Fax Machine",
+   "what": "Beige thermal fax machine with telephone handset, keypad, and curling paper roll on an oak side stand.",
+   "size": [
+    0.52,
+    0.912,
+    0.423
+   ],
+   "pivot": "floor centre; front +Z",
+   "tris": 448,
+   "status": "modelled"
+  },
+  {
+   "id": "room.desk-radio",
+   "name": "1983 Transistor Desk Radio",
+   "what": "Walnut-and-chrome portable desk radio with glowing amber tuning dial and telescopic aerial.",
+   "size": [
+    0.388,
+    0.454,
+    0.135
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 300,
+   "status": "modelled"
   }
  ]
 }

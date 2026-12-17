@@ -171,6 +171,9 @@ public partial class GameRoot : Node3D
         BuildGearWorld(_town.Hq);   // GEAR1: personal gear, BMX bike, van upgrades, petrol pump & room HQ (GearView.cs)
         BuildWorldPack(_town.Hq);   // WORLD-PACK1: Ironworks Gym, Street Life, World Landmarks & Town Investments (WorldPackView.cs)
         BuildWorldPack2();          // WORLD-PACK2: Alf's Garage, Specialist Fleet, Cinema, Chippy, Library, Wonders & Wildlife
+        BuildLivingWorld();         // LIVE1: moving road traffic, Route 42 bus stops, daily errands, Saturday market & Walkman tapes
+        BuildStoryPass(_town.Hq);   // PROG1: readable Story & Instruction Board, Field Manual, plaques & progressive room/world lifecycle
+        BuildEventDelivery(_town.Hq); // IW4: physical story event deliverers (Mail Tray, 1985 Thermal Fax, Transistor Desk Radio)
 
         // people who walk (EA2c): out to Sol's or round to a neighbour, as their routine in the sim says
         _walkers = new Walkers(Sim, _content, _planet, _town)
@@ -1203,6 +1206,9 @@ public partial class GameRoot : Node3D
         TickCrews(delta);            // CREW1: animated builders, mixer, cherry picker, removal van (GrowthView.cs)
         TickWorldPack((float)delta); // WORLD-PACK1: rotating windmill, lighthouse beacon, wagging pub dog, ringing phone box
         TickWorldPack2((float)delta);// WORLD-PACK2: spinning wind-pump, bobbing channel buoys/launch, flickering campfire
+        TickLivingWorld((float)delta);// LIVE1: moving Route 42 bus, Royal Post van, milk float & spinning cassette tapes
+        TickStoryPass((float)delta); // PROG1: warm pulsing diegetic NextBeacon room lamp
+        TickEventDelivery((float)delta); // IW4: blinking Fax RECEIVE LED & warm pulsing Radio dial
         _wallClock.Show(Hour, _holdClock ? 0 : (float)delta);
         _phone.Visible = _deviceUp || !AnyScreenOpen;
         if (_autosaveDue) { _autosaveDue = false; Autosave(); }
@@ -1231,6 +1237,9 @@ public partial class GameRoot : Node3D
             WatchShops();    // Sol's shelf, the parcel on the step, the magazine on the mat (Shops.cs, CAL1)
             SyncGearWorld(); // GEAR1: HQ props, salvage bench, BMX bike, van upgrades & movement stats (GearView.cs)
             SyncWorldPack(); // WORLD-PACK1: gym PB board, HQ trophy, civic investments & roadside finds (WorldPackView.cs)
+            SyncLivingWorld(); // LIVE1: active errand parcel, collected Walkman tapes & Saturday market stalls
+            SyncStoryPass();   // PROG1: live Story Board instructions, Field Manual & progressive room tool reveal
+            SyncEventDelivery(); // IW4: physical Mail Tray, Thermal Fax & Desk Radio unread state & arrival audio
             WatchNezMoves(); // the council notice, NezTel's van on its street, PIP on NezTel's moves (NezMovesView.cs)
             WatchHouseTells(); // what each house needs of the standard, on the house (HouseTellsView.cs, IN1)
             WatchSheets();     // the job spike on the desk, PIP on callbacks (JobSheetsView.cs, IN3)

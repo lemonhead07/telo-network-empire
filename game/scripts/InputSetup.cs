@@ -11,7 +11,7 @@ public static class InputSetup
         Key("move_left", Godot.Key.A); Key("move_right", Godot.Key.D);
         Key("sprint", Godot.Key.Shift); Key("jump", Godot.Key.Space);
         Key("crouch", Godot.Key.Ctrl); Key("crouch", Godot.Key.C);
-        Key("torch", Godot.Key.H); Key("tape", Godot.Key.T);
+        Key("torch", Godot.Key.H); Key("tape", Godot.Key.T); Key("mobile", Godot.Key.P);
         Key("interact", Godot.Key.E); Key("alt_use", Godot.Key.R); Key("drop", Godot.Key.G);
         // god keys: skip ahead (testing, and owners who want to see the next age)
         Key("god_help", Godot.Key.F1); Key("god_cash", Godot.Key.F2); Key("god_day", Godot.Key.F3); Key("god_stage", Godot.Key.F4); Key("god_act", Godot.Key.F6); Key("cancel", Godot.Key.Escape);

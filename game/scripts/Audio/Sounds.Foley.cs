@@ -47,6 +47,9 @@ public static partial class Sounds
         Add(F, "cash.till", "a shop till: keys, the bell, the drawer running out", v => CashTill("cash.till", v), gainDb: -12);
         Add(F, "paper.page", "a page turned", v => PaperPage("paper.page", v), variants: 2, gainDb: -17);
         Add(F, "paper.slip", "a paper slip pulled off a spike or handed over", v => PaperSlip("paper.slip", v), gainDb: -15);
+        Add(F, "mail.drop", "a brass letterbox flap snapping shut and a letter landing on the mat", v => MailDrop("mail.drop", v), variants: 2, gainDb: -10);
+        Add(F, "fax.whir", "a 1985 thermal fax handshake chirp followed by a brief paper-feed stepper whir", v => FaxWhir("fax.whir", v), variants: 2, gainDb: -11);
+        Add(F, "radio.tune", "an analog radio switch click and a warm FM tuning sweep", v => RadioTune("radio.tune", v), variants: 2, gainDb: -12);
     }
 
     // ================================================================ footsteps
@@ -881,5 +884,44 @@ public static partial class Sounds
         y.MixAt(Ring(0.32, 240, ref r, 0.05, (1.0, 0.7, 0.18), (2.4, 0.45, 0.14), (4.6, 0.3, 0.10)), 0.03, 0.75f);
         y.MixAt(Burst(0.12, ref r, 1800, 2.2, 0.004, 0.05), 0.14, 0.35f);
         return y.Normalize(0.85f);
+    }
+
+    private static float[] MailDrop(string id, int v)
+    {
+        var r = new Synth.Rng(Seed(id, v));
+        var y = new float[Synth.N(0.42)];
+        // Brass letterbox flap clack
+        y.MixAt(Ring(0.14, 520 + 60 * r.Next(), ref r, 0.02, (1.0, 0.8, 0.06), (2.7, 0.5, 0.05), (4.8, 0.3, 0.04)), 0.0, 0.70f);
+        // Envelope fluttering & landing softly on the coir mat
+        y.MixAt(Burst(0.11, ref r, 2400, 1.8, 0.010, 0.045), 0.11, 0.35f);
+        y.MixAt(Thud(0.10, 145 + 20 * r.Next(), 70, 0.05), 0.17, 0.55f);
+        return y.Normalize(0.82f);
+    }
+
+    private static float[] FaxWhir(string id, int v)
+    {
+        var r = new Synth.Rng(Seed(id, v));
+        var y = new float[Synth.N(0.75)];
+        // Classic 2100 Hz fax handshake chirp
+        var chirp = Synth.Sine(0.16, 2080 + 35 * v).Env(0.006, 0.025);
+        y.MixAt(chirp, 0.0, 0.45f);
+        // Thermal roller stepper motor feeding a slip
+        var motor = Buzz(0.46, u => 165 + 12 * Math.Sin(u * Math.Tau * 6), 1.6, maxHz: 1100);
+        y.MixAt(motor.Env(0.02, 0.06), 0.20, 0.50f);
+        y.MixAt(Burst(0.32, ref r, 3200, 2.4, 0.03, 0.08), 0.26, 0.22f);
+        return y.Normalize(0.80f);
+    }
+
+    private static float[] RadioTune(string id, int v)
+    {
+        var r = new Synth.Rng(Seed(id, v));
+        var y = new float[Synth.N(0.48)];
+        // Bakelite switch click
+        y.MixAt(Ring(0.05, 880, ref r, 0.01, (1.0, 0.7, 0.02), (2.3, 0.4, 0.02)), 0.0, 0.60f);
+        // Warm FM static + quick heterodyne tuning whistle
+        y.MixAt(Burst(0.34, ref r, 1900, 1.2, 0.04, 0.12), 0.04, 0.45f);
+        var sweep = Synth.Sweep(0.24, 920 + 180 * v, 1480 - 160 * v).Env(0.03, 0.08);
+        y.MixAt(sweep, 0.09, 0.32f);
+        return y.Normalize(0.78f);
     }
 }

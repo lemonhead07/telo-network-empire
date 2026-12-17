@@ -338,7 +338,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 49;
+    public const int CurrentVersion = 51;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -545,6 +545,10 @@ public sealed class GameState
     public Town.TownInvestState TownInvest { get; set; } = new();
     /// <summary>WORLD-PACK2 (v49): planet wonder discoveries, specialist fleet & daily garage/cinema/library buffs.</summary>
     public Town.ExploreState Explore { get; set; } = new();
+    /// <summary>LIVE1 (v50): Route 42 bus rides, daily noticeboard errands, Saturday market, Walkman tapes & crew overtime.</summary>
+    public Town.LivingWorldState Living { get; set; } = new();
+    /// <summary>IW4 (v51): Physical room delivery inbox (Doormat Mail Tray, 1985 Thermal Fax, Transistor Desk Radio).</summary>
+    public Town.DeliveryInbox Inbox { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;
@@ -572,5 +576,6 @@ public sealed class GameState
     {
         Log.Add(new GameEvent(Day, kind, text, refId));
         if (Log.Count > MaxLog) Log.RemoveRange(0, Log.Count - MaxLog);
+        Town.EventDeliveryRules.Record(this, kind, text, refId);
     }
 }
