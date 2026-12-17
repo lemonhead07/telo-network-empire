@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-17, after **PROG1 (Visual Readability & Progressive Story Discovery Pass)** (3 new Blender models `room.story-board`, `room.field-manual`, `room.guide-plaque`, live readable "WHAT'S NEXT — THE LINE" chapter & instruction board under a brass reading lamp, growing in-hand TELO Field Manual with zero future spoilers, Switchboard & Van laminated quick-ref plaques, warm diegetic `NextBeacon` room light, Memory Wall kraft `???` sealed envelopes for future acts, and progressive room/town feature unlocks across Ch 1–6 & Act 1+; saves v50, 221/221 sim tests, `SMOKE OK`, `INWORLD OK`) — on top of `LIVE1`, `DOC-CLEANUP`, `WORLD-PACK1–2`, `GEAR1`, Bonus Pack 1, and ALL Early Access Launch Path items. Game is v0.1.0.*
+*Left off: 2026-12-17, after **IW4 (Story Events Delivered By Things)** (3 new Blender models `room.mail-tray`, `room.fax-machine`, `room.desk-radio`, `EventDeliveryRules` routing `Emit(...)` into Doormat Post & Letters, 1985 Thermal Desk Fax, and 1983 Transistor Desk Radio, in-hand `HeldPaper` readers, unread envelope stacks / curling fax slip + blinking green LED / amber radio dial, synthesized `mail.drop`/`fax.whir`/`radio.tune` foley; saves v51, 223/223 sim tests, `SMOKE OK`, `INWORLD OK`) — on top of `PROG1`, `LIVE1`, `DOC-CLEANUP`, `WORLD-PACK1–2`, `GEAR1`, Bonus Pack 1, and ALL Early Access Launch Path items. Game is v0.1.0.*
 
 ## Start here
 
@@ -24,6 +24,7 @@
 - **Next:** **P5 — Owner playtest & fix pass** (Acts 0–2 + Act 3 `PT1` build via Actions → Release → tick *playtest*), then Steam store page & Devlog 1, followed by data-driven world-pack refactoring / Act 6 (`docs/AFTER_LAUNCH.md`).
 
 **Recent work (full history in `docs/archive/SESSION_LOG.md` & `docs/archive/BUILD_PLAN_DONE.md`):**
+- **2026-12-17:** `IW4` (Story Events Delivered By Things: 3 Blender models `room.mail-tray`, `room.fax-machine`, `room.desk-radio`, `EventDeliveryRules` + saves v51 `DeliveryInbox`, in-hand `DeliveryPaperView` letter/fax/radio readers, `mail.drop`/`fax.whir`/`radio.tune` foley; 223 tests, `--shots=delivery`).
 - **2026-12-17:** `PROG1` (Visual Readability & Progressive Story Discovery: 3 Blender models, live "WHAT'S NEXT" Story & Instruction Board, growing in-hand Field Manual, Switchboard/Van plaques, warm diegetic `NextBeacon`, Memory Wall sealed `???` envelopes, progressive room & world unlocks; 221 tests, `--shots=story`).
 - **2026-12-17:** `LIVE1` (Living World & Pace Pack: 4 Blender models, moving road traffic, catchable Route 42 bus stops, 12 daily errands, Saturday market bargains, 5 Walkman cassette tapes, remote machine check `[R]`/`[P]`, Crew Overtime double shifts; saves v50, 219 tests, `--shots=live`).
 - **2026-12-16:** `DOC-CLEANUP` (archived `CLEANUP_PLAN.md`, pruned 16 settled owner questions, 15 shipped items from `AFTER_LAUNCH.md`, cleaned `BUILD_PLAN.md` & `IDEAS.md`, synced `SYSTEMS.md`, `LAUNCH.md`, `ASSET_LIST.md`, `CLAUDE.md`).

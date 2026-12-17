@@ -6071,6 +6071,45 @@
    "pivot": "centre-back; front +Z",
    "tris": 84,
    "status": "modelled"
+  },
+  {
+   "id": "room.mail-tray",
+   "name": "Door-Mat Post & Mail Tray",
+   "what": "Woven coir doormat with oak letter catch-tray and brass POST plate just inside your front door.",
+   "size": [
+    0.62,
+    0.08,
+    0.4
+   ],
+   "pivot": "floor centre; front +Z",
+   "tris": 144,
+   "status": "modelled"
+  },
+  {
+   "id": "room.fax-machine",
+   "name": "1985 Thermal Desk Fax Machine",
+   "what": "Beige thermal fax machine with telephone handset, keypad, and curling paper roll on an oak side stand.",
+   "size": [
+    0.52,
+    0.912,
+    0.423
+   ],
+   "pivot": "floor centre; front +Z",
+   "tris": 448,
+   "status": "modelled"
+  },
+  {
+   "id": "room.desk-radio",
+   "name": "1983 Transistor Desk Radio",
+   "what": "Walnut-and-chrome portable desk radio with glowing amber tuning dial and telescopic aerial.",
+   "size": [
+    0.388,
+    0.454,
+    0.135
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 300,
+   "status": "modelled"
   }
  ]
 }

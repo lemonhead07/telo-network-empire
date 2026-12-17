@@ -755,7 +755,22 @@
   "manual-teal": "cloth",
   "manual-amber": "cloth",
   "manual-pages": "paper",
-  "manual-ring": "metal"
+  "manual-ring": "metal",
+  "iw4-coir": "cloth",
+  "iw4-coir-edge": "cloth",
+  "iw4-oak": "wood",
+  "iw4-brass": "metal",
+  "iw4-cream": "paper",
+  "iw4-airmail": "paper",
+  "iw4-stamp-red": "paint",
+  "iw4-fax-beige": "plastic",
+  "iw4-fax-dark": "plastic",
+  "iw4-fax-hood": "plastic",
+  "iw4-fax-key": "plastic",
+  "iw4-led-green": "paint",
+  "iw4-walnut": "wood",
+  "iw4-chrome": "metal",
+  "iw4-dial": "paint"
  },
  "models": {
   "house.b": {
