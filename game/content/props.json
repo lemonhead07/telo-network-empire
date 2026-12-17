@@ -5980,6 +5980,58 @@
    "pivot": "ground, bottom centre; front +Z",
    "tris": 224,
    "status": "modelled"
+  },
+  {
+   "id": "prop.cassette-tape",
+   "name": "1980s Walkman Cassette Tape",
+   "what": "Collectible chrome cassette tape with amber-and-teal retro label and twin spoked reels.",
+   "size": [
+    0.34,
+    0.222,
+    0.073
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 192,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.bus-timetable",
+   "name": "Route 42 Bus Stop & Timetable",
+   "what": "Green-and-cream enamel Route 42 bus stop flag pole with glazed timetable board.",
+   "size": [
+    0.7,
+    2.5,
+    0.28
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 216,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.errand-board",
+   "name": "Local Errands Mini-Board",
+   "what": "Yellow-framed cork board with pinned daily community errand cards.",
+   "size": [
+    0.68,
+    1.56,
+    0.134
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 120,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.errand-parcel",
+   "name": "Twine-Tied Errand Parcel",
+   "what": "Brown kraft paper parcel tied with red string and a cream address tag.",
+   "size": [
+    0.455,
+    0.337,
+    0.355
+   ],
+   "pivot": "ground, bottom centre; front +Z",
+   "tris": 72,
+   "status": "modelled"
   }
  ]
 }

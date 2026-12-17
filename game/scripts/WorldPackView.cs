@@ -512,6 +512,7 @@ public partial class GameRoot
             Prompt = () => StreetLifeRules.IsPhoneBoxRinging(Sim.State)
                 ? "Answer the ringing red phone box (coin return / local tip!)"
                 : "Red phone box — check the coin return chute",
+            AltPrompt = () => "Dial your home answering machine remotely (check enquiries & crew status)",
             CanUse = () => Sim.State.ActIndex <= 3,
             OnUse = () =>
             {
@@ -520,6 +521,7 @@ public partial class GameRoot
                 _pip.Say(msg);
                 SyncGearStats();
             },
+            OnAlt = () => CheckMachineRemotely("Red Phone Box"),
         };
         inter.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.15f, 2.4f, 1.15f) } });
         host.AddChild(inter);

@@ -125,6 +125,25 @@ public partial class GameRoot
                 var cp = Props.Make("crew.cherry-picker"); cp.Position = new Vector3(3.4f, 0, -0.6f); cp.RotationDegrees = new Vector3(0, -110, 0);
                 crewNode.AddChild(cp);
             }
+            // LIVE1: interactive crew foreman — pay $75 overtime for a double shift tonight (cuts waits, slight extra rush risk)
+            var foreman = new Interactable
+            {
+                Name = $"Overtime_{def.Id}", Position = new Vector3(2.2f, 1.1f, 1.4f),
+                CollisionLayer = 2, CollisionMask = 0,
+                CanUse = () => CrewRules.IsDelegated(Sim.State, def.Id),
+                Prompt = () => CrewRules.CanPayOvertime(Sim.State, _content, def.Id) is { } why
+                    ? $"{CrewRules.CrewName(Sim.State, _content, def)} foreman ({why})"
+                    : $"Pay {CrewRules.CrewName(Sim.State, _content, def)} overtime (${CrewRules.OvertimeCost}): double shift tonight & halve waits (slight rush risk)",
+                OnUse = () =>
+                {
+                    var (ok, msg) = CrewRules.PayOvertime(Sim.State, _content, def.Id);
+                    Sfx.Play(ok ? "work.done" : "ui.click", view.GlobalPosition + view.GlobalBasis.Y);
+                    _pip.Say(msg);
+                    SyncProjects();
+                },
+            };
+            foreman.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.1f, 1.9f, 1.1f) } });
+            crewNode.AddChild(foreman);
             view.AddChild(crewNode);
             _projectCrews[def.Id] = crewNode;
             // no bar (HO1): each click of a step is worked at points on the thing (the model's wp-s<stage>-… empties)

@@ -18,6 +18,7 @@ public static class CrewRules
     public const string LineCrewWork = "linecrew";
     public const string RiggerWork = "rigger";
     public const string DcTeamWork = "dcteam";
+    public const long OvertimeCost = 75;
 
     private static readonly HashSet<string> OnlyYou = new(StringComparer.Ordinal)
     {
@@ -80,7 +81,44 @@ public static class CrewRules
     }
 
     /// <summary>Take a handed-over project back to finish by hand.</summary>
-    public static bool TakeBack(GameState s, string projectId) => s.DelegatedProjects.Remove(projectId);
+    public static bool TakeBack(GameState s, string projectId)
+    {
+        s.Living.OvertimeProjects.Remove(projectId);
+        return s.DelegatedProjects.Remove(projectId);
+    }
+
+    /// <summary>Why overtime surge cannot be paid on this project right now; null when available.</summary>
+    public static string? CanPayOvertime(GameState s, ContentDb c, string projectId)
+    {
+        if (!IsDelegated(s, projectId)) return "hand the project to a crew first";
+        if (ProjectRules.Done(s, projectId) || c.Project(projectId) is null) return "already built";
+        if (s.Living.OvertimeProjects.Contains(projectId)) return "overtime already booked for tonight";
+        if (s.Cash < OvertimeCost) return $"need ${OvertimeCost} for overtime pay";
+        return null;
+    }
+
+    /// <summary>
+    /// Pay crew overtime ($75): halves any active wait days (at least 1 day sooner) and schedules a double shift
+    /// tonight (2 steps instead of 1). Trade-off: the rushed second step runs at lower accuracy (-14% permille),
+    /// raising latent defect risk.
+    /// </summary>
+    public static (bool Ok, string Message) PayOvertime(GameState s, ContentDb c, string projectId)
+    {
+        if (c.Project(projectId) is not { } p) return (false, "Unknown project.");
+        if (CanPayOvertime(s, c, projectId) is { } why) return (false, $"Overtime unavailable: {why}.");
+
+        s.Cash -= OvertimeCost;
+        s.Living.OvertimeProjects.Add(projectId);
+        var prog = ProjectRules.ProgressOf(s, projectId);
+        if (prog.WaitUntil > s.Day)
+        {
+            int rem = prog.WaitUntil - s.Day;
+            prog.WaitUntil = s.Day + Math.Max(0, rem / 2);
+            if (rem == 1) prog.WaitUntil = s.Day;
+        }
+        s.Emit(EventKind.Work, $"Paid ${OvertimeCost} overtime to {CrewName(s, c, p)} on {p.Name} — double shift tonight (higher rush risk).", p.Id);
+        return (true, $"Paid ${OvertimeCost} overtime! {CrewName(s, c, p)} will pull a double shift on {p.Name} tonight.");
+    }
 
     /// <summary>
     /// Overnight crew progress (called once per morning in <see cref="Simulation.AdvanceDay"/>).
@@ -105,28 +143,40 @@ public static class CrewRules
             }
             var prog = ProjectRules.ProgressOf(s, id);
             if (prog.WaitUntil > s.Day) continue;
-            if (ProjectRules.Step(s, p) is not { } st) { s.DelegatedProjects.Remove(id); continue; }
+            if (ProjectRules.Step(s, p) is null) { s.DelegatedProjects.Remove(id); continue; }
 
             var stage = WorkRules.Current(s, c, kind);
-            bool right = rng.ChancePermille(stage.AccuracyPermille);
-            if (!right) PlantDefect(s, c, rng, p, st, kind);
-
-            // Advance one whole step overnight (slower than player doing all steps in an afternoon)
-            prog.Step++;
-            prog.Click = 0;
-            prog.Crossed = null;
-            prog.Back = null;
-            stepsDone++;
-
-            if (prog.Step >= p.Steps.Count)
+            bool overtime = s.Living.OvertimeProjects.Remove(id);
+            int shifts = overtime ? 2 : 1;
+            for (int shift = 0; shift < shifts; shift++)
             {
-                s.DelegatedProjects.Remove(id);
-                ProjectRules.Finish(s, c, p);
-                s.Emit(EventKind.Work, $"{CrewName(c, kind)} finished {p.Name} overnight.", p.Id);
-            }
-            else if (p.Steps[prog.Step].WaitDays > 0)
-            {
-                prog.WaitUntil = s.Day + p.Steps[prog.Step].WaitDays;
+                if (prog.WaitUntil > s.Day) break;
+                if (ProjectRules.Step(s, p) is not { } curStep) { s.DelegatedProjects.Remove(id); break; }
+
+                int acc = shift == 0 ? stage.AccuracyPermille : Math.Max(600, stage.AccuracyPermille - 140);
+                bool right = rng.ChancePermille(acc);
+                if (!right) PlantDefect(s, c, rng, p, curStep, kind);
+
+                prog.Step++;
+                prog.Click = 0;
+                prog.Crossed = null;
+                prog.Back = null;
+                stepsDone++;
+
+                if (prog.Step >= p.Steps.Count)
+                {
+                    s.DelegatedProjects.Remove(id);
+                    ProjectRules.Finish(s, c, p);
+                    s.Emit(EventKind.Work, $"{CrewName(c, kind)} finished {p.Name} overnight.", p.Id);
+                    break;
+                }
+                else if (p.Steps[prog.Step].WaitDays > 0)
+                {
+                    int wait = p.Steps[prog.Step].WaitDays;
+                    if (overtime && shift == 0 && wait > 1) wait = Math.Max(1, wait / 2);
+                    prog.WaitUntil = s.Day + wait;
+                    break;
+                }
             }
         }
         return stepsDone;

@@ -729,7 +729,21 @@
   "wd-duck-brn": "plain",
   "wd-brass": "metal",
   "wd-bark": "bark",
-  "wd-cutwood": "wood"
+  "wd-cutwood": "wood",
+  "bus-green": "metal",
+  "bus-cream": "paint",
+  "bus-post": "metal",
+  "tape-shell": "plastic",
+  "tape-label": "paper",
+  "tape-stripe": "paper",
+  "tape-reel": "plastic",
+  "errand-yellow": "paint",
+  "errand-cork": "wood",
+  "errand-paper": "paper",
+  "parcel-kraft": "paper",
+  "parcel-string": "cloth",
+  "pin-red": "plastic",
+  "glass-case": "plain"
  },
  "models": {
   "house.b": {

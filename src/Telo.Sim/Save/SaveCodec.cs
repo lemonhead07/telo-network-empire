@@ -119,6 +119,7 @@ public static class SaveCodec
         if (s.Version < 47) s.Gear ??= new();   // v47 (GEAR1): personal gear, fleet upgrades, workshop HQ & fuel
         if (s.Version < 48) { s.Fitness ??= new(); s.StreetLife ??= new(); s.TownInvest ??= new(); }   // v48 (WORLD-PACK1)
         if (s.Version < 49) s.Explore ??= new();   // v49 (WORLD-PACK2): planet wonder discoveries & specialist fleet
+        if (s.Version < 50) s.Living ??= new();    // v50 (LIVE1): Route 42 bus, daily errands, Saturday market, Walkman tapes & overtime
         s.Version = GameState.CurrentVersion;
         return s;
     }

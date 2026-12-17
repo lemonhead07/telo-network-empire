@@ -169,22 +169,31 @@ public static class GearRules
         return (true, $"Tank brimmed for ${RefuelPrice} (100%).");
     }
 
+    public static List<string> AvailableTapes(GameState s)
+    {
+        var list = new List<string>(Tapes);
+        foreach (var t in LivingWorldRules.CollectibleTapes)
+            if (s.Living.TapesFound.Contains(t.Id)) list.Add(t.Title);
+        return list;
+    }
+
     public static string CycleTape(GameState s)
     {
         if (!Has(s, "gear.walkman")) return "No cassette player.";
+        var pool = AvailableTapes(s);
         if (!s.Gear.WalkmanOn)
         {
             s.Gear.WalkmanOn = true;
-            return $"Walkman playing: {Tapes[s.Gear.TapeIndex % Tapes.Length]}";
+            return $"Walkman playing: {pool[s.Gear.TapeIndex % pool.Count]}";
         }
-        s.Gear.TapeIndex = (s.Gear.TapeIndex + 1) % (Tapes.Length + 1);
-        if (s.Gear.TapeIndex == Tapes.Length)
+        s.Gear.TapeIndex = (s.Gear.TapeIndex + 1) % (pool.Count + 1);
+        if (s.Gear.TapeIndex == pool.Count)
         {
             s.Gear.TapeIndex = 0;
             s.Gear.WalkmanOn = false;
             return "Walkman clicked off.";
         }
-        return $"Tape switched: {Tapes[s.Gear.TapeIndex]}";
+        return $"Tape switched: {pool[s.Gear.TapeIndex]}";
     }
 
     // ---- Computed live multipliers (single source of truth in Telo.Sim) ----

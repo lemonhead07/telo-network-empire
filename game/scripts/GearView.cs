@@ -422,6 +422,11 @@ public partial class GameRoot
             _pip.Say(msg);
             return true;
         }
+        if (e.IsActionPressed("mobile") && GearRules.Has(Sim.State, "gear.brickphone"))
+        {
+            CheckMachineRemotely("1988 Brick Mobile");
+            return true;
+        }
         return false;
     }
 
