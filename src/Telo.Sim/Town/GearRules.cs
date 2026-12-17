@@ -157,7 +157,9 @@ public static class GearRules
     public static void ConsumeFuel(GameState s, float metresDriven)
     {
         if (metresDriven <= 0) return;
-        s.Gear.Fuel = MathF.Max(0f, s.Gear.Fuel - metresDriven / MetresPerFuelPct);
+        float scale = DifficultyRules.FuelDrainScale(s);
+        if (scale <= 0f) return;
+        s.Gear.Fuel = MathF.Max(0f, s.Gear.Fuel - (metresDriven * scale) / MetresPerFuelPct);
     }
 
     public static (bool Ok, string Message) Refuel(GameState s)

@@ -122,6 +122,7 @@ public static class SaveCodec
         if (s.Version < 50) s.Living ??= new();    // v50 (LIVE1): Route 42 bus, daily errands, Saturday market, Walkman tapes & overtime
         if (s.Version < 51) s.Inbox ??= new();     // v51 (IW4): Physical room event delivery inbox (mail tray, fax roll, desk radio)
         if (s.Version < 52) s.Contracts ??= new(); // v52 (CONTRACTS): Commercial tenders & monthly SLA retainers
+        // v53 (FRONT1): Difficulty defaults to Standard, GodAssist defaults to false on older saves
         s.Version = GameState.CurrentVersion;
         return s;
     }

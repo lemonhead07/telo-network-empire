@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-17, after **CONTRACTS (Commercial Contracts & Tenders)** (2 new Blender models `room.tender-clip`, `prop.contract-box`, 10 bespoke Acts 1–5 corporate leased-line tenders, wall-mounted Brass Tender Clipboard + in-hand `TenderView` binder with `[1]`/`[2]` bidding, world NTU cabinet commissioning with +25% early-completion bonus & recurring monthly SLA retainers in `MonthBilled`; saves v52, 225/225 sim tests, `SMOKE OK`, `INWORLD OK`) — on top of `IW4`, `PROG1`, `LIVE1`, `DOC-CLEANUP`, `WORLD-PACK1–2`, `GEAR1`, Bonus Pack 1, and ALL Early Access Launch Path items. Game is v0.1.0.*
+*Left off: 2026-12-17, after **FRONT1 (Opening Scene, Esc Pause Handset, Difficulty Modes, Era Selector & God Mode)** (4 Difficulty modes Easy/Standard/Hard/Sandbox scaling holds, payouts, bills, fuel & faults; Title Letter warm lamp + New Game Setup with Era Selector Acts 0–6; upgraded Esc Pause Handset showing chapter/next-step/mode + live God Mode toolkit for 0.15s instant work, Next Stage quick-finish, cash/Archive boost, fault/fuel clear & live Era Jump; saves v53, 227/227 sim tests, `SMOKE OK`, `INWORLD OK`, `TITLE OK`) — on top of `CONTRACTS`, `IW4`, `PROG1`, `LIVE1`, `DOC-CLEANUP`, `WORLD-PACK1–2`, `GEAR1`, Bonus Pack 1, and ALL Early Access Launch Path items. Game is v0.1.0.*
 
 ## Start here
 
@@ -24,6 +24,7 @@
 - **Next:** **P5 — Owner playtest & fix pass** (Acts 0–2 + Act 3 `PT1` build via Actions → Release → tick *playtest*), then Steam store page & Devlog 1, followed by data-driven world-pack refactoring / Act 6 (`docs/AFTER_LAUNCH.md`).
 
 **Recent work (full history in `docs/archive/SESSION_LOG.md` & `docs/archive/BUILD_PLAN_DONE.md`):**
+- **2026-12-17:** `FRONT1` (Opening Scene & Esc Pause Handset pass: 4 Difficulty modes Easy/Standard/Hard/Sandbox, Era/Age Selector Acts 0–6 on Title Letter & Esc handset, warm TitleLamp, live chapter/next-step pause header & God Mode playtest toolkit; saves v53, 227 tests, `TITLE OK`).
 - **2026-12-17:** `CONTRACTS` (Commercial Contracts & Tenders: 2 Blender models `room.tender-clip` & `prop.contract-box`, 10 Acts 1–5 tenders, Brass Tender Clipboard, in-hand `[1]`/`[2]` bidding, world NTU cabinet commissioning, +25% early bonus & monthly SLA retainers; saves v52, 225 tests, `--shots=contracts`).
 - **2026-12-17:** `IW4` (Story Events Delivered By Things: 3 Blender models `room.mail-tray`, `room.fax-machine`, `room.desk-radio`, `EventDeliveryRules` + saves v51 `DeliveryInbox`, in-hand `DeliveryPaperView` letter/fax/radio readers, `mail.drop`/`fax.whir`/`radio.tune` foley; 223 tests, `--shots=delivery`).
 - **2026-12-17:** `PROG1` (Visual Readability & Progressive Story Discovery: 3 Blender models, live "WHAT'S NEXT" Story & Instruction Board, growing in-hand Field Manual, Switchboard/Van plaques, warm diegetic `NextBeacon`, Memory Wall sealed `???` envelopes, progressive room & world unlocks; 221 tests, `--shots=story`).

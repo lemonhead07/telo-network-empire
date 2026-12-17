@@ -57,7 +57,27 @@ public partial class GameRoot : Node3D
         set { float m = Mathf.Clamp(value / DayLengthSeconds * SleepRules.Bedtime, 0, Clock.MinutesPerDay - 1); Sim.State.Minute = (int)m; _minuteFrac = m - (int)m; }
     }
     /// <summary>Real seconds of holding E for a job step of this many game minutes: as long as the clock says, within reason, and longer when you're tired.</summary>
-    private float Hold(float minutes) => (float)DayClock.HoldSeconds(Sim.State, minutes, DayLengthSeconds / SleepRules.Bedtime) * GearRules.HoldDurationScale(Sim.State);
+    private float Hold(float minutes)
+    {
+        float secs = (float)DayClock.HoldSeconds(Sim.State, minutes, DayLengthSeconds / SleepRules.Bedtime)
+                   * GearRules.HoldDurationScale(Sim.State)
+                   * DifficultyRules.HoldScale(Sim.State);
+        return DifficultyRules.IsGod(Sim.State) ? MathF.Min(secs, 0.16f) : secs;
+    }
+
+    private void ApplyDifficultyFlags()
+    {
+        if (DifficultyRules.IsGod(Sim.State))
+        {
+            _ignoreHours = true;
+            _kitEverywhere = true;
+        }
+        else if (!_devRun)
+        {
+            _ignoreHours = false;
+            _kitEverywhere = false;
+        }
+    }
 
     /// <summary>
     /// Where the sun is for a clock hour. Daylight is stretched over the waking day so most of it is light: the sun is up
@@ -216,6 +236,7 @@ public partial class GameRoot : Node3D
                 StartInstall(midView, mid);
 
         RefreshIdleScreens();
+        ApplyDifficultyFlags();
         if (!_devRun) SaveSlots.MigrateOldSave();
         if (_frontDoor) EnterFrontDoor();
         if (_afterLoad is { } check) { _afterLoad = null; check(this); }   // --shots=title loads a slot and checks it here

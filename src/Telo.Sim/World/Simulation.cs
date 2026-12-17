@@ -114,16 +114,27 @@ public sealed class Simulation
     }
 
     /// <summary>What the month's billing brings in: every connected line, built projects, DC8 colo + cross-connects, and commercial SLAs.</summary>
-    public static long MonthBilled(GameState s, ContentDb c) =>
-        s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee) + Build.ProjectRules.MonthlyRevenue(s, c) + Net.DataCentreOps.MonthlyRevenue(s) + Town.ContractRules.MonthlyRevenue(s);
+    public static long MonthBilled(GameState s, ContentDb c)
+    {
+        long raw = s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee)
+                 + Build.ProjectRules.MonthlyRevenue(s, c)
+                 + Net.DataCentreOps.MonthlyRevenue(s)
+                 + Town.ContractRules.MonthlyRevenue(s);
+        return raw * Town.DifficultyRules.PayoutPermille(s) / 1000;
+    }
 
     /// <summary>The late payers: the share of the customers' bills that never comes in, by how billing is done (<see cref="WorkRules.UnpaidPermille"/>).</summary>
     public static long MonthUnpaid(GameState s, ContentDb c) =>
         s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee) * WorkRules.UnpaidPermille(s, c) / 1000;
 
     /// <summary>The month's bills, but for the Board's mail bill (it adds up a few pence at a time as the month goes).</summary>
-    public static long MonthBills(GameState s, ContentDb c) =>
-        Build.ProjectRules.MonthlyCost(s, c) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0) + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s) + Net.CapacityRules.MonthlyPortUpkeep(s) + Nez.NezMoves.Bills(s) + Net.DataCentreOps.MonthlyPowerBill(s);
+    public static long MonthBills(GameState s, ContentDb c)
+    {
+        long raw = Build.ProjectRules.MonthlyCost(s, c) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0)
+                 + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s) + Net.CapacityRules.MonthlyPortUpkeep(s)
+                 + Nez.NezMoves.Bills(s) + Net.DataCentreOps.MonthlyPowerBill(s);
+        return raw * Town.DifficultyRules.BillPermille(s) / 1000;
+    }
 
     private void MonthEnd()
     {
@@ -150,6 +161,7 @@ public sealed class Simulation
         foreach (var d in s.Defects.Where(d => d.SurfaceDay <= s.Day).ToList())
         {
             s.Defects.Remove(d);
+            if (!Town.DifficultyRules.ShouldSurfaceDefect(s, d.Id)) continue;
             var cust = s.Customers.FirstOrDefault(c => c.Id == d.CustomerId);
             if (cust is { Live: true, LotId: not null })
             {
