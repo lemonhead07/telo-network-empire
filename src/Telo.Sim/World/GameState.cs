@@ -324,6 +324,25 @@ public sealed class BoardState
     public Dictionary<string, int> PairMoves { get; set; } = new();
     /// <summary>Modules of eight numbers bought at Sol's and not yet fitted on the frame (v25).</summary>
     public int ModuleBoxes { get; set; }
+    /// <summary>SB5 (v54): dead jumpers left behind by churned customers, recoverable for scrap copper.</summary>
+    public List<DeadJumper> DeadJumpers { get; set; } = new();
+    /// <summary>SB5 (v54): a mouse nest tucked inside the jumper trough until cleared.</summary>
+    public bool MouseNest { get; set; }
+    /// <summary>SB5 (v54): a live port whose indicator lamp has blown (-1 when none).</summary>
+    public int BlownLampPort { get; set; } = -1;
+    /// <summary>SB5 (v54): cable capacity exhaustion alerts already sent (e.g. "main:85", "main:100").</summary>
+    public List<string> ExhaustionAlerts { get; set; } = new();
+}
+
+/// <summary>SB5 (v54): a disconnected jumper left on the frame when a customer churns.</summary>
+public sealed class DeadJumper
+{
+    public string Id { get; set; } = "";
+    public int Port { get; set; }
+    public string CableCode { get; set; } = "";
+    public int Pair { get; set; }
+    public string CustomerName { get; set; } = "";
+    public int RemovedDay { get; set; }
 }
 
 public sealed class PromiseRecord
@@ -338,7 +357,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 53;
+    public const int CurrentVersion = 54;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }

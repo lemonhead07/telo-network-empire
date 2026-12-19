@@ -123,6 +123,12 @@ public static class SaveCodec
         if (s.Version < 51) s.Inbox ??= new();     // v51 (IW4): Physical room event delivery inbox (mail tray, fax roll, desk radio)
         if (s.Version < 52) s.Contracts ??= new(); // v52 (CONTRACTS): Commercial tenders & monthly SLA retainers
         // v53 (FRONT1): Difficulty defaults to Standard, GodAssist defaults to false on older saves
+        if (s.Version < 54)   // v54 (SB5): dead jumpers, frame twists & cable exhaustion alerts
+        {
+            s.Switch.DeadJumpers ??= new();
+            s.Switch.ExhaustionAlerts ??= new();
+            s.Switch.BlownLampPort = -1;
+        }
         s.Version = GameState.CurrentVersion;
         return s;
     }

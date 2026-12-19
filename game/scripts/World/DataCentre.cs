@@ -64,6 +64,9 @@ public partial class DataCentre : Node3D
     public RackStation CoreRack { get; }
     /// <summary>DC4: interactive cork Pin Board in Halden's Planning Room.</summary>
     public PinBoardView PinBoard { get; private set; } = null!;
+    /// <summary>WALL2: live Planning Room copies of the A0 Line Plan &amp; Memory Wall at Halden.</summary>
+    public LinePlan PlanningLinePlan { get; private set; } = null!;
+    public MemoryWall PlanningMemoryWall { get; private set; } = null!;
     /// <summary>DC8: interactive Plant Room load dial (live kW needle + 2nd generator commission) and Meet-Me cross-connect ODF.</summary>
     public Interactable LoadDialSpot { get; private set; } = null!;
     public Interactable CrossConnectSpot { get; private set; } = null!;
@@ -505,6 +508,12 @@ public partial class DataCentre : Node3D
         PinBoard = new PinBoardView { Position = new Vector3(-11f, 1.55f, 4.1f) };
         _inside.AddChild(PinBoard);
         Place(_inside, "dc.clip-rail", new Vector3(-7.4f, 1.45f, 4.11f));
+        // WALL2: Planning Room live copies of the A0 Line Plan (north partition, clear of clip rail & Hall door)
+        // and the Memory Wall (south wall behind the NOC desk, facing -Z)
+        PlanningLinePlan = new LinePlan { Name = "PlanningLinePlan", Position = new Vector3(-5.25f, 1.56f, 4.12f) };
+        _inside.AddChild(PlanningLinePlan);
+        PlanningMemoryWall = new MemoryWall { Name = "PlanningMemoryWall", Position = new Vector3(-10.8f, 0.90f, 11.60f), RotationDegrees = new Vector3(0, 180f, 0) };
+        _inside.AddChild(PlanningMemoryWall);
         Place(_inside, "dc.noc-desk", new Vector3(-11f, 0, 6.9f));
         // a plan chest and a kettle on it: an office, not yet a control room
         var chest = new LowPoly().Box(new Vector3(-0.2f, 0.45f, 10.9f), new Vector3(1.6f, 0.9f, 0.9f), new Color(0.35f, 0.42f, 0.36f))

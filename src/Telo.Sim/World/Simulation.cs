@@ -86,7 +86,8 @@ public sealed class Simulation
         Growth.Tick(s, Content, _rng);        // GROW1: empty building plots advance stage by stage when their town is served well
         OrderRules.Tick(s, Content);
         Stock.Morning(s, Content);            // shelves filled on Mondays, the town's shopping, the magazine on the 1st (CAL1)
-        SwitchRules.Tidy(s);
+        SwitchRules.Tidy(s, Content);
+        SwitchRules.FrameDailyTick(s, Content, _rng);   // SB5: cable exhaustion alerts & frame twists (mouse nest / blown lamp)
         StaffRules.EndOfDay(s, Content, _rng, s.Day - 1);
         StormRules.Night(s, Content);         // last night's storm (DP5): the weak things break first, a town may be cut off
         StormRules.Day(s, Content);           // a town cut off loses lines to NezTel

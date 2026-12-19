@@ -21,6 +21,7 @@ public partial class PinBoardView : Node3D
     private readonly StandardMaterial3D _bulbLit, _bulbOff, _bulbChase;
 
     private GameState? _state;
+    private Telo.Sim.Content.ContentDb? _content;
     private Action<string>? _say;
     private Action? _onChanged;
 
@@ -105,12 +106,14 @@ public partial class PinBoardView : Node3D
         _bulbChase.EmissionEnergyMultiplier = 4.2f * chase;
     }
 
-    public void Bind(GameState state, Action<string> say, Action onChanged)
+    public void Bind(GameState state, Action<string> say, Action onChanged, Telo.Sim.Content.ContentDb? content = null)
     {
         _state = state;
+        _content = content;
         _say = say;
         _onChanged = onChanged;
         TopologyRules.EnsureBoard(state);
+        if (content is not null) TopologyRules.SyncFromNetPlan(state, content);
         Rebuild();
     }
 
@@ -120,14 +123,20 @@ public partial class PinBoardView : Node3D
         if (_state is null) return;
         var topo = TopologyRules.EnsureBoard(_state);
 
-        // Board status banner above the shelf
+        // Board status banner above the shelf (WALL2: live NetPlan subscriber & fault telemetry)
         int dual = topo.Pins.Count(p => p.Built && p.Id != TopologyRules.CorePinId && TopologyRules.IsDualHomed(_state, p.Id));
         int total = topo.Pins.Count(p => p.Built && p.Id != TopologyRules.CorePinId);
         int dark = TopologyRules.DarkPins(_state).Count;
+        string netTag = "";
+        if (_content is not null)
+        {
+            var (subs, cables, faults, _, _) = TopologyRules.SyncFromNetPlan(_state, _content);
+            netTag = $"  ·  {subs} SUBS/{cables} CAB" + (faults > 0 ? $"  ·  {faults} FLT!" : "");
+        }
         string summary = topo.BigSwitchThrown
-            ? "ALL PINS DUAL-HOMED · FAIRY LIGHTS LIT"
-            : $"REEL: {_selectedKind.ToString().ToUpperInvariant()}  ·  DUAL-HOMED {dual}/{total}{(dark > 0 ? $"  ·  {dark} OFFLINE!" : "")}";
-        AddLabel(summary, new Vector3(0.32f, -0.82f, 0.14f), topo.BigSwitchThrown ? new Color(1f, 0.92f, 0.45f) : (dark > 0 ? new Color(1f, 0.35f, 0.3f) : new Color(0.95f, 0.95f, 0.90f)), 0.0014f);
+            ? $"ALL PINS DUAL-HOMED · FAIRY LIGHTS LIT{netTag}"
+            : $"REEL: {_selectedKind.ToString().ToUpperInvariant()}  ·  DUAL {dual}/{total}{(dark > 0 ? $"  ·  {dark} DOWN!" : "")}{netTag}";
+        AddLabel(summary, new Vector3(0.32f, -0.82f, 0.14f), topo.BigSwitchThrown ? new Color(1f, 0.92f, 0.45f) : (dark > 0 ? new Color(1f, 0.35f, 0.3f) : new Color(0.95f, 0.95f, 0.90f)), 0.00125f);
 
         // 1. Draw every string + threaded glowing fairy-light bulbs
         foreach (var str in topo.Strings)
