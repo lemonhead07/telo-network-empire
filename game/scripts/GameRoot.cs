@@ -230,6 +230,8 @@ public partial class GameRoot : Node3D
         };
         AddChild(_walkers);
         BuildFounderDesk(_town.Hq);   // RICH1: Bank Ledger, Halden Chronicle, Road Atlas, neighbours, storm branches & live window
+        BuildMobileNetwork();         // RICH3: Act 6 live hilltop mobile masts & Main Street Phone Shop
+        _switch.OnCallerThrough = line => _pip.Say(line);   // RICH3: "Number Please" evening board caller gossip
 
         // what the ear is in: footsteps and the background read it (Audio/)
         Telo.Game.Audio.Sfx.Indoors = () => PlayerIndoors(_van.Driven ? _van.GlobalPosition : _player.GlobalPosition);
@@ -1329,6 +1331,7 @@ public partial class GameRoot : Node3D
             SyncEventDelivery(); // IW4: physical Mail Tray, Thermal Fax & Desk Radio unread state & arrival audio
             SyncContracts();     // CONTRACTS: Commercial Tenders clipboard summary & NTU cabinet visibility
             SyncFounderDesk();   // RICH1: Bank Ledger unlock & storm fallen branch visuals
+            SyncMobileNetwork(); // RICH3: Act 6 mobile mast beacons, LOS coverage rings & Phone Shop
             WatchNezMoves(); // the council notice, NezTel's van on its street, PIP on NezTel's moves (NezMovesView.cs)
             WatchHouseTells(); // what each house needs of the standard, on the house (HouseTellsView.cs, IN1)
             WatchSheets();     // the job spike on the desk, PIP on callbacks (JobSheetsView.cs, IN3)

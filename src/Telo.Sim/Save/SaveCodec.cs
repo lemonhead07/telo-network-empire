@@ -139,6 +139,8 @@ public static class SaveCodec
             s.MarketEvents ??= new();
             s.CrewMorale ??= new();
         }
+        if (s.Version < 57)   // v57 (RICH3): Act 6 live mobile masts & phone shop
+            s.Mobile ??= new();
         s.Version = GameState.CurrentVersion;
         return s;
     }

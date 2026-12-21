@@ -433,7 +433,7 @@ public partial class GameRoot
             bool back = k < backCount;
             int rowCount = back ? backCount : frontCount;
             int col = back ? k : k - backCount; k++;
-            float span = rowCount <= 1 ? 0f : 0.98f;
+            float span = rowCount <= 1 ? 0f : 1.04f;
             float x = rowCount <= 1 ? 0f : -span * 0.5f + span * col / (rowCount - 1);
             if (!back && frontCount < backCount) x = rowCount <= 1 ? 0f : -(span * 0.86f) * 0.5f + (span * 0.86f) * col / (rowCount - 1);
             thing.Position = new Vector3(x, 0.015f, back ? 0.06f : 0.15f);

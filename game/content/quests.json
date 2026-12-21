@@ -1436,5 +1436,446 @@
     ],
     "keepsake": "keep.split-plug",
     "fieldNote": "THE TWINS ON ONE PAIR\nPair-gain and party splitters let two homes share copper in a pinch, but amateur splices invite bridge taps and crosstalk.\nFax and data modems hate sharing a DC loop \u2014 one handset lifted kills the session.\nDedicated pairs and labelled terminations beat clever knots every time."
+  },
+  {
+    "id": "quest-wedding-line",
+    "name": "The Wedding Line",
+    "act": 3,
+    "cast": [
+      {
+        "giver": "lot-fl-s1"
+      }
+    ],
+    "opens": {
+      "customer": "giver"
+    },
+    "delivery": "machine",
+    "message": "{giver}, Farland: \"Grandma can't brave the ferry crossing for Saturday's wedding. Is there any way to run a temporary line straight into the chapel porch so she can hear the bells and the vows live from her armchair?\"",
+    "fault": "temporary chapel drop line needs wiring before the Saturday wedding",
+    "parts": [
+      {
+        "id": "chapel-porch",
+        "where": "Farland stone chapel porch, near {giver}'s",
+        "site": "farland",
+        "east": 14,
+        "south": 14,
+        "yaw": 0,
+        "model": "site.wedding-chapel",
+        "person": "giver",
+        "story": "The stone porch smells of sea salt and white lilies. A temporary white drop cable trails loosely beside the cream bell-board while {giver} pins up the last row of blush bunting. \"If she misses the 'I do,' I'll never hear the end of it.\"",
+        "gives": "Order of Service (pencil margin note):\n14:00 \u2014 Bells begin.\n14:15 \u2014 Vows.\n\"Dedicated copper pair costs $20 in clips & drop wire \u2014 crystal clear.\nAcoustic porch coupler is free and warm as an old wireless.\"",
+        "choice": {
+          "who": "giver",
+          "question": "{giver}: \"Should we run a dedicated copper pair or clamp on the porch coupler?\"",
+          "options": [
+            {
+              "id": "direct",
+              "text": "Run a dedicated twin copper drop into the chapel ($20)",
+              "says": "{giver} wipes a happy tear. \"Proper job \u2014 she'll hear every hymn note.\"",
+              "cost": 20,
+              "goodwill": 100,
+              "lots": [
+                "lot-fl-s1",
+                "lot-fl-s2"
+              ]
+            },
+            {
+              "id": "speaker",
+              "text": "Fit the acoustic porch coupler onto the bell-board (free)",
+              "says": "{giver} beams. \"Sounds just like being stood in the second pew.\"",
+              "goodwill": 70,
+              "lots": [
+                "lot-fl-s1"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Check pair balance at the chapel porch jack box",
+            "kind": "test",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ],
+            "reads": "low: trailing white drop picking up wind hum across the porch stone"
+          },
+          {
+            "verb": "Clear the loose trailing wire off the bell-board",
+            "kind": "remove",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Pin the bunting run cleanly and fasten the brass loudspeaker horn",
+            "kind": "fasten",
+            "clicks": 2,
+            "minutes": 15,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Test the chapel ring-through clear across the sea crossing",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "good: bright brass chime audible all the way on the mainland"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "direct",
+        "text": "Every vow carried clear across the channel without a single crackle. Afterward {giver} tied a white silk ribbon bow and tiny brass bell onto an oak block for your shelf.",
+        "reward": {
+          "cash": 110,
+          "goodwill": 100
+        }
+      },
+      {
+        "choice": "speaker",
+        "text": "The porch coupler captured the organ, the bells, and half the cheers on the harbour path. {giver} left a ribboned brass chapel bell on your van seat with cake.",
+        "reward": {
+          "cash": 75,
+          "goodwill": 70
+        }
+      }
+    ],
+    "keepsake": "keep.wedding-ribbon",
+    "fieldNote": "THE WEDDING LINE\nTemporary circuits are half of real telecom work \u2014 fetes, broadcasts, emergency shelters, and family milestones.\nKeep the slack neat, check weather seals even for one afternoon, and always test end-to-end before the ceremony starts."
+  },
+  {
+    "id": "quest-election-night",
+    "name": "Election Night",
+    "act": 3,
+    "cast": [
+      {
+        "giver": "lot-wf-n5"
+      }
+    ],
+    "opens": {
+      "customer": "giver"
+    },
+    "delivery": "machine",
+    "message": "{giver}, Wrenfold: \"Parish council count kicks off at nine sharp. Three newspapers and the returning officer are sharing one jammed rotary phone \u2014 we'll be announcing results by carrier pigeon unless you give us proper lines!\"",
+    "fault": "parish count room jammed on one shared rotary phone",
+    "parts": [
+      {
+        "id": "tally-desk",
+        "where": "Wrenfold village hall tally desk, near {giver}'s",
+        "site": "wrenfold",
+        "east": 12,
+        "south": 14,
+        "yaw": 0,
+        "model": "site.election-desk",
+        "person": "giver",
+        "story": "An oak trestle desk sits stacked with blue ballot tins and a single black rotary phone whose coiled cord wraps twice around the desk leg. {giver} waves a clipboard. \"Every ward rings at once at midnight!\"",
+        "gives": "Returning Officer's tally sheet:\n\"Three press desks waiting for clean lines.\nDedicated triple drop ($25) gives zero busy tones.\nA hunt-group relay (free) lets them queue automatically like grown-ups.\"",
+        "choice": {
+          "who": "giver",
+          "question": "{giver}: \"Triple dedicated drops or a tidy hunt-group relay?\"",
+          "options": [
+            {
+              "id": "triple",
+              "text": "Wire 3 dedicated press & teller lines ($25)",
+              "says": "{giver} ticks a bold box. \"Not one reporter hears an engaged tone tonight.\"",
+              "cost": 25,
+              "goodwill": 95,
+              "lots": [
+                "lot-wf-n5",
+                "lot-wf-n1",
+                "lot-wf-n2"
+              ]
+            },
+            {
+              "id": "hunt",
+              "text": "Configure a shared hunt-group relay on the desk (free)",
+              "says": "{giver} smiles. \"Clever engineering \u2014 queues beat shouting across the hall.\"",
+              "goodwill": 65,
+              "lots": [
+                "lot-wf-n5"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Test the jammed rotary line during a mock ward call-in",
+            "kind": "test",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ],
+            "reads": "bad: permanent busy tone within ten seconds of ballot close"
+          },
+          {
+            "verb": "Clear the tangled single phone and knotted cord off the trestle",
+            "kind": "remove",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Set three press handsets and bolt the brass tally board straight",
+            "kind": "fasten",
+            "clicks": 2,
+            "minutes": 15,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Ring all three handsets together to verify zero drop-outs",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "good: all three desks ringing cleanly in sequence"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "triple",
+        "text": "The parish results hit the morning edition without a single missed call. The returning officer pinned a teal-and-gold teller's rosette onto a walnut stand for your workshop.",
+        "reward": {
+          "cash": 125,
+          "goodwill": 95
+        }
+      },
+      {
+        "choice": "hunt",
+        "text": "Every caller rolled cleanly onto the next free desk while the hall cheered the final count. You went home with a teller's rosette and two leftover sausage rolls.",
+        "reward": {
+          "cash": 85,
+          "goodwill": 65
+        }
+      }
+    ],
+    "keepsake": "keep.rosette",
+    "fieldNote": "ELECTION NIGHT\nEvent traffic spikes like a tidal wave: idle for eleven months, flooded for one evening.\nEither provision extra trunks for the peak or build a hunt group so callers spill cleanly onto free lines instead of hitting busy tone."
+  },
+  {
+    "id": "quest-far-station",
+    "name": "The Far Station",
+    "act": 4,
+    "cast": [
+      {
+        "giver": "lot-hm-n3"
+      }
+    ],
+    "opens": {
+      "customer": "giver"
+    },
+    "delivery": "machine",
+    "message": "{giver}, Highmoor: \"Our ridge weather relay sits two miles past the last copper pole. The solar radio concentrator took a winter gust and now only talks when the sun shines straight through the rusted boom!\"",
+    "fault": "remote solar bush radio mast misaligned past the copper limit",
+    "parts": [
+      {
+        "id": "ridge-radio",
+        "where": "Highmoor ridge solar radio mast, past {giver}'s",
+        "site": "highmoor",
+        "east": 18,
+        "south": -14,
+        "yaw": 10,
+        "model": "site.bush-radio",
+        "person": "giver",
+        "story": "Highmoor wind hums across the galvanised mast while the tilted blue solar panel catches cold silver light. Above it, a rusted Yagi boom points thirty degrees off the valley exchange.",
+        "gives": "Field log clipped inside the battery locker:\n\"Battery holding 11.8 V on grey mornings.\nHigh-gain Yagi + deep-cycle cell ($35) punches straight through winter fog.\nCleaning contacts and re-aiming (free) restores summer clearance.\"",
+        "choice": {
+          "who": "giver",
+          "question": "{giver}: \"Upgrade the Yagi and cell, or clean and re-point what's up there?\"",
+          "options": [
+            {
+              "id": "yagi",
+              "text": "Mount a fresh silver Yagi array & deep-cycle cell ($35)",
+              "says": "{giver} nods into the gale. \"Built to outlast both of us.\"",
+              "cost": 35,
+              "goodwill": 100,
+              "lots": [
+                "lot-hm-n3",
+                "lot-hm-n5"
+              ]
+            },
+            {
+              "id": "realign",
+              "text": "Scrub the rusted boom and re-align on compass bearing (free)",
+              "says": "{giver} grins. \"A good engineer knows when grease beats a cheque.\"",
+              "goodwill": 65,
+              "lots": [
+                "lot-hm-n3"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Measure solar charge and received signal strength at the locker",
+            "kind": "test",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ],
+            "reads": "bad: -98 dBm signal floor \u2014 rusted boom twisted well off valley azimuth"
+          },
+          {
+            "verb": "Unbolt the bent rusted Yagi boom from the mast head",
+            "kind": "remove",
+            "minutes": 12,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Mount and torque the aligned silver Yagi array onto the ridge",
+            "kind": "fasten",
+            "clicks": 2,
+            "minutes": 15,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Verify green solar charge LED and solid valley link margin",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "good: -62 dBm rock solid! Solar float steady at 13.6 V"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "yagi",
+        "text": "The ridge telemetry clicked back to life across every gauge at the station. {giver} handed you a pocket silicon solar cell framed in brass as a keepsake.",
+        "reward": {
+          "cash": 150,
+          "goodwill": 100
+        }
+      },
+      {
+        "choice": "realign",
+        "text": "Fresh grease, clean terminals, and a sharp compass bearing saved the whole hill link. {giver} tucked a spare pocket solar cell into your satchel.",
+        "reward": {
+          "cash": 95,
+          "goodwill": 65
+        }
+      }
+    ],
+    "keepsake": "keep.solar-cell",
+    "fieldNote": "THE FAR STATION\nWhen copper runs too far or rock resists trenching, radio concentrators bridge the last miles on sunlight and line of sight.\nA few degrees of mast twist drops signal strength fast \u2014 check bearings and battery float together."
+  },
+  {
+    "id": "quest-the-lighthouse",
+    "name": "The Lighthouse",
+    "act": 4,
+    "cast": [
+      {
+        "giver": "lot-fl-n4"
+      }
+    ],
+    "opens": {
+      "customer": "giver"
+    },
+    "delivery": "machine",
+    "message": "{giver}, Farland: \"Low tide's at dawn across the granite rock! The old harbour lighthouse line cracked right at the iron landing cleat, and the keeper's cut off before the next fog bank rolls in.\"",
+    "fault": "salt-cracked lighthouse rock cable at the tidal cleat",
+    "parts": [
+      {
+        "id": "tide-rock",
+        "where": "Farland granite rock cable cleat, by {giver}'s",
+        "site": "farland",
+        "east": 24,
+        "south": -16,
+        "yaw": -20,
+        "model": "site.tide-cable",
+        "person": "giver",
+        "story": "Cold tide pools mirror the sky around a barnacle-crusted split sheath clamped to a rusted iron cleat. {giver} taps his pocket watch. \"You've got one slack-water window before the Atlantic claims the bench.\"",
+        "gives": "Harbourmaster's tide card:\n\"Next low water: 06:40 \u2014 dry cleat for 55 minutes.\nArmoured marine sleeve & brass shackles ($40) shrugs off surf for twenty years.\nDouble pitch-tape seal (free) holds tight till autumn refit.\"",
+        "choice": {
+          "who": "giver",
+          "question": "{giver}: \"Steel-armoured marine sleeve, or double pitch-tape while the tide's out?\"",
+          "options": [
+            {
+              "id": "armour",
+              "text": "Fit armoured marine sleeve & brass tide shackles ($40)",
+              "says": "{giver} salutes briskly. \"That'll laugh at January gales.\"",
+              "cost": 40,
+              "goodwill": 110,
+              "lots": [
+                "lot-fl-n4",
+                "lot-fl-n3"
+              ]
+            },
+            {
+              "id": "seal",
+              "text": "Wrap double pitch-tape marine joint inside the cleat (free)",
+              "says": "{giver} nods. \"Old-school cable-ship graft. Fast and watertight.\"",
+              "goodwill": 70,
+              "lots": [
+                "lot-fl-n4"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Check insulation resistance across the salt-soaked cleat joint",
+            "kind": "test",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ],
+            "reads": "bad: 0.05 M\u03a9 dead to seawater \u2014 salt bridged right through the jacket"
+          },
+          {
+            "verb": "Chip free the barnacled split sheath from the iron cleat",
+            "kind": "remove",
+            "minutes": 12,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Clamp the armoured marine sleeve and bolt both brass tide shackles",
+            "kind": "fasten",
+            "clicks": 2,
+            "minutes": 15,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Megger the lighthouse pair dry before the tide turns back",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "good: 50 M\u03a9 rock steady! Lighthouse phone ringing clear"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "armour",
+        "text": "You stepped back up the slipway ten minutes ahead of the flood tide with the lighthouse bell loud and clear. {giver} gave you a heavy marine brass cable shackle on driftwood.",
+        "reward": {
+          "cash": 165,
+          "goodwill": 110
+        }
+      },
+      {
+        "choice": "seal",
+        "text": "Watertight before the first whitecap hit the cleat. The lighthouse keeper rang through twice just to say thanks, and left a brass cable shackle at the harbour office.",
+        "reward": {
+          "cash": 110,
+          "goodwill": 70
+        }
+      }
+    ],
+    "keepsake": "keep.brass-shackle",
+    "fieldNote": "THE LIGHTHOUSE\nSaltwater turns the tiniest pinhole in a cable jacket into a total short.\nArmoured marine sleeves and heavy brass shackles hold against surf, rocks, and tide \u2014 and always check the tide table before opening a coastal joint."
   }
 ]

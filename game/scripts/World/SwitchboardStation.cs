@@ -39,6 +39,8 @@ public partial class SwitchboardStation : Node3D
     public Action<string> Tip { get; set; } = _ => { };
     /// <summary>Before a tool or a jumper comes off the shelf: whatever else is in your hands is put down (paper, kit).</summary>
     public Action? MakeRoom { get; set; }
+    /// <summary>RICH3 ("Number Please"): fired with a warm caller snippet when plugging a caller through.</summary>
+    public Action<string>? OnCallerThrough { get; set; }
     /// <summary>Real seconds to hold E for work of so many game minutes (mending a dead number).</summary>
     public Func<int, float> HoldFor { get; set; } = _ => 0f;
     /// <summary>Work at the frame took so many game minutes (they pass when it's done, TIME2).</summary>
@@ -914,6 +916,7 @@ public partial class SwitchboardStation : Node3D
                 {
                     Sfx.Play("sw.jumper.in", at);
                     Tip(put == PlugResult.Through ? "through" : "quietport");
+                    if (put == PlugResult.Through) OnCallerThrough?.Invoke(EveningBoard.CallSnippet(s, Sim.Content, caller.CustomerId));
                     _hand = Hand.Empty; _cordLine = -1;
                 }
                 else Sfx.Play("ui.error", at, db: -10);

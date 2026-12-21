@@ -15,7 +15,7 @@ public class Rich2PackTests
         var sim = TestContent.NewGame(1983);
         var c = sim.Content;
 
-        Assert.Equal(13, c.Quests.Count);
+        Assert.True(c.Quests.Count >= 13);
         var clockQ = c.Quest("quest-speaking-clock");
         var twinsQ = c.Quest("quest-twins-one-pair");
         Assert.NotNull(clockQ);

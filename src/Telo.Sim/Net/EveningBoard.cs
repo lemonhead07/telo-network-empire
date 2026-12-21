@@ -336,6 +336,32 @@ public static class EveningBoard
     public static string RingingText(GameState s, string customerId) => $"Ringing the Board: {Name(s, customerId)}.";
     public static string GaveUpText(GameState s, EveningCall call) =>
         call.Missed ? $"{Name(s, call.CustomerId)} gave up on the Board. Nobody answered." : $"{Name(s, call.CustomerId)} gave up on the Board: every line was busy.";
+
+    /// <summary>RICH3 ("Number Please"): a warm, wry one-line snippet when putting an evening caller through on a cord.</summary>
+    public static string CallSnippet(GameState s, ContentDb c, string customerId)
+    {
+        var cust = s.Customers.FirstOrDefault(x => x.Id == customerId);
+        string caller = cust?.Name ?? "Someone";
+        string other = "the village shop";
+        if (cust?.LotId is { } lotId)
+        {
+            var friendId = Town.Ties.Of(s, c, lotId).FirstOrDefault();
+            if (friendId is not null && c.Lots.TryGetValue(friendId, out var fLot) && !string.IsNullOrWhiteSpace(fLot.Resident))
+                other = fLot.Resident;
+        }
+        var rng = new DetRng(DetRng.Derive(s.Seed, $"gossip:{s.Day}:{customerId}"));
+        string[] topics =
+        {
+            "comparing sponge tins before Saturday market",
+            "asking if the Route 42 bus ran early today",
+            "debating whether the ridge gale's coming tonight",
+            "trading jumper-wire gossip about the new teal van",
+            "checking if Barnaby pinched a pie off the Drover's Arms step",
+            "wondering who left the speaking clock three seconds fast",
+        };
+        return $"\"Number, please\" — {caller} through to {other} ({topics[rng.Range(0, topics.Length)]}).";
+    }
+
     private static string Name(GameState s, string id) => s.Customers.FirstOrDefault(x => x.Id == id)?.Name ?? "Someone";
     private static string Whose(GameState s, string id) => s.Customers.FirstOrDefault(x => x.Id == id) is { } c ? Town.PeopleRules.Whose(null, c) : "someone's";
 }

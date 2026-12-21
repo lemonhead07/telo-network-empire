@@ -132,5 +132,8 @@ A **strange job** is a proper side quest, small enough to finish in an evening:
 - **12. The Speaking Clock (Act 2, Town Hall square — Dot Brennan):** drifting oxide tape loop on the Borough Speaking Clock console. Choice: record Dot's warm voice (`local`, `$80`, `+100` goodwill) or county quartz module (`sponsor`, `$115`, `+60` goodwill). Models: `site.speaking-clock`, `keep.brass-bell`.
 - **13. The Twins on One Pair (Act 3, Kettle Cross — The Achterbergs):** knotted DIY splitter inside the lane pair-gain cabinet. Choice: dedicated twin conduit drop (`fresh`, `$120`, `+90` goodwill) or priority relay (`relay`, `$85`, `+65` goodwill). Models: `site.pair-feud-box`, `keep.split-plug`.
 
-**Remaining ideas:**
-The Wedding Line (a temporary line into the Farland chapel for a grandmother who can't travel) · Election Night (three temporary lines to three village halls, then mind the board while the results come in) · The Far Station (a radio concentrator to a farm too far for cable: the bush phone) · The Lighthouse (a cable to the rock, laid in the tide's window).
+**Shipped in QU5 / RICH3 (2026-12-21, `quests.json` + `tools/models/rich3.py` — ALL 17/17 COMPLETE!):**
+- **14. The Wedding Line (Act 3, Farland — The Kerrisons):** temporary chapel porch drop for a mainland grandmother. Choices: dedicated twin drop (`$110`) or porch coupler (`$75`). Models: `site.wedding-chapel`, `keep.wedding-ribbon`.
+- **15. Election Night (Act 3, Wrenfold — Wrenfold Primary School):** parish count room jammed on one rotary phone. Choices: 3 press drops (`$125`) or hunt-group relay (`$85`). Models: `site.election-desk`, `keep.rosette`.
+- **16. The Far Station (Act 4, Highmoor — Albert Nyquist):** solar bush radio concentrator misaligned past the copper limit. Choices: new Yagi & cell (`$150`) or clean & re-aim (`$95`). Models: `site.bush-radio`, `keep.solar-cell`.
+- **17. The Lighthouse (Act 4, Farland Coast — Harbourmaster):** salt-cracked tidal cable at the granite cleat. Choices: armoured sleeve & shackles (`$165`) or double pitch-tape seal (`$110`). Models: `site.tide-cable`, `keep.brass-shackle`.

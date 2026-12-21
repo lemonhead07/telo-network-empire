@@ -205,6 +205,8 @@ Nothing here is seen by players or decides an outcome; it drives the game the wa
 
 - **RICH2 (Town Stories, Crew Morale & World Polish, saves v56):** 2 more data-driven strange jobs in `quests.json` (13 total: *The Speaking Clock* Act 2, *The Twins on One Pair* Act 3); `Town/MarketEventsRules.cs` (weekly deterministic trade bulletins in Act 1+, Sol's counter plaque, once-per-act warranty batch credit on Ledger/StockShelf); `Work/CrewMoraleRules.cs` (Apprentice/Journeyman/Master staff ranks + `$30` weekly Friday bakery treat on Timesheet `[R]`); 8 Blender models (`tools/models/rich2.py`, `--shots=rich2`): `site.speaking-clock`, `keep.brass-bell`, `site.pair-feud-box`, `keep.split-plug`, `sw.cord-shelf`, `room.tea-chest`, `kit.broadband-modem`, `kit.line-filter`.
 
+- **RICH3 (Act 6 Live Mobile, NezTel Papers, Caller Gossip & QU5 17/17, saves v57):** `Net/MobileRules.cs` & `MobileView.cs` (5 interactive hilltop masts w/ LOS rings & Main Street `shop.phone-shop`, Act 6+ opt-in revenue so `ScriptPlayerTests` & `$300k` cap stay untouched); `UI/NezPaperView.cs` (in-hand Council roll-call notice & NezTel price-cut leaflet w/ `[1]` Match); `EveningBoard.CallSnippet` ("Number Please" caller gossip on plug-through); final 4 strange jobs in `quests.json` (17/17 total: *The Wedding Line*, *Election Night*, *The Far Station*, *The Lighthouse*; 8 Blender models via `tools/models/rich3.py`, `--shots=rich3`).
+
 ## Recipes
 
 ### Adding to the tech tree

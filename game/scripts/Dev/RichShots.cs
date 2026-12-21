@@ -175,4 +175,80 @@ public partial class GameRoot
         cam.Current = cur;
         _holdClock = false;
     }
+
+    private async Task Rich3Shots(string path, Camera3D cam)
+    {
+        var s = Sim.State;
+        while (s.ActIndex < 6) Sim.GodNextAct();
+        s.Cash = Math.Max(s.Cash, 5000);
+        // Commission first hilltop mast and open Main Street Mobile Shop for verification
+        var masts = MastCoverage.FindHilltops(_planet);
+        if (masts.Count > 0) MobileRules.CommissionMast(s, _planet, masts[0].Id);
+        MobileRules.OpenPhoneShop(s, _planet);
+        foreach (var q in _content.Quests)
+            s.Quests[q.Id] = new QuestState { Stage = QuestStage.Done, Choice = "direct" };
+
+        SyncMobileNetwork();
+        SyncQuests();
+        _holdClock = true;
+        s.Minute = 4 * 60;
+        _minuteFrac = 0f;
+
+        bool cur = cam.Current;
+        cam.Current = true;
+
+        // 1. All 17/17 keepsakes on the wide 1.16 m oak shelf
+        var room = _town.Hq;
+        var sEye = room.ToGlobal(new Vector3(1.50f, 1.24f, 0.80f));
+        var sLook = room.ToGlobal(new Vector3(2.94f, 1.08f, 0.80f));
+        cam.GlobalTransform = new Transform3D(Basis.LookingAt(sLook - sEye, room.GlobalBasis.Y.Normalized()), sEye);
+        await Frames(8);
+        GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich3-shelf17.png"));
+        GD.Print("SHOT rich3-shelf17 saved");
+
+        // 2. Act 6 Mobile Mast & glowing LOS ring from elevated vantage
+        if (masts.Count > 0)
+        {
+            var m = masts[0];
+            var mUp = PlanetBuilder.ToGodot(m.Dir).Normalized();
+            var mBase = mUp * (float)(_planet.RadiusM + Math.Max(0, m.GroundHeightM));
+            var east = Vector3.Up.Cross(mUp).Normalized();
+            var mEye = mBase + east * 48f + mUp * 38f + mUp.Cross(east).Normalized() * 44f;
+            cam.GlobalTransform = new Transform3D(Basis.LookingAt(mBase + mUp * 16f - mEye, mUp), mEye);
+            await Frames(8);
+            GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich3-mobile.png"));
+            GD.Print("SHOT rich3-mobile saved");
+        }
+
+        // 3. Stage the Wedding Chapel & Bush Radio QU5 props side by side for visual check
+        var wc = Props.Make("site.wedding-chapel");
+        var br = Props.Make("site.bush-radio");
+        AddChild(wc);
+        AddChild(br);
+        wc.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, -16f, 14f, 0f, 0f);
+        br.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, -13.6f, 14f, 0f, 0f);
+        var mid = (wc.GlobalPosition + br.GlobalPosition) * 0.5f;
+        var qUp = mid.Normalized();
+        var qEye = mid + wc.GlobalBasis.Z * 3.8f + qUp * 1.4f;
+        cam.GlobalTransform = new Transform3D(Basis.LookingAt(mid + qUp * 0.85f - qEye, qUp), qEye);
+        await Frames(8);
+        GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich3-quests.png"));
+        GD.Print("SHOT rich3-quests saved");
+        wc.QueueFree();
+        br.QueueFree();
+
+        // 4. Main Street TELO Mobile Shop
+        if (_phoneShopHost is not null)
+        {
+            var shUp = _phoneShopHost.GlobalPosition.Normalized();
+            var shEye = _phoneShopHost.GlobalPosition + _phoneShopHost.GlobalBasis.Z * 9.5f + shUp * 2.6f;
+            cam.GlobalTransform = new Transform3D(Basis.LookingAt(_phoneShopHost.GlobalPosition + shUp * 1.6f - shEye, shUp), shEye);
+            await Frames(6);
+            GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich3-shop.png"));
+            GD.Print("SHOT rich3-shop saved");
+        }
+
+        cam.Current = cur;
+        _holdClock = false;
+    }
 }

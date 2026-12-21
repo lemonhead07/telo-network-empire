@@ -120,7 +120,8 @@ public sealed class Simulation
         long raw = s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee)
                  + Build.ProjectRules.MonthlyRevenue(s, c)
                  + Net.DataCentreOps.MonthlyRevenue(s)
-                 + Town.ContractRules.MonthlyRevenue(s);
+                 + Town.ContractRules.MonthlyRevenue(s)
+                 + Net.MobileRules.MonthlyRevenue(s);
         return raw * Town.DifficultyRules.PayoutPermille(s) / 1000;
     }
 

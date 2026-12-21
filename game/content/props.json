@@ -6358,6 +6358,110 @@
    "pivot": "bottom centre; front +Z",
    "tris": 56,
    "status": "modelled"
+  },
+  {
+   "id": "site.wedding-chapel",
+   "name": "Farland chapel bell-board & wedding drop",
+   "what": "Stone porch pillar and cream chapel board with wedding bunting, brass loudspeaker and twin handset box.",
+   "size": [
+    1.06,
+    1.44,
+    0.58
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 268,
+   "status": "modelled"
+  },
+  {
+   "id": "keep.wedding-ribbon",
+   "name": "Chapel wedding ribbon & bell",
+   "what": "The Wedding Line's keepsake: white silk ribbon bow and miniature brass bell on dark oak.",
+   "size": [
+    0.092,
+    0.092,
+    0.076
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 108,
+   "status": "modelled"
+  },
+  {
+   "id": "site.election-desk",
+   "name": "Wrenfold election tally desk",
+   "what": "Parish trestle desk with ballot tin, three press handsets and brass tally board (Election Night).",
+   "size": [
+    1.14,
+    1.15,
+    0.62
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 232,
+   "status": "modelled"
+  },
+  {
+   "id": "keep.rosette",
+   "name": "Election teller's rosette",
+   "what": "Election Night's keepsake: teal and gold pleated rosette on a walnut stand.",
+   "size": [
+    0.08,
+    0.108,
+    0.048
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 132,
+   "status": "modelled"
+  },
+  {
+   "id": "site.bush-radio",
+   "name": "Highmoor solar bush radio mast",
+   "what": "Galvanised solar radio concentrator mast with blue panel, battery locker and aligned Yagi array.",
+   "size": [
+    0.76,
+    1.8,
+    0.7
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 216,
+   "status": "modelled"
+  },
+  {
+   "id": "keep.solar-cell",
+   "name": "Pocket silicon solar cell",
+   "what": "The Far Station's keepsake: blue silicon solar cell sample in brass bezel on oak stand.",
+   "size": [
+    0.095,
+    0.079,
+    0.068
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 36,
+   "status": "modelled"
+  },
+  {
+   "id": "site.tide-cable",
+   "name": "Coastal tidal cable landing",
+   "what": "Granite outcrop and iron landing cleat with armoured marine sleeve and brass tide shackles.",
+   "size": [
+    1.16,
+    0.7,
+    0.72
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 100,
+   "status": "modelled"
+  },
+  {
+   "id": "keep.brass-shackle",
+   "name": "Marine brass cable shackle",
+   "what": "The Lighthouse's keepsake: heavy brass shackle mounted on a driftwood plinth.",
+   "size": [
+    0.092,
+    0.11,
+    0.068
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 84,
+   "status": "modelled"
   }
  ]
 }
