@@ -865,7 +865,25 @@
   "r3-barnacle": "concrete",
   "r3-driftwood": "wood",
   "r3-ballot-blue": "metal",
-  "r3-phone-blk": "plastic"
+  "r3-phone-blk": "plastic",
+  "r4-walnut": "wood",
+  "r4-oak": "wood",
+  "r4-oak-dk": "wood",
+  "r4-cork": "cork",
+  "r4-cork-trim": "cork",
+  "r4-brass": "metal",
+  "r4-steel": "metal",
+  "r4-chrome": "metal",
+  "r4-iron": "metal",
+  "r4-rubber": "plastic",
+  "r4-burgundy": "plastic",
+  "r4-burg-dk": "plastic",
+  "r4-dial-cream": "plastic",
+  "r4-paper": "plain",
+  "r4-masonite": "wood",
+  "r4-trike-red": "metal",
+  "r4-trike-yel": "plastic",
+  "r4-pin-red": "plastic"
  },
  "models": {
   "house.b": {

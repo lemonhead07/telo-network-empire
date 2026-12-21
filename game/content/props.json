@@ -846,12 +846,12 @@
    "name": "Telephone",
    "what": "The customer's red rotary phone; lift the handset to test the line.",
    "size": [
-    0.275,
-    0.138,
-    0.221
+    0.238,
+    0.141,
+    0.22
    ],
    "pivot": "centre of the base",
-   "tris": 608,
+   "tris": 472,
    "status": "modelled"
   },
   {
@@ -859,12 +859,12 @@
    "name": "Job sheet",
    "what": "Clipboard by the door with the job's ticked steps.",
    "size": [
-    0.3,
-    0.4,
-    0.05
+    0.306,
+    0.421,
+    0.039
    ],
    "pivot": "centre",
-   "tris": 172,
+   "tris": 152,
    "status": "modelled"
   },
   {
@@ -1574,12 +1574,12 @@
    "name": "Ticket rail",
    "what": "The job tickets board on the left wall: cork in a pine frame, four steel ticket rails with a ball holding each slip, done tickets on a nail in the header. The slips are drawn by the game.",
    "size": [
-    1.36,
-    1.0,
-    0.06
+    1.392,
+    1.012,
+    0.039
    ],
    "pivot": "centre of the board (TicketRail's origin)",
-   "tris": 1012,
+   "tris": 168,
    "usedBy": [
     "desk"
    ],
@@ -3536,12 +3536,12 @@
    "name": "A child's trike left by the front step (the house is busy)",
    "what": "A small red tricycle left by the front step (IN1): two back wheels, one big front one, white handlebars, a black seat. Tells the installer there are children in this house: the socket's second screw and staples every foot along the skirting.",
    "size": [
-    0.45,
-    0.65,
-    0.6
+    0.442,
+    0.632,
+    0.75
    ],
    "pivot": "on the ground, centre between the wheels",
-   "tris": 150,
+   "tris": 644,
    "colours": [
     "trike-red",
     "tyre-black",
@@ -3560,19 +3560,19 @@
    "usedBy": [
     "in1"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "room.job-spike",
    "name": "The job spike on your desk",
    "what": "A steel spike on a round wooden base (IN3), every signed job sheet pushed down onto it through the top margin, the newest on top. Placeholder: a cylinder base, a thin cone, a stack of paper squares.",
    "size": [
-    0.1,
-    0.18,
-    0.1
+    0.109,
+    0.184,
+    0.112
    ],
    "pivot": "on the desk, centre of the base",
-   "tris": 60,
+   "tris": 256,
    "colours": [
     "spike-wood",
     "spike-steel"
@@ -3591,7 +3591,7 @@
    "usedBy": [
     "in3"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "paper.job-sheet",
@@ -6461,6 +6461,19 @@
    ],
    "pivot": "bottom centre; front +Z",
    "tris": 84,
+   "status": "modelled"
+  },
+  {
+   "id": "room.cork-wall",
+   "name": "Framed Memory Wall corkboard",
+   "what": "2.3 m oak-framed corkboard with brass corners, lower spare-pin tray and flat pinning surface at z=0.022.",
+   "size": [
+    2.396,
+    1.456,
+    0.084
+   ],
+   "pivot": "bottom centre; face +Z",
+   "tris": 216,
    "status": "modelled"
   }
  ]

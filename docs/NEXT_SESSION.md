@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-21, after **RICH3** (Act 6 Live Mobile Network & `shop.phone-shop`, in-hand NezTel Council/Leaflet papers, "Number Please" caller gossip & final 4 strange jobs QU5 — **ALL 17/17 complete!**, 8 Blender models via `tools/models/rich3.py`; saves v57, 240/240 tests) — right on top of `RICH2`, `RICH1`, `QU3`, `JUICE1 + AUDIO2`, `WALL2`, `SB5`, `FRONT1`, `CONTRACTS`, `IW4`, `PROG1`, `LIVE1`, `WORLD-PACK1–2`, `GEAR1`, and Early Access. Game is v0.1.0.*
+*Left off: 2026-12-21, after **RICH4** (Act 7 Orbital Launch Complex & 3 orbiting satellites, 6 core Act 0 stand-in Blender models via `tools/models/rich4.py`, 12 Empire Milestones on Ledger Page 2; saves v58, 242/242 tests) — right on top of `RICH3`, `RICH2`, `RICH1`, `QU3`, `JUICE1 + AUDIO2`, `WALL2`, `SB5`, `FRONT1`, `CONTRACTS`, `IW4`, `PROG1`, `LIVE1`, `WORLD-PACK1–2`, `GEAR1`, and Early Access. Game is v0.1.0.*
 
 ## Start here
 
@@ -24,14 +24,13 @@
 - **Next:** **P5 — Owner playtest & fix pass** (Acts 0–2 + Act 3 `PT1` build via Actions → Release → tick *playtest*), then Steam store page & Devlog 1, followed by data-driven world-pack refactoring / Act 6 (`docs/AFTER_LAUNCH.md`).
 
 **Recent work (full history in `docs/archive/SESSION_LOG.md` & `docs/archive/BUILD_PLAN_DONE.md`):**
-- **2026-12-21:** `RICH3` (8 Blender models `rich3.py`, final 4 strange jobs QU5 [17/17!], `MobileRules` + `MobileView` Act 6 masts & `shop.phone-shop`, in-hand `NezPaperView` Council/Leaflet w/ `[1]` Match, `EveningBoard.CallSnippet` gossip; saves v57, 240/240 tests).
-- **2026-12-21:** `RICH2` (8 Blender models `rich2.py`, QU4 [13 total], `MarketEventsRules`, `CrewMoraleRules`, Sol's plaque, `sw.cord-shelf`/`room.tea-chest`; saves v56, 237/237 tests).
-- **2026-12-21:** `RICH1` (8 Blender models `rich1.py`, Bank Ledger, *Halden Chronicle*, Road Atlas, Job Sheets spike, living `Walkers`, `Van` dash odo, multi-kind `StreetFaults`+TDR, storm weather, `MusicVolume`; saves v55, 234/234 tests).
-- **2026-12-21:** `QU3` (2 new strange jobs in `quests.json`: *The Humming Line* at Hollow Farm & *Bees in the Pillar* at Eastgate High Street; 4 Blender models `site.electric-fence`, `site.bee-pillar`, `keep.fence-insulator`, `keep.honey-jar` via `tools/models/qu3.py` + `lineup-qu3.jpg`; balanced keepsake shelf layout for 11+ items in `Quests.cs`; `QuestTests` coverage; saves stay v54).
-- **2026-12-21:** `JUICE1` + `AUDIO2` (pooled `World/Juice.cs` FX & camera feel wired across switchboard, rack, van, builds, pickups, coffee/garage, masts, storms & walkers; hybrid `Sfx.cs` buses/ducking/indoor LPF/OGG overrides; `Sounds.Hero.cs` fallbacks; `MusicPlayer.cs` + Walkman `[T]`; `RadioStation.cs` 3 stations on `[R]` in van w/ mast signal static; `TownVoice.cs` 3D chatter; `manifest.json`; `docs/AUDIO_PIPELINE.md`; `--shots=juice` & 3 Shorts clip entries; saves stay v54).
-- **2026-12-19:** `WALL2` + `SB5` (green-text terminal `LINE PLAN`/`MEMORY WALL`/`FRAME CARDS`, Halden Planning Room copies, DC4 Pin Board live `NetPlan` sync, dead jumpers `+$3`, mouse nest & blown lamp twists, cable exhaustion alerts, staff cable landing & pair changes, Act 2–4 switch plates; saves v54, 229 tests).
-- **2026-12-17:** `LIVE1`–`PROG1`–`IW4`–`CONTRACTS`–`FRONT1` (moving traffic, Route 42 bus, errands, Saturday market, Walkman tapes; Story Board & Field Manual progressive unlocks; Mail Tray/Fax/Desk Radio `EventDeliveryRules`; 10 commercial tenders & monthly SLAs; Difficulty modes, Era Selector & God Mode handset; saves v50–v53).
-- **2026-12-15–16:** `DOC-CLEANUP`, `WORLD-PACK2`, `WORLD-PACK1`, `GEAR1`, Bonus Pack (`SB4`, `BH1`, `RC1`, `EA2d`, `DC9b`, `DC0`, `MK1` refresh + Devlog 1), `DC3–DC8`, `EA4`, `GROW1/CREW1`, `SHOP1`, `AGE1`, `IW3`, `NET1` (saves v39–v49).
+- **2026-12-21:** `RICH4` (6 Act 0 stand-in models `rich4.py`, `OrbitRules`+`OrbitView` pad/dish/3 sats at `(126,-66)`/`(152,-58)`, `MilestoneRules` 12 milestones on Ledger Page 2; saves v58, 242/242 tests).
+- **2026-12-21:** `RICH3` (8 Blender models `rich3.py`, QU5 [17/17!], `MobileRules`+`MobileView` masts & `shop.phone-shop`, `NezPaperView`, caller gossip; saves v57, 240/240 tests).
+- **2026-12-21:** `RICH2` (8 Blender models `rich2.py`, QU4 [13 total], `MarketEventsRules`, `CrewMoraleRules`, Sol's plaque; saves v56, 237/237 tests).
+- **2026-12-21:** `RICH1` (8 Blender models `rich1.py`, Bank Ledger, *Halden Chronicle*, Road Atlas, Job Sheets spike, `Walkers`, `Van` odo, `StreetFaults`+TDR, storm weather; saves v55, 234/234 tests).
+- **2026-12-21:** `QU3` + `JUICE1` + `AUDIO2` (*Humming Line* & *Bees in the Pillar* + 4 `qu3.py` models; pooled `Juice.cs` FX, hybrid `Sfx.cs` buses/ducking/LPF, `MusicPlayer`, `RadioStation`, `TownVoice`; saves v54).
+- **2026-12-19:** `WALL2` + `SB5` (`LINE PLAN`/`MEMORY WALL`/`FRAME CARDS` terminals, Halden copies, dead jumpers, mouse nest, blown lamp, staff chores; saves v54, 229 tests).
+- **2026-12-15–17:** `LIVE1`–`PROG1`–`IW4`–`CONTRACTS`–`FRONT1`, `WORLD-PACK1–2`, `GEAR1`, Bonus Pack (`SB4`, `BH1`, `RC1`, `EA2d`, `DC9b`, `DC0`, `MK1`), `DC3–DC8`, `EA4`, `GROW1/CREW1`, `SHOP1`, `AGE1`, `IW3`, `NET1` (saves v39–v53).
 
 ## Useful to know
 

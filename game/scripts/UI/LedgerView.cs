@@ -10,6 +10,7 @@ namespace Telo.Game.UI;
 /// In-hand Founder's Bank &amp; Credit Ledger (RICH1, HeldPaper):
 /// Page 0: Live company balance sheet, cash flow, SLAs, active loan &amp; credit rating ([4] early payoff).
 /// Page 1: First County Bank credit lines ([1]/[2]/[3] draw loan).
+/// Page 2: Empire Milestones (earned/12) &amp; lifetime stats (RICH4).
 /// </summary>
 public partial class LedgerView : ModalView
 {
@@ -27,7 +28,7 @@ public partial class LedgerView : ModalView
         s.Finance ??= new();
         Body.AddThemeConstantOverride("separation", 6);
 
-        PageTotal = 2;
+        PageTotal = 3;
         PageNo = Math.Clamp(PageNo, 0, PageTotal - 1);
 
         if (PageNo == 0)
@@ -57,7 +58,7 @@ public partial class LedgerView : ModalView
             }
             Text(Body, $"Total interest paid to date: ${s.Finance.TotalInterestPaid}", Small);
         }
-        else
+        else if (PageNo == 1)
         {
             Title.Text = "FIRST COUNTY BANK — CREDIT LINES";
             Title.AddThemeFontSizeOverride("font_size", Big);
@@ -73,6 +74,41 @@ public partial class LedgerView : ModalView
                 var line = Text(Body, $"[{i + 1}] {o.Name} — ${o.Principal}{lockNote}\n    {pct}% flat over {o.Months} mo  ·  ${monthly}/mo  (total ${total})\n    {o.Note}", Small);
                 if (s.ActIndex < o.MinAct) line.Modulate = new Color(0.45f, 0.45f, 0.45f);
             }
+        }
+        else
+        {
+            var list = MilestoneRules.Evaluate(s, Content);
+            int earned = list.Count(m => m.Earned);
+            Title.Text = $"EMPIRE MILESTONES ({earned}/{MilestoneRules.Total})";
+            Title.AddThemeFontSizeOverride("font_size", Big);
+
+            var col1 = new System.Text.StringBuilder();
+            var col2 = new System.Text.StringBuilder();
+            for (int i = 0; i < list.Count; i++)
+            {
+                var m = list[i];
+                string mark = m.Earned ? "★" : "○";
+                string row = $"{mark} {m.Title} ({m.Progress})\n   {m.Condition}\n";
+                if (i < 6) col1.Append(row);
+                else col2.Append(row);
+            }
+            var cols = new HBoxContainer();
+            cols.AddThemeConstantOverride("separation", 28);
+            var l1 = new Label { Text = col1.ToString().TrimEnd(), Modulate = new Color(0.14f, 0.12f, 0.10f) };
+            l1.AddThemeFontSizeOverride("font_size", 20);
+            var l2 = new Label { Text = col2.ToString().TrimEnd(), Modulate = new Color(0.14f, 0.12f, 0.10f) };
+            l2.AddThemeFontSizeOverride("font_size", 20);
+            cols.AddChild(l1);
+            cols.AddChild(l2);
+            Body.AddChild(cols);
+
+            int qDone = s.Quests.Values.Count(q => q.Stage == QuestStage.Done);
+            int wonders = s.Explore?.Discovered.Count ?? 0;
+            int mobSubs = s.Mobile?.MobileSubscribers ?? 0;
+            int sats = s.Orbit?.SatellitesLaunched ?? 0;
+            float km = s.Gear?.OdometerKm ?? 0f;
+            Text(Body, $"LIFETIME: Van {km:0.0} km  ·  Jobs {qDone}/{Content.Quests.Count}  ·  Wonders {wonders}  ·  Mobile {mobSubs} subs  ·  Satellites {sats}/3", 20)
+                .Modulate = new Color(0.10f, 0.28f, 0.18f);
         }
 
         PageNumber(26);

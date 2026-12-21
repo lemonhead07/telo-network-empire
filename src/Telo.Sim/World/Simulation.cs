@@ -121,7 +121,8 @@ public sealed class Simulation
                  + Build.ProjectRules.MonthlyRevenue(s, c)
                  + Net.DataCentreOps.MonthlyRevenue(s)
                  + Town.ContractRules.MonthlyRevenue(s)
-                 + Net.MobileRules.MonthlyRevenue(s);
+                 + Net.MobileRules.MonthlyRevenue(s)
+                 + Net.OrbitRules.MonthlyRevenue(s);
         return raw * Town.DifficultyRules.PayoutPermille(s) / 1000;
     }
 

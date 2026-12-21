@@ -45,7 +45,7 @@ public partial class TicketRail : Node3D
             AddChild(paper); AddChild(text); AddChild(hot);
             _slips[i] = (paper, mat, text, hot);
         }
-        _more = new Label3D { Position = new Vector3(0, -0.46f, 0.02f), FontSize = 32, PixelSize = 0.0012f, Modulate = new Color(0.14f, 0.1f, 0.06f), OutlineSize = 0 };
+        _more = new Label3D { Position = new Vector3(0, -0.42f, 0.022f), FontSize = 32, PixelSize = 0.0012f, Modulate = new Color(0.14f, 0.1f, 0.06f), OutlineSize = 0 };
         AddChild(_more);
     }
 

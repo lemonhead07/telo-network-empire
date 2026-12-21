@@ -251,4 +251,81 @@ public partial class GameRoot
         cam.Current = cur;
         _holdClock = false;
     }
+
+    private async Task Rich4Shots(string path, Camera3D cam)
+    {
+        var s = Sim.State;
+        while (s.ActIndex < 7) Sim.GodNextAct();
+        s.Cash = Math.Max(s.Cash, 10000);
+        OrbitRules.BuildGroundDish(s);
+        OrbitRules.LaunchSatellite(s);
+
+        SyncOrbitComplex();
+        _holdClock = true;
+        s.Minute = 4 * 60; // 10:00 warm morning light
+        _minuteFrac = 0f;
+
+        bool cur = cam.Current;
+        cam.Current = true;
+
+        // 1. Act 7 Halden Flats Orbital Launch Pad, Rocket & Ground Tracking Dish
+        if (_orbitPadHost is not null)
+        {
+            var pUp = _orbitPadHost.GlobalPosition.Normalized();
+            var pEye = _orbitPadHost.GlobalPosition + _orbitPadHost.GlobalBasis.Z * 56f + _orbitPadHost.GlobalBasis.X * 26f + pUp * 26f;
+            var pLook = _orbitPadHost.GlobalPosition + _orbitPadHost.GlobalBasis.X * 8f + pUp * 14f;
+            cam.GlobalTransform = new Transform3D(Basis.LookingAt(pLook - pEye, pUp), pEye);
+            await Frames(8);
+            GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich4-orbit.png"));
+            GD.Print("SHOT rich4-orbit saved");
+        }
+
+        // 2. Room stand-ins: framed oak Ticket Rail (west wall) + Memory Wall corkboard
+        var room = _town.Hq;
+        var rEye = room.ToGlobal(new Vector3(0.05f, 1.48f, -0.35f));
+        var rLook = room.ToGlobal(new Vector3(0.10f, 1.42f, 2.20f));
+        cam.GlobalTransform = new Transform3D(Basis.LookingAt(rLook - rEye, room.GlobalBasis.Y.Normalized()), rEye);
+        await Frames(8);
+        GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich4-room.png"));
+        GD.Print("SHOT rich4-room saved");
+
+        // 2b. Framed oak Ticket Rail close-up on the west wall (with 2 sample slips)
+        if (_rail is not null)
+        {
+            _rail.Visible = true;
+            _rail.Show(new[]
+            {
+                new Telo.Sim.Work.Ticket("t1", Telo.Sim.Work.TicketKind.Install, "14 Oak Lane", "lot-n1", 1, null),
+                new Telo.Sim.Work.Ticket("t2", Telo.Sim.Work.TicketKind.Repair, "No dial tone", "lot-s2", 2, "Pat"),
+            }, t => $"{t.Title} ({t.WaitingDays}d)");
+            var trEye = room.ToGlobal(new Vector3(-0.6f, 1.48f, -0.95f));
+            var trLook = room.ToGlobal(new Vector3(-2.6f, 1.45f, -0.95f));
+            cam.GlobalTransform = new Transform3D(Basis.LookingAt(trLook - trEye, room.GlobalBasis.Y.Normalized()), trEye);
+            await Frames(8);
+            GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich4-rail.png"));
+            GD.Print("SHOT rich4-rail saved");
+        }
+
+        // 3. Stage the install.telephone, install.job-sheet (-Z face), room.job-spike & house.trike on open grass meadow (y=0)
+        var ph = Props.Make("install.telephone");
+        var js = Props.Make("install.job-sheet");
+        var sp = Props.Make("room.job-spike");
+        var tr = Props.Make("house.trike");
+        AddChild(ph); AddChild(js); AddChild(sp); AddChild(tr);
+        ph.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 106f, -58f, 0f, 0.35f);
+        js.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 106.7f, -58f, 180f, 0.45f);
+        sp.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 107.3f, -58f, 0f, 0.30f);
+        tr.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 108.2f, -58f, 25f, 0.0f);
+        var mid = (ph.GlobalPosition + tr.GlobalPosition) * 0.5f;
+        var hUp = mid.Normalized();
+        var hEye = mid + ph.GlobalBasis.Z * 2.5f + hUp * 0.80f;
+        cam.GlobalTransform = new Transform3D(Basis.LookingAt(mid + hUp * 0.2f - hEye, hUp), hEye);
+        await Frames(8);
+        GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich4-house.png"));
+        GD.Print("SHOT rich4-house saved");
+        ph.QueueFree(); js.QueueFree(); sp.QueueFree(); tr.QueueFree();
+
+        cam.Current = cur;
+        _holdClock = false;
+    }
 }

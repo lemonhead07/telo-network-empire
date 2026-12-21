@@ -207,6 +207,8 @@ Nothing here is seen by players or decides an outcome; it drives the game the wa
 
 - **RICH3 (Act 6 Live Mobile, NezTel Papers, Caller Gossip & QU5 17/17, saves v57):** `Net/MobileRules.cs` & `MobileView.cs` (5 interactive hilltop masts w/ LOS rings & Main Street `shop.phone-shop`, Act 6+ opt-in revenue so `ScriptPlayerTests` & `$300k` cap stay untouched); `UI/NezPaperView.cs` (in-hand Council roll-call notice & NezTel price-cut leaflet w/ `[1]` Match); `EveningBoard.CallSnippet` ("Number Please" caller gossip on plug-through); final 4 strange jobs in `quests.json` (17/17 total: *The Wedding Line*, *Election Night*, *The Far Station*, *The Lighthouse*; 8 Blender models via `tools/models/rich3.py`, `--shots=rich3`).
 
+- **RICH4 (Act 7 Orbital Launch Complex, 6 Core Stand-In Models & 12 Empire Milestones, saves v58):** `Net/OrbitRules.cs` & `OrbitView.cs` (Halden Flats meadow launch pad `space.launch-pad`, 24 m launcher `space.rocket`, ground tracking dish `space.ground-dish`, dramatic 6 s lift-off FX & up to 3 orbiting `space.satellite` beacons; unlocks Act 7 or Act 6 w/ 3+ commissioned masts; `$0` revenue until launched); `Town/MilestoneRules.cs` (12 pure derived cross-era milestones & lifetime stats on `UI/LedgerView.cs` Page 2); 6 core Act 0 stand-in Blender replacements (`tools/models/rich4.py`, `--shots=rich4`): `room.job-spike`, `install.telephone`, `install.job-sheet`, `room.ticket-rail`, `room.cork-wall`, `house.trike`.
+
 ## Recipes
 
 ### Adding to the tech tree

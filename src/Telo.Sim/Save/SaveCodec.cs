@@ -141,6 +141,8 @@ public static class SaveCodec
         }
         if (s.Version < 57)   // v57 (RICH3): Act 6 live mobile masts & phone shop
             s.Mobile ??= new();
+        if (s.Version < 58)   // v58 (RICH4): Act 7 orbital launch complex & satellites
+            s.Orbit ??= new();
         s.Version = GameState.CurrentVersion;
         return s;
     }
