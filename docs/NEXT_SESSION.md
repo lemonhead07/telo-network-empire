@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-21, after **JUICE1 + AUDIO2** (pooled Juice FX, sparks/dust/rings/confetti/lightning/rain, hybrid Lyria 4 audio override engine, MusicPlayer + Walkman `[T]`, Valley Highway FM Van Radio `[R]` with mast/town signal static, 3D TownVoices, `--shots=juice`, `manifest.json`, `docs/AUDIO_PIPELINE.md`; zero sim changes, saves stay v54) — on top of `WALL2`, `SB5`, `FRONT1`, `CONTRACTS`, `IW4`, `PROG1`, `LIVE1`, `WORLD-PACK1–2`, `GEAR1`, and ALL Early Access Launch Path items. Game is v0.1.0.*
+*Left off: 2026-12-21, after **QU3** (2 new data-driven strange jobs: *The Humming Line* & *Bees in the Pillar*, 4 Blender models in `tools/models/qu3.py`, keepsake shelf balanced for 11+ items, `QuestTests.Qu3_HummingLineAndBeesInPillar_PlayCleanly`, saves stay v54) — right on top of **JUICE1 + AUDIO2**, `WALL2`, `SB5`, `FRONT1`, `CONTRACTS`, `IW4`, `PROG1`, `LIVE1`, `WORLD-PACK1–2`, `GEAR1`, and ALL Early Access Launch Path items. Game is v0.1.0.*
 
 ## Start here
 
@@ -24,6 +24,7 @@
 - **Next:** **P5 — Owner playtest & fix pass** (Acts 0–2 + Act 3 `PT1` build via Actions → Release → tick *playtest*), then Steam store page & Devlog 1, followed by data-driven world-pack refactoring / Act 6 (`docs/AFTER_LAUNCH.md`).
 
 **Recent work (full history in `docs/archive/SESSION_LOG.md` & `docs/archive/BUILD_PLAN_DONE.md`):**
+- **2026-12-21:** `QU3` (2 new strange jobs in `quests.json`: *The Humming Line* at Hollow Farm & *Bees in the Pillar* at Eastgate High Street; 4 Blender models `site.electric-fence`, `site.bee-pillar`, `keep.fence-insulator`, `keep.honey-jar` via `tools/models/qu3.py` + `lineup-qu3.jpg`; balanced keepsake shelf layout for 11+ items in `Quests.cs`; `QuestTests` coverage; saves stay v54).
 - **2026-12-21:** `JUICE1` + `AUDIO2` (pooled `World/Juice.cs` FX & camera feel wired across switchboard, rack, van, builds, pickups, coffee/garage, masts, storms & walkers; hybrid `Sfx.cs` buses/ducking/indoor LPF/OGG overrides; `Sounds.Hero.cs` fallbacks; `MusicPlayer.cs` + Walkman `[T]`; `RadioStation.cs` 3 stations on `[R]` in van w/ mast signal static; `TownVoice.cs` 3D chatter; `manifest.json`; `docs/AUDIO_PIPELINE.md`; `--shots=juice` & 3 Shorts clip entries; saves stay v54).
 - **2026-12-19:** `WALL2` + `SB5` (green-text terminal `LINE PLAN`/`MEMORY WALL`/`FRAME CARDS`, Halden Planning Room copies, DC4 Pin Board live `NetPlan` sync, dead jumpers `+$3`, mouse nest & blown lamp twists, cable exhaustion alerts, staff cable landing & pair changes, Act 2–4 switch plates; saves v54, 229 tests).
 - **2026-12-17:** `FRONT1` (Opening Scene & Esc Pause Handset pass: 4 Difficulty modes Easy/Standard/Hard/Sandbox, Era/Age Selector Acts 0–6 on Title Letter & Esc handset, warm TitleLamp, live chapter/next-step pause header & God Mode playtest toolkit; saves v53, 227 tests, `TITLE OK`).

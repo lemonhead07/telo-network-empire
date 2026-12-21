@@ -780,7 +780,25 @@
   "con-enamel": "metal",
   "con-led-g": "paint",
   "con-led-a": "paint",
-  "con-dark": "plastic"
+  "con-dark": "plastic",
+  "qu3-post": "wood",
+  "qu3-post-dark": "wood",
+  "qu3-porcelain": "plain",
+  "qu3-wire": "plain",
+  "qu3-copper": "metal",
+  "qu3-energiser": "metal",
+  "qu3-warn": "painted-wood",
+  "qu3-pillar": "metal",
+  "qu3-pillar-dk": "metal",
+  "qu3-plinth": "concrete",
+  "qu3-comb": "plain",
+  "qu3-comb-dk": "plain",
+  "qu3-bee": "plain",
+  "qu3-brass": "metal",
+  "qu3-honey": "plain",
+  "qu3-honey-cap": "fabric",
+  "qu3-label": "plain",
+  "qu3-grass": "grass"
  },
  "models": {
   "house.b": {

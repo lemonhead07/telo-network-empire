@@ -843,5 +843,236 @@
     ],
     "keepsake": "keep.name-plate",
     "fieldNote": "THE BOX NOBODY OWNS\nEvery network has a box nobody remembers and somebody depends on.\nKnow what you run: label it, write it down, and ask before you pull the plug.\nThis one ran a game for forty people from 1987."
+  },
+  {
+    "id": "quest-humming-line",
+    "name": "The Humming Line",
+    "act": 1,
+    "cast": [
+      {
+        "giver": "lot-hollow-farm"
+      }
+    ],
+    "opens": {
+      "customer": "giver"
+    },
+    "delivery": "machine",
+    "message": "{giver}, Hollow Farm: \"It's ticking like a grandfather clock whenever I turn the paddock fence on. Once a second, right through every phone call. I thought a cricket had crawled into the receiver, till I unplugged the fence and it went dead quiet. Any chance you can come have a listen?\"",
+    "fault": "ticks and hums whenever the electric fence is on",
+    "parts": [
+      {
+        "id": "the-paddock-post",
+        "where": "{giver}'s paddock fence, Hollow Farm: by the driveway gate",
+        "site": "farm-hollow",
+        "east": -12,
+        "south": 14,
+        "yaw": 15,
+        "model": "site.electric-fence",
+        "person": "giver",
+        "story": "{giver} waits by the paddock gate in green wellies, holding a notebook with a pencil tally of the ticks. An old flat untwisted drop wire is pinned right along the electric fence rail beneath a crackling grey energiser box. \"One pulse every second and a quarter. Exact as the shipping forecast.\"",
+        "gives": "{giver}'s tally (on the back of a feed invoice):\n18:00 — fence ON. Tick-hum, tick-hum.\n19:15 — cousin rang. Thought I was on a submarine.\n21:00 — fence OFF. Silent as snow.\n\"The ewes respect the wire. The telephone hates it.\"",
+        "choice": {
+          "who": "giver",
+          "question": "{giver}: \"I can't leave the cabbages unguarded. How should we part the two?\"",
+          "options": [
+            {
+              "id": "twist",
+              "text": "Re-run the drop as twisted pair up on the high arm ($18)",
+              "says": "{giver} nods approvingly as you price out a length of twisted drop wire. \"Proper job. Let the cows have the bottom rail.\"",
+              "cost": 18,
+              "goodwill": 60,
+              "lots": [
+                "lot-hollow-farm"
+              ]
+            },
+            {
+              "id": "earth",
+              "text": "Re-terminate the spare overhead wire and double-stake the fence earth (free)",
+              "says": "{giver} fetches her spare fence insulator and a heavy mallet. \"If it doesn't buzz after this, you're getting a sack of potatoes.\"",
+              "goodwill": 30,
+              "lots": [
+                "lot-hollow-farm"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Clip the test set across her pair while the fence is ticking",
+            "kind": "test",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ],
+            "reads": "low: a steady hum and a sharp tick every 1.25 seconds, right in step with the fence energiser"
+          },
+          {
+            "verb": "Unclip the untwisted flat drop wire pinned beside the fence rail",
+            "kind": "remove",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Run and tie the replacement pair high on the crossarm, well clear of the fence",
+            "kind": "fasten",
+            "clicks": 2,
+            "minutes": 15,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Listen across her pair again with the energiser clicking away",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "good: quiet as a damp pasture. Not a tick left on the line"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "twist",
+        "text": "The twisted drop hangs cleanly high above the paddock rail. Every magnetic pulse from the fence now hits both wires equally and cancels itself out. {giver} pressed a spare porcelain bobbin insulator into your toolbox for luck.",
+        "reward": {
+          "cash": 40,
+          "goodwill": 80
+        }
+      },
+      {
+        "choice": "earth",
+        "text": "Clean separation and a proper earth stake silenced the ticking completely. {giver} stood by the gate for five minutes listening to the quiet line, then handed you a spare porcelain insulator tied with copper wire.",
+        "reward": {
+          "cash": 25,
+          "goodwill": 50
+        }
+      }
+    ],
+    "keepsake": "keep.fence-insulator",
+    "fieldNote": "THE HUMMING LINE\nParallel untwisted wires act like an aerial: every pulse on an electric fence induces a tick and hum in the phone.\nTwisting the pair means both legs see the exact same magnetic field, so the noise cancels itself out.\nKeep voice lines clear of power, and twist every pair that runs outdoors."
+  },
+  {
+    "id": "quest-bees-pillar",
+    "name": "Bees in the Pillar",
+    "act": 4,
+    "cast": [
+      {
+        "giver": "lot-eg-n3",
+        "keeper": "lot-eg-s6"
+      }
+    ],
+    "opens": {
+      "customer": "giver",
+      "built": [
+        "proj-eastgate-cabinet"
+      ]
+    },
+    "delivery": "machine",
+    "message": "{giver}, Eastgate High Street: \"Every warm afternoon past two, our lines go fuzzy and drop right out — and by dusk they're fine again. I knocked on the green street pillar to see if a hinge was loose, and the whole box started buzzing louder. {keeper} says he'll meet you there with a smoker.\"",
+    "fault": "lines crackle and drop out every hot afternoon",
+    "parts": [
+      {
+        "id": "the-pillar",
+        "where": "the green street pillar, Eastgate High Street: north verge past the Post Office",
+        "site": "eastgate",
+        "east": 24,
+        "south": 2.2,
+        "yaw": 0,
+        "model": "site.bee-pillar",
+        "person": "keeper",
+        "story": "The Eastgate street pillar hums in the sun like a kettle on the turn. Golden comb bulges from the lower louver vents, sealing the cabinet tight shut against the breeze. {keeper} stands five paces back in a wide straw hat and mesh veil, gently puffing a tin smoker.",
+        "gives": "{keeper}'s note (smelling faintly of pine smoke and beeswax):\n\"Good-tempered colony, moved in for the dry warmth of the power strip.\nIf you give me till tomorrow morning I'll lift the queen cleanly into a proper hive.\nOr brush the louvers clear and bolt a brass mesh on before sunset — they'll pick the hawthorn hedge instead.\"",
+        "choice": {
+          "who": "keeper",
+          "question": "{keeper}: \"Do we give them a gentle eviction overnight, or clear the vent with brass mesh today?\"",
+          "options": [
+            {
+              "id": "rehome",
+              "text": "Let {keeper} smoke and lift the swarm into a proper hive box (tomorrow morning)",
+              "says": "{keeper} beams behind his veil. \"Christian charity and cooler broadband. I'll have the comb shifted by breakfast, and save you a jar of the good stuff.\"",
+              "waitDays": 1,
+              "goodwill": 100,
+              "lots": [
+                "lot-eg-n1",
+                "lot-eg-n2",
+                "lot-eg-n3",
+                "lot-eg-n4",
+                "lot-eg-s3",
+                "lot-eg-s4",
+                "lot-eg-s5",
+                "lot-eg-s6"
+              ]
+            },
+            {
+              "id": "seal",
+              "text": "Brush the louvers clear and bolt on a fine brass bee-mesh ($25)",
+              "says": "{keeper} sighs cheerfully and steps up with his smoker. \"Fair enough — business hours don't wait for honey. Just don't drop the wrench.\"",
+              "cost": 25,
+              "goodwill": 40,
+              "lots": [
+                "lot-eg-n3",
+                "lot-eg-s6"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Check the cabinet thermometer and test a line at the pillar strip",
+            "kind": "test",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ],
+            "reads": "bad: 54°C inside the pillar — twenty thousand tiny radiators have sealed the vent"
+          },
+          {
+            "verb": "Ease the door open and clear the wax comb out of the lower louvers",
+            "kind": "remove",
+            "minutes": 12,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Bolt the fine brass bee-mesh guard over the vent and re-seat the strips",
+            "kind": "fasten",
+            "clicks": 2,
+            "minutes": 15,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Test the line balance and check the pillar temperature again",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "good: 24°C and falling. Air moving cleanly across the strips"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "rehome",
+        "text": "The swarm settled happily into {keeper}'s hive behind the churchyard, and the Eastgate pillar cooled thirty degrees in an hour. A week later a warm amber jar arrived on your desk labelled EASTGATE PILLAR — GRADE A.",
+        "reward": {
+          "cash": 90,
+          "goodwill": 100
+        }
+      },
+      {
+        "choice": "seal",
+        "text": "With the louvers scrubbed clear and the brass mesh bolted tight, the afternoon dropouts vanished overnight. {keeper} left a spare jar of honey by your door anyway, with a note: \"From the hedge colony.\"",
+        "reward": {
+          "cash": 65,
+          "goodwill": 60
+        }
+      }
+    ],
+    "keepsake": "keep.honey-jar",
+    "fieldNote": "BEES IN THE PILLAR\nSealed street cabinets trap heat. Blocked vents push copper resistance and electronics past spec every sunny afternoon.\nA fine brass mesh keeps insects out while letting air flow through the louvers.\nIf the whole village loses broadband at 2 pm sharp, knock on the pillar before blaming the exchange."
   }
 ]

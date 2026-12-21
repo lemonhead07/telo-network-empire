@@ -6136,6 +6136,58 @@
    "pivot": "floor centre; front +Z",
    "tris": 276,
    "status": "modelled"
+  },
+  {
+   "id": "site.electric-fence",
+   "name": "Hollow Farm electric fence & drop pole",
+   "what": "Farm paddock posts, ceramic insulators, pulse energiser box, untwisted fence drop and clean high twisted pair (The Humming Line).",
+   "size": [
+    2.4,
+    2.49,
+    0.85
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 568,
+   "status": "modelled"
+  },
+  {
+   "id": "site.bee-pillar",
+   "name": "Eastgate buzzing street pillar",
+   "what": "Green street cabinet with louver vents, golden honeycomb and bees inside the vent, and a bolted brass mesh guard (Bees in the Pillar).",
+   "size": [
+    1.06,
+    1.685,
+    0.72
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 432,
+   "status": "modelled"
+  },
+  {
+   "id": "keep.fence-insulator",
+   "name": "Porcelain fence insulator",
+   "what": "The Humming Line's keepsake: Ruth Adeyemi's spare white ceramic bobbin insulator wrapped in copper wire on an oak block.",
+   "size": [
+    0.113,
+    0.112,
+    0.09
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 240,
+   "status": "modelled"
+  },
+  {
+   "id": "keep.honey-jar",
+   "name": "Jar of Eastgate pillar honey",
+   "what": "Bees in the Pillar's keepsake: warm amber honey from Rev. Ojo's rehomed swarm, cream label and red cloth lid.",
+   "size": [
+    0.09,
+    0.15,
+    0.092
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 236,
+   "status": "modelled"
   }
  ]
 }

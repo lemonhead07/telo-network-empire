@@ -422,13 +422,21 @@ public partial class GameRoot
             .Box(new Vector3(-0.35f, -0.08f, 0.03f), new Vector3(0.03f, 0.14f, 0.04f), new Color(0.12f, 0.12f, 0.12f))
             .Box(new Vector3(0.35f, -0.08f, 0.03f), new Vector3(0.03f, 0.14f, 0.04f), new Color(0.12f, 0.12f, 0.12f))
             .Box(new Vector3(0, 0.002f, 0.199f), new Vector3(0.86f, 0.02f, 0.004f), new Color(0.3f, 0.24f, 0.16f)).Instance("room.keepsake-shelf")));
+        int total = _content.Quests.Count;
+        int backCount = (total + 1) / 2;
+        int frontCount = total - backCount;
         int k = 0;
         foreach (var q in _content.Quests)
         {
             var thing = Props.Make(q.Keepsake, () => Keepsake(q.Keepsake));
-            // nine on a 0.9 m shelf: two staggered rows, five at the back and four in front
-            int row = k < 5 ? 0 : 1, col = row == 0 ? k : k - 5; k++;
-            thing.Position = new Vector3(row == 0 ? -0.36f + 0.18f * col : -0.27f + 0.18f * col, 0.015f, row == 0 ? 0.06f : 0.15f);
+            // stagger across two balanced rows fitting cleanly inside the 0.9 m shelf ([-0.36, +0.36])
+            bool back = k < backCount;
+            int rowCount = back ? backCount : frontCount;
+            int col = back ? k : k - backCount; k++;
+            float span = rowCount <= 1 ? 0f : 0.72f;
+            float x = rowCount <= 1 ? 0f : -span * 0.5f + span * col / (rowCount - 1);
+            if (!back && frontCount < backCount) x = rowCount <= 1 ? 0f : -(span * 0.84f) * 0.5f + (span * 0.84f) * col / (rowCount - 1);
+            thing.Position = new Vector3(x, 0.015f, back ? 0.06f : 0.15f);
             thing.Visible = false;
             shelf.AddChild(thing);
             var hot = new Interactable { Name = "Keepsake", Position = new Vector3(0, 0.08f, 0), CollisionLayer = 0, CollisionMask = 0 };
