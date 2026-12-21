@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-19, after **WALL2 (The Wall Grows Up) & SB5 (The Frame's Long Life)** (green-text terminal `LINE PLAN` / `MEMORY WALL` / `FRAME CARDS` pages on Act 2+ `BoardView`, live Halden Planning Room `LinePlan` & `MemoryWall` copies, DC4 `PinBoardView` synced live to `NetPlan`, recoverable `DeadJumpers` from churned customers `+$3` scrap, `MouseNest` & `BlownLampPort` frame twists, 85%/100% cable capacity exhaustion alerts, idle staff cable landing & wet-pair changes, and Act 2–4 terminal/digital switchboard plates; saves v54, 229/229 sim tests, `SMOKE OK`, `INWORLD OK`) — on top of `FRONT1`, `CONTRACTS`, `IW4`, `PROG1`, `LIVE1`, `DOC-CLEANUP`, `WORLD-PACK1–2`, `GEAR1`, Bonus Pack 1, and ALL Early Access Launch Path items. Game is v0.1.0.*
+*Left off: 2026-12-21, after **JUICE1 + AUDIO2** (pooled Juice FX, sparks/dust/rings/confetti/lightning/rain, hybrid Lyria 4 audio override engine, MusicPlayer + Walkman `[T]`, Valley Highway FM Van Radio `[R]` with mast/town signal static, 3D TownVoices, `--shots=juice`, `manifest.json`, `docs/AUDIO_PIPELINE.md`; zero sim changes, saves stay v54) — on top of `WALL2`, `SB5`, `FRONT1`, `CONTRACTS`, `IW4`, `PROG1`, `LIVE1`, `WORLD-PACK1–2`, `GEAR1`, and ALL Early Access Launch Path items. Game is v0.1.0.*
 
 ## Start here
 
@@ -24,6 +24,7 @@
 - **Next:** **P5 — Owner playtest & fix pass** (Acts 0–2 + Act 3 `PT1` build via Actions → Release → tick *playtest*), then Steam store page & Devlog 1, followed by data-driven world-pack refactoring / Act 6 (`docs/AFTER_LAUNCH.md`).
 
 **Recent work (full history in `docs/archive/SESSION_LOG.md` & `docs/archive/BUILD_PLAN_DONE.md`):**
+- **2026-12-21:** `JUICE1` + `AUDIO2` (pooled `World/Juice.cs` FX & camera feel wired across switchboard, rack, van, builds, pickups, coffee/garage, masts, storms & walkers; hybrid `Sfx.cs` buses/ducking/indoor LPF/OGG overrides; `Sounds.Hero.cs` fallbacks; `MusicPlayer.cs` + Walkman `[T]`; `RadioStation.cs` 3 stations on `[R]` in van w/ mast signal static; `TownVoice.cs` 3D chatter; `manifest.json`; `docs/AUDIO_PIPELINE.md`; `--shots=juice` & 3 Shorts clip entries; saves stay v54).
 - **2026-12-19:** `WALL2` + `SB5` (green-text terminal `LINE PLAN`/`MEMORY WALL`/`FRAME CARDS`, Halden Planning Room copies, DC4 Pin Board live `NetPlan` sync, dead jumpers `+$3`, mouse nest & blown lamp twists, cable exhaustion alerts, staff cable landing & pair changes, Act 2–4 switch plates; saves v54, 229 tests).
 - **2026-12-17:** `FRONT1` (Opening Scene & Esc Pause Handset pass: 4 Difficulty modes Easy/Standard/Hard/Sandbox, Era/Age Selector Acts 0–6 on Title Letter & Esc handset, warm TitleLamp, live chapter/next-step pause header & God Mode playtest toolkit; saves v53, 227 tests, `TITLE OK`).
 - **2026-12-17:** `CONTRACTS` (Commercial Contracts & Tenders: 2 Blender models `room.tender-clip` & `prop.contract-box`, 10 Acts 1–5 tenders, Brass Tender Clipboard, in-hand `[1]`/`[2]` bidding, world NTU cabinet commissioning, +25% early bonus & monthly SLA retainers; saves v52, 225 tests, `--shots=contracts`).

@@ -62,12 +62,17 @@ public static class MastView
                     MaterialOverride = dishWhite,
                 });
             }
-            host.AddChild(new MeshInstance3D
+            var beacon = new MeshInstance3D
             {
                 Mesh = new SphereMesh { Radius = 1.3f, Height = 2.6f, RadialSegments = 8, Rings = 6 },
                 Position = new Vector3(0, towerH + 1.2f, 0), MaterialOverride = beaconMat,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            });
+            };
+            host.AddChild(beacon);
+            // JUICE1: gentle pulsing aviation beacon bloom
+            var btw = host.CreateTween().SetLoops();
+            btw.TweenProperty(beacon, "scale", Vector3.One * 1.45f, 0.65f).SetTrans(Tween.TransitionType.Sine);
+            btw.TweenProperty(beacon, "scale", Vector3.One * 0.9f, 0.85f).SetTrans(Tween.TransitionType.Sine);
             root.AddChild(host);
 
             // Terrain-clipped coverage boundary ring + translucent coverage fan hugging the planet!

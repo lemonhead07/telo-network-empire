@@ -23,6 +23,8 @@ public partial class PlanetSky : Node3D
     public float Storm { get; set; }
     /// <summary>0..1, a dream (DR1): thicker haze, a cooler light, lamps and windows blooming, the colour drained a little.</summary>
     public float Dream { get; set; }
+    /// <summary>JUICE1: brief lightning sky/ambient punch (0..1.5), driven by Juice.LightningFlash during storms.</summary>
+    public float Lightning { get; set; }
     private static readonly Color StormSky = new(0.30f, 0.33f, 0.37f), StormLow = new(0.40f, 0.43f, 0.46f);
 
     // the sky's colours; the haze (fog) is the horizon's, so far hills melt into the sky
@@ -172,12 +174,22 @@ void fragment() {
         _env.AmbientLightColor = amb.Lerp(ambDay, space);
         _env.AmbientLightEnergy = Mathf.Lerp(Mathf.Lerp(0.33f, 0.40f, day) * (1f - 0.25f * Storm), 0.40f, space);
         if (Storm > 0.001f) _env.AmbientLightColor = _env.AmbientLightColor.Lerp(new Color(0.5f, 0.54f, 0.58f), Storm * 0.6f);
+        if (Lightning > 0.005f)
+        {
+            var flashCol = new Color(0.86f, 0.93f, 1.0f);
+            _env.AmbientLightColor = _env.AmbientLightColor.Lerp(flashCol, Mathf.Clamp(Lightning * 0.85f, 0f, 1f));
+            _env.AmbientLightEnergy += Lightning * 1.45f;
+            _sun.LightColor = _sun.LightColor.Lerp(flashCol, Mathf.Clamp(Lightning * 0.9f, 0f, 1f));
+            _sun.LightEnergy += Lightning * 2.2f;
+        }
         // a storm greys the whole sky over (the colours the shader mixes from)
-        _air.SetShaderParameter("zenith", Zenith.Lerp(StormSky, Storm));
-        _air.SetShaderParameter("cloud", Storm);
-        _air.SetShaderParameter("horizon", Horizon.Lerp(StormLow, Storm));
-        _air.SetShaderParameter("dusk_glow", DuskGlow.Lerp(StormLow, Storm));
-        _air.SetShaderParameter("dusk_pink", DuskPink.Lerp(StormLow, Storm));
+        var stormSky = Zenith.Lerp(StormSky, Storm).Lerp(new Color(0.86f, 0.92f, 1.0f), Mathf.Clamp(Lightning * 0.72f, 0f, 1f));
+        var stormLow = Horizon.Lerp(StormLow, Storm).Lerp(new Color(0.92f, 0.96f, 1.0f), Mathf.Clamp(Lightning * 0.65f, 0f, 1f));
+        _air.SetShaderParameter("zenith", stormSky);
+        _air.SetShaderParameter("cloud", Storm * (1f - Mathf.Clamp(Lightning * 0.55f, 0f, 0.7f)));
+        _air.SetShaderParameter("horizon", stormLow);
+        _air.SetShaderParameter("dusk_glow", DuskGlow.Lerp(stormLow, Storm));
+        _air.SetShaderParameter("dusk_pink", DuskPink.Lerp(stormLow, Storm));
 
         // the sky's per-frame numbers (the shader does only what differs from pixel to pixel)
         _air.SetShaderParameter("cam_up", at.Normalized());

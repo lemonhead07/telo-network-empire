@@ -48,6 +48,10 @@ public partial class GameRoot : Node3D
     /// <summary>Screenshots stop the clock so people in the street hold still for the picture.</summary>
     private bool _holdClock;
     private Walkers _walkers = null!;
+    private Juice _juice = null!;
+    private Audio.MusicPlayer _music = null!;
+    private Audio.RadioStation _radio = null!;
+    private Audio.TownVoice _townVoice = null!;
     private Ages _ages = null!;
     private int? _ageShotAct;
     /// <summary>Seconds into the day (which starts at six), as the sky and lamps want it. The sim owns the clock; this is a view of it.</summary>
@@ -132,7 +136,27 @@ public partial class GameRoot : Node3D
         if (!_booted && !IsDevRun(OS.GetCmdlineUserArgs())) SaveSlots.MoveFromOldFolder();   // LK1: before the settings are read
         InputSetup.Register();
         GameSettings.Apply();   // the player's window, graphics and volume (automated runs get the defaults)
-        AddChild(new Telo.Game.Audio.Sfx());   // every sound, synthesised at startup (EA7, Audio/)
+        AddChild(new Telo.Game.Audio.Sfx());   // hybrid audio: EA7 synth + optional OGG overrides (AUDIO2)
+        _juice = new Juice(); AddChild(_juice);   // JUICE1: pooled sparks, dust, confetti, flashes, rings, rain, camera feel
+        _music = new Telo.Game.Audio.MusicPlayer(); AddChild(_music);
+        _radio = new Telo.Game.Audio.RadioStation();
+        _radio.Init(_music);
+        _radio.InVan = () => _van.Driven;
+        _radio.VanPos = () => _van.GlobalPosition;
+        _radio.Planet = () => _planet;
+        _radio.ActIndex = () => Sim.State.ActIndex;
+        _radio.IsStorm = () => _stormLevel > 0.35f;
+        _radio.SetDialGlow = (on, col) => _van.SetRadioDial(on, col);
+        _radio.Blip = msg => _pip?.Say(msg);
+        _radio.LiveBulletin = () =>
+        {
+            if (StormRules.Tonight(Sim.State, _content) && StormRules.Forecast(Sim.State, _content) is { } fc) return fc;
+            if (EventDeliveryRules.UnreadCount(Sim.State, DeliveryChannel.DeskRadio) > 0)
+                return EventDeliveryRules.TuneRadio(Sim.State, _content);
+            return null;
+        };
+        AddChild(_radio);
+        _townVoice = new Audio.TownVoice(); AddChild(_townVoice);
         InstallSite.HoldFor = minutes => Hold(minutes);
         InstallSite.Shake = () => SleepRules.Level(Sim.State) switch { Tiredness.Tired => 0.0015f, Tiredness.Exhausted => 0.003f, Tiredness.Wrecked => 0.005f, _ => 0f };   // tired hands (IN2)
         _content = LoadContent();
@@ -157,6 +181,7 @@ public partial class GameRoot : Node3D
         PlanetBuilder.Build(this, _planet);
         _sky = new PlanetSky(); AddChild(_sky);
         _sky.Setup(radius, PlanetBuilder.ToGodot(_planet.Town.Dir));
+        Juice.SkyLightning = level => _sky.Lightning = level;
         _town = TownBuilder.Build(this, _planet, _content);
         _ages = new Ages(_town);
         _ages.Sync(Sim.State.ActIndex, _nezVan);
@@ -1153,7 +1178,14 @@ public partial class GameRoot : Node3D
                 ? $"Modems, ${TownRules.ModemPrice}: {why} (you have {Sim.State.Modems})"
                 : $"Buy a modem at the counter: ${TownRules.ModemPrice}, {(modemBox is null ? "" : $"{Stock.Count(Sim.State, _content, modemBox)} on his table, ")}you have {Sim.State.Modems}";
             counter.CanUse = () => !Shut() && NoModem() is null;
-            counter.OnUse = () => { if (!Shut() && TownRules.BuyModem(Sim.State, _content)) Sfx.Play("cash.till", counter.GlobalPosition); };
+            counter.OnUse = () =>
+            {
+                if (!Shut() && TownRules.BuyModem(Sim.State, _content))
+                {
+                    Sfx.Play("cash.till", counter.GlobalPosition);
+                    Audio.TownVoice.SayAt("shop_sol", counter.GlobalPosition + Vector3.Up * 1.4f, 14f, 24f);
+                }
+            };
             // a second thing on Sol's counter: a module of numbers when the frame is nearly full (SB2), else a line card once the
             // Board has started filling up
             bool ModuleWanted() => SwitchRules.CanBuyModule(Sim.State) && Sim.State.Switch.ModuleBoxes == 0 && SwitchRules.Size(Sim.State.Switch) - Sim.State.Switch.Positions.Count <= 2
@@ -1225,6 +1257,8 @@ public partial class GameRoot : Node3D
         // a dream keeps its hour wherever it goes on the planet: the sun is set for where the eye is, not for the town
         _sky.SetHour(SkyHour(Hour) - (_sky.Dream > 0 && GetViewport().GetCamera3D() is { } eye ? _sky.HoursFromTown(eye.GlobalPosition) : 0));
         UpdateStorm((float)delta);   // the sky greys and the gale rises on a storm day (Storms.cs)
+        TickGearSteam((float)delta); // JUICE1: warm rising coffee maker steam
+        _van.SetHeadlights((Hour < 6.5f || Hour > 19.5f || _stormLevel > 0.35f) ? 1f : 0f);
         TickCrews(delta);            // CREW1: animated builders, mixer, cherry picker, removal van (GrowthView.cs)
         TickWorldPack((float)delta); // WORLD-PACK1: rotating windmill, lighthouse beacon, wagging pub dog, ringing phone box
         TickWorldPack2((float)delta);// WORLD-PACK2: spinning wind-pump, bobbing channel buoys/launch, flickering campfire
@@ -1331,7 +1365,7 @@ public partial class GameRoot : Node3D
         string where = $"{biome}  alt {who.Altitude:0} m" + (_van.Driven ? $"  {Mathf.Abs(_van.Speed) * 3.6f:0} km/h{(_van.OnRoad ? "" : " (off-road)")}  fuel {Sim.State.Gear.Fuel:0}%" : RidingBike ? $"  {Mathf.Abs(_bike!.Speed) * 3.6f:0} km/h (BMX)" : _player.Flying ? "  SURVEY FLIGHT" : "");
         // what the crosshair is on and what E does: on PIP's phone, never under the crosshair (IW1, IW2)
         string here = AnyScreenOpen ? ""
-            : _van.Driven ? "E get out   W/S drive   A/D steer"
+            : _van.Driven ? $"E get out   W/S drive   A/D steer   R radio{(_radio.IsOn ? $" ({_radio.Current?.Freq})" : "")}"
             : RidingBike ? "E dismount   W/S pedal   A/D steer   Space bell"
             : _player.Focus is { } f && f.Prompt() is { Length: > 0 } said ? (!f.CanUse() ? "" : f.HoldSeconds() > 0 ? "Hold E  " : "E  ") + said + (f.AltPrompt() is { } alt ? $"   R  {alt}" : "")
             : Reading is { } inHand ? $"Reading {inHand.Label}   G puts it down" + (inHand.View.PageTotal > 1 ? "   wheel turns" : "")
@@ -1354,6 +1388,7 @@ public partial class GameRoot : Node3D
     {
         if (AnyScreenOpen) return;
         if (_van.Driven && e.IsActionPressed("interact")) { ExitVan(); GetViewport().SetInputAsHandled(); }
+        else if (_van.Driven && e.IsActionPressed("alt_use")) { _radio.CycleStation(); GetViewport().SetInputAsHandled(); }
         else if (RidingBike && e.IsActionPressed("interact")) { ExitBike(); GetViewport().SetInputAsHandled(); }
         else if (HandleGearInput(e)) { GetViewport().SetInputAsHandled(); }
         else if (e.IsActionPressed("drop") && !_van.Driven && !RidingBike) { if (Reading is { } page) PutDownPaper(page); else if (!_verbHand.Empty) _verbHand.LetGo(); else _cargo.Drop(); }

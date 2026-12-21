@@ -38,11 +38,33 @@ public partial class GameRoot
         return 0f;
     }
 
-    /// <summary>Every frame: the sky and the gale ease toward the storm (a few seconds either way).</summary>
+    /// <summary>Every frame: the sky and the gale ease toward the storm (a few seconds either way), plus rain streaks and lightning flashes.</summary>
+    private float _nextLightning = 6f;
+    private readonly RandomNumberGenerator _stormRng = new();
     private void UpdateStorm(float delta)
     {
         _stormLevel = Mathf.MoveToward(_stormLevel, StormTarget(), delta * 0.25f);
         _sky.Storm = _stormLevel;
+        _sky.Lightning = Juice.LightningLevel;
+        var cam = GetViewport()?.GetCamera3D();
+        if (cam is not null && !PlayerIndoors(cam.GlobalPosition))
+            Juice.SetRain(_stormLevel, cam.GlobalPosition, cam.GlobalPosition.Normalized(), delta);
+        else
+            Juice.SetRain(0f, Vector3.Zero, Vector3.Up, delta);
+
+        if (_stormLevel > 0.45f)
+        {
+            _nextLightning -= delta;
+            if (_nextLightning <= 0f)
+            {
+                _nextLightning = _stormRng.RandfRange(5.5f, 14f);
+                Juice.LightningFlash(_stormRng.RandfRange(0.85f, 1.35f));
+                if (cam is not null)
+                    Juice.ArcFlash(cam.GlobalPosition + cam.GlobalPosition.Normalized() * 14f, new Color(0.82f, 0.92f, 1.0f), 8f, 0.25f, 45f);
+                Sfx.PlayAfter(_stormRng.RandfRange(0.15f, 0.65f), "storm.thunder.close");
+                Juice.PunchShake(0.06f, 0.22f);
+            }
+        }
     }
 
     /// <summary>The radio on the top shelf of radio parts (room.shell): a dial that lights while it gives a forecast.</summary>

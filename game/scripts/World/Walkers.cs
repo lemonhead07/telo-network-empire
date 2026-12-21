@@ -113,6 +113,15 @@ public partial class Walkers : Node3D
                 w.Hot.CollisionLayer = Player.FirstPersonController.LookLayer;
                 if (home.Resident is not null) home.Resident.Visible = false;   // they're out here, not by their window
                 Badge(w, cam, dt);
+                // AUDIO2: cozy distance-attenuated ambient chatter when strolling past neighbours
+                if (xf.Origin.DistanceSquaredTo(eye) < 11f * 11f)
+                {
+                    var cust = TownRules.CustomerAt(_sim.State, home.Lot.Id);
+                    string grp = cust is not null && TownRules.FaultAt(_sim.State, home.Lot.Id) is not null ? "fault_grumble"
+                        : cust is null ? "neztel_gripe"
+                        : "greet";
+                    Telo.Game.Audio.TownVoice.SayAt(grp, xf.Origin + xf.Basis.Y * 1.5f);
+                }
             }
             else
             {
@@ -153,12 +162,26 @@ public partial class Walkers : Node3D
         float target = Mathf.DegToRad(yaw);
         w.Yaw = w.Settled ? Mathf.LerpAngle(w.Yaw, target, 1 - Mathf.Exp(-9f * dt)) : target;
         w.Settled = true;
-        // a small bob and sway with each step; standing, just a slow shift of weight
+        // a small bob, squash and sway with each step; celebratory bounce when their line just went live
         float phase = moving ? w.Stride / 0.72f * Mathf.Pi : (float)minute * 0.6f;
-        float bob = moving ? Mathf.Abs(Mathf.Sin(phase)) * 0.035f : 0;
-        float sway = moving ? Mathf.Sin(phase) * 2.0f : Mathf.Sin(phase) * 1.2f;
-        xf = TownBuilder.Place(_gen, site, at.X, at.Y, Mathf.RadToDeg(w.Yaw), lift + bob);
+        float bob = moving ? Mathf.Abs(Mathf.Sin(phase)) * 0.045f : 0;
+        float sway = moving ? Mathf.Sin(phase) * 2.4f : Mathf.Sin(phase) * 1.2f;
+        float squash = moving ? Mathf.Abs(Mathf.Sin(phase)) * 0.04f : 0f;
+        bool yourLine = TownRules.CustomerAt(_sim.State, lot.Id) is { Live: true, Installed: true };
+        if (yourLine && !w.CelebratedLive)
+        {
+            w.CelebratedLive = true;
+            w.CheerTimer = 1.4f;
+        }
+        float cheer = 0f;
+        if (w.CheerTimer > 0f)
+        {
+            w.CheerTimer = Mathf.Max(0f, w.CheerTimer - dt);
+            cheer = Mathf.Abs(Mathf.Sin(w.CheerTimer * 12f)) * 0.18f;
+        }
+        xf = TownBuilder.Place(_gen, site, at.X, at.Y, Mathf.RadToDeg(w.Yaw), lift + bob + cheer);
         xf.Basis *= new Basis(Vector3.Back, Mathf.DegToRad(sway));
+        xf.Basis = xf.Basis.Scaled(new Vector3(1f + squash * 0.6f, 1f - squash + cheer * 0.35f, 1f + squash * 0.6f));
         return true;
     }
 
@@ -304,8 +327,8 @@ public partial class Walkers : Node3D
         public required Interactable Hot { get; init; }
         public required MeshInstance3D Disc { get; init; }
         public Whereabouts Where { get; set; }
-        public float Yaw, Stride, Recheck;
-        public bool Settled;
+        public float Yaw, Stride, Recheck, CheerTimer;
+        public bool Settled, CelebratedLive;
         public (Provider, Mood)? Shown;
     }
 

@@ -250,6 +250,15 @@ public partial class InstallSite : Node3D
         _job = null; Fitted = true;
         ClearTwist();
         Sync();
+        if (IsInsideTree())
+        {
+            var p = _phoneProp is not null && IsInstanceValid(_phoneProp) ? _phoneProp.GlobalPosition : GlobalPosition;
+            Juice.PopScale(_phoneProp, 1.24f, 0.28f);
+            Juice.RingPulse(p + Vector3.Up * 0.1f, new Color(1.0f, 0.82f, 0.24f), 0.95f, 0.55f, GlobalBasis.Y);
+            Juice.ConfettiBurst(p + Vector3.Up * 0.35f, 18);
+            Sfx.Play("build.complete.pop", p);
+            TownVoice.SayAt("install_ok", p, 8f, 14f);
+        }
     }
 
     public void NoteTest(InstallTestResult r)
@@ -260,6 +269,8 @@ public partial class InstallSite : Node3D
         {
             SoundCue.PlayFor("line.dial", _phone, 1.4);
             Sfx.PlayAfter(1.5, "line.modem", _phone.GlobalPosition, db: -4);
+            Juice.ArcFlash(_phone.GlobalPosition + Vector3.Up * 0.15f, new Color(0.35f, 0.98f, 0.62f), 2.5f, 0.25f, 3.0f);
+            Juice.Sparks(_phone.GlobalPosition + Vector3.Up * 0.08f, Vector3.Up, 8, new Color(1.0f, 0.86f, 0.35f));
         }
         else Sfx.Play("line.dead", _phone.GlobalPosition);
         Sfx.PlayAfter(r.DialTone ? 1.45 : 1.2, "line.hook", _phone.GlobalPosition);   // handset back on its cradle

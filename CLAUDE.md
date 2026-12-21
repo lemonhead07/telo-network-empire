@@ -106,7 +106,7 @@ Decision D80 (2026-12-14, amends D15): **brief → models + preview → implemen
 - **Plan & model first.** Lock the feature's prop list and interaction anchors (`wp-` empties, moving parts) in `props.json`, generate the `.glb` models in **Blender from Python scripts** (`blender -b --python tools/<name>.py`) and show the owner the preview sheet, then wire gameplay straight onto the real models (`godot --headless --path game --import`). Small textures (128–512 px) allowed. **Surfaces** (LOOK2): `game/content/surfaces.json`, keyed by palette colour name; new colours need a line there. Textures: `tools/textures/make.py`. Asset order: `docs/ASSET_LIST.md`.
 - **Sim-test escape hatch:** if a risky rule's pace or fun is uncertain, prove it in a quick `Telo.Sim` test before modelling. `LowPoly` boxes remain fine for quick internal scaffolding.
 - Style: low-poly, early-1980s small town, a few colours per object, small readable details (nameplate, dial, sticker).
-- **Sound is synthesised in code** (EA7): no sound files. How sounds are made, played and checked without ears, and how models line up with code (`tools/models/town.py` in Godot coordinates; collision stays code-built): `docs/SYSTEMS.md` → "Assets and sound".
+- **Hybrid sound** (EA7 + AUDIO2): procedural synth fallback in code (`game/scripts/Audio/`), with optional `.ogg`/`.wav` overrides dropped into `game/assets/audio/` (`docs/AUDIO_PIPELINE.md`). How sounds are built, checked and wired: `docs/SYSTEMS.md` → "Assets and sound".
 
 ## Gotchas
 

@@ -366,7 +366,15 @@ public partial class GameRoot
             OnUse = () =>
             {
                 var (ok, msg) = LivingWorldRules.BuyMarketBundle(Sim.State);
-                Sfx.Play(ok ? "work.done" : "ui.click", host.GlobalPosition + host.GlobalBasis.Y);
+                var p = host.GlobalPosition + host.GlobalBasis.Y;
+                Sfx.Play(ok ? "work.done" : "ui.click", p);
+                if (ok)
+                {
+                    Juice.RingPulse(p, new Color(1.0f, 0.82f, 0.24f), 1.6f, 0.5f, host.GlobalBasis.Y);
+                    Juice.ConfettiBurst(p, 16);
+                    Juice.PopScale(host, 1.12f, 0.24f);
+                    TownVoice.SayAt("market", p, 12f, 22f);
+                }
                 _pip.Say(msg);
                 SyncGearWorld();
                 SyncGearStats();
@@ -410,7 +418,13 @@ public partial class GameRoot
                     var (ok, msg) = LivingWorldRules.CollectTape(Sim.State, tape.Id);
                     if (ok)
                     {
-                        Sfx.Play("kit.pickup", host.GlobalPosition);
+                        var p = host.GlobalPosition + host.GlobalBasis.Y * 0.35f;
+                        Sfx.Play("pickup.tape.sparkle", p);
+                        Juice.Sparks(p, host.GlobalBasis.Y, 22, new Color(1.0f, 0.86f, 0.26f), big: true);
+                        Juice.ArcFlash(p, new Color(1.0f, 0.82f, 0.32f), 4.4f, 0.32f, 5.5f);
+                        Juice.RingPulse(p, new Color(1.0f, 0.82f, 0.24f), 1.85f, 0.62f, host.GlobalBasis.Y);
+                        Juice.ConfettiBurst(p, 20);
+                        Juice.PunchShake(0.055f, 0.16f);
                         _pip.Say(msg);
                         SyncGearStats();
                         SyncWorldPack();
