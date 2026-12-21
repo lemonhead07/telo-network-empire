@@ -107,7 +107,7 @@ public partial class LedgerView : ModalView
             int mobSubs = s.Mobile?.MobileSubscribers ?? 0;
             int sats = s.Orbit?.SatellitesLaunched ?? 0;
             float km = s.Gear?.OdometerKm ?? 0f;
-            Text(Body, $"LIFETIME: Van {km:0.0} km  ·  Jobs {qDone}/{Content.Quests.Count}  ·  Wonders {wonders}  ·  Mobile {mobSubs} subs  ·  Satellites {sats}/3", 20)
+            Text(Body, $"LIFETIME: Van {km:0.0} km  ·  Jobs {qDone}/{Content.Quests.Count}  ·  Wonders {wonders}  ·  Mobile {mobSubs}  ·  Sats {sats}/3  ·  Festivals {s.Festivals?.TotalSponsored ?? 0}", 19)
                 .Modulate = new Color(0.10f, 0.28f, 0.18f);
         }
 

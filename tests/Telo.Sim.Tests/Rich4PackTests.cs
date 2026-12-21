@@ -53,13 +53,13 @@ public class Rich4PackTests
         // Round-trip save v58
         string json = SaveCodec.ToJson(s);
         var loaded = SaveCodec.FromJson(json);
-        Assert.Equal(58, loaded.Version);
+        Assert.Equal(GameState.CurrentVersion, loaded.Version);
         Assert.True(loaded.Orbit.GroundDishBuilt);
         Assert.Equal(3, loaded.Orbit.SatellitesLaunched);
         Assert.Equal(360, loaded.Orbit.OrbitSubscribers);
 
         // Older v57 save migrates cleanly
-        var oldJson = json.Replace("\"Version\": 58", "\"Version\": 57");
+        var oldJson = json.Replace($"\"Version\": {GameState.CurrentVersion}", "\"Version\": 57");
         var migrated = SaveCodec.FromJson(oldJson);
         Assert.Equal(GameState.CurrentVersion, migrated.Version);
         Assert.NotNull(migrated.Orbit);

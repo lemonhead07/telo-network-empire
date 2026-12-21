@@ -178,6 +178,10 @@ public static class NeighbourRules
             pool.Add("Half the village cheered when they spotted the TELO board by the goalposts!");
         if (ContractRules.OpenTenders(s).Count > 0)
             pool.Add("Word around the square is a local business is taking telecom bids this week.");
+        if (FestivalRules.Active(s) is { } fest)
+            pool.Add(FestivalRules.IsSponsored(s)
+                ? $"Main Street looks magical with TELO's {fest.Name} lights up!"
+                : $"Everyone's getting ready for the {fest.Name} ({fest.Dates}) — the bunting looks grand.");
         return pool[rng.Range(0, pool.Count)];
     }
 }

@@ -143,6 +143,8 @@ public static class SaveCodec
             s.Mobile ??= new();
         if (s.Version < 58)   // v58 (RICH4): Act 7 orbital launch complex & satellites
             s.Orbit ??= new();
+        if (s.Version < 59)   // v59 (RICH5): seasonal town festivals & lights
+            s.Festivals ??= new();
         s.Version = GameState.CurrentVersion;
         return s;
     }

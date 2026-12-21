@@ -328,4 +328,72 @@ public partial class GameRoot
         cam.Current = cur;
         _holdClock = false;
     }
+
+    private async Task Rich5Shots(string path, Camera3D cam)
+    {
+        var s = Sim.State;
+        while (s.ActIndex < 2) Sim.GodNextAct();
+        s.Cash = Math.Max(s.Cash, 5000);
+        // Set calendar to Dec 20 (Winter Frost Fair) and sponsor lights!
+        s.Day = Telo.Sim.Core.GameDate.From(1983, 12, 20).Day;
+        FestivalRules.Sponsor(s);
+        SyncFestivals();
+        _holdClock = true;
+
+        bool cur = cam.Current;
+        cam.Current = true;
+
+        // 1. Main Street glowing Winter Frost Fair garlands + Town Square Festival Banner Post at 17:45 twilight dusk
+        s.Minute = (int)(11.75 * 60); // 06:00 + 11:45 = 17:45 dusk
+        _minuteFrac = 0f;
+        TickFestivals(0.2f);
+        var fAt = TownBuilder.Place(_planet, _planet.Town, -8f, 15.5f, 0f, 3.2f).Origin;
+        var fUp = fAt.Normalized();
+        var fEye = TownBuilder.Place(_planet, _planet.Town, -24f, 18.0f, 0f, 2.3f).Origin;
+        cam.GlobalTransform = new Transform3D(Basis.LookingAt(fAt - fEye, fUp), fEye);
+        await Frames(8);
+        GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich5-festival.png"));
+        GD.Print("SHOT rich5-festival saved");
+
+        // 2. Room shot: WallCalendar alignment fix + framed LinePlan + Grace at the switchboard (19:30 evening)
+        s.Minute = (int)(13.5 * 60); // 19:30
+        _minuteFrac = 0f;
+        var room = _town.Hq;
+        var graceDemo = Props.Make("staff.grace");
+        _switch.AddChild(graceDemo);
+        graceDemo.Position = new Vector3(-0.35f, -_switch.Position.Y, 0.62f);
+        var rEye = room.ToGlobal(new Vector3(0.45f, 1.56f, -0.35f));
+        var rLook = room.ToGlobal(new Vector3(-2.3f, 1.48f, -0.65f));
+        cam.GlobalTransform = new Transform3D(Basis.LookingAt(rLook - rEye, room.GlobalBasis.Y.Normalized()), rEye);
+        await Frames(8);
+        GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich5-room.png"));
+        GD.Print("SHOT rich5-room saved");
+        graceDemo.QueueFree();
+
+        // 3. Open meadow showcase of person.club-member, piece.storm-branch, house.bent-aerial, council-notice & neztel-leaflet
+        s.Minute = 4 * 60; // 10:00 morning sun
+        _minuteFrac = 0f;
+        var cm = Props.Make("person.club-member");
+        var sb = Props.Make("piece.storm-branch");
+        var ba = Props.Make("house.bent-aerial");
+        var cn = Props.Make("piece.council-notice");
+        var nl = Props.Make("piece.neztel-leaflet");
+        AddChild(cm); AddChild(sb); AddChild(ba); AddChild(cn); AddChild(nl);
+        cm.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 105f, -58f, 0f, 0f);
+        sb.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 107.6f, -58f, 0f, 0f);
+        ba.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 110.2f, -58f, 0f, 0.4f);
+        cn.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 106.2f, -57f, 0f, 0.9f);
+        nl.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 106.8f, -56.6f, 0f, 0.02f);
+        var mid = (cm.GlobalPosition + ba.GlobalPosition) * 0.5f;
+        var pUp = mid.Normalized();
+        var pEye = mid + cm.GlobalBasis.Z * 5.2f + pUp * 1.6f;
+        cam.GlobalTransform = new Transform3D(Basis.LookingAt(mid + pUp * 0.9f - pEye, pUp), pEye);
+        await Frames(8);
+        GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich5-props.png"));
+        GD.Print("SHOT rich5-props saved");
+        cm.QueueFree(); sb.QueueFree(); ba.QueueFree(); cn.QueueFree(); nl.QueueFree();
+
+        cam.Current = cur;
+        _holdClock = false;
+    }
 }

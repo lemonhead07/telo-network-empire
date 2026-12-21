@@ -73,7 +73,8 @@ public static class ChronicleRules
         string slaPart = s.Contracts?.Completed.Count > 0 ? $"  |  {s.Contracts.Completed.Count} Commercial SLAs" : "";
         string ratingPart = FinanceRules.IsUnlocked(s) ? $"  |  Credit: {s.Finance?.Rating ?? CreditRating.Good}" : "";
         string stormPart = StormRules.Tonight(s, c) ? "  |  GALE WARNING TONIGHT" : "";
-        string ticker = $"TELO {s.TotalSubscribers} live lines  |  Year {s.WorldYear}{slaPart}{ratingPart}{stormPart}";
+        string festPart = FestivalRules.Active(s) is { } af ? $"  |  {af.Name}" : "";
+        string ticker = $"TELO {s.TotalSubscribers} live lines  |  Year {s.WorldYear}{slaPart}{ratingPart}{stormPart}{festPart}";
 
         string? adCopy = HasAdThisWeek(s)
             ? $"TELO NETWORKS — Clearer lines, neighbours answering the phone. Book an install at Main Street or wave down the teal van! (Run #{issueNo})"
@@ -185,6 +186,9 @@ public static class ChronicleRules
         var trade = MarketEventsRules.Current(s);
         if (trade.Kind != MarketKind.Normal)
             items.Add($"TRADE: {trade.Headline} — {trade.EffectText}");
+
+        if (FestivalRules.Active(s) is { } fest)
+            items.Add($"FESTIVAL: {fest.Name} ({fest.Dates}) — {fest.Blurb}");
 
         string[] filler =
         {

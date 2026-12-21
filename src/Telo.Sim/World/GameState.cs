@@ -362,7 +362,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 58;
+    public const int CurrentVersion = 59;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -590,6 +590,8 @@ public sealed class GameState
     public Net.MobileState Mobile { get; set; } = new();
     /// <summary>RICH4 (v58): Act 7 Halden Flats orbital launch complex &amp; satellites.</summary>
     public Net.OrbitState Orbit { get; set; } = new();
+    /// <summary>RICH5 (v59): Seasonal valley town festivals sponsored per year.</summary>
+    public Town.FestivalState Festivals { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;

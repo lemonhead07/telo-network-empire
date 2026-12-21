@@ -77,7 +77,7 @@ public partial class WallCalendar : Node3D
         Name = "WallCalendar";
         AddChild(Props.Make("room.wall-calendar", () => new LowPoly().Box(Vector3.Zero, new Vector3(0.7f, 0.86f, 0.02f), new Color(0.95f, 0.93f, 0.86f))
             .Box(new Vector3(0, 0.37f, 0.012f), new Vector3(0.7f, 0.12f, 0.01f), new Color(0.6f, 0.14f, 0.12f)).Instance()));
-        _text = new Label3D { Position = new Vector3(0, -0.04f, 0.014f), FontSize = 32, PixelSize = 0.00115f, Modulate = new Color(0.1f, 0.08f, 0.06f), OutlineSize = 0, Width = 560, AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Left };
+        _text = new Label3D { Position = new Vector3(-0.31f, -0.04f, 0.014f), FontSize = 32, PixelSize = 0.00115f, Modulate = new Color(0.1f, 0.08f, 0.06f), OutlineSize = 0, Width = 560, AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Left };
         AddChild(_text);
     }
 

@@ -209,6 +209,8 @@ Nothing here is seen by players or decides an outcome; it drives the game the wa
 
 - **RICH4 (Act 7 Orbital Launch Complex, 6 Core Stand-In Models & 12 Empire Milestones, saves v58):** `Net/OrbitRules.cs` & `OrbitView.cs` (Halden Flats meadow launch pad `space.launch-pad`, 24 m launcher `space.rocket`, ground tracking dish `space.ground-dish`, dramatic 6 s lift-off FX & up to 3 orbiting `space.satellite` beacons; unlocks Act 7 or Act 6 w/ 3+ commissioned masts; `$0` revenue until launched); `Town/MilestoneRules.cs` (12 pure derived cross-era milestones & lifetime stats on `UI/LedgerView.cs` Page 2); 6 core Act 0 stand-in Blender replacements (`tools/models/rich4.py`, `--shots=rich4`): `room.job-spike`, `install.telephone`, `install.job-sheet`, `room.ticket-rail`, `room.cork-wall`, `house.trike`.
 
+- **RICH5 (Seasonal Town Festivals, 7 Core Stand-In Models & WallCalendar Fix, saves v59):** `Town/FestivalRules.cs` & `FestivalView.cs` (Spring Blossom Fair 1–14 May, Midsummer Gala 1–14 Jul, Autumn Harvest Fete 1–14 Oct, Winter Frost Fair 15–31 Dec; 5 overhead Main St pennant & fairy-bulb catenaries + Town Square oak Banner Post to sponsor `$25` for `+3` sat; wired into `ChronicleRules` wire/ticker, `NeighbourRules` greetings & `LedgerView` lifetime line; strictly opt-in); fixed `WallCalendar` text centering in `DeskWall.cs`; 7 stand-in Blender replacements (`tools/models/rich5.py`, `--shots=rich5`): `room.line-plan`, `staff.grace`, `person.club-member`, `piece.council-notice`, `piece.neztel-leaflet`, `piece.storm-branch`, `house.bent-aerial`.
+
 ## Recipes
 
 ### Adding to the tech tree
