@@ -71,11 +71,14 @@ public partial class Sfx : Node
         float dt = (float)delta;
         bool inside = Indoors();
 
-        // Smooth Music ducking (~6 dB when Voice/Radio chatter plays)
+        // Smooth Music ducking (~6 dB when Voice/Radio chatter plays), layered cleanly under MusicVolume slider
         _musicDuckTarget = _duckDepth > 0 ? -6.5f : 0f;
         _musicDuckDb = Mathf.MoveToward(_musicDuckDb, _musicDuckTarget, dt * 18f);
+        float userMusicDb = GameSettings.MusicBusDb;
         int musicIdx = AudioServer.GetBusIndex("Music");
-        if (musicIdx >= 0) AudioServer.SetBusVolumeDb(musicIdx, _musicDuckDb);
+        if (musicIdx >= 0) AudioServer.SetBusVolumeDb(musicIdx, userMusicDb + _musicDuckDb);
+        int radioIdx = AudioServer.GetBusIndex("Radio");
+        if (radioIdx >= 0) AudioServer.SetBusVolumeDb(radioIdx, userMusicDb);
 
         // Smooth indoor low-pass muffling on Music & Radio buses
         float targetMusicHz = inside ? 1150f : 19500f;

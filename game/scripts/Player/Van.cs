@@ -95,6 +95,21 @@ public partial class Van : SphereBody
         _radioLight = new OmniLight3D { Position = new Vector3(0.0f, 1.38f, -1.35f), LightColor = new Color(1f, 0.72f, 0.22f), LightEnergy = 0.85f, OmniRange = 1.8f, Visible = false };
         _visual.AddChild(_radioLight);
 
+        // Diegetic dashboard odometer & fuel strip beside the radio dial (RICH1 — zero floating UI)
+        _odoLabel = new Label3D
+        {
+            Name = "VanDashOdo",
+            Text = "000.0 km  F 100%",
+            Position = new Vector3(-0.34f, 1.38f, -1.56f),
+            FontSize = 24,
+            PixelSize = 0.0014f,
+            Modulate = new Color(0.76f, 0.96f, 0.78f),
+            OutlineSize = 0,
+            DoubleSided = false,
+            Shaded = false,
+        };
+        _visual.AddChild(_odoLabel);
+
         // Warm headlight glow for dusk/night driving (JUICE1)
         _headLight = new OmniLight3D { Position = new Vector3(0f, 0.9f, -2.9f), LightColor = new Color(1.0f, 0.90f, 0.66f), LightEnergy = 0f, OmniRange = 11f };
         _visual.AddChild(_headLight);
@@ -157,6 +172,17 @@ public partial class Van : SphereBody
     private MeshInstance3D? _radioGlow;
     private StandardMaterial3D? _radioMat;
     private OmniLight3D? _radioLight, _headLight;
+    private Label3D? _odoLabel;
+
+    /// <summary>RICH1: update the cabin dashboard odometer &amp; fuel readout (tints amber/red below 20% fuel).</summary>
+    public void SetDashReadout(float odoKm, float fuelPct)
+    {
+        if (_odoLabel is null) return;
+        _odoLabel.Text = $"{odoKm:000.0} km  F {fuelPct:0}%";
+        _odoLabel.Modulate = fuelPct < 20f
+            ? new Color(1.0f, 0.36f, 0.24f)
+            : new Color(0.76f, 0.96f, 0.78f);
+    }
 
     /// <summary>Pitch with road speed (idle 1, about 2.6 flat out), a lift while accelerating, louder with throttle; a rumble off-road.</summary>
     private void Engine(float dt, float throttle)

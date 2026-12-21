@@ -129,6 +129,11 @@ public static class SaveCodec
             s.Switch.ExhaustionAlerts ??= new();
             s.Switch.BlownLampPort = -1;
         }
+        if (s.Version < 55)   // v55 (RICH1): founder's credit/bank loans, Chronicle ad state & street neighbours
+        {
+            s.Finance ??= new();
+            s.Neighbours ??= new();
+        }
         s.Version = GameState.CurrentVersion;
         return s;
     }

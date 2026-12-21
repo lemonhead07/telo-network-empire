@@ -95,6 +95,12 @@ public partial class SettingsView : ModalView
             },
             new Row
             {
+                Name = "Music & radio", Value = () => GameSettings.MusicVolume == 0 ? "Off" : $"{GameSettings.MusicVolume}%", Fill = () => GameSettings.MusicVolume / 100f,
+                Step = (d, _) => GameSettings.MusicVolume = Math.Clamp(GameSettings.MusicVolume + d * 10, 0, 100),
+                Hint = () => "Walkman cassette music and Van FM radio stations.",
+            },
+            new Row
+            {
                 // LK1: where the game keeps its files, so a player can send a save and a log with a report
                 Name = "Saves and logs", Value = () => _opened ? "Opened" : "Open the folder",
                 Step = (_, _) => { _opened = OS.ShellOpen(SaveSlots.FolderPath) == Error.Ok; },

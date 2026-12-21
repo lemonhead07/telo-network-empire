@@ -125,18 +125,23 @@ public sealed class SiteDown
     public ProjectProgress Prog { get; set; } = new();
 }
 
-/// <summary>A wet joint in the pit at one of a cable's terminals (FX1, v38): what the trade has done about it so far.</summary>
+/// <summary>What kind of shared-cable fault sits in the pit (RICH1, extends FX1 wet joints).</summary>
+public enum StreetFaultKind { WetJoint = 0, OpenCircuit = 1, ShortCircuit = 2, EarthLeak = 3 }
+
+/// <summary>A fault in the pit at one of a cable's terminals (FX1, v38; Kind added v55): what the trade has done about it so far.</summary>
 public sealed class StreetFault
 {
     public required string CableId { get; set; }
-    /// <summary>The terminal whose pit has the joint (four pairs a terminal, <c>NetPlan.PerTerminal</c>).</summary>
+    /// <summary>The terminal whose pit has the fault (four pairs a terminal, <c>NetPlan.PerTerminal</c>).</summary>
     public int Terminal { get; set; }
     public int Day { get; set; }
+    /// <summary>v55 (RICH1): fault signature on the test set and visual inside the pit.</summary>
+    public StreetFaultKind Kind { get; set; } = StreetFaultKind.WetJoint;
     /// <summary>A dead pair tested at the frame: the distance is on the job card.</summary>
     public bool Tested { get; set; }
     /// <summary>The pits lifted and tested each way, by terminal.</summary>
     public List<int> Opened { get; set; } = new();
-    /// <summary>The joint cut out and re-made; testing it each way proves it.</summary>
+    /// <summary>The fault repaired; testing it each way proves it.</summary>
     public bool Remade { get; set; }
 }
 
@@ -357,7 +362,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 54;
+    public const int CurrentVersion = 55;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -573,6 +578,10 @@ public sealed class GameState
     /// <summary>FRONT1 (v53): Difficulty mode (Easy / Standard / Hard / Sandbox) &amp; God Mode playtest assist flag.</summary>
     public Town.DifficultyMode Difficulty { get; set; } = Town.DifficultyMode.Standard;
     public bool GodAssist { get; set; }
+    /// <summary>RICH1 (v55): Founder's bank loans, credit standing &amp; weekly Chronicle ad/read state.</summary>
+    public Town.FinanceState Finance { get; set; } = new();
+    /// <summary>RICH1 (v55): Daily street neighbour chats, tips &amp; pavement pitches.</summary>
+    public Town.NeighbourState Neighbours { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;

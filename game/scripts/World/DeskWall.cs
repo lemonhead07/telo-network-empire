@@ -100,17 +100,25 @@ public partial class WallClock : Node3D
     {
         Name = "WallClock";
         var rim = new Color(0.22f, 0.16f, 0.1f); var face = new Color(0.95f, 0.92f, 0.82f); var ink = new Color(0.12f, 0.1f, 0.08f);
-        // the case and face are cylinders along local Y, turned to face out of the wall (+Z)
-        var body = new LowPoly().Cylinder(Vector3.Zero, Radius + 0.018f, Radius + 0.018f, 0.04f, 24, rim)
-            .Cylinder(new Vector3(0, 0.04f, 0), Radius, Radius, 0.004f, 24, face);
-        for (int i = 0; i < 12; i++)
+        if (Props.HasModel("room.wall-clock"))
         {
-            float a = i / 12f * Mathf.Tau;
-            var dir = new Vector3(Mathf.Sin(a), 0, -Mathf.Cos(a));
-            float len = i % 3 == 0 ? 0.03f : 0.016f;
-            body.Box(new Vector3(0, 0.046f, 0) + dir * (Radius - 0.012f - len / 2), new Vector3(i % 3 == 0 ? 0.01f : 0.006f, 0.003f, len), ink);
+            // RICH1 walnut & brass clock model: dial sits at z = 0.042, ticks at z = 0.044; code hands sit clear at z = 0.050/0.054
+            AddChild(Props.Make("room.wall-clock"));
         }
-        AddChild(new MeshInstance3D { Mesh = body.Build(), RotationDegrees = new Vector3(90, 0, 0) });
+        else
+        {
+            // the case and face are cylinders along local Y, turned to face out of the wall (+Z)
+            var body = new LowPoly().Cylinder(Vector3.Zero, Radius + 0.018f, Radius + 0.018f, 0.04f, 24, rim)
+                .Cylinder(new Vector3(0, 0.04f, 0), Radius, Radius, 0.004f, 24, face);
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i / 12f * Mathf.Tau;
+                var dir = new Vector3(Mathf.Sin(a), 0, -Mathf.Cos(a));
+                float len = i % 3 == 0 ? 0.03f : 0.016f;
+                body.Box(new Vector3(0, 0.046f, 0) + dir * (Radius - 0.012f - len / 2), new Vector3(i % 3 == 0 ? 0.01f : 0.006f, 0.003f, len), ink);
+            }
+            AddChild(new MeshInstance3D { Mesh = body.Build(), RotationDegrees = new Vector3(90, 0, 0) });
+        }
         _hourHand = Hand(0.085f, 0.014f, ink, 0.05f, out _);
         _minuteHand = Hand(0.13f, 0.008f, ink, 0.054f, out _);
         for (int i = 0; i < _ghosts.Length; i++) _ghosts[i] = (Hand(0.13f, 0.008f, ink, 0.052f - i * 0.0004f, out var mat, ghost: true), mat!);

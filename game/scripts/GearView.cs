@@ -192,6 +192,7 @@ public partial class GameRoot
                 Sfx.Play(ok ? "work.done" : "ui.click", _petrolPump!.GlobalPosition);
                 _pip.Say(msg);
                 SyncGearStats();
+                _van.SetDashReadout(Sim.State.Gear.OdometerKm, Sim.State.Gear.Fuel);
             },
         };
         _petrolPump.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.9f, 2.0f, 0.65f) }, Position = new Vector3(0, 1.0f, 0) });
@@ -210,7 +211,9 @@ public partial class GameRoot
         _van.OnDistanceDriven = metres =>
         {
             GearRules.ConsumeFuel(Sim.State, metres);
+            Sim.State.Gear.OdometerKm += metres / 1000f;
             _van.FuelCap = GearRules.VanFuelSpeedCap(Sim.State);
+            _van.SetDashReadout(Sim.State.Gear.OdometerKm, Sim.State.Gear.Fuel);
         };
         _cargo.HeavyPace = () => Mathf.Min(1.05f, GearRules.CarryPace(Sim.State) + FitnessRules.CarryPaceBonus(Sim.State));
 
@@ -276,8 +279,11 @@ public partial class GameRoot
         if (_solGearSlots is null) return;
         foreach (var c in _solGearSlots.GetChildren()) { _solGearSlots.RemoveChild(c); c.QueueFree(); }
         var s = Sim.State;
-        // Show available GEAR1 items (9 crisp slots: 3 shelves × 3 columns, never clipped)
-        var items = GearRules.Catalog.Where(g => g.MinAct <= s.ActIndex).Take(9).ToList();
+        // Show available GEAR1/RICH1 items (prioritise unowned newer-act tools like TDR so they always appear on the 9-slot shelf)
+        var items = GearRules.Catalog.Where(g => g.MinAct <= s.ActIndex)
+            .OrderBy(g => GearRules.Has(s, g.Id) ? 1 : 0)
+            .ThenByDescending(g => g.MinAct)
+            .Take(9).ToList();
         float[] shelfY = { 1.52f, 0.94f, 0.36f };
         for (int idx = 0; idx < items.Count; idx++)
         {
@@ -311,7 +317,13 @@ public partial class GameRoot
                     GearKind.Fleet => "box.cable",
                     _ => "box.appliance",
                 };
-                if (Props.HasModel(boxProp))
+                if (g.Id == "gear.tdr" && Props.HasModel("prop.tdr-meter"))
+                {
+                    var m = Props.Make("prop.tdr-meter");
+                    m.Scale = Vector3.One * 0.85f;
+                    spot.AddChild(m);
+                }
+                else if (Props.HasModel(boxProp))
                 {
                     var m = Props.Make(boxProp);
                     m.Scale = new Vector3(0.46f, 0.46f, 0.46f);

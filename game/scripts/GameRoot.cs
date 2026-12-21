@@ -229,6 +229,7 @@ public partial class GameRoot : Node3D
             WorkUnderWay = WorkUnderWay,
         };
         AddChild(_walkers);
+        BuildFounderDesk(_town.Hq);   // RICH1: Bank Ledger, Halden Chronicle, Road Atlas, neighbours, storm branches & live window
 
         // what the ear is in: footsteps and the background read it (Audio/)
         Telo.Game.Audio.Sfx.Indoors = () => PlayerIndoors(_van.Driven ? _van.GlobalPosition : _player.GlobalPosition);
@@ -1212,6 +1213,7 @@ public partial class GameRoot : Node3D
         VanDoor();
         _player.SetActive(false);
         _van.SetDriven(true);
+        _van.SetDashReadout(Sim.State.Gear.OdometerKm, Sim.State.Gear.Fuel);
         _phone.Reparent(_van.Camera, false);
         _pip.Once("van");
     }
@@ -1257,6 +1259,7 @@ public partial class GameRoot : Node3D
         // a dream keeps its hour wherever it goes on the planet: the sun is set for where the eye is, not for the town
         _sky.SetHour(SkyHour(Hour) - (_sky.Dream > 0 && GetViewport().GetCamera3D() is { } eye ? _sky.HoursFromTown(eye.GlobalPosition) : 0));
         UpdateStorm((float)delta);   // the sky greys and the gale rises on a storm day (Storms.cs)
+        TickAtmosphere((float)delta); // RICH1: live room window glow + storm rain streaks & lightning
         TickGearSteam((float)delta); // JUICE1: warm rising coffee maker steam
         _van.SetHeadlights((Hour < 6.5f || Hour > 19.5f || _stormLevel > 0.35f) ? 1f : 0f);
         TickCrews(delta);            // CREW1: animated builders, mixer, cherry picker, removal van (GrowthView.cs)
@@ -1298,6 +1301,7 @@ public partial class GameRoot : Node3D
             SyncStoryPass();   // PROG1: live Story Board instructions, Field Manual & progressive room tool reveal
             SyncEventDelivery(); // IW4: physical Mail Tray, Thermal Fax & Desk Radio unread state & arrival audio
             SyncContracts();     // CONTRACTS: Commercial Tenders clipboard summary & NTU cabinet visibility
+            SyncFounderDesk();   // RICH1: Bank Ledger unlock & storm fallen branch visuals
             WatchNezMoves(); // the council notice, NezTel's van on its street, PIP on NezTel's moves (NezMovesView.cs)
             WatchHouseTells(); // what each house needs of the standard, on the house (HouseTellsView.cs, IN1)
             WatchSheets();     // the job spike on the desk, PIP on callbacks (JobSheetsView.cs, IN3)

@@ -16,7 +16,7 @@ namespace Telo.Game;
 /// </summary>
 public partial class GameRoot
 {
-    private sealed record JointPit(CableDef Cable, int Terminal, Interactable Body, Node3D Lid, Node3D Water, Node3D Sleeve);
+    private sealed record JointPit(CableDef Cable, int Terminal, Interactable Body, Node3D Lid, Node3D Water, Node3D Sleeve, Node3D EarthStrap);
     /// <summary>Every joint pit by its place id ("joint:cable-cl:1"); the autoplay presses these too.</summary>
     private readonly Dictionary<string, JointPit> _joints = new();
 
@@ -46,6 +46,12 @@ public partial class GameRoot
                 var water = new LowPoly().Box(new Vector3(0, 0.138f, 0), new Vector3(0.64f, 0.004f, 0.44f), new Color(0.3f, 0.4f, 0.44f)).Instance("Water");
                 water.Visible = false;
                 body.AddChild(water);
+                var earthStrap = new LowPoly()
+                    .Box(new Vector3(0.0f, 0.146f, 0.11f), new Vector3(0.46f, 0.016f, 0.032f), new Color(0.24f, 0.74f, 0.28f))
+                    .Box(new Vector3(-0.20f, 0.156f, 0.11f), new Vector3(0.04f, 0.030f, 0.04f), new Color(0.84f, 0.67f, 0.26f))
+                    .Instance("EarthStrap");
+                earthStrap.Visible = false;
+                body.AddChild(earthStrap);
                 // the lid hinges on its back edge, so lifted it stands up behind the hole and still shows its stencil
                 var lid = new Node3D { Name = "Lid", Position = new Vector3(0, 0.12f, -0.24f) };
                 lid.AddChild(new LowPoly().Box(new Vector3(0, 0.006f, 0.24f), new Vector3(0.68f, 0.012f, 0.48f), iron)
@@ -58,7 +64,7 @@ public partial class GameRoot
                 body.AddChild(lid);
                 body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.8f, 0.3f, 0.6f) }, Position = new Vector3(0, 0.15f, 0) });
                 int term = t;
-                var pit = new JointPit(k, term, body, lid, water, sleeve);
+                var pit = new JointPit(k, term, body, lid, water, sleeve, earthStrap);
                 body.Prompt = () => JointPrompt(pit);
                 body.CanUse = () => JointJob(pit) is not null;
                 body.HoldSeconds = () => JointJob(pit) is { } j ? Hold(j.Minutes) : 0f;
@@ -102,7 +108,7 @@ public partial class GameRoot
         if (s.StreetFault is not { } f || f.CableId != p.Cable.Id) return null;
         if (!f.Opened.Contains(p.Terminal)) return (StreetFaults.OpenMinutes, "lift the lid and test each way");
         if (p.Terminal != f.Terminal) return null;
-        if (!f.Remade) return StreetFaults.RemakeBlocked(s, KitOnSite()) is null ? (StreetFaults.RemakeMinutes, "re-make the joint") : null;
+        if (!f.Remade) return StreetFaults.RemakeBlocked(s, KitOnSite()) is null ? (StreetFaults.RemakeMinutes, StreetFaults.RemakeVerb(f.Kind).ToLowerInvariant()) : null;
         return (StreetFaults.ProveMinutes, "test it each way");
     }
 
@@ -112,8 +118,8 @@ public partial class GameRoot
         string name = $"Joint pit {StreetFaults.PitName(p.Cable, p.Terminal)}";
         if (s.StreetFault is not { } f || f.CableId != p.Cable.Id) return $"{name}: a jointed cable under an iron lid. Dry, as far as anyone knows";
         if (JointJob(p) is { } j) return $"{name}: hold E to {j.Verb} ({j.Minutes} minutes)";
-        if (StreetFaults.Said(s, p.Cable.Id, p.Terminal) is { } side && side != JointSide.Here) return $"{name}: {StreetFaults.SideWords(side)}";
-        return $"{name}: {StreetFaults.SideWords(JointSide.Here)}. Re-make it: bring the toolbox";
+        if (StreetFaults.Said(s, p.Cable.Id, p.Terminal) is { } side && side != JointSide.Here) return $"{name}: {StreetFaults.SideWords(side, f.Kind)}";
+        return $"{name}: {StreetFaults.SideWords(JointSide.Here, f.Kind)}. Fix it: bring the toolbox";
     }
 
     private void DoJoint(JointPit p)
@@ -121,21 +127,25 @@ public partial class GameRoot
         var s = Sim.State;
         if (JointJob(p) is not { } j) return;
         var at = p.Body.GlobalPosition;
+        var kind = s.StreetFault?.Kind ?? Telo.Sim.World.StreetFaultKind.WetJoint;
         Worked(j.Minutes);   // held work passes its minutes when done (TIME2)
         if (s.StreetFault is { } f && !f.Opened.Contains(p.Terminal))
         {
             var side = StreetFaults.OpenPit(s, p.Cable.Id, p.Terminal);
             Sfx.Play(side == JointSide.Here ? "sw.test.bad" : "sw.test.ok", at);
+            if (side == JointSide.Here && kind is Telo.Sim.World.StreetFaultKind.OpenCircuit or Telo.Sim.World.StreetFaultKind.ShortCircuit)
+                Juice.Sparks(at + Vector3.Up * 0.25f, Vector3.Up, 14, new Color(1f, 0.8f, 0.22f), big: true);
             _pip.Once("sectionalise");
             if (side == JointSide.Here) _pip.Once("joint");
-            _pip.Say($"Pit {StreetFaults.PitName(p.Cable, p.Terminal)}: {StreetFaults.SideWords(side!.Value)}.");
+            string tdr = Telo.Sim.Town.GearRules.Has(s, "gear.tdr") ? $" [TDR {StreetFaults.PitM(_content, p.Cable, f.Terminal):0} m]" : "";
+            _pip.Say($"Pit {StreetFaults.PitName(p.Cable, p.Terminal)}: {StreetFaults.SideWords(side!.Value, kind)}.{tdr}");
         }
         else if (s.StreetFault is { Remade: false }) { if (StreetFaults.Remake(s, KitOnSite())) Sfx.Play("tool.screw", at); }
         else if (StreetFaults.Prove(s, _content)) { Sfx.Play("sw.test.ok", at); _pip.Once("proved"); }
         WatchJoints();
     }
 
-    /// <summary>The slow tick: pits show once their cable is landed; a lifted lid stays up until the fault's fixed; the wet sleeve shows.</summary>
+    /// <summary>The slow tick: pits show once their cable is landed; a lifted lid stays up until the fault's fixed; distinct visual per fault kind.</summary>
     private void WatchJoints()
     {
         var s = Sim.State;
@@ -144,10 +154,13 @@ public partial class GameRoot
             p.Body.Visible = SwitchRules.IsLanded(s, p.Cable);
             bool onIt = s.StreetFault is { } f && f.CableId == p.Cable.Id;
             bool open = onIt && s.StreetFault!.Opened.Contains(p.Terminal);
-            bool wet = open && p.Terminal == s.StreetFault!.Terminal;
+            bool here = open && p.Terminal == s.StreetFault!.Terminal;
+            var kind = s.StreetFault?.Kind ?? Telo.Sim.World.StreetFaultKind.WetJoint;
+            bool unfixed = here && !s.StreetFault!.Remade;
             p.Lid.Rotation = new Vector3(open ? -1.75f : 0, 0, 0);
             p.Sleeve.Visible = open;
-            p.Water.Visible = wet && !s.StreetFault!.Remade;
+            p.Water.Visible = unfixed && kind == Telo.Sim.World.StreetFaultKind.WetJoint;
+            p.EarthStrap.Visible = unfixed && kind == Telo.Sim.World.StreetFaultKind.EarthLeak;
         }
     }
 }

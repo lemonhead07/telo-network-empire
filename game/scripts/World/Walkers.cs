@@ -43,6 +43,11 @@ public partial class Walkers : Node3D
     /// game, not the sim, so the sim may have them out on an errand: they stay in with you instead, and the street doesn't show them.
     /// </summary>
     public Func<string, bool> WorkUnderWay { get; init; } = _ => false;
+    /// <summary>RICH1: living street neighbour greetings &amp; pavement pitches.</summary>
+    public Func<LotDef, bool>? CanGreet { get; set; }
+    public Func<LotDef, bool>? CanPitch { get; set; }
+    public Action<LotDef, Vector3>? OnGreet { get; set; }
+    public Action<LotDef, Vector3>? OnPitch { get; set; }
 
     public Walkers(Simulation sim, ContentDb content, PlanetGen gen, Town town)
     {
@@ -341,13 +346,16 @@ public partial class Walkers : Node3D
         // what you look at: a person-sized box on its own layer, so it never stops you walking and a door behind it still wins up close
         var hot = new Interactable { Position = new Vector3(0, 0.92f, 0), CollisionLayer = 0, CollisionMask = 0 };
         hot.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.62f, 1.84f, 0.5f) } });
-        hot.Prompt = () => PeopleRules.Describe(_sim.State, _content, lot);
-        hot.CanUse = () => false;
-        body.AddChild(hot);
         var disc = new MeshInstance3D { Name = "Badge", MaterialOverride = BadgeMaterial, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        var w = new Walker { Home = home, Body = body, Hot = hot, Disc = disc };
+        hot.Prompt = () => PeopleRules.Describe(_sim.State, _content, lot);
+        hot.CanUse = () => CanGreet?.Invoke(lot) ?? false;
+        hot.OnUse = () => { OnGreet?.Invoke(lot, body.GlobalPosition); w.CheerTimer = 0.7f; Juice.PopScale(body, 1.07f, 0.22f); };
+        hot.AltPrompt = () => (CanPitch?.Invoke(lot) ?? false) ? $"Pitch TELO to {lot.Resident}" : null;
+        hot.OnAlt = () => { OnPitch?.Invoke(lot, body.GlobalPosition); w.CheerTimer = 0.8f; };
+        body.AddChild(hot);
         body.AddChild(disc);
         AddChild(body);
-        var w = new Walker { Home = home, Body = body, Hot = hot, Disc = disc };
         _walkers[lot.Id] = w;
         return w;
     }

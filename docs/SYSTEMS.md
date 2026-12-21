@@ -201,6 +201,8 @@ Nothing here is seen by players or decides an outcome; it drives the game the wa
 - `MeasureTravel.cs`: `--measure-travel` plans the script player's kinds of trip on the real world (762 walks door to door within 60 m, 30 drives between settlements timed by replaying `Autoplay.Drive`'s speed rule) and writes them to `measured` in `game/content/travel.json`. The sim applies only the factors above it (`TravelDef`, `Places.WalkMinutes`/`DriveMinutes`); copy a measured value up on purpose, with `ScriptPlayerTests` checked.
 - `Showroom.cs` (`scenes/Showroom.tscn`, every model on a lawn) and `ScreenDemo.cs` (stand-in pictures for its screens): namespace `Telo.Game.Dev`, their own scene.
 
+- **RICH1 (Living Empire & Deep Craft, saves v55):** `Town/FinanceRules.cs` (First County Bank credit lines, early payoff rebate, `Prime`/`Good`/`Watched` rating, `MonthEnd` no-op when inactive), `Town/ChronicleRules.cs` (weekly *Halden Chronicle* derived from live state + `$45` weekly ad), `Town/NeighbourRules.cs` (daily `Walkers` greetings/tips & deterministic pavement pitches), `Net/StreetFaults.cs` (`StreetFaultKind`: wet/dis/short/earth via isolated `DetRng`, `gear.tdr` metre echo), `Net/LineReadings.FieldTestReport` (door `[R]` test set), and `NetPlan` `[COIL]`/`[PG]`/fault tags. In-world: `FounderView.cs` (`room.ledger-book`, `room.chronicle-stack`, `room.road-atlas`, dynamic `WindowPane`, storm rain/lightning & fallen house branches), `JobSheetPaperView`, `Van` dash odometer/fuel strip, `GameSettings.MusicVolume`, plus `room.wall-clock`, `sw.bell`, `room.keepsake-shelf` & `road.sign` Blender models (`tools/models/rich1.py`, `--shots=rich`).
+
 ## Recipes
 
 ### Adding to the tech tree

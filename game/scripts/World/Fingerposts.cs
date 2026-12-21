@@ -87,22 +87,41 @@ public static class Fingerposts
         var node = new Node3D { Name = $"Fingerpost-{name}-from-{at.Id}", Transform = new Transform3D(basis, ground) };
         root.AddChild(node);
 
-        // a direction board on two posts, facing you as you leave (its face looks back up the road, -X), white with black letters
-        var lp = new LowPoly()
-            .Box(new Vector3(0, 1.0f, 0.1f), new Vector3(0.09f, 2.0f, 0.09f), Paint)
-            .Box(new Vector3(0, 1.0f, 2.5f), new Vector3(0.09f, 2.0f, 0.09f), Paint)
-            .Box(new Vector3(0, 2.0f, 1.3f), new Vector3(0.05f, 0.9f, 2.8f), Paint)
-            .Box(new Vector3(0.012f, 2.0f, 1.3f), new Vector3(0.05f, 0.96f, 2.86f), Cap);   // a dark rim, behind the face
-        node.AddChild(lp.Instance("Board"));
-        // the two posts are solid (the van stops at them); the board above is out of reach
-        var body = new StaticBody3D { Name = "Posts", CollisionLayer = 1, CollisionMask = 0 };
-        foreach (float z in new[] { 0.1f, 2.5f })
-            body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.12f, 2.0f, 0.12f) }, Position = new Vector3(0, 1.0f, z) });
-        node.AddChild(body);
-        node.AddChild(new Label3D
+        if (Props.HasModel("road.sign"))
         {
-            Text = $"{name}\n{km:0.0} km", FontSize = 64, PixelSize = 0.0056f, Modulate = Ink, OutlineSize = 0, DoubleSided = false,
-            Position = new Vector3(-0.035f, 2.0f, 1.3f), Rotation = new Vector3(0, -Mathf.Pi / 2, 0), Width = 2000,
-        });
+            // RICH1 cast-iron single-post fingerpost rotated so cream signboard faces back up the road (-X)
+            var sign = Props.Make("road.sign");
+            sign.Position = new Vector3(0, 0, 1.3f);
+            sign.RotationDegrees = new Vector3(0, -90, 0);
+            node.AddChild(sign);
+            var body = new StaticBody3D { Name = "Posts", CollisionLayer = 1, CollisionMask = 0 };
+            body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.22f, 2.2f, 0.22f) }, Position = new Vector3(0, 1.1f, 1.3f) });
+            node.AddChild(body);
+            node.AddChild(new Label3D
+            {
+                Text = $"{name}\n{km:0.0} km", FontSize = 64, PixelSize = 0.0024f, Modulate = Ink, OutlineSize = 0, DoubleSided = false,
+                Position = new Vector3(-0.064f, 1.90f, 1.3f), Rotation = new Vector3(0, -Mathf.Pi / 2, 0), Width = 650,
+            });
+        }
+        else
+        {
+            // a direction board on two posts, facing you as you leave (its face looks back up the road, -X), white with black letters
+            var lp = new LowPoly()
+                .Box(new Vector3(0, 1.0f, 0.1f), new Vector3(0.09f, 2.0f, 0.09f), Paint)
+                .Box(new Vector3(0, 1.0f, 2.5f), new Vector3(0.09f, 2.0f, 0.09f), Paint)
+                .Box(new Vector3(0, 2.0f, 1.3f), new Vector3(0.05f, 0.9f, 2.8f), Paint)
+                .Box(new Vector3(0.012f, 2.0f, 1.3f), new Vector3(0.05f, 0.96f, 2.86f), Cap);   // a dark rim, behind the face
+            node.AddChild(lp.Instance("Board"));
+            // the two posts are solid (the van stops at them); the board above is out of reach
+            var body = new StaticBody3D { Name = "Posts", CollisionLayer = 1, CollisionMask = 0 };
+            foreach (float z in new[] { 0.1f, 2.5f })
+                body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.12f, 2.0f, 0.12f) }, Position = new Vector3(0, 1.0f, z) });
+            node.AddChild(body);
+            node.AddChild(new Label3D
+            {
+                Text = $"{name}\n{km:0.0} km", FontSize = 64, PixelSize = 0.0056f, Modulate = Ink, OutlineSize = 0, DoubleSided = false,
+                Position = new Vector3(-0.035f, 2.0f, 1.3f), Rotation = new Vector3(0, -Mathf.Pi / 2, 0), Width = 2000,
+            });
+        }
     }
 }

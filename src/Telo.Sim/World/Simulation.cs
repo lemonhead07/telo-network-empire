@@ -153,6 +153,7 @@ public sealed class Simulation
         if (s.EngagedThisMonth > 0) s.Emit(EventKind.Defect, $"The tally sheet for the month: {s.EngagedThisMonth} engaged tones on {BoardRules.Home(s).LinesIn} lines.");
         s.EngagedThisMonth = 0;
         Nez.NezMoves.Month(s, Content);   // DP4: the pole fee comes off once you beat NezTel by a nine
+        Town.FinanceRules.ApplyMonthEnd(s);   // RICH1: bank loan instalment (no-op when no loan is active)
         if (s.Cash < 0) s.Emit(EventKind.Money, "The bank has written. In red ink, which feels personal.");
     }
 

@@ -34,6 +34,8 @@ public sealed class GearState
     public bool WalkmanOn { get; set; }
     /// <summary>Whether the brass headtorch is switched on.</summary>
     public bool TorchOn { get; set; }
+    /// <summary>RICH1 (v55): Cumulative kilometres driven in the TELO van (shown on dashboard strip).</summary>
+    public float OdometerKm { get; set; }
 }
 
 /// <summary>
@@ -64,6 +66,7 @@ public static class GearRules
         new("gear.walkman",    "Pocket Cassette Walkman",   GearKind.Personal, "sols",    0,  30, "Play & switch 80s tapes on the move [T]"),
         new("gear.pager",      "Belt Pager",                GearKind.Personal, "sols",    1,  35, "Live street beeps whenever a town line faults"),
         new("gear.brickphone", "1988 Brick Mobile",         GearKind.Personal, "silicon", 2, 160, "Check stock & crew status from the street"),
+        new("gear.tdr",        "TDR Pulse Reflectometer",   GearKind.Personal, "silicon", 2, 135, "Exact metre-accurate fault distance at frame, pillars & pits"),
 
         // ---- Pillar 2: Your Wheels & Fleet ----
         new("fleet.bike",      "Second-Hand BMX Bike",      GearKind.Fleet,    "sols",    0,  45, "Parked outside your door: 11.5 m/s & rings bell"),

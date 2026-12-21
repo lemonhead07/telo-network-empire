@@ -2465,12 +2465,12 @@
    "name": "The switchboard's bell",
    "what": "EV1: the board's bell on its top edge. Rings in bursts while a caller waits on an evening that's yours to answer; its hammer is a blur.",
    "size": [
-    0.1,
-    0.06,
-    0.05
+    0.11,
+    0.08,
+    0.064
    ],
    "pivot": "back-centre (on the board's top edge)",
-   "tris": 160,
+   "tris": 240,
    "colours": [
     "brass",
     "bell-black"
@@ -2490,7 +2490,7 @@
    "usedBy": [
     "switchboard"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "sw.cord-shelf",
@@ -2812,9 +2812,9 @@
    "name": "The keepsake shelf",
    "what": "A pine shelf under the room's window where each strange job's keepsake stands once it is written up (QU1, STRANGE_JOBS.md).",
    "size": [
-    0.9,
-    0.06,
-    0.2
+    1.16,
+    0.204,
+    0.22
    ],
    "pivot": "back centre, against the wall",
    "charm": "A ruler of pencil marks along its front edge, one for each job.",
@@ -2847,7 +2847,8 @@
    "usedBy": [
     "room"
    ],
-   "status": "box"
+   "status": "modelled",
+   "tris": 144
   },
   {
    "id": "keep.joint-jar",
@@ -6187,6 +6188,84 @@
    ],
    "pivot": "bottom centre; front +Z",
    "tris": 236,
+   "status": "modelled"
+  },
+  {
+   "id": "room.ledger-book",
+   "name": "Founder's Bank & Credit Ledger",
+   "what": "Dark-green cloth-bound bank ledger with brass corner guards, spine ribs and resting fountain pen.",
+   "size": [
+    0.352,
+    0.068,
+    0.266
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 216,
+   "status": "modelled"
+  },
+  {
+   "id": "room.chronicle-stack",
+   "name": "The Halden Chronicle stack",
+   "what": "Folded stack of five local broadsheets with ink masthead, photo block and crossed twine.",
+   "size": [
+    0.372,
+    0.111,
+    0.294
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 192,
+   "status": "modelled"
+  },
+  {
+   "id": "room.road-atlas",
+   "name": "1983 Valley & Coast Road Atlas",
+   "what": "Teal and cream spiral-bound road atlas with yellow highway graphic and compass rose.",
+   "size": [
+    0.308,
+    0.036,
+    0.22
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 280,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.tdr-meter",
+   "name": "TDR Pulse Reflectometer",
+   "what": "Rugged yellow 1980s cable fault TDR meter with glowing green CRT scope, brass dial and clip leads.",
+   "size": [
+    0.261,
+    0.168,
+    0.193
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 248,
+   "status": "modelled"
+  },
+  {
+   "id": "room.wall-clock",
+   "name": "Walnut & brass wall clock",
+   "what": "Round cream enamel bakelite clock case with brass bezel and 12 embossed hour ticks (hands code-driven).",
+   "size": [
+    0.36,
+    0.382,
+    0.064
+   ],
+   "pivot": "centre back; face +Z",
+   "tris": 432,
+   "status": "modelled"
+  },
+  {
+   "id": "road.sign",
+   "name": "Cast-iron direction signboard",
+   "what": "Charcoal fluted post with brass finial cap and framed cream signboard panel for village fingerposts.",
+   "size": [
+    1.36,
+    2.36,
+    0.22
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 216,
    "status": "modelled"
   }
  ]

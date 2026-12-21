@@ -184,7 +184,11 @@ public partial class LinePlanView : Control
         Text(band.Position + new Vector2(0, 26), n.Label, 24, Colors.White, _bold, 60, HorizontalAlignment.Center);
         int i = 0;
         foreach (var note in n.Notes ?? Array.Empty<string>())
-            Text(end + new Vector2(14, -6 + 22 * i++), note, 19, InkC);
+        {
+            bool tag = note is "COIL" or "PG" or "WET" or "DIS" or "SHORT" or "EARTH";
+            var nc = note is "WET" or "DIS" or "SHORT" or "EARTH" ? Red : tag ? new Color(0.16f, 0.38f, 0.24f) : InkC;
+            Text(end + new Vector2(14, -6 + 22 * i++), tag ? $"[{note}]" : note, 19, nc, tag ? _bold : _font);
+        }
     }
 
     private void Mark(PlanNode n)
