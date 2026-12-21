@@ -182,6 +182,10 @@ public static class ChronicleRules
         else
             items.Add("BUS: Route 42 shelter timetables refreshed — $2 hop connects Main Street, Eastgate, Wrenfold and beyond.");
 
+        var trade = MarketEventsRules.Current(s);
+        if (trade.Kind != MarketKind.Normal)
+            items.Add($"TRADE: {trade.Headline} — {trade.EffectText}");
+
         string[] filler =
         {
             "WEATHER: Light coastal mist clearing by nine, warm spells inland; fair conditions for ladder work.",

@@ -62,6 +62,7 @@ public static class NeighbourRules
         int connectedFriends = Ties.Of(s, c, lot.Id)
             .Count(id => TownRules.CustomerAt(s, id) is { Live: true, Installed: true });
         chance += Math.Min(30, connectedFriends * 10);
+        chance += MarketEventsRules.PitchBonusPct(s);
         return Math.Clamp(chance, 15, 85);
     }
 

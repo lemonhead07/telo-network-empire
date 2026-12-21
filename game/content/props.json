@@ -2498,11 +2498,11 @@
    "what": "EV1: a plywood shelf under the line rack with a hole per slot (12), each fitted line's cord standing in its hole, the line's number pencilled below.",
    "size": [
     0.6,
-    0.025,
-    0.12
+    0.109,
+    0.124
    ],
    "pivot": "centre of the shelf",
-   "tris": 60,
+   "tris": 252,
    "colours": [
     "ply"
    ],
@@ -2520,7 +2520,7 @@
    "usedBy": [
     "switchboard"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "staff.grace",
@@ -6266,6 +6266,97 @@
    ],
    "pivot": "ground centre; front +Z",
    "tris": 216,
+   "status": "modelled"
+  },
+  {
+   "id": "site.speaking-clock",
+   "name": "Borough Speaking Clock console",
+   "what": "Mahogany-and-brass 1980s tape-loop console with VU meter, tangled tape loop and gold master reel (The Speaking Clock).",
+   "size": [
+    0.86,
+    1.36,
+    0.546
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 508,
+   "status": "modelled"
+  },
+  {
+   "id": "keep.brass-bell",
+   "name": "Speaking clock brass chime bell",
+   "what": "The Speaking Clock's keepsake: miniature spun-brass chime bell on a turned walnut plinth.",
+   "size": [
+    0.086,
+    0.12,
+    0.088
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 236,
+   "status": "modelled"
+  },
+  {
+   "id": "site.pair-feud-box",
+   "name": "Kettle Cross pair-gain feud box",
+   "what": "Timber post and grey pair-gain cabinet with knotted DIY wires swapped to clean dual conduit (The Twins on One Pair).",
+   "size": [
+    0.74,
+    1.56,
+    0.408
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 228,
+   "status": "modelled"
+  },
+  {
+   "id": "keep.split-plug",
+   "name": "Bakelite twin-jack splitter",
+   "what": "The Twins on One Pair's keepsake: vintage Y-splitter mounted on a brass keepsake plaque.",
+   "size": [
+    0.105,
+    0.091,
+    0.075
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 72,
+   "status": "modelled"
+  },
+  {
+   "id": "room.tea-chest",
+   "name": "Plywood tea chest",
+   "what": "Stamped birch-plywood British tea chest with riveted sheet-tin corner edgings.",
+   "size": [
+    0.372,
+    0.504,
+    0.672
+   ],
+   "pivot": "centre; front +Z",
+   "tris": 72,
+   "status": "modelled"
+  },
+  {
+   "id": "kit.broadband-modem",
+   "name": "ADSL broadband modem",
+   "what": "Charcoal and silver ADSL router with glowing green status LEDs and rear aerial.",
+   "size": [
+    0.24,
+    0.191,
+    0.188
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 104,
+   "status": "modelled"
+  },
+  {
+   "id": "kit.line-filter",
+   "name": "ADSL microfilter splitter",
+   "what": "Ivory twin-jack phone/DSL microfilter splitter with short tail lead.",
+   "size": [
+    0.082,
+    0.032,
+    0.101
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 56,
    "status": "modelled"
   }
  ]

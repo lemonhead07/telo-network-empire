@@ -173,10 +173,13 @@ public static class StaffRules
             s.Assigned.Remove(t.Key);
             return false;
         }
-        bool sloppy = !rng.ChancePermille(m.AccuracyPermille);
+        bool sloppy = !rng.ChancePermille(CrewMoraleRules.EffectiveAccuracyPermille(s, m));
         SwitchRules.AutoWire(s, c, cust, sloppy);
         s.Assigned.Remove(t.Key);
         m.JobsToday++; m.JobsThisWeek++; s.TechInstalls++;
+        CrewMoraleRules.RecordJobDone(s, m.Id);
+        if (CrewMoraleRules.HasTreatThisWeek(s))
+            cust.Satisfaction = Math.Min(100, cust.Satisfaction + 3);
         if (sloppy)
             s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + rng.Range(7, 41), Source = "technician", CustomerId = cust.Id, Text = $"an install {m.Name.Split(' ')[0]} swore was tested" });
         JobSheets.SignStaff(s, c, cust, m);   // IN3: their sheet goes on the spike too
@@ -198,8 +201,9 @@ public static class StaffRules
         s.FaultsFixed++;
         m.JobsToday++; m.JobsThisWeek++;
         var cust = s.Customers.FirstOrDefault(x => x.Id == fault.CustomerId);
-        if (cust is not null) cust.Satisfaction = Math.Min(100, cust.Satisfaction + 10);
-        if (!rng.ChancePermille(m.AccuracyPermille) && cust is not null)
+        if (cust is not null) cust.Satisfaction = Math.Min(100, cust.Satisfaction + (CrewMoraleRules.HasTreatThisWeek(s) ? 13 : 10));
+        CrewMoraleRules.RecordJobDone(s, m.Id);
+        if (!rng.ChancePermille(CrewMoraleRules.EffectiveAccuracyPermille(s, m)) && cust is not null)
             s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + rng.Range(7, 41), Source = "lineman", CustomerId = cust.Id, Text = $"the fault {m.Name.Split(' ')[0]} said was mended" });
         return true;
     }

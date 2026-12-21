@@ -96,12 +96,15 @@ public static class GearRules
         if (!ById.TryGetValue(id, out var def)) return (false, "Unknown item.");
         if (Has(s, id)) return (false, $"You already own the {def.Name}.");
         if (s.ActIndex < def.MinAct) return (false, $"{def.Name} arrives in Act {def.MinAct}.");
-        if (s.Cash < def.Price) return (false, $"Need ${def.Price} for {def.Name}.");
+        long price = MarketEventsRules.AdjustedGearPrice(s, def.Price);
+        if (s.Cash < price) return (false, $"Need ${price} for {def.Name}.");
 
-        s.Cash -= def.Price;
+        s.Cash -= price;
         s.Gear.Owned.Add(id);
-        s.Emit(EventKind.Milestone, $"Bought {def.Name} (${def.Price}): {def.Effect}.", id);
-        return (true, $"Bought {def.Name}.");
+        int disc = MarketEventsRules.GearDiscountPct(s);
+        string discNote = disc > 0 ? $" (-{disc}% surplus sale!)" : "";
+        s.Emit(EventKind.Milestone, $"Bought {def.Name} (${price}{discNote}): {def.Effect}.", id);
+        return (true, $"Bought {def.Name} (${price}){discNote}.");
     }
 
     public static bool HasCoffeeToday(GameState s) => Has(s, "room.coffee") && s.Gear.CoffeeDay == s.Day;
@@ -136,8 +139,10 @@ public static class GearRules
         long price = SalvagePrice(s);
         if (s.Cash < price) return (false, $"Need ${price} for a broken salvage unit.");
         s.Cash -= price;
-        s.Gear.SalvageQueue++;
-        return (true, $"Picked up a broken salvage unit (${price}) — {s.Gear.SalvageQueue} on the bench.");
+        int add = Math.Min(MaxSalvageQueue - s.Gear.SalvageQueue, 1 + MarketEventsRules.BonusSalvageUnits(s));
+        s.Gear.SalvageQueue += add;
+        string bonusNote = add > 1 ? " (+1 auction bonus!)" : "";
+        return (true, $"Picked up {add} broken salvage unit{(add == 1 ? "" : "s")} (${price}){bonusNote} — {s.Gear.SalvageQueue} on the bench.");
     }
 
     /// <summary>Refurbish one broken unit on the workbench: keep as a spare modem or resell for cash.</summary>

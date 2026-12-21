@@ -59,6 +59,17 @@ public partial class GameRoot
                     ? $"Open Bank Ledger ({l.Name}: ${l.RemainingTotal} left, {Sim.State.Finance!.Rating})"
                     : $"Open Bank Ledger (Cash ${Sim.State.Cash}, Credit: {Sim.State.Finance?.Rating ?? CreditRating.Good})";
             },
+            AltPrompt = () => MarketEventsRules.HasPendingWarranty(Sim.State)
+                ? $"Claim warranty batch credit (+${MarketEventsRules.WarrantyCreditAmount(Sim.State)})"
+                : null,
+            OnAlt = () =>
+            {
+                var res = MarketEventsRules.ClaimWarrantyBatch(Sim.State);
+                Sfx.Play(res.Ok ? "coin.chime" : "ui.no", _ledgerProp!.GlobalPosition);
+                if (res.Ok) Juice.Sparks(_ledgerProp!.GlobalPosition + Vector3.Up * 0.14f, Vector3.Up, 12, new Color(1f, 0.86f, 0.24f));
+                _pip.Say(res.Message);
+                SyncEventDelivery();
+            },
             OnUse = () =>
             {
                 if (_ledgerPaper is null) return;

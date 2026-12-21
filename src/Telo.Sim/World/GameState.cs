@@ -362,7 +362,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 55;
+    public const int CurrentVersion = 56;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -582,6 +582,10 @@ public sealed class GameState
     public Town.FinanceState Finance { get; set; } = new();
     /// <summary>RICH1 (v55): Daily street neighbour chats, tips &amp; pavement pitches.</summary>
     public Town.NeighbourState Neighbours { get; set; } = new();
+    /// <summary>RICH2 (v56): Weekly trade bulletins &amp; manufacturer warranty batch credits.</summary>
+    public Town.MarketEventState MarketEvents { get; set; } = new();
+    /// <summary>RICH2 (v56): Staff craft ranks (jobs completed) &amp; weekly bakery treat morale.</summary>
+    public Work.CrewMoraleState CrewMorale { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;

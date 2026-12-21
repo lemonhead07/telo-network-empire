@@ -185,12 +185,15 @@ public static class LivingWorldRules
         s.Living.ActiveErrandId = null;
         s.Living.ErrandDoneDay = s.Day;
         s.Living.ErrandsCompleted++;
-        s.Cash += active.Reward;
+        int bonusPct = MarketEventsRules.PayoutBonusPct(s);
+        long pay = bonusPct > 0 ? (active.Reward * (100 + bonusPct) + 50) / 100 : active.Reward;
+        s.Cash += pay;
         s.Fitness.CardioXp = Math.Min(100, s.Fitness.CardioXp + 4);
         foreach (var c in s.Customers.Where(c => c.Live))
             c.Satisfaction = Math.Min(100, c.Satisfaction + 1);
-        s.Emit(EventKind.Milestone, $"Completed errand ({s.Living.ErrandsCompleted}): {active.Title} (+${active.Reward}).", active.Id);
-        return (true, $"ERRAND DONE (+${active.Reward}, +Cardio, town mood +1): {active.CompletionLine}");
+        string rushNote = bonusPct > 0 ? $" (+{bonusPct}% rush!)" : "";
+        s.Emit(EventKind.Milestone, $"Completed errand ({s.Living.ErrandsCompleted}): {active.Title} (+${pay}{rushNote}).", active.Id);
+        return (true, $"ERRAND DONE (+${pay}{rushNote}, +Cardio, town mood +1): {active.CompletionLine}");
     }
 
     // ---- Saturday Village Market & Fete ----

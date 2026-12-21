@@ -134,6 +134,11 @@ public static class SaveCodec
             s.Finance ??= new();
             s.Neighbours ??= new();
         }
+        if (s.Version < 56)   // v56 (RICH2): weekly trade bulletins, warranty credits & crew morale/ranks
+        {
+            s.MarketEvents ??= new();
+            s.CrewMorale ??= new();
+        }
         s.Version = GameState.CurrentVersion;
         return s;
     }

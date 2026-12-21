@@ -429,13 +429,13 @@ public partial class GameRoot
         foreach (var q in _content.Quests)
         {
             var thing = Props.Make(q.Keepsake, () => Keepsake(q.Keepsake));
-            // stagger across two balanced rows fitting cleanly inside the 0.9 m shelf ([-0.36, +0.36])
+            // RICH2: stagger across two balanced rows fitting 13+ keepsakes cleanly inside the 1.16 m oak shelf ([-0.49, +0.49])
             bool back = k < backCount;
             int rowCount = back ? backCount : frontCount;
             int col = back ? k : k - backCount; k++;
-            float span = rowCount <= 1 ? 0f : 0.72f;
+            float span = rowCount <= 1 ? 0f : 0.98f;
             float x = rowCount <= 1 ? 0f : -span * 0.5f + span * col / (rowCount - 1);
-            if (!back && frontCount < backCount) x = rowCount <= 1 ? 0f : -(span * 0.84f) * 0.5f + (span * 0.84f) * col / (rowCount - 1);
+            if (!back && frontCount < backCount) x = rowCount <= 1 ? 0f : -(span * 0.86f) * 0.5f + (span * 0.86f) * col / (rowCount - 1);
             thing.Position = new Vector3(x, 0.015f, back ? 0.06f : 0.15f);
             thing.Visible = false;
             shelf.AddChild(thing);

@@ -134,6 +134,16 @@ public partial class GameRoot
             Scale = new Vector3(0.84f, 0.92f, 0.92f),
             CollisionLayer = 2, CollisionMask = 0, Visible = false,
             Prompt = () => $"Bulk Spare-Parts Shelving ({Sim.State.Modems} modems, {Sim.State.Gear.SalvageQueue} salvage — 10% off salvage)",
+            AltPrompt = () => MarketEventsRules.HasPendingWarranty(Sim.State)
+                ? $"Claim warranty batch credit (+${MarketEventsRules.WarrantyCreditAmount(Sim.State)})"
+                : null,
+            OnAlt = () =>
+            {
+                var res = MarketEventsRules.ClaimWarrantyBatch(Sim.State);
+                Sfx.Play(res.Ok ? "coin.chime" : "ui.no", _stockShelfProp!.GlobalPosition);
+                _pip.Say(res.Message);
+                SyncEventDelivery();
+            },
             CanUse = () => false,
         };
         _stockShelfProp.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.25f, 1.72f, 0.44f) }, Position = new Vector3(0, 0.86f, 0) });

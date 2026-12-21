@@ -503,12 +503,24 @@ public partial class GameRoot : Node3D
         // with your first hire. Worked where it stands: look at a line and click, or type its number (Hands.cs).
         _terminal = new Node3D { Position = new Vector3(2.62f, TerminalRaise, back + 0.42f), Visible = false };
         room.AddChild(_terminal);
-        var chests = new LowPoly();
-        foreach (float x in new[] { -0.19f, 0.19f })
-            chests.Box(new Vector3(x, -TerminalRaise / 2, 0), new Vector3(0.36f, TerminalRaise, 0.66f), new Color(0.6f, 0.48f, 0.32f))
-                  .Box(new Vector3(x, -0.06f, 0.332f), new Vector3(0.37f, 0.04f, 0.01f), new Color(0.35f, 0.26f, 0.16f))   // the tin edging
-                  .Box(new Vector3(x, -TerminalRaise + 0.06f, 0.332f), new Vector3(0.37f, 0.04f, 0.01f), new Color(0.35f, 0.26f, 0.16f));
-        _terminal.AddChild(chests.Instance("TeaChests"));
+        if (Props.HasModel("room.tea-chest"))
+        {
+            foreach (float x in new[] { -0.19f, 0.19f })
+            {
+                var tc = Props.Make("room.tea-chest");
+                tc.Position = new Vector3(x, -TerminalRaise / 2, 0);
+                _terminal.AddChild(tc);
+            }
+        }
+        else
+        {
+            var chests = new LowPoly();
+            foreach (float x in new[] { -0.19f, 0.19f })
+                chests.Box(new Vector3(x, -TerminalRaise / 2, 0), new Vector3(0.36f, TerminalRaise, 0.66f), new Color(0.6f, 0.48f, 0.32f))
+                      .Box(new Vector3(x, -0.06f, 0.332f), new Vector3(0.37f, 0.04f, 0.01f), new Color(0.35f, 0.26f, 0.16f))   // the tin edging
+                      .Box(new Vector3(x, -TerminalRaise + 0.06f, 0.332f), new Vector3(0.37f, 0.04f, 0.01f), new Color(0.35f, 0.26f, 0.16f));
+            _terminal.AddChild(chests.Instance("TeaChests"));
+        }
         _terminalChests = new StaticBody3D { CollisionLayer = 0, CollisionMask = 0, Position = new Vector3(0, -TerminalRaise / 2, 0) };
         _terminalChests.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.74f, TerminalRaise, 0.66f) } });
         _terminal.AddChild(_terminalChests);
@@ -552,8 +564,23 @@ public partial class GameRoot : Node3D
         _ads.Hot.OnAlt = () => { Sfx.Play("paper.page", _ads.Hot.GlobalPosition); BookingRules.SetAds(Sim.State, _content, Sim.State.AdLevel - 1); SyncPaper(); };
         _sheet.Hot.Prompt = () => $"Plan tomorrow: fill the timesheet with what fits";
         _sheet.Hot.OnUse = () => { Sfx.Play("paper.page", _sheet.Hot.GlobalPosition); Telo.Sim.Plan.PlanRules.AutoPlan(Sim.State, _content, _planet, PlanDay()); SyncPaper(); };
-        _sheet.Hot.AltPrompt = () => "Clear the sheet";
-        _sheet.Hot.OnAlt = () => { Sfx.Play("paper.page", _sheet.Hot.GlobalPosition); Telo.Sim.Plan.PlanRules.PlanFor(Sim.State, PlanDay()).Slots.Clear(); SyncPaper(); };
+        _sheet.Hot.AltPrompt = () => Sim.State.StaffMembers.Count > 0 && !Telo.Sim.Work.CrewMoraleRules.HasTreatThisWeek(Sim.State)
+            ? $"Buy Friday crew doughnuts (${Telo.Sim.Work.CrewMoraleRules.TreatCost})"
+            : "Clear the sheet";
+        _sheet.Hot.OnAlt = () =>
+        {
+            if (Sim.State.StaffMembers.Count > 0 && !Telo.Sim.Work.CrewMoraleRules.HasTreatThisWeek(Sim.State))
+            {
+                var res = Telo.Sim.Work.CrewMoraleRules.BuyCrewTreat(Sim.State);
+                Sfx.Play(res.Ok ? "coin.chime" : "ui.no", _sheet.Hot.GlobalPosition);
+                if (res.Ok) Juice.ConfettiBurst(_sheet.Hot.GlobalPosition, 16);
+                _pip.Say(res.Message);
+                return;
+            }
+            Sfx.Play("paper.page", _sheet.Hot.GlobalPosition);
+            Telo.Sim.Plan.PlanRules.PlanFor(Sim.State, PlanDay()).Slots.Clear();
+            SyncPaper();
+        };
 
         // Camp bed. Sleeping is how days pass quickly.
         var bed = RoomBuilder.Prop(room, "Bed", new Vector3(-2.2f, 0.22f, 1.4f), new Vector3(0.9f, 0.44f, 1.9f), RoomBuilder.Fabric,

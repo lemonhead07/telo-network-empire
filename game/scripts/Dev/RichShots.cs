@@ -122,4 +122,57 @@ public partial class GameRoot
         cam.Current = cur;
         _holdClock = false;
     }
+
+    private async Task Rich2Shots(string path, Camera3D cam)
+    {
+        var s = Sim.State;
+        while (s.ActIndex < 3) Sim.GodNextAct();
+        s.Cash = Math.Max(s.Cash, 2500);
+        // Mark all quests done (incl. QU4 Speaking Clock & Twins on One Pair) so the wide oak shelf shines
+        foreach (var q in _content.Quests)
+            s.Quests[q.Id] = new QuestState { Stage = QuestStage.Done, Choice = "local" };
+        _terminal.Visible = true;
+        SyncQuests();
+        SyncStoryPass();
+        SyncContracts();
+        SyncFounderDesk();
+        _holdClock = true;
+        s.Minute = 4 * 60;
+        _minuteFrac = 0f;
+
+        bool cur = cam.Current;
+        cam.Current = true;
+
+        // 1. Wide oak keepsake shelf populated with all 13 keepsakes (incl. brass bell & split plug)
+        var room = _town.Hq;
+        var sEye = room.ToGlobal(new Vector3(1.55f, 1.24f, 0.80f));
+        var sLook = room.ToGlobal(new Vector3(2.94f, 1.08f, 0.80f));
+        cam.GlobalTransform = new Transform3D(Basis.LookingAt(sLook - sEye, room.GlobalBasis.Y.Normalized()), sEye);
+        await Frames(8);
+        GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich2-shelf.png"));
+        GD.Print("SHOT rich2-shelf saved");
+
+        // 2. Terminal tea chests + switchboard cord shelf close-up
+        var tEye = room.ToGlobal(new Vector3(1.45f, 0.88f, -0.55f));
+        var tLook = room.ToGlobal(new Vector3(2.62f, 0.45f, -2.08f));
+        cam.GlobalTransform = new Transform3D(Basis.LookingAt(tLook - tEye, room.GlobalBasis.Y.Normalized()), tEye);
+        await Frames(6);
+        GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich2-chests.png"));
+        GD.Print("SHOT rich2-chests saved");
+
+        // 3. Stage the Speaking Clock world site prop directly to verify look & lighting
+        var scProp = Props.Make("site.speaking-clock");
+        AddChild(scProp);
+        scProp.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, -16f, 14f, 0f, 0f);
+        var scUp = scProp.GlobalPosition.Normalized();
+        var scEye = scProp.GlobalPosition + scProp.GlobalBasis.Z * 2.4f + scUp * 1.15f + scProp.GlobalBasis.X * 0.7f;
+        cam.GlobalTransform = new Transform3D(Basis.LookingAt(scProp.GlobalPosition + scUp * 0.65f - scEye, scUp), scEye);
+        await Frames(6);
+        GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich2-clock-quest.png"));
+        GD.Print("SHOT rich2-clock-quest saved");
+        scProp.QueueFree();
+
+        cam.Current = cur;
+        _holdClock = false;
+    }
 }

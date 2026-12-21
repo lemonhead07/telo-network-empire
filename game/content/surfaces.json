@@ -823,7 +823,27 @@
   "r1-iron": "metal",
   "r1-oak": "wood",
   "r1-oak-dk": "wood",
-  "r1-sign-cream": "painted-wood"
+  "r1-sign-cream": "painted-wood",
+  "r2-mahogany": "wood",
+  "r2-mahogany-dk": "wood",
+  "r2-brass": "metal",
+  "r2-brass-dk": "metal",
+  "r2-tape": "plastic",
+  "r2-vu-green": "plain",
+  "r2-iron": "metal",
+  "r2-cabinet": "metal",
+  "r2-cabinet-dk": "metal",
+  "r2-post": "wood",
+  "r2-wire-red": "plastic",
+  "r2-wire-blue": "plastic",
+  "r2-bakelite": "plastic",
+  "r2-ply": "wood",
+  "r2-ply-dk": "wood",
+  "r2-tin": "metal",
+  "r2-modem-dark": "plastic",
+  "r2-modem-silver": "metal",
+  "r2-ivory": "plastic",
+  "r2-plinth": "concrete"
  },
  "models": {
   "house.b": {
