@@ -163,9 +163,17 @@ public partial class GameRoot
                         ? $"Read Thermal Fax Roll ({total} saved slip{(total == 1 ? "" : "s")})"
                         : "1985 Thermal Fax Machine (standing by)";
             },
-            AltPrompt = () => EventDeliveryRules.ForChannel(Sim.State, DeliveryChannel.FaxRoll).Count > 0
-                ? "Read latest fax summary on PIP's phone & mark read"
-                : null,
+            AltPrompt = () =>
+            {
+                if (EventDeliveryRules.UnreadCount(Sim.State, DeliveryChannel.FaxRoll) > 0)
+                    return "Read latest fax summary on PIP's phone & mark read";
+                var q = FaxOrderRules.Quote(Sim.State, _content);
+                if (q.Available)
+                    return $"Fax courier restock (+{q.ModemsToAdd} modems{(q.TopUpFuel ? " + fuel" : "")}, ${q.TotalCost})";
+                return EventDeliveryRules.ForChannel(Sim.State, DeliveryChannel.FaxRoll).Count > 0
+                    ? "Read latest fax summary on PIP's phone"
+                    : null;
+            },
             CanUse = () => _faxProp!.Visible,
             OnUse = () =>
             {
@@ -179,12 +187,37 @@ public partial class GameRoot
             },
             OnAlt = () =>
             {
-                var items = EventDeliveryRules.ForChannel(Sim.State, DeliveryChannel.FaxRoll);
-                if (items.Count == 0) return;
-                EventDeliveryRules.MarkRead(Sim.State, DeliveryChannel.FaxRoll);
-                Sfx.Play("paper.slip", _faxProp!.GlobalPosition);
-                _pip.Say($"FAX ({items[0].Heading}): {items[0].Text}");
-                SyncEventDelivery();
+                if (EventDeliveryRules.UnreadCount(Sim.State, DeliveryChannel.FaxRoll) > 0)
+                {
+                    var items = EventDeliveryRules.ForChannel(Sim.State, DeliveryChannel.FaxRoll);
+                    if (items.Count == 0) return;
+                    EventDeliveryRules.MarkRead(Sim.State, DeliveryChannel.FaxRoll);
+                    Sfx.Play("paper.slip", _faxProp!.GlobalPosition);
+                    _pip.Say($"FAX ({items[0].Heading}): {items[0].Text}");
+                    SyncEventDelivery();
+                    return;
+                }
+                var q = FaxOrderRules.Quote(Sim.State, _content);
+                if (q.Available)
+                {
+                    var (ok, msg) = FaxOrderRules.OrderRestock(Sim.State, _content);
+                    Sfx.Play(ok ? "fax.whir" : "ui.error", _faxProp!.GlobalPosition);
+                    if (ok) Juice.PopScale(_faxProp, 1.08f, 0.24f);
+                    _pip.Say(msg);
+                    SyncEventDelivery();
+                    RefreshViews();
+                    return;
+                }
+                var saved = EventDeliveryRules.ForChannel(Sim.State, DeliveryChannel.FaxRoll);
+                if (saved.Count > 0)
+                {
+                    Sfx.Play("paper.slip", _faxProp!.GlobalPosition);
+                    _pip.Say($"FAX ({saved[0].Heading}): {saved[0].Text}");
+                }
+                else
+                {
+                    _pip.Say(q.Reason);
+                }
             },
         };
         _faxProp.AddChild(Props.Make("room.fax-machine"));

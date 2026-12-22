@@ -35,6 +35,12 @@ public static class GameSettings
     /// <summary>Music &amp; radio volume, 0 to 100 in steps of 10. 0 mutes Music &amp; Radio buses independently.</summary>
     public static int MusicVolume { get; set; } = DefaultVolume;
     public static float MusicBusDb => MusicVolume <= 0 ? -80f : Mathf.LinearToDb(Mathf.Pow(MusicVolume / 100f, 2f));
+    /// <summary>Sound effects &amp; voice volume, 0 to 100 in steps of 10. 0 mutes Sfx &amp; Voice buses independently.</summary>
+    public static int SfxVolume { get; set; } = DefaultVolume;
+    public static float SfxBusDb => SfxVolume <= 0 ? -80f : Mathf.LinearToDb(Mathf.Pow(SfxVolume / 100f, 2f));
+    /// <summary>Town ambience volume, 0 to 100 in steps of 10. 0 mutes Amb bus independently.</summary>
+    public static int AmbVolume { get; set; } = DefaultVolume;
+    public static float AmbBusDb => AmbVolume <= 0 ? -80f : Mathf.LinearToDb(Mathf.Pow(AmbVolume / 100f, 2f));
 
     /// <summary>True for the developer's automated runs: defaults only, nothing saved, the window left alone.</summary>
     public static bool Automated { get; } = OS.GetCmdlineUserArgs().Any(a => a == "--smoke" || a.StartsWith("--shot") || a.StartsWith("--autoplay"));
@@ -59,7 +65,7 @@ public static class GameSettings
     public static void ResetToDefaults()
     {
         Mouse = DefaultMouse; InvertY = false; Fullscreen = true;
-        Graphics = GraphicsQuality.Medium; DayMinutes = 8; Volume = DefaultVolume; MusicVolume = DefaultVolume; SteadyGenerous = false; Dreams = true;
+        Graphics = GraphicsQuality.Medium; DayMinutes = 8; Volume = DefaultVolume; MusicVolume = DefaultVolume; SfxVolume = DefaultVolume; AmbVolume = DefaultVolume; SteadyGenerous = false; Dreams = true;
     }
 
     public static void Load()
@@ -84,6 +90,8 @@ public static class GameSettings
         Dreams = (bool)cfg.GetValue("game", "dreams", true);
         Volume = Math.Clamp((int)cfg.GetValue("audio", "master_volume", DefaultVolume) / 10 * 10, 0, 100);
         MusicVolume = Math.Clamp((int)cfg.GetValue("audio", "music_volume", DefaultVolume) / 10 * 10, 0, 100);
+        SfxVolume = Math.Clamp((int)cfg.GetValue("audio", "sfx_volume", DefaultVolume) / 10 * 10, 0, 100);
+        AmbVolume = Math.Clamp((int)cfg.GetValue("audio", "amb_volume", DefaultVolume) / 10 * 10, 0, 100);
     }
 
     public static void Save()
@@ -99,6 +107,8 @@ public static class GameSettings
         cfg.SetValue("game", "dreams", Dreams);
         cfg.SetValue("audio", "master_volume", Volume);
         cfg.SetValue("audio", "music_volume", MusicVolume);
+        cfg.SetValue("audio", "sfx_volume", SfxVolume);
+        cfg.SetValue("audio", "amb_volume", AmbVolume);
         cfg.Save(FilePath);
     }
 
@@ -164,6 +174,12 @@ public static class GameSettings
         // master volume: the slider is perceptual (squared), so 50% sounds about half as loud
         AudioServer.SetBusMute(0, Volume <= 0);
         if (Volume > 0) AudioServer.SetBusVolumeDb(0, Mathf.LinearToDb(Mathf.Pow(Volume / 100f, 2f)));
+        int sfxIdx = AudioServer.GetBusIndex("Sfx");
+        if (sfxIdx >= 0) AudioServer.SetBusVolumeDb(sfxIdx, SfxBusDb);
+        int voiceIdx = AudioServer.GetBusIndex("Voice");
+        if (voiceIdx >= 0) AudioServer.SetBusVolumeDb(voiceIdx, SfxBusDb);
+        int ambIdx = AudioServer.GetBusIndex("Amb");
+        if (ambIdx >= 0) AudioServer.SetBusVolumeDb(ambIdx, AmbBusDb);
     }
 
     /// <summary>The sun's shadows for the current graphics setting. The sky calls this when it makes the sun; Apply() repeats it on a change.</summary>

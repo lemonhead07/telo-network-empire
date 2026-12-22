@@ -145,6 +145,11 @@ public static class SaveCodec
             s.Orbit ??= new();
         if (s.Version < 59)   // v59 (RICH5): seasonal town festivals & lights
             s.Festivals ??= new();
+        if (s.Version < 60)   // v60 (RICH6): Trade Guild certificates & Desk Fax courier orders
+        {
+            s.Certifications ??= new();
+            s.FaxOrders ??= new();
+        }
         s.Version = GameState.CurrentVersion;
         return s;
     }

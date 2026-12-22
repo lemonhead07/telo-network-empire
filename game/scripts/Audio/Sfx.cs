@@ -79,6 +79,13 @@ public partial class Sfx : Node
         if (musicIdx >= 0) AudioServer.SetBusVolumeDb(musicIdx, userMusicDb + _musicDuckDb);
         int radioIdx = AudioServer.GetBusIndex("Radio");
         if (radioIdx >= 0) AudioServer.SetBusVolumeDb(radioIdx, userMusicDb);
+        float userSfxDb = GameSettings.SfxBusDb;
+        int sfxIdx = AudioServer.GetBusIndex("Sfx");
+        if (sfxIdx >= 0) AudioServer.SetBusVolumeDb(sfxIdx, userSfxDb);
+        int voiceIdx = AudioServer.GetBusIndex("Voice");
+        if (voiceIdx >= 0) AudioServer.SetBusVolumeDb(voiceIdx, userSfxDb);
+        int ambIdx = AudioServer.GetBusIndex("Amb");
+        if (ambIdx >= 0) AudioServer.SetBusVolumeDb(ambIdx, GameSettings.AmbBusDb);
 
         // Smooth indoor low-pass muffling on Music & Radio buses
         float targetMusicHz = inside ? 1150f : 19500f;

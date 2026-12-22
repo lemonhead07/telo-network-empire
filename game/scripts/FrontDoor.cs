@@ -192,6 +192,7 @@ public partial class GameRoot
                     SyncStoryPass();
                     SyncEventDelivery();
                     SyncContracts();
+                    SyncGuildBoard();
                     _pause.Say($"Completed: {did}");
                 }),
                 new("Grant Playtest Funds (+$2,000 Cash & +25 Archive)", () =>
@@ -204,14 +205,14 @@ public partial class GameRoot
                     _pause.Say(DifficultyRules.GodClearTrouble(s));
                     RefreshViews();
                 }),
-                new("Jump to Another Era / Age (Acts 0–6)", () => _pause.Go(EraJumpPage), !IsDemo),
+                new("Jump to Another Era / Age (Acts 0–7)", () => _pause.Go(EraJumpPage), !IsDemo),
                 new("Back", () => _pause.Back()),
             });
     }
 
     private MenuView.Page EraJumpPage()
     {
-        int maxAct = Math.Min(6, _content.Acts.Count - 1);
+        int maxAct = Math.Min(7, _content.Acts.Count - 1);
         var items = new List<MenuView.Item>();
         for (int a = 0; a <= maxAct; a++)
         {
@@ -232,6 +233,7 @@ public partial class GameRoot
                     SyncStoryPass();
                     SyncEventDelivery();
                     SyncContracts();
+                    SyncGuildBoard();
                     _pause.Back();
                     _pause.Say($"Jumped to {DifficultyRules.EraLabel(act, _content)}!");
                 }, !here));
@@ -242,14 +244,35 @@ public partial class GameRoot
             items);
     }
 
-    private MenuView.Page SavePage() => new("SAVE", "Which slot? A slot that holds a game is written over.",
+    private MenuView.Page SavePage() => new("SAVE", "Which slot? Occupied slots ask before writing over.",
         SaveSlots.Manual.Select(slot => new MenuView.Item($"{SaveSlots.Name(slot)}: {Describe(SaveSlots.Read(slot))}", () =>
         {
+            if (SaveSlots.Read(slot) is { } existing)
+            {
+                _pause.Go(() => ConfirmOverwritePage(slot, existing));
+                return;
+            }
             bool ok = SaveSlots.Write(slot, Sim.State);
             _pause.Back();
             if (!ok) Telo.Game.Audio.Sfx.Play("ui.error");
             _pause.Say(ok ? $"Saved in {SaveSlots.Name(slot)}." : "Couldn't write that slot.");
         })).Append(new MenuView.Item("Back", () => _pause.Back())).ToList());
+
+    private MenuView.Page ConfirmOverwritePage(string slot, SaveSlots.Info existing) => new(
+        $"OVERWRITE {SaveSlots.Name(slot).ToUpperInvariant()}?",
+        $"Currently holds: {existing.Date}, Act {existing.Act}, ${existing.Cash}\nSaved {existing.Saved}. Replace it with today's game?",
+        new MenuView.Item[]
+        {
+            new($"Yes, overwrite {SaveSlots.Name(slot)}", () =>
+            {
+                bool ok = SaveSlots.Write(slot, Sim.State);
+                _pause.Back();
+                _pause.Back();
+                if (!ok) Telo.Game.Audio.Sfx.Play("ui.error");
+                _pause.Say(ok ? $"Saved in {SaveSlots.Name(slot)}." : "Couldn't write that slot.");
+            }),
+            new("Cancel", () => _pause.Back()),
+        });
 
     private MenuView.Page LoadPage(MenuView menu) => new("LOAD", menu == _pause ? "Pick a saved game. The one you're playing isn't saved by this." : "Pick a saved game.",
         SaveSlots.All.Select(slot => SaveSlots.Read(slot) is { } info
@@ -326,7 +349,7 @@ public partial class GameRoot
 
     private MenuView.Page NewGameSetupPage()
     {
-        int maxEra = IsDemo ? 0 : Math.Min(6, _content.Acts.Count - 1);
+        int maxEra = IsDemo ? 0 : Math.Min(7, _content.Acts.Count - 1);
         return new MenuView.Page("NEW GAME SETUP",
             $"{DifficultyRules.Name(_startDifficulty)}: {DifficultyRules.Summary(_startDifficulty)}\n" +
             $"Starting Era: {DifficultyRules.EraLabel(_startEra, _content)}",
@@ -365,6 +388,7 @@ public partial class GameRoot
         SyncStoryPass();
         SyncEventDelivery();
         SyncContracts();
+        SyncGuildBoard();
         Input.MouseMode = Input.MouseModeEnum.Captured;
         if (_lastStep == OnboardingStep.Enquiry && _startEra == 0) _pip.Once("hello");
         else if (_startEra > 0) _pip.Say($"Started in {DifficultyRules.EraLabel(_startEra, _content)} ({DifficultyRules.Name(_startDifficulty)}). Press Esc anytime for God Mode!");

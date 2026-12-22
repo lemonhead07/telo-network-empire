@@ -154,8 +154,13 @@ public static class DataCentreOps
     }
 
     /// <summary>Monthly Data Centre revenue: paid colo racks ($180/mo) + Meet-Me cross-connects ($30/mo each).</summary>
-    public static long MonthlyRevenue(GameState s) =>
-        s.ColoRacks * ColoMonthlyFee + s.DcOps.CrossConnects.Sum(x => x.MonthlyFee);
+    public static long MonthlyRevenue(GameState s)
+    {
+        long colo = s.ColoRacks * ColoMonthlyFee;
+        if (Town.CertificationRules.Has(s, Town.CertificationRules.CoreId))
+            colo = (long)(colo * Town.CertificationRules.DcColoMultiplier(s));
+        return colo + s.DcOps.CrossConnects.Sum(x => x.MonthlyFee);
+    }
 
     /// <summary>Extra monthly Hall power & generator maintenance bill once colo or a 2nd generator is commissioned.</summary>
     public static long MonthlyPowerBill(GameState s) =>
