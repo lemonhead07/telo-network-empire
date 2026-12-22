@@ -1,13 +1,13 @@
 # Next Session — start here
 
-*Left off: 2026-12-22, after **RICH6** (11 core stand-in Blender models + `room.guild-frame` via `tools/models/rich6.py`, Trade Guild Certificates `CertificationRules`+`GuildView`, Desk Fax Courier `FaxOrderRules`, save overwrite confirmation, Act 7 Era Jump, separate SFX/Ambience sliders; saves v60, 247/247 tests, `FALLBACKS 9`) — right on top of `RICH5`–`RICH1`, `QU3`, `JUICE1 + AUDIO2`, `WALL2`, `SB5`, `FRONT1`, `CONTRACTS`, `IW4`, `PROG1`, `LIVE1`, `WORLD-PACK1–2`, `GEAR1`, and Early Access. Game is v0.1.0.*
+*Left off: 2026-12-22, after **RICH6** (12 Blender models via `tools/models/rich6.py`, `FALLBACKS 9`, Trade Guild Certificates, Desk Fax Courier, save overwrite confirm, Act 7 Era Jump, SFX/Amb sliders; saves v60, 247/247 tests) and **AGY1** (4 focused agent skills in `.agents/skills/`, slimmed `CLAUDE.md`/`AGENTS.md`, `docs/WORKFLOW.md`, archived 27 docs). Game is v0.1.0.*
 
 ## Start here
 
-1. Read the **Git message board** (`tools/board.sh read`, auto-injected in Antigravity and via `tools/branches.sh start <lane>`; `docs/BOARD.md`) and claim your task (`tools/board.sh claim`) before editing code.
-2. Check `docs/BUILD_PLAN.md` and read the relevant section of `docs/SYSTEMS.md` before modifying any system.
-3. Run `tools/check.sh quick` after each edit (~15 s, fails on warnings). Run `tools/check.sh` (build + sim tests + `--smoke` + docs, ~60–80 s) before committing sim rule changes.
-4. To finish: update `docs/NEXT_SESSION.md` ("Where things stand"), add one short entry (~1 KB, with a `**Bar:**` line) to the top of `docs/archive/SESSION_LOG.md`, commit, run `tools/branches.sh finish <lane>`, then `tools/done.sh <ITEM> <lane>` (or `tools/board.sh done`).
+1. Pick **one** role skill from `.agents/skills/` (`main-game`, `art-models`, `media-launch`, or `design-plan`) so you only load the context you need (`CLAUDE.md`).
+2. Read the **Git message board** (`tools/board.sh read`, auto-injected in Antigravity and via `tools/branches.sh start <lane>`; `docs/WORKFLOW.md`) and claim your task (`tools/board.sh claim`) before editing code.
+3. Check `docs/BUILD_PLAN.md` and jump to only the relevant lines of `docs/SYSTEMS.md` via its Quick Jump Index before modifying any system.
+4. Run `tools/check.sh quick` after each edit (~15 s, fails on warnings). Finish via `docs/WORKFLOW.md` §3 (`tools/branches.sh finish <lane>` + `tools/done.sh <ITEM> <lane>`).
 
 ## Where things stand
 
@@ -25,6 +25,7 @@
 
 **Recent work (full history in `docs/archive/SESSION_LOG.md` & `docs/archive/BUILD_PLAN_DONE.md`):**
 - **2026-12-22:** `RICH6` (12 Blender models `rich6.py`, `FALLBACKS 9` — zero `piece.*`/`house.*`/`shop.*`/`site.storm-pit` stand-ins left; `CertificationRules`+`GuildView`, `FaxOrderRules`, Trade Counter exams, save overwrite confirm, Act 7 Era Jump, SFX/Amb sliders; saves v60, 247/247 tests).
+- **2026-12-22:** `AGY1` (4 focused agent skills in `.agents/skills/` + thin `.claude/agents/`, slimmed `CLAUDE.md`/`AGENTS.md`, consolidated `docs/WORKFLOW.md`, archived 27 docs into `docs/archive/`, Quick Jump Index in `SYSTEMS.md`, tighter `check.sh docs` budgets).
 - **2026-12-21:** `RICH5` (7 stand-in models `rich5.py`, `FestivalRules`+`FestivalView` 4 seasonal Main St garlands & banner post, `WallCalendar` fix; saves v59, 244/244 tests).
 - **2026-12-21:** `RICH4` (6 Act 0 stand-in models `rich4.py`, `OrbitRules`+`OrbitView` pad/dish/3 sats at `(126,-66)`/`(152,-58)`, `MilestoneRules` 12 milestones on Ledger Page 2; saves v58, 242/242 tests).
 - **2026-12-21:** `RICH3` (8 Blender models `rich3.py`, QU5 [17/17!], `MobileRules`+`MobileView` masts & `shop.phone-shop`, `NezPaperView`, caller gossip; saves v57, 240/240 tests).

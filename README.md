@@ -14,39 +14,42 @@ godot --path game
 |---|---|
 | WASD / mouse | Move / look |
 | Shift | Sprint |
-| E | Use what you're looking at. **Hold E** for anything that takes time (a bar fills) |
+| E | Use what you're looking at. **Hold E** for anything that takes time |
 | R | The quick, wrong way: bodge a step, thump a repair |
 | G | Put down what you're carrying |
 | W/S, A/D in the van | Drive / steer. E gets out |
-| 0–9 | Work the Board's terminal |
-| Esc | Step back from the switchboard, terminal, handset or notebook |
+| 0–9 | Work the Board's terminal / held-paper choices |
+| Esc | Pause handset (or back a page) |
 | F5 / F9 | Save / load |
-| F1 | Lists the god keys (skip ahead while testing): F2 cash, F3 next day, F4 finish the current step, F6 next act |
-| F | Survey flight on/off (a developer tool) |
+| F1 | Lists god keys (testing): F2 cash, F3 next day, F4 finish step, F6 next act |
+| F | Survey flight on/off (developer tool) |
 
 **The world** is one small planet (2.5 km radius): walk out of your room, take the van down Main Street, drive out to Hollow Farm.
 
-**First minutes:** follow the yellow "▶" line at the top of the screen and PIP's speech bubbles; a ▼ floats over the building it means. Play the answering machine, drive to your first customer, carry the kit from the van, hold E on each yellow marker to install the line, then go back to your room and jumper them in at the switchboard: take a jumper from the hook, click their terminal, click the port their tag names, throw the test switch.
+**First minutes:** check PIP's phone and the Story Board in your room, play the answering machine, drive to your first customer, carry the kit from the van, install the line hands-on, then return to your room to jumper them in at the switchboard and throw the test switch.
 
-**After that:** odd jobs for cash, knocking on doors, line cards when the Board is engaged, hiring Jory and handing over job tickets, the depot at 1 Main Street, the Board's terminal, catalogue orders, and the pole line to the farm.
+**After that:** odd jobs, knocking on doors, line cards, hiring Jory and handing over job tickets, the depot, the Board's terminal, catalogue orders, pole lines, upgrades, storms, the Halden data centre, and more (`docs/SYSTEMS.md`).
 
 ## Develop
 
-Day to day, just build and play. `tools/check.sh quick` builds the game (it fails on any warning). Before a release, or when game rules change, run the whole check (build, sim tests, the headless smoke test and the docs, about 80 seconds):
+Day to day, run `tools/check.sh quick` (fails on any warning). Before committing sim-rule changes or releases, run the full check (build, sim tests, headless smoke test, and docs check):
 
 ```bash
 tools/check.sh
 ```
 
-The same check can be run for free on GitHub: Actions tab → **Check** → **Run workflow**. Nothing runs automatically on a normal push.
+The same check runs manually on GitHub: Actions tab → **Check** → **Run workflow**.
 
-## Documents
+## Documents & Agent Roles
 
-| File | What it is |
+| File / Folder | What it is |
 |---|---|
-| [CLAUDE.md](CLAUDE.md) | The rules: architecture, commands, testing policy, non-negotiables. Start here if you are an agent |
-| [docs/NEXT_SESSION.md](docs/NEXT_SESSION.md) | Where things stand and what to do next |
-| [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md) | The launch path: what to build, in order |
-| [docs/SYSTEMS.md](docs/SYSTEMS.md) | How every built system works and where its code lives |
-| [docs/README.md](docs/README.md) | Every other document: what it is for, and which wins when two disagree |
-| [TELO_GAMEPLAY_HANDOFF.md](TELO_GAMEPLAY_HANDOFF.md) | The original full vision (canon) |
+| [CLAUDE.md](CLAUDE.md) | Universal rules & 4-role agent router (`main-game`, `art-models`, `media-launch`, `design-plan`). Start here |
+| [AGENTS.md](AGENTS.md) | Shared Git message board habits & role pointers for AI sessions |
+| [.agents/skills/](.agents/skills/) | Focused role skills (single source of truth; wrapped by thin subagents in `.claude/agents/`) |
+| [docs/WORKFLOW.md](docs/WORKFLOW.md) | Branches, `agent-board`, session finish checklist, and `tools/done.sh` |
+| [docs/NEXT_SESSION.md](docs/NEXT_SESSION.md) | Current lane snapshot and what to do next |
+| [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md) | Launch path and open engineering backlog |
+| [docs/SYSTEMS.md](docs/SYSTEMS.md) | How every built system works (use its Quick Jump Index) |
+| [docs/README.md](docs/README.md) | Map of the 12 active docs by agent role (plus `docs/archive/` index) |
+| [docs/archive/TELO_GAMEPLAY_HANDOFF.md](docs/archive/TELO_GAMEPLAY_HANDOFF.md) | Original full vision document (archived for reference/grep) |

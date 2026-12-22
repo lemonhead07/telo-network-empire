@@ -46,7 +46,9 @@ docs() {
     local kb=$(( $(wc -c < "$f") / 1024 ))
     if [ "$kb" -gt "$max" ]; then echo "     $f is $kb KB, over its $max KB budget: move history to docs/archive/"; bad=1; fi
   done <<'EOF'
-CLAUDE.md 15
+CLAUDE.md 6
+AGENTS.md 4
+docs/WORKFLOW.md 6
 docs/NEXT_SESSION.md 8
 docs/BUILD_PLAN.md 36
 EOF
@@ -58,8 +60,8 @@ files = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-st
 names = {os.path.basename(f) for f in files}
 out = []
 for f in files:
-    if f.startswith("docs/archive/") or f == "TELO_GAMEPLAY_HANDOFF.md":
-        continue  # history (and the handoff, which names an older repository's files)
+    if f.startswith("docs/archive/"):
+        continue  # history and archived vision/design docs
     text = open(f, encoding="utf-8").read()
     for m in re.finditer(r"\]\(([^)#\s]+)(#[^)]*)?\)", text):
         link = m.group(1)
