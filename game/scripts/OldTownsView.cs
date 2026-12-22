@@ -15,6 +15,9 @@ public partial class GameRoot
     private Node3D? _leaflet;
     private Interactable? _leafletHot;
     private Label3D? _leafletPrint;
+    private UI.NezPaperView? _leafletPaperView;
+    private WorldScreen? _leafletScreen;
+    private HeldPaper? _leafletPaper;
 
     /// <summary>The leaflet, just inside the room's door: shown while a town is restless and its upgrade isn't under way.</summary>
     private void BuildLeaflet(Node3D room)
@@ -41,9 +44,23 @@ public partial class GameRoot
             ? $"NezTel leaflet: \"${Telo.Sim.Nez.NezMoves.CutPerLine} off your line rental in {cut.Reward.RegionName}! Twelve weeks only.\""
             : OldTowns.RestlessTowns(Sim.State, _content).FirstOrDefault() is { } t
             ? $"NezTel leaflet: \"Broadband is here! Why wait for {t.Reward.RegionName}'s old exchange?\"" : "";
-        hot.CanUse = () => false;
+        hot.CanUse = () => _leafletPaper is not null;
+        hot.OnUse = () =>
+        {
+            if (_leafletPaper is null) return;
+            Audio.Sfx.Play("paper.page", _leaflet!.GlobalPosition);
+            _leafletPaperView?.Rebuild();
+            Lift(_leafletPaper);
+        };
         _leafletHot = hot;
         _leaflet.AddChild(hot);
+        _leafletPaperView = new UI.NezPaperView
+        {
+            Sim = Sim, Content = _content, Kind = UI.NezPaperView.PaperKind.Leaflet,
+            OnChanged = msg => { _pip.Say(msg); WatchOldTowns(); SyncPaper(); },
+        };
+        _leafletScreen = Screen(_leaflet, _leafletPaperView, 0.34f, new Vector3(0, 0.02f, 0), new Vector3(-90, 0, 0), glows: false);
+        _leafletPaper = Paper(hot, _leafletScreen, "the NezTel leaflet", () => Telo.Sim.Content.InterfaceTier.Paper, new Color(0.96f, 0.93f, 0.86f), 0.010f);
         room.AddChild(_leaflet);
     }
 

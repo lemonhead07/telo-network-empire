@@ -32,6 +32,9 @@ public static class GameSettings
     public static bool Dreams { get; set; } = true;
     /// <summary>Master volume, 0 to 100 in steps of 10. 0 mutes.</summary>
     public static int Volume { get; set; } = DefaultVolume;
+    /// <summary>Music &amp; radio volume, 0 to 100 in steps of 10. 0 mutes Music &amp; Radio buses independently.</summary>
+    public static int MusicVolume { get; set; } = DefaultVolume;
+    public static float MusicBusDb => MusicVolume <= 0 ? -80f : Mathf.LinearToDb(Mathf.Pow(MusicVolume / 100f, 2f));
 
     /// <summary>True for the developer's automated runs: defaults only, nothing saved, the window left alone.</summary>
     public static bool Automated { get; } = OS.GetCmdlineUserArgs().Any(a => a == "--smoke" || a.StartsWith("--shot") || a.StartsWith("--autoplay"));
@@ -56,7 +59,7 @@ public static class GameSettings
     public static void ResetToDefaults()
     {
         Mouse = DefaultMouse; InvertY = false; Fullscreen = true;
-        Graphics = GraphicsQuality.Medium; DayMinutes = 8; Volume = DefaultVolume; SteadyGenerous = false; Dreams = true;
+        Graphics = GraphicsQuality.Medium; DayMinutes = 8; Volume = DefaultVolume; MusicVolume = DefaultVolume; SteadyGenerous = false; Dreams = true;
     }
 
     public static void Load()
@@ -80,6 +83,7 @@ public static class GameSettings
         SteadyGenerous = (bool)cfg.GetValue("game", "steady_generous", false);
         Dreams = (bool)cfg.GetValue("game", "dreams", true);
         Volume = Math.Clamp((int)cfg.GetValue("audio", "master_volume", DefaultVolume) / 10 * 10, 0, 100);
+        MusicVolume = Math.Clamp((int)cfg.GetValue("audio", "music_volume", DefaultVolume) / 10 * 10, 0, 100);
     }
 
     public static void Save()
@@ -94,6 +98,7 @@ public static class GameSettings
         cfg.SetValue("game", "steady_generous", SteadyGenerous);
         cfg.SetValue("game", "dreams", Dreams);
         cfg.SetValue("audio", "master_volume", Volume);
+        cfg.SetValue("audio", "music_volume", MusicVolume);
         cfg.Save(FilePath);
     }
 

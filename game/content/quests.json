@@ -3,48 +3,127 @@
     "id": "quest-ghost-church-lane",
     "name": "The Ghost of Church Lane",
     "act": 0,
-    "cast": [ { "giver": "lot-cl-s2", "priest": "lot-cl-n1" } ],
-    "opens": { "customer": "giver", "built": ["proj-church-poles"] },
+    "cast": [
+      {
+        "giver": "lot-cl-s2",
+        "priest": "lot-cl-n1"
+      }
+    ],
+    "opens": {
+      "customer": "giver",
+      "built": [
+        "proj-church-poles"
+      ]
+    },
     "delivery": "machine",
     "message": "{giver}, Church Lane: \"It's the phone. It rings in the night, three in the morning, and there's nobody there. Only when it rains. The lane says it's Con, my late husband, who never trusted the thing. {priest} has offered to bless it. Before I let him, would you come and look? I've kept a list.\"",
     "fault": "rings by itself at night when it's wet",
     "parts": [
       {
-        "id": "her-list", "where": "{giver}'s, Church Lane: her lead-in at the front wall",
-        "at": "giver", "east": -3.6, "south": 2.96, "person": "giver",
+        "id": "her-list",
+        "where": "{giver}'s, Church Lane: her lead-in at the front wall",
+        "at": "giver",
+        "east": -3.6,
+        "south": 2.96,
+        "person": "giver",
         "story": "{giver} hands you her list: every night the phone rang since September, with Con's opinion of each. Every one of them was a wet night. Test her pair where the lead-in meets the house.",
         "gives": "Mrs. Feeney's list (in pencil, on the back of a NezTel bill):\n4 Sept, pouring. Con furious.\n19 Sept, drizzle. Con sulking.\n2 Oct, the big storm. Con rang twice.\n30 Oct, wet all night. Con wanted the fire lit.\n12 Nov, rain. I told Con to go to bed.\n\"Never once on a dry night. He always hated getting wet.\"",
         "steps": [
-          { "verb": "Clip the insulation tester across her pair where the lead-in comes in", "kind": "test", "minutes": 10, "needs": ["toolbox"],
-            "reads": "low: something on her pair is wet. The fault is out along the lead-in, not in the house" }
+          {
+            "verb": "Clip the insulation tester across her pair where the lead-in comes in",
+            "kind": "test",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ],
+            "reads": "low: something on her pair is wet. The fault is out along the lead-in, not in the house"
+          }
         ]
       },
       {
-        "id": "the-joint", "where": "the old terminal by the churchyard wall, the west end of Church Lane",
-        "site": "town-start", "east": -77, "south": -47.5, "yaw": 0, "model": "site.churchyard-terminal",
+        "id": "the-joint",
+        "where": "the old terminal by the churchyard wall, the west end of Church Lane",
+        "site": "town-start",
+        "east": -77,
+        "south": -47.5,
+        "yaw": 0,
+        "model": "site.churchyard-terminal",
         "story": "Her lead-in runs back up the lane to an old cast terminal on a leaning pole by the churchyard wall. NezTel joined it there in 1977, and it hasn't been opened since. {priest} is waiting by it, with his book.",
         "choice": {
           "who": "priest",
           "question": "{priest}: \"I've brought the holy water. Shall I bless it first? It can't hurt, and the lane would like it.\"",
           "options": [
-            { "id": "bless", "text": "Let him bless it first (it'll be morning before you can start)", "says": "{priest} blesses the terminal, the pole, the wall and, for good measure, you. It takes the evening. The whole lane comes out to watch.",
-              "waitDays": 1, "goodwill": 100,
-              "lots": ["lot-cl-n1", "lot-cl-n2", "lot-cl-n3", "lot-cl-n4", "lot-cl-n5", "lot-cl-n6", "lot-cl-s1", "lot-cl-s2", "lot-cl-s3", "lot-cl-s4", "lot-cl-s5", "lot-cl-s6"] },
-            { "id": "plain", "text": "Thank him, and get on with the joint", "says": "{priest} says he'll pray for it from home, then. He stays to watch anyway." }
+            {
+              "id": "bless",
+              "text": "Let him bless it first (it'll be morning before you can start)",
+              "says": "{priest} blesses the terminal, the pole, the wall and, for good measure, you. It takes the evening. The whole lane comes out to watch.",
+              "waitDays": 1,
+              "goodwill": 100,
+              "lots": [
+                "lot-cl-n1",
+                "lot-cl-n2",
+                "lot-cl-n3",
+                "lot-cl-n4",
+                "lot-cl-n5",
+                "lot-cl-n6",
+                "lot-cl-s1",
+                "lot-cl-s2",
+                "lot-cl-s3",
+                "lot-cl-s4",
+                "lot-cl-s5",
+                "lot-cl-s6"
+              ]
+            },
+            {
+              "id": "plain",
+              "text": "Thank him, and get on with the joint",
+              "says": "{priest} says he'll pray for it from home, then. He stays to watch anyway."
+            }
           ]
         },
         "steps": [
-          { "verb": "Open the old joint (it's full of water, and a frog)", "kind": "remove", "minutes": 10, "needs": ["toolbox"] },
-          { "verb": "Re-make the joint in a sealed sleeve", "kind": "fasten", "clicks": 2, "minutes": 12, "needs": ["toolbox"] },
-          { "verb": "Test her pair again from the terminal", "kind": "test", "minutes": 8, "reads": "high: dry as a sermon. The pair is sound" }
+          {
+            "verb": "Open the old joint (it's full of water, and a frog)",
+            "kind": "remove",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Re-make the joint in a sealed sleeve",
+            "kind": "fasten",
+            "clicks": 2,
+            "minutes": 12,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Test her pair again from the terminal",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "high: dry as a sermon. The pair is sound"
+          }
         ]
       }
     ],
     "endings": [
-      { "choice": "bless", "text": "{priest} blessed it and you re-made the joint the next morning. {giver}'s phone hasn't rung at three since. Church Lane says it was the blessing. You know it was the sleeve. Nobody needs to be told.",
-        "reward": { "satisfaction": 15, "goodwill": 50 } },
-      { "choice": "plain", "text": "You re-made the joint and the pair tested dry. {giver}'s phone hasn't rung at night since. She says Con has made his peace. {priest} says he'll bless it on Sunday anyway.",
-        "reward": { "satisfaction": 20 } }
+      {
+        "choice": "bless",
+        "text": "{priest} blessed it and you re-made the joint the next morning. {giver}'s phone hasn't rung at three since. Church Lane says it was the blessing. You know it was the sleeve. Nobody needs to be told.",
+        "reward": {
+          "satisfaction": 15,
+          "goodwill": 50
+        }
+      },
+      {
+        "choice": "plain",
+        "text": "You re-made the joint and the pair tested dry. {giver}'s phone hasn't rung at night since. She says Con has made his peace. {priest} says he'll bless it on Sunday anyway.",
+        "reward": {
+          "satisfaction": 20
+        }
+      }
     ],
     "keepsake": "keep.joint-jar",
     "fieldNote": "THE GHOST OF CHURCH LANE\nOld paper-insulated cable hates water. Wet, the A and B legs leak into each other, and now and then the exchange's ringing finds its way through: a bell that rings by itself.\nDry cable reads very high on the insulation tester. Hers read low.\nThe fault was a 1977 joint by the churchyard, full of rain and one frog. A sealed sleeve keeps it dry."
@@ -53,36 +132,98 @@
     "id": "quest-party-line",
     "name": "Two Longs and a Short",
     "act": 0,
-    "cast": [ { "giver": "lot-n6", "other": "lot-n5" }, { "giver": "lot-s5", "other": "lot-s6" } ],
-    "opens": { "notYours": ["giver", "other"] },
+    "cast": [
+      {
+        "giver": "lot-n6",
+        "other": "lot-n5"
+      },
+      {
+        "giver": "lot-s5",
+        "other": "lot-s6"
+      }
+    ],
+    "opens": {
+      "notYours": [
+        "giver",
+        "other"
+      ]
+    },
     "delivery": "door",
     "message": "{giver}: \"You're the phone man. {other} and I share NezTel's party line: two longs and a short is me, one long is her. Lately both bells go for every call. I keep answering hers, she keeps answering mine, and we're not speaking. It's the cheapest phone in town and I'm keeping it. Can you sort it out?\"",
     "parts": [
       {
-        "id": "his-bell", "where": "{giver}'s: NezTel's bell box by the front door",
-        "at": "giver", "east": -1.05, "south": 3.0, "model": "keep.party-bell",
+        "id": "his-bell",
+        "where": "{giver}'s: NezTel's bell box by the front door",
+        "at": "giver",
+        "east": -1.05,
+        "south": 3.0,
+        "model": "keep.party-bell",
         "story": "NezTel's bell box hangs by {giver}'s front door, where the party line comes in. Ring his number from the test set and see which bells answer.",
         "steps": [
-          { "verb": "Clip the test set on at the bell box and ring two longs and a short", "kind": "test", "minutes": 10,
-            "reads": "bad: his bell rings, and so does {other}'s, next door. Both bells answer his ring" }
+          {
+            "verb": "Clip the test set on at the bell box and ring two longs and a short",
+            "kind": "test",
+            "minutes": 10,
+            "reads": "bad: his bell rings, and so does {other}'s, next door. Both bells answer his ring"
+          }
         ]
       },
       {
-        "id": "her-bell", "where": "{other}'s front room: her bell box, on the rug",
-        "at": "other", "indoors": true,
+        "id": "her-bell",
+        "where": "{other}'s front room: her bell box, on the rug",
+        "at": "other",
+        "indoors": true,
         "story": "{other} lets you in, stiffly. Her bell box is on the rug, off the wall. \"His ring. Every time. At teatime.\"",
         "steps": [
-          { "verb": "Ring her number from the test set: one long", "kind": "test", "minutes": 6, "reads": "bad: both bells again" },
-          { "verb": "Open her bell box", "kind": "remove", "minutes": 4, "needs": ["toolbox"] },
-          { "verb": "Trace the bell's wires: from the A leg to earth, the same as his", "kind": "fasten", "clicks": 2, "minutes": 5 },
-          { "verb": "Move her bell to the B leg", "kind": "connect", "minutes": 8, "needs": ["toolbox"] },
-          { "verb": "Ring both numbers again: one bell each", "kind": "test", "minutes": 6, "reads": "good: two longs and a short rings his, one long rings hers" }
+          {
+            "verb": "Ring her number from the test set: one long",
+            "kind": "test",
+            "minutes": 6,
+            "reads": "bad: both bells again"
+          },
+          {
+            "verb": "Open her bell box",
+            "kind": "remove",
+            "minutes": 4,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Trace the bell's wires: from the A leg to earth, the same as his",
+            "kind": "fasten",
+            "clicks": 2,
+            "minutes": 5
+          },
+          {
+            "verb": "Move her bell to the B leg",
+            "kind": "connect",
+            "minutes": 8,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Ring both numbers again: one bell each",
+            "kind": "test",
+            "minutes": 6,
+            "reads": "good: two longs and a short rings his, one long rings hers"
+          }
         ]
       }
     ],
     "endings": [
-      { "text": "Each house rings only for itself now. Then, with the line fixed, they could hear each other pick up again, which it turns out was the real trouble. Within the week {giver} and {other} have both asked you for lines of their own.",
-        "reward": { "goodwill": 100, "signUp": ["giver", "other"], "signUpDays": 5 } }
+      {
+        "text": "Each house rings only for itself now. Then, with the line fixed, they could hear each other pick up again, which it turns out was the real trouble. Within the week {giver} and {other} have both asked you for lines of their own.",
+        "reward": {
+          "goodwill": 100,
+          "signUp": [
+            "giver",
+            "other"
+          ],
+          "signUpDays": 5
+        }
+      }
     ],
     "keepsake": "keep.party-bell",
     "fieldNote": "TWO LONGS AND A SHORT\nA party line is one pair shared by several houses. Each house gets its own ring, and on a two-party line its own leg: one bell from the A leg to earth, the other from the B leg.\nWire both bells to one leg and everyone rings for everyone.\nNezTel's man did both from the A leg. Hers is on the B leg now."
@@ -843,5 +984,898 @@
     ],
     "keepsake": "keep.name-plate",
     "fieldNote": "THE BOX NOBODY OWNS\nEvery network has a box nobody remembers and somebody depends on.\nKnow what you run: label it, write it down, and ask before you pull the plug.\nThis one ran a game for forty people from 1987."
+  },
+  {
+    "id": "quest-humming-line",
+    "name": "The Humming Line",
+    "act": 1,
+    "cast": [
+      {
+        "giver": "lot-hollow-farm"
+      }
+    ],
+    "opens": {
+      "customer": "giver"
+    },
+    "delivery": "machine",
+    "message": "{giver}, Hollow Farm: \"It's ticking like a grandfather clock whenever I turn the paddock fence on. Once a second, right through every phone call. I thought a cricket had crawled into the receiver, till I unplugged the fence and it went dead quiet. Any chance you can come have a listen?\"",
+    "fault": "ticks and hums whenever the electric fence is on",
+    "parts": [
+      {
+        "id": "the-paddock-post",
+        "where": "{giver}'s paddock fence, Hollow Farm: by the driveway gate",
+        "site": "farm-hollow",
+        "east": -12,
+        "south": 14,
+        "yaw": 15,
+        "model": "site.electric-fence",
+        "person": "giver",
+        "story": "{giver} waits by the paddock gate in green wellies, holding a notebook with a pencil tally of the ticks. An old flat untwisted drop wire is pinned right along the electric fence rail beneath a crackling grey energiser box. \"One pulse every second and a quarter. Exact as the shipping forecast.\"",
+        "gives": "{giver}'s tally (on the back of a feed invoice):\n18:00 \u2014 fence ON. Tick-hum, tick-hum.\n19:15 \u2014 cousin rang. Thought I was on a submarine.\n21:00 \u2014 fence OFF. Silent as snow.\n\"The ewes respect the wire. The telephone hates it.\"",
+        "choice": {
+          "who": "giver",
+          "question": "{giver}: \"I can't leave the cabbages unguarded. How should we part the two?\"",
+          "options": [
+            {
+              "id": "twist",
+              "text": "Re-run the drop as twisted pair up on the high arm ($18)",
+              "says": "{giver} nods approvingly as you price out a length of twisted drop wire. \"Proper job. Let the cows have the bottom rail.\"",
+              "cost": 18,
+              "goodwill": 60,
+              "lots": [
+                "lot-hollow-farm"
+              ]
+            },
+            {
+              "id": "earth",
+              "text": "Re-terminate the spare overhead wire and double-stake the fence earth (free)",
+              "says": "{giver} fetches her spare fence insulator and a heavy mallet. \"If it doesn't buzz after this, you're getting a sack of potatoes.\"",
+              "goodwill": 30,
+              "lots": [
+                "lot-hollow-farm"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Clip the test set across her pair while the fence is ticking",
+            "kind": "test",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ],
+            "reads": "low: a steady hum and a sharp tick every 1.25 seconds, right in step with the fence energiser"
+          },
+          {
+            "verb": "Unclip the untwisted flat drop wire pinned beside the fence rail",
+            "kind": "remove",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Run and tie the replacement pair high on the crossarm, well clear of the fence",
+            "kind": "fasten",
+            "clicks": 2,
+            "minutes": 15,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Listen across her pair again with the energiser clicking away",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "good: quiet as a damp pasture. Not a tick left on the line"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "twist",
+        "text": "The twisted drop hangs cleanly high above the paddock rail. Every magnetic pulse from the fence now hits both wires equally and cancels itself out. {giver} pressed a spare porcelain bobbin insulator into your toolbox for luck.",
+        "reward": {
+          "cash": 40,
+          "goodwill": 80
+        }
+      },
+      {
+        "choice": "earth",
+        "text": "Clean separation and a proper earth stake silenced the ticking completely. {giver} stood by the gate for five minutes listening to the quiet line, then handed you a spare porcelain insulator tied with copper wire.",
+        "reward": {
+          "cash": 25,
+          "goodwill": 50
+        }
+      }
+    ],
+    "keepsake": "keep.fence-insulator",
+    "fieldNote": "THE HUMMING LINE\nParallel untwisted wires act like an aerial: every pulse on an electric fence induces a tick and hum in the phone.\nTwisting the pair means both legs see the exact same magnetic field, so the noise cancels itself out.\nKeep voice lines clear of power, and twist every pair that runs outdoors."
+  },
+  {
+    "id": "quest-bees-pillar",
+    "name": "Bees in the Pillar",
+    "act": 4,
+    "cast": [
+      {
+        "giver": "lot-eg-n3",
+        "keeper": "lot-eg-s6"
+      }
+    ],
+    "opens": {
+      "customer": "giver",
+      "built": [
+        "proj-eastgate-cabinet"
+      ]
+    },
+    "delivery": "machine",
+    "message": "{giver}, Eastgate High Street: \"Every warm afternoon past two, our lines go fuzzy and drop right out \u2014 and by dusk they're fine again. I knocked on the green street pillar to see if a hinge was loose, and the whole box started buzzing louder. {keeper} says he'll meet you there with a smoker.\"",
+    "fault": "lines crackle and drop out every hot afternoon",
+    "parts": [
+      {
+        "id": "the-pillar",
+        "where": "the green street pillar, Eastgate High Street: north verge past the Post Office",
+        "site": "eastgate",
+        "east": 24,
+        "south": 2.2,
+        "yaw": 0,
+        "model": "site.bee-pillar",
+        "person": "keeper",
+        "story": "The Eastgate street pillar hums in the sun like a kettle on the turn. Golden comb bulges from the lower louver vents, sealing the cabinet tight shut against the breeze. {keeper} stands five paces back in a wide straw hat and mesh veil, gently puffing a tin smoker.",
+        "gives": "{keeper}'s note (smelling faintly of pine smoke and beeswax):\n\"Good-tempered colony, moved in for the dry warmth of the power strip.\nIf you give me till tomorrow morning I'll lift the queen cleanly into a proper hive.\nOr brush the louvers clear and bolt a brass mesh on before sunset \u2014 they'll pick the hawthorn hedge instead.\"",
+        "choice": {
+          "who": "keeper",
+          "question": "{keeper}: \"Do we give them a gentle eviction overnight, or clear the vent with brass mesh today?\"",
+          "options": [
+            {
+              "id": "rehome",
+              "text": "Let {keeper} smoke and lift the swarm into a proper hive box (tomorrow morning)",
+              "says": "{keeper} beams behind his veil. \"Christian charity and cooler broadband. I'll have the comb shifted by breakfast, and save you a jar of the good stuff.\"",
+              "waitDays": 1,
+              "goodwill": 100,
+              "lots": [
+                "lot-eg-n1",
+                "lot-eg-n2",
+                "lot-eg-n3",
+                "lot-eg-n4",
+                "lot-eg-s3",
+                "lot-eg-s4",
+                "lot-eg-s5",
+                "lot-eg-s6"
+              ]
+            },
+            {
+              "id": "seal",
+              "text": "Brush the louvers clear and bolt on a fine brass bee-mesh ($25)",
+              "says": "{keeper} sighs cheerfully and steps up with his smoker. \"Fair enough \u2014 business hours don't wait for honey. Just don't drop the wrench.\"",
+              "cost": 25,
+              "goodwill": 40,
+              "lots": [
+                "lot-eg-n3",
+                "lot-eg-s6"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Check the cabinet thermometer and test a line at the pillar strip",
+            "kind": "test",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ],
+            "reads": "bad: 54\u00b0C inside the pillar \u2014 twenty thousand tiny radiators have sealed the vent"
+          },
+          {
+            "verb": "Ease the door open and clear the wax comb out of the lower louvers",
+            "kind": "remove",
+            "minutes": 12,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Bolt the fine brass bee-mesh guard over the vent and re-seat the strips",
+            "kind": "fasten",
+            "clicks": 2,
+            "minutes": 15,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Test the line balance and check the pillar temperature again",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "good: 24\u00b0C and falling. Air moving cleanly across the strips"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "rehome",
+        "text": "The swarm settled happily into {keeper}'s hive behind the churchyard, and the Eastgate pillar cooled thirty degrees in an hour. A week later a warm amber jar arrived on your desk labelled EASTGATE PILLAR \u2014 GRADE A.",
+        "reward": {
+          "cash": 90,
+          "goodwill": 100
+        }
+      },
+      {
+        "choice": "seal",
+        "text": "With the louvers scrubbed clear and the brass mesh bolted tight, the afternoon dropouts vanished overnight. {keeper} left a spare jar of honey by your door anyway, with a note: \"From the hedge colony.\"",
+        "reward": {
+          "cash": 65,
+          "goodwill": 60
+        }
+      }
+    ],
+    "keepsake": "keep.honey-jar",
+    "fieldNote": "BEES IN THE PILLAR\nSealed street cabinets trap heat. Blocked vents push copper resistance and electronics past spec every sunny afternoon.\nA fine brass mesh keeps insects out while letting air flow through the louvers.\nIf the whole village loses broadband at 2 pm sharp, knock on the pillar before blaming the exchange."
+  },
+  {
+    "id": "quest-speaking-clock",
+    "name": "The Speaking Clock",
+    "act": 2,
+    "cast": [
+      {
+        "giver": "lot-n1"
+      }
+    ],
+    "opens": {
+      "customer": "giver"
+    },
+    "delivery": "machine",
+    "message": "{giver}, Main Street: \"The town's speaking clock just told me it was 'roughly tea-time, give or take a tick.' Half the borough sets their ovens by that box behind the Town Hall! Could you look at the tape loop before Sunday roast?\"",
+    "fault": "speaking clock announces the wrong hour and drifts on the tape loop",
+    "parts": [
+      {
+        "id": "clock-console",
+        "where": "Borough Speaking Clock console, beside Town Hall square",
+        "site": "town-start",
+        "east": -90,
+        "south": -48,
+        "yaw": 0,
+        "model": "site.speaking-clock",
+        "person": "giver",
+        "story": "{giver} peers over her spectacles at the mahogany Speaking Clock console. A ribbon of brown oxide tape spills across the twin brass reels like tangled liquorice. \"It used to chime on the dot. Now it coughs right before 'precisely three.'\"",
+        "gives": "Borough Engineer's card (dated 1974):\n\"Loop splices wear thin after 40,000 chimes.\nOption A: Let {giver} record a fresh warm local voice loop on the gold master reel.\nOption B: Drop in a factory quartz oscillator \u2014 crisp, loud, and paid for by the county sponsor.\"",
+        "choice": {
+          "who": "giver",
+          "question": "{giver}: \"Do we keep a neighbour's voice on the line, or bolt in the shiny quartz chime?\"",
+          "options": [
+            {
+              "id": "local",
+              "text": "Record {giver}'s warm local voice onto the gold master reel (free)",
+              "says": "{giver} clears her throat proudly. \"At the third stroke, put the kettle on.\"",
+              "goodwill": 100,
+              "lots": [
+                "lot-n1",
+                "lot-n2",
+                "lot-n3"
+              ]
+            },
+            {
+              "id": "sponsor",
+              "text": "Fit the crisp county quartz chime module (+$35 grant)",
+              "says": "{giver} laughs. \"Very Swiss! Just so long as it doesn't sell me biscuits before the pips.\"",
+              "goodwill": 55,
+              "lots": [
+                "lot-n1"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Check the VU meter and listen to the drifting time announcement",
+            "kind": "test",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ],
+            "reads": "bad: tape speed sagging 4% \u2014 the third pip arrives late enough to burn scones"
+          },
+          {
+            "verb": "Cut away the stretched oxide loop spilling across the spindles",
+            "kind": "remove",
+            "minutes": 12,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Seat the new gold master reel and mount the polished chime bell",
+            "kind": "fasten",
+            "clicks": 2,
+            "minutes": 15,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Listen for three clean pips and confirm zero drift on the VU meter",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "good: dead-on chime, steady 0 dB needle. The valley is back on time"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "local",
+        "text": "Every home on Main Street rang 123 just to hear {giver}'s warm voice chime through the brass bell. The council sent a miniature desk bell in gratitude.",
+        "reward": {
+          "cash": 80,
+          "goodwill": 100
+        }
+      },
+      {
+        "choice": "sponsor",
+        "text": "The quartz chime module keeps pinpoint time down to the millisecond, and the county treasurer quietly paid the upgrade grant plus a miniature brass bell for your shelf.",
+        "reward": {
+          "cash": 115,
+          "goodwill": 60
+        }
+      }
+    ],
+    "keepsake": "keep.brass-bell",
+    "fieldNote": "THE SPEAKING CLOCK\nEvery telecom network runs on a steady clock \u2014 from billing stamps to digital switching.\nMechanical tape loops stretch with temperature and humidity until the pips slip out of step.\nQuartz oscillators drift far less, though nothing beats a familiar neighbour telling the valley it's three o'clock."
+  },
+  {
+    "id": "quest-twins-one-pair",
+    "name": "The Twins on One Pair",
+    "act": 3,
+    "cast": [
+      {
+        "giver": "lot-kx-n2"
+      }
+    ],
+    "opens": {
+      "customer": "giver"
+    },
+    "delivery": "machine",
+    "message": "{giver}, Kettle Cross: \"Someone wired a homemade splitter inside the green box down the lane. Whenever my brother rings the betting shop, my fax cuts off mid-page! Please sort out the pair before we stop speaking altogether.\"",
+    "fault": "shared pair-gain splice drops calls when either neighbour dials",
+    "parts": [
+      {
+        "id": "feud-cabinet",
+        "where": "Kettle Cross lane pair-gain cabinet, near {giver}'s",
+        "site": "kettle-cross",
+        "east": -16,
+        "south": 12,
+        "yaw": 0,
+        "model": "site.pair-feud-box",
+        "person": "giver",
+        "story": "The grey cabinet door swings wide to reveal a bird's nest of red and blue DIY bell wire twisted straight across one copper pair. {giver} folds his arms beside the timber post while his twin watches skeptically over the garden hedge.",
+        "gives": "Notes scribbled on a racecard:\n\"Shared line worked fine for voice in 1979.\nOnce fax tones arrived, whoever lifts first steals the pair.\nOption A: Run a clean second drop ($20, proper fix).\nOption B: Wire a polite priority relay inside the box (free, zero digging).\"",
+        "choice": {
+          "who": "giver",
+          "question": "{giver}: \"Do we finally give both houses their own copper, or share with manners?\"",
+          "options": [
+            {
+              "id": "fresh",
+              "text": "Run a fresh dedicated twin-drop conduit ($20)",
+              "says": "{giver} breathes a huge sigh of relief. \"Worth every penny for a quiet Sunday.\"",
+              "cost": 20,
+              "goodwill": 90,
+              "lots": [
+                "lot-kx-n2",
+                "lot-kx-n3"
+              ]
+            },
+            {
+              "id": "relay",
+              "text": "Fit a clean priority relay and tidy tags (free)",
+              "says": "{giver} grins across the hedge. \"Fair rules on a shared line \u2014 I'll sign the truce.\"",
+              "goodwill": 65,
+              "lots": [
+                "lot-kx-n2",
+                "lot-kx-n3"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Test both legs across the crowded pair-gain strip",
+            "kind": "test",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ],
+            "reads": "bad: bridge fault and severe crosstalk \u2014 both homes fighting for one DC loop"
+          },
+          {
+            "verb": "Snip and clear out the knotted red and blue DIY splice wires",
+            "kind": "remove",
+            "minutes": 12,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Dress the twin black conduit drops and fasten brass pair tags",
+            "kind": "fasten",
+            "clicks": 2,
+            "minutes": 15,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Ring both lines simultaneously to prove zero crosstalk",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "good: crystal clear on both pairs. Peace restored across Kettle Cross hedge"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "fresh",
+        "text": "With twin conduit drops cleanly tagged, both brothers called each other straight away just to hear the separate rings. They gifted you the notorious bakelite Y-splitter mounted on brass.",
+        "reward": {
+          "cash": 120,
+          "goodwill": 90
+        }
+      },
+      {
+        "choice": "relay",
+        "text": "Neat tags and a clean priority relay silenced the hedge feud without lifting a single turf slab. {giver} mounted the old bakelite splitter on a brass plaque for your workshop shelf.",
+        "reward": {
+          "cash": 85,
+          "goodwill": 65
+        }
+      }
+    ],
+    "keepsake": "keep.split-plug",
+    "fieldNote": "THE TWINS ON ONE PAIR\nPair-gain and party splitters let two homes share copper in a pinch, but amateur splices invite bridge taps and crosstalk.\nFax and data modems hate sharing a DC loop \u2014 one handset lifted kills the session.\nDedicated pairs and labelled terminations beat clever knots every time."
+  },
+  {
+    "id": "quest-wedding-line",
+    "name": "The Wedding Line",
+    "act": 3,
+    "cast": [
+      {
+        "giver": "lot-fl-s1"
+      }
+    ],
+    "opens": {
+      "customer": "giver"
+    },
+    "delivery": "machine",
+    "message": "{giver}, Farland: \"Grandma can't brave the ferry crossing for Saturday's wedding. Is there any way to run a temporary line straight into the chapel porch so she can hear the bells and the vows live from her armchair?\"",
+    "fault": "temporary chapel drop line needs wiring before the Saturday wedding",
+    "parts": [
+      {
+        "id": "chapel-porch",
+        "where": "Farland stone chapel porch, near {giver}'s",
+        "site": "farland",
+        "east": 14,
+        "south": 14,
+        "yaw": 0,
+        "model": "site.wedding-chapel",
+        "person": "giver",
+        "story": "The stone porch smells of sea salt and white lilies. A temporary white drop cable trails loosely beside the cream bell-board while {giver} pins up the last row of blush bunting. \"If she misses the 'I do,' I'll never hear the end of it.\"",
+        "gives": "Order of Service (pencil margin note):\n14:00 \u2014 Bells begin.\n14:15 \u2014 Vows.\n\"Dedicated copper pair costs $20 in clips & drop wire \u2014 crystal clear.\nAcoustic porch coupler is free and warm as an old wireless.\"",
+        "choice": {
+          "who": "giver",
+          "question": "{giver}: \"Should we run a dedicated copper pair or clamp on the porch coupler?\"",
+          "options": [
+            {
+              "id": "direct",
+              "text": "Run a dedicated twin copper drop into the chapel ($20)",
+              "says": "{giver} wipes a happy tear. \"Proper job \u2014 she'll hear every hymn note.\"",
+              "cost": 20,
+              "goodwill": 100,
+              "lots": [
+                "lot-fl-s1",
+                "lot-fl-s2"
+              ]
+            },
+            {
+              "id": "speaker",
+              "text": "Fit the acoustic porch coupler onto the bell-board (free)",
+              "says": "{giver} beams. \"Sounds just like being stood in the second pew.\"",
+              "goodwill": 70,
+              "lots": [
+                "lot-fl-s1"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Check pair balance at the chapel porch jack box",
+            "kind": "test",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ],
+            "reads": "low: trailing white drop picking up wind hum across the porch stone"
+          },
+          {
+            "verb": "Clear the loose trailing wire off the bell-board",
+            "kind": "remove",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Pin the bunting run cleanly and fasten the brass loudspeaker horn",
+            "kind": "fasten",
+            "clicks": 2,
+            "minutes": 15,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Test the chapel ring-through clear across the sea crossing",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "good: bright brass chime audible all the way on the mainland"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "direct",
+        "text": "Every vow carried clear across the channel without a single crackle. Afterward {giver} tied a white silk ribbon bow and tiny brass bell onto an oak block for your shelf.",
+        "reward": {
+          "cash": 110,
+          "goodwill": 100
+        }
+      },
+      {
+        "choice": "speaker",
+        "text": "The porch coupler captured the organ, the bells, and half the cheers on the harbour path. {giver} left a ribboned brass chapel bell on your van seat with cake.",
+        "reward": {
+          "cash": 75,
+          "goodwill": 70
+        }
+      }
+    ],
+    "keepsake": "keep.wedding-ribbon",
+    "fieldNote": "THE WEDDING LINE\nTemporary circuits are half of real telecom work \u2014 fetes, broadcasts, emergency shelters, and family milestones.\nKeep the slack neat, check weather seals even for one afternoon, and always test end-to-end before the ceremony starts."
+  },
+  {
+    "id": "quest-election-night",
+    "name": "Election Night",
+    "act": 3,
+    "cast": [
+      {
+        "giver": "lot-wf-n5"
+      }
+    ],
+    "opens": {
+      "customer": "giver"
+    },
+    "delivery": "machine",
+    "message": "{giver}, Wrenfold: \"Parish council count kicks off at nine sharp. Three newspapers and the returning officer are sharing one jammed rotary phone \u2014 we'll be announcing results by carrier pigeon unless you give us proper lines!\"",
+    "fault": "parish count room jammed on one shared rotary phone",
+    "parts": [
+      {
+        "id": "tally-desk",
+        "where": "Wrenfold village hall tally desk, near {giver}'s",
+        "site": "wrenfold",
+        "east": 12,
+        "south": 14,
+        "yaw": 0,
+        "model": "site.election-desk",
+        "person": "giver",
+        "story": "An oak trestle desk sits stacked with blue ballot tins and a single black rotary phone whose coiled cord wraps twice around the desk leg. {giver} waves a clipboard. \"Every ward rings at once at midnight!\"",
+        "gives": "Returning Officer's tally sheet:\n\"Three press desks waiting for clean lines.\nDedicated triple drop ($25) gives zero busy tones.\nA hunt-group relay (free) lets them queue automatically like grown-ups.\"",
+        "choice": {
+          "who": "giver",
+          "question": "{giver}: \"Triple dedicated drops or a tidy hunt-group relay?\"",
+          "options": [
+            {
+              "id": "triple",
+              "text": "Wire 3 dedicated press & teller lines ($25)",
+              "says": "{giver} ticks a bold box. \"Not one reporter hears an engaged tone tonight.\"",
+              "cost": 25,
+              "goodwill": 95,
+              "lots": [
+                "lot-wf-n5",
+                "lot-wf-n1",
+                "lot-wf-n2"
+              ]
+            },
+            {
+              "id": "hunt",
+              "text": "Configure a shared hunt-group relay on the desk (free)",
+              "says": "{giver} smiles. \"Clever engineering \u2014 queues beat shouting across the hall.\"",
+              "goodwill": 65,
+              "lots": [
+                "lot-wf-n5"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Test the jammed rotary line during a mock ward call-in",
+            "kind": "test",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ],
+            "reads": "bad: permanent busy tone within ten seconds of ballot close"
+          },
+          {
+            "verb": "Clear the tangled single phone and knotted cord off the trestle",
+            "kind": "remove",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Set three press handsets and bolt the brass tally board straight",
+            "kind": "fasten",
+            "clicks": 2,
+            "minutes": 15,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Ring all three handsets together to verify zero drop-outs",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "good: all three desks ringing cleanly in sequence"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "triple",
+        "text": "The parish results hit the morning edition without a single missed call. The returning officer pinned a teal-and-gold teller's rosette onto a walnut stand for your workshop.",
+        "reward": {
+          "cash": 125,
+          "goodwill": 95
+        }
+      },
+      {
+        "choice": "hunt",
+        "text": "Every caller rolled cleanly onto the next free desk while the hall cheered the final count. You went home with a teller's rosette and two leftover sausage rolls.",
+        "reward": {
+          "cash": 85,
+          "goodwill": 65
+        }
+      }
+    ],
+    "keepsake": "keep.rosette",
+    "fieldNote": "ELECTION NIGHT\nEvent traffic spikes like a tidal wave: idle for eleven months, flooded for one evening.\nEither provision extra trunks for the peak or build a hunt group so callers spill cleanly onto free lines instead of hitting busy tone."
+  },
+  {
+    "id": "quest-far-station",
+    "name": "The Far Station",
+    "act": 4,
+    "cast": [
+      {
+        "giver": "lot-hm-n3"
+      }
+    ],
+    "opens": {
+      "customer": "giver"
+    },
+    "delivery": "machine",
+    "message": "{giver}, Highmoor: \"Our ridge weather relay sits two miles past the last copper pole. The solar radio concentrator took a winter gust and now only talks when the sun shines straight through the rusted boom!\"",
+    "fault": "remote solar bush radio mast misaligned past the copper limit",
+    "parts": [
+      {
+        "id": "ridge-radio",
+        "where": "Highmoor ridge solar radio mast, past {giver}'s",
+        "site": "highmoor",
+        "east": 18,
+        "south": -14,
+        "yaw": 10,
+        "model": "site.bush-radio",
+        "person": "giver",
+        "story": "Highmoor wind hums across the galvanised mast while the tilted blue solar panel catches cold silver light. Above it, a rusted Yagi boom points thirty degrees off the valley exchange.",
+        "gives": "Field log clipped inside the battery locker:\n\"Battery holding 11.8 V on grey mornings.\nHigh-gain Yagi + deep-cycle cell ($35) punches straight through winter fog.\nCleaning contacts and re-aiming (free) restores summer clearance.\"",
+        "choice": {
+          "who": "giver",
+          "question": "{giver}: \"Upgrade the Yagi and cell, or clean and re-point what's up there?\"",
+          "options": [
+            {
+              "id": "yagi",
+              "text": "Mount a fresh silver Yagi array & deep-cycle cell ($35)",
+              "says": "{giver} nods into the gale. \"Built to outlast both of us.\"",
+              "cost": 35,
+              "goodwill": 100,
+              "lots": [
+                "lot-hm-n3",
+                "lot-hm-n5"
+              ]
+            },
+            {
+              "id": "realign",
+              "text": "Scrub the rusted boom and re-align on compass bearing (free)",
+              "says": "{giver} grins. \"A good engineer knows when grease beats a cheque.\"",
+              "goodwill": 65,
+              "lots": [
+                "lot-hm-n3"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Measure solar charge and received signal strength at the locker",
+            "kind": "test",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ],
+            "reads": "bad: -98 dBm signal floor \u2014 rusted boom twisted well off valley azimuth"
+          },
+          {
+            "verb": "Unbolt the bent rusted Yagi boom from the mast head",
+            "kind": "remove",
+            "minutes": 12,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Mount and torque the aligned silver Yagi array onto the ridge",
+            "kind": "fasten",
+            "clicks": 2,
+            "minutes": 15,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Verify green solar charge LED and solid valley link margin",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "good: -62 dBm rock solid! Solar float steady at 13.6 V"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "yagi",
+        "text": "The ridge telemetry clicked back to life across every gauge at the station. {giver} handed you a pocket silicon solar cell framed in brass as a keepsake.",
+        "reward": {
+          "cash": 150,
+          "goodwill": 100
+        }
+      },
+      {
+        "choice": "realign",
+        "text": "Fresh grease, clean terminals, and a sharp compass bearing saved the whole hill link. {giver} tucked a spare pocket solar cell into your satchel.",
+        "reward": {
+          "cash": 95,
+          "goodwill": 65
+        }
+      }
+    ],
+    "keepsake": "keep.solar-cell",
+    "fieldNote": "THE FAR STATION\nWhen copper runs too far or rock resists trenching, radio concentrators bridge the last miles on sunlight and line of sight.\nA few degrees of mast twist drops signal strength fast \u2014 check bearings and battery float together."
+  },
+  {
+    "id": "quest-the-lighthouse",
+    "name": "The Lighthouse",
+    "act": 4,
+    "cast": [
+      {
+        "giver": "lot-fl-n4"
+      }
+    ],
+    "opens": {
+      "customer": "giver"
+    },
+    "delivery": "machine",
+    "message": "{giver}, Farland: \"Low tide's at dawn across the granite rock! The old harbour lighthouse line cracked right at the iron landing cleat, and the keeper's cut off before the next fog bank rolls in.\"",
+    "fault": "salt-cracked lighthouse rock cable at the tidal cleat",
+    "parts": [
+      {
+        "id": "tide-rock",
+        "where": "Farland granite rock cable cleat, by {giver}'s",
+        "site": "farland",
+        "east": 24,
+        "south": -16,
+        "yaw": -20,
+        "model": "site.tide-cable",
+        "person": "giver",
+        "story": "Cold tide pools mirror the sky around a barnacle-crusted split sheath clamped to a rusted iron cleat. {giver} taps his pocket watch. \"You've got one slack-water window before the Atlantic claims the bench.\"",
+        "gives": "Harbourmaster's tide card:\n\"Next low water: 06:40 \u2014 dry cleat for 55 minutes.\nArmoured marine sleeve & brass shackles ($40) shrugs off surf for twenty years.\nDouble pitch-tape seal (free) holds tight till autumn refit.\"",
+        "choice": {
+          "who": "giver",
+          "question": "{giver}: \"Steel-armoured marine sleeve, or double pitch-tape while the tide's out?\"",
+          "options": [
+            {
+              "id": "armour",
+              "text": "Fit armoured marine sleeve & brass tide shackles ($40)",
+              "says": "{giver} salutes briskly. \"That'll laugh at January gales.\"",
+              "cost": 40,
+              "goodwill": 110,
+              "lots": [
+                "lot-fl-n4",
+                "lot-fl-n3"
+              ]
+            },
+            {
+              "id": "seal",
+              "text": "Wrap double pitch-tape marine joint inside the cleat (free)",
+              "says": "{giver} nods. \"Old-school cable-ship graft. Fast and watertight.\"",
+              "goodwill": 70,
+              "lots": [
+                "lot-fl-n4"
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "verb": "Check insulation resistance across the salt-soaked cleat joint",
+            "kind": "test",
+            "minutes": 10,
+            "needs": [
+              "toolbox"
+            ],
+            "reads": "bad: 0.05 M\u03a9 dead to seawater \u2014 salt bridged right through the jacket"
+          },
+          {
+            "verb": "Chip free the barnacled split sheath from the iron cleat",
+            "kind": "remove",
+            "minutes": 12,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Clamp the armoured marine sleeve and bolt both brass tide shackles",
+            "kind": "fasten",
+            "clicks": 2,
+            "minutes": 15,
+            "needs": [
+              "toolbox"
+            ]
+          },
+          {
+            "verb": "Megger the lighthouse pair dry before the tide turns back",
+            "kind": "test",
+            "minutes": 8,
+            "reads": "good: 50 M\u03a9 rock steady! Lighthouse phone ringing clear"
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "choice": "armour",
+        "text": "You stepped back up the slipway ten minutes ahead of the flood tide with the lighthouse bell loud and clear. {giver} gave you a heavy marine brass cable shackle on driftwood.",
+        "reward": {
+          "cash": 165,
+          "goodwill": 110
+        }
+      },
+      {
+        "choice": "seal",
+        "text": "Watertight before the first whitecap hit the cleat. The lighthouse keeper rang through twice just to say thanks, and left a brass cable shackle at the harbour office.",
+        "reward": {
+          "cash": 110,
+          "goodwill": 70
+        }
+      }
+    ],
+    "keepsake": "keep.brass-shackle",
+    "fieldNote": "THE LIGHTHOUSE\nSaltwater turns the tiniest pinhole in a cable jacket into a total short.\nArmoured marine sleeves and heavy brass shackles hold against surf, rocks, and tide \u2014 and always check the tide table before opening a coastal joint."
   }
 ]

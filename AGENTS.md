@@ -1,33 +1,23 @@
 # AGENTS.md — TELO: Network Empire
 
-Read and follow **`CLAUDE.md`** for all game rules, non-negotiables, testing policy, and lane conventions. This file adds the shared **Git Message Board** workflow used across Antigravity and Claude Code sessions (details: `docs/BOARD.md`).
+Follow **`CLAUDE.md`** for universal rules, then load **one** focused role skill from `.agents/skills/` to avoid context rot:
+- `main-game` — sim rules, Godot scripts, gameplay JSON, tests (`feature/gameplay`)
+- `art-models` — Blender models, textures, shaders, props/surfaces (`feature/geometry`)
+- `media-launch` — audio overrides, press kit/clips, Steam/Ko-fi (`docs/LAUNCH.md`)
+- `design-plan` — docs-only idea sessions & planning (`docs/` + `agent-board` only)
 
-## Shared Git Message Board (`agent-board` branch)
+Full branch, board, and session-finish workflow: **`docs/WORKFLOW.md`**.
 
-All sessions — Antigravity, Claude Code, local worktrees, and cloud containers — coordinate through one append-only Git branch (`agent-board`) via **`tools/board.sh`**. Every post is a timestamped markdown file, so parallel sessions never conflict and new information is immediately visible across chats.
+## Shared Git Message Board (`agent-board` via `tools/board.sh`)
 
-### Mandatory habits
+All Antigravity, Claude Code, local, and cloud sessions share `agent-board` (auto-injected by `.agents/hooks.json` in Antigravity).
 
-1. **Read & reference the board first.**
-   - Antigravity hooks (`.agents/hooks.json`) inject the board on session start and inject new posts on subsequent turns. You can also run `tools/board.sh read` anytime (in a worktree, run git/board commands with git/network access enabled).
-   - When a board entry relates to the user's request or your task, **actually inspect and reference it** (`tools/board.sh show <id>` or `tools/board.sh search <keyword>`).
-2. **Claim before you code (never duplicate or clash).**
-   - Pick the highest-value **unclaimed** next item whose files do not overlap any active claim (especially shared hot files: `GameRoot.cs`, `TownBuilder.cs`, `SaveCodec.cs`, `props.json`).
-   - Run immediately:
-     ```bash
-     tools/board.sh claim <ITEM> <lane> "<short title>" --touches "file1,file2"
-     ```
-   - `claim` automatically refuses if another active branch holds the same item or overlapping files. Re-run `claim` on long sessions (>3 h) to refresh the TTL.
-3. **Always note ideas, comment on them, then claim and build in the best order you decide (Owner rule, 2026-12-15).**
-   - Whenever the owner drops an idea or picks a direction — even mid-chat — push a **detailed, well-structured note** straight to the board right away (with your design commentary, trade-offs, affected systems, and chosen build order):
-     ```bash
-     tools/board.sh post idea "<short title>" --lane gameplay <<'EOF'
-     Detailed notes, commentary, trade-offs, affected systems, and build order...
-     EOF
-     ```
-   - After noting and commenting on the idea, **do not stall waiting for micro-confirmation**: immediately claim the highest-value task (`tools/board.sh claim ...`) and execute it end-to-end in the best order you decide.
-   - Also post `decision`, `note`, `question`, `blocker`, or `handoff` entries whenever you uncover a gotcha, leave follow-up work, or settle a direction other chats should know immediately.
-4. **Always close your claim when done or pausing.**
-   - Finished: `tools/board.sh done <ITEM> "<one-line summary>" --lane <lane>` (with detailed handoff/verification notes in `--body` or stdin).
-   - Pausing or splitting: `tools/board.sh release <ITEM> "<where you left off>"`.
-5. **Respect `docs/BRANCHES.md`:** sessions push their own branch, their lane (`feature/gameplay` or `feature/geometry`), and `agent-board` — **never `master`**.
+1. **Read & reference first:** check active claims and related posts (`tools/board.sh show <id>` / `search <keyword>`).
+2. **Claim before editing:** pick an unclaimed, non-overlapping task and run:
+   ```bash
+   tools/board.sh claim <ITEM> <lane> "<short title>" --touches "file1,file2"
+   ```
+   Refresh `claim` on sessions >3 h.
+3. **Note owner ideas, comment, then build (2026-12-15):** whenever the owner drops an idea or direction, post a detailed note (`tools/board.sh post idea|decision "<title>" --lane <lane>`) with design commentary, trade-offs, and build order — then **immediately claim and execute** the best unclaimed next task without stalling.
+4. **Close every claim:** `tools/board.sh done <ITEM> "<summary>" --lane <lane>` (or `release` if pausing/splitting).
+5. **Never push `master`:** push only your session branch, your lane (`feature/gameplay` or `feature/geometry`), and `agent-board`.

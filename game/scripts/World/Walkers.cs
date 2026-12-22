@@ -43,6 +43,11 @@ public partial class Walkers : Node3D
     /// game, not the sim, so the sim may have them out on an errand: they stay in with you instead, and the street doesn't show them.
     /// </summary>
     public Func<string, bool> WorkUnderWay { get; init; } = _ => false;
+    /// <summary>RICH1: living street neighbour greetings &amp; pavement pitches.</summary>
+    public Func<LotDef, bool>? CanGreet { get; set; }
+    public Func<LotDef, bool>? CanPitch { get; set; }
+    public Action<LotDef, Vector3>? OnGreet { get; set; }
+    public Action<LotDef, Vector3>? OnPitch { get; set; }
 
     public Walkers(Simulation sim, ContentDb content, PlanetGen gen, Town town)
     {
@@ -113,6 +118,15 @@ public partial class Walkers : Node3D
                 w.Hot.CollisionLayer = Player.FirstPersonController.LookLayer;
                 if (home.Resident is not null) home.Resident.Visible = false;   // they're out here, not by their window
                 Badge(w, cam, dt);
+                // AUDIO2: cozy distance-attenuated ambient chatter when strolling past neighbours
+                if (xf.Origin.DistanceSquaredTo(eye) < 11f * 11f)
+                {
+                    var cust = TownRules.CustomerAt(_sim.State, home.Lot.Id);
+                    string grp = cust is not null && TownRules.FaultAt(_sim.State, home.Lot.Id) is not null ? "fault_grumble"
+                        : cust is null ? "neztel_gripe"
+                        : "greet";
+                    Telo.Game.Audio.TownVoice.SayAt(grp, xf.Origin + xf.Basis.Y * 1.5f);
+                }
             }
             else
             {
@@ -153,12 +167,26 @@ public partial class Walkers : Node3D
         float target = Mathf.DegToRad(yaw);
         w.Yaw = w.Settled ? Mathf.LerpAngle(w.Yaw, target, 1 - Mathf.Exp(-9f * dt)) : target;
         w.Settled = true;
-        // a small bob and sway with each step; standing, just a slow shift of weight
+        // a small bob, squash and sway with each step; celebratory bounce when their line just went live
         float phase = moving ? w.Stride / 0.72f * Mathf.Pi : (float)minute * 0.6f;
-        float bob = moving ? Mathf.Abs(Mathf.Sin(phase)) * 0.035f : 0;
-        float sway = moving ? Mathf.Sin(phase) * 2.0f : Mathf.Sin(phase) * 1.2f;
-        xf = TownBuilder.Place(_gen, site, at.X, at.Y, Mathf.RadToDeg(w.Yaw), lift + bob);
+        float bob = moving ? Mathf.Abs(Mathf.Sin(phase)) * 0.045f : 0;
+        float sway = moving ? Mathf.Sin(phase) * 2.4f : Mathf.Sin(phase) * 1.2f;
+        float squash = moving ? Mathf.Abs(Mathf.Sin(phase)) * 0.04f : 0f;
+        bool yourLine = TownRules.CustomerAt(_sim.State, lot.Id) is { Live: true, Installed: true };
+        if (yourLine && !w.CelebratedLive)
+        {
+            w.CelebratedLive = true;
+            w.CheerTimer = 1.4f;
+        }
+        float cheer = 0f;
+        if (w.CheerTimer > 0f)
+        {
+            w.CheerTimer = Mathf.Max(0f, w.CheerTimer - dt);
+            cheer = Mathf.Abs(Mathf.Sin(w.CheerTimer * 12f)) * 0.18f;
+        }
+        xf = TownBuilder.Place(_gen, site, at.X, at.Y, Mathf.RadToDeg(w.Yaw), lift + bob + cheer);
         xf.Basis *= new Basis(Vector3.Back, Mathf.DegToRad(sway));
+        xf.Basis = xf.Basis.Scaled(new Vector3(1f + squash * 0.6f, 1f - squash + cheer * 0.35f, 1f + squash * 0.6f));
         return true;
     }
 
@@ -304,8 +332,8 @@ public partial class Walkers : Node3D
         public required Interactable Hot { get; init; }
         public required MeshInstance3D Disc { get; init; }
         public Whereabouts Where { get; set; }
-        public float Yaw, Stride, Recheck;
-        public bool Settled;
+        public float Yaw, Stride, Recheck, CheerTimer;
+        public bool Settled, CelebratedLive;
         public (Provider, Mood)? Shown;
     }
 
@@ -318,13 +346,16 @@ public partial class Walkers : Node3D
         // what you look at: a person-sized box on its own layer, so it never stops you walking and a door behind it still wins up close
         var hot = new Interactable { Position = new Vector3(0, 0.92f, 0), CollisionLayer = 0, CollisionMask = 0 };
         hot.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.62f, 1.84f, 0.5f) } });
-        hot.Prompt = () => PeopleRules.Describe(_sim.State, _content, lot);
-        hot.CanUse = () => false;
-        body.AddChild(hot);
         var disc = new MeshInstance3D { Name = "Badge", MaterialOverride = BadgeMaterial, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        var w = new Walker { Home = home, Body = body, Hot = hot, Disc = disc };
+        hot.Prompt = () => PeopleRules.Describe(_sim.State, _content, lot);
+        hot.CanUse = () => CanGreet?.Invoke(lot) ?? false;
+        hot.OnUse = () => { OnGreet?.Invoke(lot, body.GlobalPosition); w.CheerTimer = 0.7f; Juice.PopScale(body, 1.07f, 0.22f); };
+        hot.AltPrompt = () => (CanPitch?.Invoke(lot) ?? false) ? $"Pitch TELO to {lot.Resident}" : null;
+        hot.OnAlt = () => { OnPitch?.Invoke(lot, body.GlobalPosition); w.CheerTimer = 0.8f; };
+        body.AddChild(hot);
         body.AddChild(disc);
         AddChild(body);
-        var w = new Walker { Home = home, Body = body, Hot = hot, Disc = disc };
         _walkers[lot.Id] = w;
         return w;
     }

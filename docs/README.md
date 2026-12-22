@@ -1,79 +1,34 @@
-# The docs: what each one is for
+# Docs Map (12 Active Files)
 
-*Written 2026-11-29 (clean-up CU2). One line per document. When you add, archive or replace a doc, change its line here.*
+*Trimmed 2026-12-22 (AGY1) from 37 active docs down to 12 so dev models never drown in stale design prose. Every built or superseded doc was moved intact to `docs/archive/`.*
 
-**Which wins when two disagree:**
+**Precedence when two docs disagree:**
 1. The owner's words in the current session.
 2. A locked row in `DECISIONS.md`.
 3. The newer dated doc on that topic.
 
-Known cases:
-- `NEZ_AND_THE_SPINE.md` is newer than `EXPANSION_DESIGN.md` and `DESK_AND_DAY_DESIGN.md`.
-- `THE_FRAME.md` (D71) replaces the switchboard's stages 0 and 1 in `DESK_AND_DAY_DESIGN.md`.
-- D51 (`IN_WORLD.md`) replaces every lean-in and overlay.
-- D63 (the timesheet) replaces D23's real-time day and Shop Days' clock.
-- `AGES.md` gives way to the docs it reads with.
+## Which Docs Each Agent Reads
 
-## Read at the start of every session
+| File | What it is | `main-game` | `art-models` | `media-launch` | `design-plan` |
+|---|---|---|---|---|---|
+| `NEXT_SESSION.md` | Current lane snapshot & what's next (≤ 8 KB) | Read first | Read first | Optional | Read first |
+| `BUILD_PLAN.md` | Launch path & open engineering backlog (≤ 36 KB) | Read item | Read item | — | Edit |
+| `SYSTEMS.md` | How every built system works (**grep/jump via index**, never whole) | Jump only | Assets only | Assets only | Jump only |
+| `WORKFLOW.md` | Branches, `agent-board`, finish checklist, doc budgets (≤ 6 KB) | When syncing | When syncing | When syncing | When syncing |
+| `GLOSSARY.md` | Australian trade words & plain meanings (D68) | New terms | — | Copy check | New terms |
+| `DECISIONS.md` | Locked decisions `D1`–`D80+` (grep by number/topic) | Only if needed | — | D54/D59–62 | Read/update |
+| `OWNER_QUESTIONS.md` | Open questions with defaults (never wait for answers) | Only if asked | — | Q12/Q6 | Read/update |
+| `IDEAS.md` | Curated long-term backlog (raw ideas go on `agent-board`) | Skip | Stand-ins only | — | Read/update |
+| `AFTER_LAUNCH.md` | Genuine unbuilt post-Early Access roadmap | Skip | Skip | — | Read/update |
+| `LAUNCH.md` | Release schedule, Steam jobs, Ko-fi, AU tax pointers | **Skip** | **Skip** | Primary | Only launch |
+| `AUDIO_PIPELINE.md` | Hybrid synth/OGG buses, encoding, drop-in slots | **Skip** | **Skip** | Primary | — |
+| `README.md` | This map | — | — | — | Update |
 
-| Doc | What it is |
-|---|---|
-| `../CLAUDE.md` | The rules: owner's rules, layout, commands, testing policy, non-negotiables, gotchas. Loaded automatically. |
-| `../AGENTS.md` | Antigravity rules pointing to `CLAUDE.md` and enforcing the shared Git message board workflow. |
-| `BOARD.md` | The shared Git message board (`agent-board` branch, `tools/board.sh`): live task claims, instant timestamped ideas/notes, and handoffs across all chats. |
-| `NEXT_SESSION.md` | Short snapshot of lane state; live claims, ideas and handoffs live on `agent-board` (`tools/board.sh read`). |
-| `BUILD_PLAN.md` | The launch path (the order of work) and each launch item written out. Read the path, then only your item. |
+**Supporting folders:** `docs/marketing/` (Steam/Ko-fi/posts + press kit — `media-launch` only) · `docs/img/` (doc screenshots & `img/props/` model previews) · `docs/props/` (switchboard spec JSON).
 
-## Live: read the part you need
+## Archive (`docs/archive/` — grep on demand, never read whole)
 
-| Doc | What it is |
-|---|---|
-| `SYSTEMS.md` | How every built system works and where its code is. Read a system's section before changing it. |
-| `DECISIONS.md` | Every locked decision, D1 onwards, with the why. Check before re-arguing anything. |
-| `OWNER_QUESTIONS.md` | Open questions for the owner, each with the default being built on. Sessions never wait for an answer. |
-| `IDEAS.md` | Curated/shaped backlog. New raw ideas go straight to `agent-board` (`tools/board.sh post idea`) and are folded in during idea sessions. |
-| `AFTER_LAUNCH.md` | Genuine unbuilt post-Early Access roadmap (RD2–RD3, Act 6–7, IW4, WALL2, SB5, QU3, Contracts, Spine/Tech Tree, Shop Days). |
-| `SESSIONS.md` | Idea and dev sessions: what each does, the Definition of Ready, ending a session. |
-| `BRANCHES.md` | The two lanes into `master`, `tools/branches.sh`, pull requests. |
-| `LAUNCH.md` | Launch dates, the owner's Steam jobs, price, Ko-fi, money and tax pointers. |
-| `POLISH.md` | The polish bar for launch (D56–D58): looks finished, every task hands-on. |
-| `IN_WORLD.md` | Everything in the world under the crosshair (D51): the screen review, IW1–IW4. |
-| `DEPTH.md` | What keeps every hour interesting (D73): ten rules from game design and game theory, what's built, the depth items DP1–DP6 and OJ1, and the late game measured (§5, D74). Check new gameplay against it. |
-| `JOB_CHAINS.md` | Every job designed from its end (D67): the seven jobs of a network and each one's chain from 1983 to 2035. Start here before designing any new step. |
-| `GLOSSARY.md` | The trade's words, Australian (D68): each with the plain line the player is told once. |
-| `STRANGE_JOBS.md` | Side quests with weird stories (D69): what a strange job is, its rules and data, the nine for early access, more for after. |
-| `THE_WALL.md` | Seeing the network and the tech tree (D70): the line plan and the memory wall on your room's walls. |
-| `THE_CALENDAR.md` | What the world sells you year by year (D79): the world year, about 90 items, stores and stock, fit for purpose, the technician's procedures, what you have to manage; YR1–NET1, SHOP1. |
-| `THE_WORLD_GROWS.md` | More people and newer things every act, and you watch it happen (D78): the act-by-act table, the gameplay in it, AGE1, GROW1, CREW1. |
-| `DREAMS.md` | The night on every sleep and a dream of the age ahead once per act (D75): the seven dreams, how they're built (DR1). |
-| `THE_FRAME.md` | The switchboard becomes the frame (D71): street pairs on one side, numbers on the other, jumpers between; clues that say what's next; landing cables, fitting modules, the cutover. Items SB1–SB5. |
-| `WORK_POINTS.md` | How a held step becomes 2–5 work points on the thing (HO1). |
-| `TOWNS_AND_ROADS.md` | Roads that meet the streets (RD1–RD3), and new towns from a recipe. |
-| `ASSET_LIST.md` | Original Nov 2026 asset wishlist & trailer shot list (mostly shipped across `tools/models/`; kept with completion status). |
-| `MODELS_AND_VARIETY.md` | Props by name: each feature carries its model requests; variety for the same job. |
-| `marketing/` | Text to paste: the Steam page, Ko-fi, posts. |
-| `img/`, `props/` | Pictures for the docs, model previews (`img/props/`), and the switchboard's prop spec. |
-
-## Design: the vision (grep the section you need; never read whole)
-
-| Doc | What it is |
-|---|---|
-| `../TELO_GAMEPLAY_HANDOFF.md` | The original full vision (canon, 2026-11-11). It names files from an older repository. |
-| `AGES.md` | The whole game at planet scale, Acts 0–7, and every job type. Check §6 before designing a new system. |
-| `TECH_TREE.md` | The planned tech tree: nodes, tasks, the hand-off ladder (not built yet; TT1+ in `AFTER_LAUNCH.md`). |
-| `EXPANSION_DESIGN.md` | What the game is after the first hour: the five-job loop, the Board, rounds and phases A–J (mostly built). |
-| `DESK_AND_DAY_DESIGN.md` | Panels become objects, time is lived, tickets handed to staff in person (D23–D27). |
-| `NEZ_AND_THE_SPINE.md` | Actions anyone can perform, Nez the opponent, one plot line, the phone, the day planner (first slice built 2026-11-15). |
-| `BOOKINGS_AND_NEZTEL.md` | The story: you are Nez, living time backwards; NezTel is your worse future (D35–D39). |
-| `DATA_CENTRE_DESIGN.md` | Act 5, The Core: the data centre that ends early access (DC0–DC9b all built). |
-| `SHOP_DAYS.md` | Shop days (D45, provisional): its clock was replaced by D63; SD3+ are in `AFTER_LAUNCH.md`. |
-| `BUSINESS_PLAN.md` | The first business plan: Steam's cut and per-copy figures. `LAUNCH.md` replaces its plans. |
-
-## Archive: history, kept for searching
-
-| Doc | What it is |
-|---|---|
-| `archive/SESSION_LOG.md` | What each session did, newest first (the old body of `NEXT_SESSION.md`). |
-| `archive/BUILD_PLAN_DONE.md` | Finished and dropped build items, and the November milestones, word for word. |
-| `archive/CLEANUP_PLAN.md` | The completed 2026-11-29 clean-up plan (CU1–CU6); archived 2026-12-16. |
-| `archive/REVIEW.md` | The first review of the vision (2026-11-11): "cut the first release down". Its advice became the launch plan. |
+All history and completed/superseded design specs live safely in `docs/archive/`:
+- **Logs & completed work:** `SESSION_LOG.md`, `BUILD_PLAN_DONE.md`, `CLEANUP_PLAN.md`, `REVIEW.md`.
+- **Moved workflow docs (replaced by `WORKFLOW.md`):** `BOARD.md`, `BRANCHES.md`, `SESSIONS.md`.
+- **Original vision & design specs (built or post-EA):** `TELO_GAMEPLAY_HANDOFF.md`, `AGES.md`, `ASSET_LIST.md`, `BOOKINGS_AND_NEZTEL.md`, `BUSINESS_PLAN.md`, `DATA_CENTRE_DESIGN.md`, `DEPTH.md`, `DESK_AND_DAY_DESIGN.md`, `DREAMS.md`, `EXPANSION_DESIGN.md`, `IN_WORLD.md`, `JOB_CHAINS.md`, `MODELS_AND_VARIETY.md`, `NEZ_AND_THE_SPINE.md`, `POLISH.md`, `SHOP_DAYS.md`, `STRANGE_JOBS.md`, `TECH_TREE.md`, `THE_CALENDAR.md`, `THE_FRAME.md`, `THE_WALL.md`, `THE_WORLD_GROWS.md`, `TOWNS_AND_ROADS.md`, `WORK_POINTS.md`.

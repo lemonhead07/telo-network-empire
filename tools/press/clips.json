@@ -101,5 +101,21 @@
     {"wait": 3.5},
     {"fly": "room", "height": 160, "seconds": 16},
     {"wait": 3.5}
+  ] },
+  {"id": "short-frame-arc", "title": "1983  ·  Throw the switch. Watch it arc.", "setup": "frame", "hour": 11, "steps": [
+    {"cut": "front:board:1.35", "face": "switchboard"},
+    {"wait": 0.8},
+    {"bot": "switch", "while": "switch:", "seconds": 14},
+    {"turn": "switchboard", "seconds": 2}
+  ] },
+  {"id": "short-van-drift", "title": "1986  ·  Valley Highway FM, dust in the mirrors", "from": "act2", "hour": 18.2, "steps": [
+    {"cut": "vanside", "face": "van"},
+    {"wait": 0.6},
+    {"drive": "lot-eg-s6"}
+  ] },
+  {"id": "short-storm-rescue", "title": "Storm night  ·  Lightning over Main Street", "from": "act3", "hour": 20.6, "steps": [
+    {"cut": "site:town-start:48:15", "face": "site:town-start:0:15:3"},
+    {"walk": "site:town-start:22:15", "look": "door:lot-n4", "gaze": 0.35, "speed": 1.4},
+    {"turn": "switchboard", "seconds": 2.5}
   ] }
 ]

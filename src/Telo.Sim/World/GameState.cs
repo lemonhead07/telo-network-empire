@@ -125,18 +125,23 @@ public sealed class SiteDown
     public ProjectProgress Prog { get; set; } = new();
 }
 
-/// <summary>A wet joint in the pit at one of a cable's terminals (FX1, v38): what the trade has done about it so far.</summary>
+/// <summary>What kind of shared-cable fault sits in the pit (RICH1, extends FX1 wet joints).</summary>
+public enum StreetFaultKind { WetJoint = 0, OpenCircuit = 1, ShortCircuit = 2, EarthLeak = 3 }
+
+/// <summary>A fault in the pit at one of a cable's terminals (FX1, v38; Kind added v55): what the trade has done about it so far.</summary>
 public sealed class StreetFault
 {
     public required string CableId { get; set; }
-    /// <summary>The terminal whose pit has the joint (four pairs a terminal, <c>NetPlan.PerTerminal</c>).</summary>
+    /// <summary>The terminal whose pit has the fault (four pairs a terminal, <c>NetPlan.PerTerminal</c>).</summary>
     public int Terminal { get; set; }
     public int Day { get; set; }
+    /// <summary>v55 (RICH1): fault signature on the test set and visual inside the pit.</summary>
+    public StreetFaultKind Kind { get; set; } = StreetFaultKind.WetJoint;
     /// <summary>A dead pair tested at the frame: the distance is on the job card.</summary>
     public bool Tested { get; set; }
     /// <summary>The pits lifted and tested each way, by terminal.</summary>
     public List<int> Opened { get; set; } = new();
-    /// <summary>The joint cut out and re-made; testing it each way proves it.</summary>
+    /// <summary>The fault repaired; testing it each way proves it.</summary>
     public bool Remade { get; set; }
 }
 
@@ -324,6 +329,25 @@ public sealed class BoardState
     public Dictionary<string, int> PairMoves { get; set; } = new();
     /// <summary>Modules of eight numbers bought at Sol's and not yet fitted on the frame (v25).</summary>
     public int ModuleBoxes { get; set; }
+    /// <summary>SB5 (v54): dead jumpers left behind by churned customers, recoverable for scrap copper.</summary>
+    public List<DeadJumper> DeadJumpers { get; set; } = new();
+    /// <summary>SB5 (v54): a mouse nest tucked inside the jumper trough until cleared.</summary>
+    public bool MouseNest { get; set; }
+    /// <summary>SB5 (v54): a live port whose indicator lamp has blown (-1 when none).</summary>
+    public int BlownLampPort { get; set; } = -1;
+    /// <summary>SB5 (v54): cable capacity exhaustion alerts already sent (e.g. "main:85", "main:100").</summary>
+    public List<string> ExhaustionAlerts { get; set; } = new();
+}
+
+/// <summary>SB5 (v54): a disconnected jumper left on the frame when a customer churns.</summary>
+public sealed class DeadJumper
+{
+    public string Id { get; set; } = "";
+    public int Port { get; set; }
+    public string CableCode { get; set; } = "";
+    public int Pair { get; set; }
+    public string CustomerName { get; set; } = "";
+    public int RemovedDay { get; set; }
 }
 
 public sealed class PromiseRecord
@@ -338,7 +362,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 51;
+    public const int CurrentVersion = 59;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -549,6 +573,25 @@ public sealed class GameState
     public Town.LivingWorldState Living { get; set; } = new();
     /// <summary>IW4 (v51): Physical room delivery inbox (Doormat Mail Tray, 1985 Thermal Fax, Transistor Desk Radio).</summary>
     public Town.DeliveryInbox Inbox { get; set; } = new();
+    /// <summary>CONTRACTS (v52): Commercial telecom tenders, active NTU commissions &amp; monthly SLA retainers.</summary>
+    public Town.ContractState Contracts { get; set; } = new();
+    /// <summary>FRONT1 (v53): Difficulty mode (Easy / Standard / Hard / Sandbox) &amp; God Mode playtest assist flag.</summary>
+    public Town.DifficultyMode Difficulty { get; set; } = Town.DifficultyMode.Standard;
+    public bool GodAssist { get; set; }
+    /// <summary>RICH1 (v55): Founder's bank loans, credit standing &amp; weekly Chronicle ad/read state.</summary>
+    public Town.FinanceState Finance { get; set; } = new();
+    /// <summary>RICH1 (v55): Daily street neighbour chats, tips &amp; pavement pitches.</summary>
+    public Town.NeighbourState Neighbours { get; set; } = new();
+    /// <summary>RICH2 (v56): Weekly trade bulletins &amp; manufacturer warranty batch credits.</summary>
+    public Town.MarketEventState MarketEvents { get; set; } = new();
+    /// <summary>RICH2 (v56): Staff craft ranks (jobs completed) &amp; weekly bakery treat morale.</summary>
+    public Work.CrewMoraleState CrewMorale { get; set; } = new();
+    /// <summary>RICH3 (v57): Act 6 live mobile masts, Main Street phone shop &amp; mobile subscribers.</summary>
+    public Net.MobileState Mobile { get; set; } = new();
+    /// <summary>RICH4 (v58): Act 7 Halden Flats orbital launch complex &amp; satellites.</summary>
+    public Net.OrbitState Orbit { get; set; } = new();
+    /// <summary>RICH5 (v59): Seasonal valley town festivals sponsored per year.</summary>
+    public Town.FestivalState Festivals { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;

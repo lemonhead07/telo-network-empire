@@ -1,12 +1,9 @@
 ---
-description: Start a focused dev session on one build-plan item.
+description: Start a focused dev session using the right role skill (main-game or art-models).
 ---
-This is a **dev session** for TELO. Follow `docs/SESSIONS.md` → "Dev session" and `CLAUDE.md`.
+Start a **dev session** for TELO following `docs/WORKFLOW.md` and `CLAUDE.md`:
 
-1. Check the **Git message board** (`tools/board.sh read`, printed by `tools/branches.sh start <lane>`, guide `docs/BOARD.md`) and read `docs/NEXT_SESSION.md`. Name the lane (gameplay or geometry) and run `tools/branches.sh start <lane>`: it merges master and the lane in, lists stranded work, and shows active claims & recent ideas/notes. Inspect relevant board posts with `tools/board.sh show <id>`. If your item is already done on a stranded branch, merge that instead of rebuilding it.
-2. Pick the item named here, or else the next **unclaimed, non-overlapping** item for the lane on the launch path at the top of `docs/BUILD_PLAN.md` (no lane named: the one whose next item is due sooner). **Claim it immediately** (`tools/board.sh claim <ITEM> <lane> "<title>" --touches "..."`). Before changing a system, read its section in `docs/SYSTEMS.md`: $ARGUMENTS
-3. Know the bar before you build: `docs/POLISH.md` §1 (it looks finished; doing something is doing something), `docs/DEPTH.md` §1 for gameplay (name the rule R1–R10 the item serves and the one it risks), nothing floats (`docs/IN_WORLD.md`), and the trade's words (`docs/GLOSSARY.md`, a PIP line for each new one). State it in one line: "This session: X. Done when: Y. Serves: R?." Then start; don't wait for approval.
-4. Scope fence: push any new idea, discovery, or follow-up straight to the message board (`tools/board.sh post idea|note "<title>" --lane <lane>`) with full detail so other chats see it right away (bugs also go in the BUILD_PLAN engineering backlog). Then carry on.
-5. For tech tree work, read only the needed parts of `docs/TECH_TREE.md`: §1–§2, then grep the node ids you're touching.
-6. `tools/check.sh quick` after each step, screenshot anything visual, `tools/check.sh` (tests, smoke, docs) only before committing sim-rule changes. A question only the owner can answer goes in `docs/OWNER_QUESTIONS.md` with your default; build on the default, don't wait.
-7. Finish: tick the launch path and move the item's write-up to `docs/archive/BUILD_PLAN_DONE.md`; replace "Where things stand" in `NEXT_SESSION.md` and add a short entry at the top of `docs/archive/SESSION_LOG.md`, with its **Bar:** line (`docs/SESSIONS.md` step 6); update `docs/SYSTEMS.md` if a system changed; commit, then `tools/branches.sh finish <lane>` (pushes your branch and the lane, never master, and prints the "Git: what to do" note); then `tools/done.sh <item> <lane>` and fix whatever it lists until it prints `DONE OK`. If the item didn't fit, stop at a playable point, split the remainder into new "Up next" items, and end with `tools/done.sh <item> <lane> part`.
+1. Pick the matching skill — **`.agents/skills/main-game/SKILL.md`** for gameplay/sim/scripts (`gameplay` lane) or **`.agents/skills/art-models/SKILL.md`** for models/textures/looks (`geometry` lane) — and stay inside its scope fence.
+2. Run `tools/branches.sh start <lane>`, read `tools/board.sh read` and `docs/NEXT_SESSION.md`, claim the task with `tools/board.sh claim <ITEM> <lane> "<title>" --touches "..."`.
+3. Task: $ARGUMENTS (if blank, take the next unclaimed item in `docs/BUILD_PLAN.md`).
+4. Finish with `tools/branches.sh finish <lane>` and `tools/done.sh <ITEM> <lane>`.

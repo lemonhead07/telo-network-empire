@@ -846,12 +846,12 @@
    "name": "Telephone",
    "what": "The customer's red rotary phone; lift the handset to test the line.",
    "size": [
-    0.275,
-    0.138,
-    0.221
+    0.238,
+    0.141,
+    0.22
    ],
    "pivot": "centre of the base",
-   "tris": 608,
+   "tris": 472,
    "status": "modelled"
   },
   {
@@ -859,12 +859,12 @@
    "name": "Job sheet",
    "what": "Clipboard by the door with the job's ticked steps.",
    "size": [
-    0.3,
-    0.4,
-    0.05
+    0.306,
+    0.421,
+    0.039
    ],
    "pivot": "centre",
-   "tris": 172,
+   "tris": 152,
    "status": "modelled"
   },
   {
@@ -1574,12 +1574,12 @@
    "name": "Ticket rail",
    "what": "The job tickets board on the left wall: cork in a pine frame, four steel ticket rails with a ball holding each slip, done tickets on a nail in the header. The slips are drawn by the game.",
    "size": [
-    1.36,
-    1.0,
-    0.06
+    1.392,
+    1.012,
+    0.039
    ],
    "pivot": "centre of the board (TicketRail's origin)",
-   "tris": 1012,
+   "tris": 168,
    "usedBy": [
     "desk"
    ],
@@ -2465,12 +2465,12 @@
    "name": "The switchboard's bell",
    "what": "EV1: the board's bell on its top edge. Rings in bursts while a caller waits on an evening that's yours to answer; its hammer is a blur.",
    "size": [
-    0.1,
-    0.06,
-    0.05
+    0.11,
+    0.08,
+    0.064
    ],
    "pivot": "back-centre (on the board's top edge)",
-   "tris": 160,
+   "tris": 240,
    "colours": [
     "brass",
     "bell-black"
@@ -2490,7 +2490,7 @@
    "usedBy": [
     "switchboard"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "sw.cord-shelf",
@@ -2498,11 +2498,11 @@
    "what": "EV1: a plywood shelf under the line rack with a hole per slot (12), each fitted line's cord standing in its hole, the line's number pencilled below.",
    "size": [
     0.6,
-    0.025,
-    0.12
+    0.109,
+    0.124
    ],
    "pivot": "centre of the shelf",
-   "tris": 60,
+   "tris": 252,
    "colours": [
     "ply"
    ],
@@ -2520,19 +2520,19 @@
    "usedBy": [
     "switchboard"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "staff.grace",
    "name": "Grace Okafor at the board",
    "what": "EV1: Tobi's gran, seated at the switchboard from six till eleven on the evenings she minds it. Cardigan, reading glasses on a chain, a headset over her curls, knitting in her lap, on a kitchen chair.",
    "size": [
-    0.5,
-    1.4,
-    0.6
+    0.47,
+    1.385,
+    0.62
    ],
    "pivot": "floor, centre of the chair; she faces -Z (the board)",
-   "tris": 900,
+   "tris": 548,
    "colours": [
     "cardigan",
     "skirt",
@@ -2555,7 +2555,7 @@
    "usedBy": [
     "room"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "piece.cable-end",
@@ -2782,12 +2782,12 @@
    "name": "Thursday club member",
    "what": "One of Wrenfold's Thursday club, waiting at the reading room to be shown how to log in (HO2, hand over). Holds the instructions once shown.",
    "size": [
-    0.72,
-    1.78,
+    0.68,
+    1.755,
     0.3
    ],
    "pivot": "feet, centre",
-   "tris": 400,
+   "tris": 220,
    "colours": [
     "coat",
     "trousers",
@@ -2805,16 +2805,16 @@
     "sceptical": "Arms folded."
    },
    "replaces": "World/Verbs/HandOverVerb.cs AddPerson",
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "room.keepsake-shelf",
    "name": "The keepsake shelf",
    "what": "A pine shelf under the room's window where each strange job's keepsake stands once it is written up (QU1, STRANGE_JOBS.md).",
    "size": [
-    0.9,
-    0.06,
-    0.2
+    1.16,
+    0.204,
+    0.22
    ],
    "pivot": "back centre, against the wall",
    "charm": "A ruler of pencil marks along its front edge, one for each job.",
@@ -2847,7 +2847,8 @@
    "usedBy": [
     "room"
    ],
-   "status": "box"
+   "status": "modelled",
+   "tris": 144
   },
   {
    "id": "keep.joint-jar",
@@ -3347,12 +3348,12 @@
    "name": "A branch the storm brought down",
    "what": "A gum limb about 2.4 m long lying across a storm site (DP5), a fork near one end, a few clumps of grey-green leaves still on it, bark peeling in strips. Cleared away once the damage is made good.",
    "size": [
-    2.4,
-    0.4,
-    0.8
+    2.56,
+    0.315,
+    1.1
    ],
    "pivot": "bottom centre, on the ground",
-   "tris": 200,
+   "tris": 172,
    "colours": [
     "bark",
     "bark-pale",
@@ -3372,19 +3373,19 @@
    "usedBy": [
     "dp5"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "piece.neztel-leaflet",
    "name": "NezTel's leaflet on your doormat",
    "what": "An A5 glossy leaflet lying face up just inside your door (DP6) while a town of yours is left on dial-up and NezTel is taking its lines: a red band across the top reading BROADBAND IS HERE!, a yellow starburst with a price, a photo of a smiling family at a computer, small print at the bottom. Gone once that town's upgrade is under way.",
    "size": [
-    0.15,
+    0.168,
     0.004,
-    0.21
+    0.222
    ],
    "pivot": "bottom centre, on the floor",
-   "tris": 40,
+   "tris": 72,
    "colours": [
     "paper",
     "neztel-red",
@@ -3404,7 +3405,7 @@
    "usedBy": [
     "dp6"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "piece.council-notice",
@@ -3412,11 +3413,11 @@
    "what": "An A4 public notice pinned to the outside wall beside your door (DP4) while the council votes on NezTel's pole fee, and while the fee stands: the council's green heading band with PUBLIC NOTICE, typed lines below, a red drawing pin at the top. The words are drawn by the game over the blank sheet.",
    "size": [
     0.21,
-    0.297,
-    0.004
+    0.299,
+    0.008
    ],
    "pivot": "centre of the sheet, on the wall's face",
-   "tris": 30,
+   "tris": 116,
    "colours": [
     "paper",
     "council-green",
@@ -3437,19 +3438,19 @@
    "usedBy": [
     "dp4"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "house.bent-aerial",
    "name": "A TV aerial the wind has bent (the house is exposed)",
    "what": "A roof aerial on a galvanised mast bracketed to the front corner of a house (IN1): the boom and its five elements knocked over by the gales, hanging off the mast at an angle, the mast leaning with it. Tells the installer this house is in the wind: more clips on the lead-in.",
    "size": [
-    0.9,
-    2.8,
-    0.9
+    1.039,
+    2.59,
+    1.051
    ],
    "pivot": "foot of the mast, on the bracket",
-   "tris": 120,
+   "tris": 280,
    "colours": [
     "galvanised",
     "aerial-grey"
@@ -3467,7 +3468,7 @@
    "usedBy": [
     "in1"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "house.gutter-stain",
@@ -3535,12 +3536,12 @@
    "name": "A child's trike left by the front step (the house is busy)",
    "what": "A small red tricycle left by the front step (IN1): two back wheels, one big front one, white handlebars, a black seat. Tells the installer there are children in this house: the socket's second screw and staples every foot along the skirting.",
    "size": [
-    0.45,
-    0.65,
-    0.6
+    0.442,
+    0.632,
+    0.75
    ],
    "pivot": "on the ground, centre between the wheels",
-   "tris": 150,
+   "tris": 644,
    "colours": [
     "trike-red",
     "tyre-black",
@@ -3559,19 +3560,19 @@
    "usedBy": [
     "in1"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "room.job-spike",
    "name": "The job spike on your desk",
    "what": "A steel spike on a round wooden base (IN3), every signed job sheet pushed down onto it through the top margin, the newest on top. Placeholder: a cylinder base, a thin cone, a stack of paper squares.",
    "size": [
-    0.1,
-    0.18,
-    0.1
+    0.109,
+    0.184,
+    0.112
    ],
    "pivot": "on the desk, centre of the base",
-   "tris": 60,
+   "tris": 256,
    "colours": [
     "spike-wood",
     "spike-steel"
@@ -3590,7 +3591,7 @@
    "usedBy": [
     "in3"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "paper.job-sheet",
@@ -6109,6 +6110,383 @@
    ],
    "pivot": "bottom centre; front +Z",
    "tris": 300,
+   "status": "modelled"
+  },
+  {
+   "id": "room.tender-clip",
+   "name": "Commercial Tenders Clipboard",
+   "what": "Wall-mounted mahogany and brass clipboard holding navy-headed commercial tender briefs with crimson wax seals.",
+   "size": [
+    0.52,
+    0.68,
+    0.049
+   ],
+   "pivot": "centre-back; front +Z",
+   "tris": 144,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.contract-box",
+   "name": "Commercial Leased-Line NTU Cabinet",
+   "what": "Freestanding 1980s cream-and-navy business leased-line termination box with brass badge, keylock, and twin status LEDs.",
+   "size": [
+    0.54,
+    1.275,
+    0.36
+   ],
+   "pivot": "floor centre; front +Z",
+   "tris": 276,
+   "status": "modelled"
+  },
+  {
+   "id": "site.electric-fence",
+   "name": "Hollow Farm electric fence & drop pole",
+   "what": "Farm paddock posts, ceramic insulators, pulse energiser box, untwisted fence drop and clean high twisted pair (The Humming Line).",
+   "size": [
+    2.4,
+    2.49,
+    0.85
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 568,
+   "status": "modelled"
+  },
+  {
+   "id": "site.bee-pillar",
+   "name": "Eastgate buzzing street pillar",
+   "what": "Green street cabinet with louver vents, golden honeycomb and bees inside the vent, and a bolted brass mesh guard (Bees in the Pillar).",
+   "size": [
+    1.06,
+    1.685,
+    0.72
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 432,
+   "status": "modelled"
+  },
+  {
+   "id": "keep.fence-insulator",
+   "name": "Porcelain fence insulator",
+   "what": "The Humming Line's keepsake: Ruth Adeyemi's spare white ceramic bobbin insulator wrapped in copper wire on an oak block.",
+   "size": [
+    0.113,
+    0.112,
+    0.09
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 240,
+   "status": "modelled"
+  },
+  {
+   "id": "keep.honey-jar",
+   "name": "Jar of Eastgate pillar honey",
+   "what": "Bees in the Pillar's keepsake: warm amber honey from Rev. Ojo's rehomed swarm, cream label and red cloth lid.",
+   "size": [
+    0.09,
+    0.15,
+    0.092
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 236,
+   "status": "modelled"
+  },
+  {
+   "id": "room.ledger-book",
+   "name": "Founder's Bank & Credit Ledger",
+   "what": "Dark-green cloth-bound bank ledger with brass corner guards, spine ribs and resting fountain pen.",
+   "size": [
+    0.352,
+    0.068,
+    0.266
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 216,
+   "status": "modelled"
+  },
+  {
+   "id": "room.chronicle-stack",
+   "name": "The Halden Chronicle stack",
+   "what": "Folded stack of five local broadsheets with ink masthead, photo block and crossed twine.",
+   "size": [
+    0.372,
+    0.111,
+    0.294
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 192,
+   "status": "modelled"
+  },
+  {
+   "id": "room.road-atlas",
+   "name": "1983 Valley & Coast Road Atlas",
+   "what": "Teal and cream spiral-bound road atlas with yellow highway graphic and compass rose.",
+   "size": [
+    0.308,
+    0.036,
+    0.22
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 280,
+   "status": "modelled"
+  },
+  {
+   "id": "prop.tdr-meter",
+   "name": "TDR Pulse Reflectometer",
+   "what": "Rugged yellow 1980s cable fault TDR meter with glowing green CRT scope, brass dial and clip leads.",
+   "size": [
+    0.261,
+    0.168,
+    0.193
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 248,
+   "status": "modelled"
+  },
+  {
+   "id": "room.wall-clock",
+   "name": "Walnut & brass wall clock",
+   "what": "Round cream enamel bakelite clock case with brass bezel and 12 embossed hour ticks (hands code-driven).",
+   "size": [
+    0.36,
+    0.382,
+    0.064
+   ],
+   "pivot": "centre back; face +Z",
+   "tris": 432,
+   "status": "modelled"
+  },
+  {
+   "id": "road.sign",
+   "name": "Cast-iron direction signboard",
+   "what": "Charcoal fluted post with brass finial cap and framed cream signboard panel for village fingerposts.",
+   "size": [
+    1.36,
+    2.36,
+    0.22
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 216,
+   "status": "modelled"
+  },
+  {
+   "id": "site.speaking-clock",
+   "name": "Borough Speaking Clock console",
+   "what": "Mahogany-and-brass 1980s tape-loop console with VU meter, tangled tape loop and gold master reel (The Speaking Clock).",
+   "size": [
+    0.86,
+    1.36,
+    0.546
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 508,
+   "status": "modelled"
+  },
+  {
+   "id": "keep.brass-bell",
+   "name": "Speaking clock brass chime bell",
+   "what": "The Speaking Clock's keepsake: miniature spun-brass chime bell on a turned walnut plinth.",
+   "size": [
+    0.086,
+    0.12,
+    0.088
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 236,
+   "status": "modelled"
+  },
+  {
+   "id": "site.pair-feud-box",
+   "name": "Kettle Cross pair-gain feud box",
+   "what": "Timber post and grey pair-gain cabinet with knotted DIY wires swapped to clean dual conduit (The Twins on One Pair).",
+   "size": [
+    0.74,
+    1.56,
+    0.408
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 228,
+   "status": "modelled"
+  },
+  {
+   "id": "keep.split-plug",
+   "name": "Bakelite twin-jack splitter",
+   "what": "The Twins on One Pair's keepsake: vintage Y-splitter mounted on a brass keepsake plaque.",
+   "size": [
+    0.105,
+    0.091,
+    0.075
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 72,
+   "status": "modelled"
+  },
+  {
+   "id": "room.tea-chest",
+   "name": "Plywood tea chest",
+   "what": "Stamped birch-plywood British tea chest with riveted sheet-tin corner edgings.",
+   "size": [
+    0.372,
+    0.504,
+    0.672
+   ],
+   "pivot": "centre; front +Z",
+   "tris": 72,
+   "status": "modelled"
+  },
+  {
+   "id": "kit.broadband-modem",
+   "name": "ADSL broadband modem",
+   "what": "Charcoal and silver ADSL router with glowing green status LEDs and rear aerial.",
+   "size": [
+    0.24,
+    0.191,
+    0.188
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 104,
+   "status": "modelled"
+  },
+  {
+   "id": "kit.line-filter",
+   "name": "ADSL microfilter splitter",
+   "what": "Ivory twin-jack phone/DSL microfilter splitter with short tail lead.",
+   "size": [
+    0.082,
+    0.032,
+    0.101
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 56,
+   "status": "modelled"
+  },
+  {
+   "id": "site.wedding-chapel",
+   "name": "Farland chapel bell-board & wedding drop",
+   "what": "Stone porch pillar and cream chapel board with wedding bunting, brass loudspeaker and twin handset box.",
+   "size": [
+    1.06,
+    1.44,
+    0.58
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 268,
+   "status": "modelled"
+  },
+  {
+   "id": "keep.wedding-ribbon",
+   "name": "Chapel wedding ribbon & bell",
+   "what": "The Wedding Line's keepsake: white silk ribbon bow and miniature brass bell on dark oak.",
+   "size": [
+    0.092,
+    0.092,
+    0.076
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 108,
+   "status": "modelled"
+  },
+  {
+   "id": "site.election-desk",
+   "name": "Wrenfold election tally desk",
+   "what": "Parish trestle desk with ballot tin, three press handsets and brass tally board (Election Night).",
+   "size": [
+    1.14,
+    1.15,
+    0.62
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 232,
+   "status": "modelled"
+  },
+  {
+   "id": "keep.rosette",
+   "name": "Election teller's rosette",
+   "what": "Election Night's keepsake: teal and gold pleated rosette on a walnut stand.",
+   "size": [
+    0.08,
+    0.108,
+    0.048
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 132,
+   "status": "modelled"
+  },
+  {
+   "id": "site.bush-radio",
+   "name": "Highmoor solar bush radio mast",
+   "what": "Galvanised solar radio concentrator mast with blue panel, battery locker and aligned Yagi array.",
+   "size": [
+    0.76,
+    1.8,
+    0.7
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 216,
+   "status": "modelled"
+  },
+  {
+   "id": "keep.solar-cell",
+   "name": "Pocket silicon solar cell",
+   "what": "The Far Station's keepsake: blue silicon solar cell sample in brass bezel on oak stand.",
+   "size": [
+    0.095,
+    0.079,
+    0.068
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 36,
+   "status": "modelled"
+  },
+  {
+   "id": "site.tide-cable",
+   "name": "Coastal tidal cable landing",
+   "what": "Granite outcrop and iron landing cleat with armoured marine sleeve and brass tide shackles.",
+   "size": [
+    1.16,
+    0.7,
+    0.72
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 100,
+   "status": "modelled"
+  },
+  {
+   "id": "keep.brass-shackle",
+   "name": "Marine brass cable shackle",
+   "what": "The Lighthouse's keepsake: heavy brass shackle mounted on a driftwood plinth.",
+   "size": [
+    0.092,
+    0.11,
+    0.068
+   ],
+   "pivot": "bottom centre; front +Z",
+   "tris": 84,
+   "status": "modelled"
+  },
+  {
+   "id": "room.cork-wall",
+   "name": "Framed Memory Wall corkboard",
+   "what": "2.3 m oak-framed corkboard with brass corners, lower spare-pin tray and flat pinning surface at z=0.022.",
+   "size": [
+    2.396,
+    1.456,
+    0.084
+   ],
+   "pivot": "bottom centre; face +Z",
+   "tris": 216,
+   "status": "modelled"
+  },
+  {
+   "id": "room.line-plan",
+   "name": "Framed A0 line plan backing",
+   "what": "Cream drafting sheet with oak top/bottom battens, slim rails and corner brass thumbtacks (drawing sits at z=0.0034).",
+   "size": [
+    1.25,
+    0.9,
+    0.016
+   ],
+   "pivot": "centre; face +Z",
+   "tris": 204,
    "status": "modelled"
   }
  ]

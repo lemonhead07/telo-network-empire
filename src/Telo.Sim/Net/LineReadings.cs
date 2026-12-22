@@ -159,4 +159,27 @@ public static class LineReadings
         if (r.Wet) on.Add("wet");
         return $"{r.Km} km, {r.LoopOhms} Ω loop, {(r.Wet ? "insulation LOW" : "insulation good")}{(on.Count > 0 ? ": " + string.Join(", ", on) : ", clean")}; {r.Ren} REN";
     }
+
+    /// <summary>RICH1: Portable butt-in test set readout when clipped onto a live subscriber's lead-in/socket in the street.</summary>
+    public static string FieldTestReport(GameState s, ContentDb c, string lotId)
+    {
+        var cust = TownRules.CustomerAt(s, lotId);
+        if (cust is null || !cust.Live) return "Test set: no live TELO pair terminated here.";
+        if (For(s, c, cust) is not { } r) return $"Test set ({cust.Name}): remote exchange line — loop OK.";
+
+        string line = $"TEST [{r.Cable.Code} {r.Pair}]: {Words(r)}";
+        if (s.StreetFault is { } sf && sf.CableId == r.Cable.Id && StreetFaults.IsDead(s, c, cust))
+        {
+            double distM = StreetFaults.PitM(c, r.Cable, sf.Terminal);
+            string pit = StreetFaults.PitName(r.Cable, sf.Terminal);
+            line += GearRules.Has(s, "gear.tdr")
+                ? $"\nFAULT: {StreetFaults.KindTitle(sf.Kind)} — TDR echo {distM:0} m ±2 m ({pit})"
+                : $"\nFAULT: {StreetFaults.KindTitle(sf.Kind)} on street cable ({StreetFaults.KindCode(sf.Kind)})";
+        }
+        else if (TownRules.FaultAt(s, lotId) is { } hf)
+        {
+            line += $"\nHOUSE FAULT: {hf.Text}";
+        }
+        return line;
+    }
 }

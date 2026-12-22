@@ -264,4 +264,97 @@ public static class TopologyRules
     /// <summary>List of pins currently darkened (unreachable from Core).</summary>
     public static List<string> DarkPins(GameState s) =>
         EnsureBoard(s).Pins.Where(p => p.Built && p.Id != CorePinId && !IsReachable(s, p.Id)).Select(p => p.Id).ToList();
+
+    /// <summary>
+    /// WALL2: Sync the DC4 Pin Board pins live against the real built network (<see cref="NetPlan"/>)
+    /// and return concise live telemetry (live subscribers, cables arrived, open faults, and dark pins).
+    /// Keeps existing DC4 pin topology &amp; strings intact while reflecting real Act 0-5 construction.
+    /// </summary>
+    public static (int LiveSubs, int CablesArrived, int OpenFaults, int DualHomed, int TotalPins) SyncFromNetPlan(GameState s, Content.ContentDb c)
+    {
+        var t = EnsureBoard(s);
+        var plan = NetPlan.Lay(s, c);
+
+        // Mark Halden pins built based on real completed projects/acts when not already built.
+        bool HasProject(string id) => s.ProjectsDone.Contains(id);
+        foreach (var pin in t.Pins)
+        {
+            if (pin.Id == "eastgate" && (HasProject("proj-eastgate") || s.ActIndex >= 1)) pin.Built = true;
+            if (pin.Id == "cold" && (HasProject("proj-cold-store") || s.ActIndex >= 2)) pin.Built = true;
+            if (pin.Id == "millbrook" && (HasProject("proj-millbrook") || s.ActIndex >= 3)) pin.Built = true;
+            if (pin.Id == "kestrel" && (HasProject("proj-kestrel") || HasProject("proj-ocean-cable") || s.ActIndex >= 3)) pin.Built = true;
+            if (pin.Id == "farland" && (HasProject("proj-ocean-cable") || s.ActIndex >= 4)) pin.Built = true;
+        }
+
+        // Reflect open street/line faults in a non-destructive read-only note; never overwrite player-cut strings.
+        int cablesArrived = plan.Nodes.Count(n => n.Kind == PlanKind.Cable);
+        int openFaults = s.Faults.Count + (s.StreetFault is not null ? 1 : 0);
+        int dualHomed = t.Pins.Count(p => p.Built && p.Id != CorePinId && IsDualHomed(s, p.Id));
+        int totalPins = t.Pins.Count(p => p.Built && p.Id != CorePinId);
+        return (s.TotalSubscribers, cablesArrived, openFaults, dualHomed, totalPins);
+    }
+
+    /// <summary>WALL2: Compact 40-column green-text terminal readout of the live Line Plan (<see cref="NetPlan"/>).</summary>
+    public static List<string> NetPlanTerminalLines(GameState s, Content.ContentDb c)
+    {
+        var plan = NetPlan.Lay(s, c);
+        var lines = new List<string>
+        {
+            $"NET PLAN: {s.TotalSubscribers} SUBS  {plan.Nodes.Count(n => n.Kind == PlanKind.Cable)} CABLES",
+        };
+        int faultCount = s.Faults.Count + (s.StreetFault is not null ? 1 : 0);
+        lines.Add(faultCount > 0 ? $"ALERTS: {faultCount} FAULT(S) OPEN!" : "ALERTS: ALL TRUNKS CLEAN");
+
+        foreach (var k in c.Cables)
+        {
+            if (!SwitchRules.Arrived(s, k)) continue;
+            var st = SwitchRules.Stage(s, k);
+            int used = CapacityRules.UsedPairs(s, c, k);
+            int cap = CapacityRules.PairCapacity(s, k);
+            int pct = cap > 0 ? used * 100 / cap : 0;
+            string flag = st < LandStage.Punched ? "UNLANDED"
+                : st == LandStage.Punched ? "UNTESTED"
+                : pct >= 100 ? "FULL!"
+                : pct >= 85 ? "LOW!"
+                : "OK";
+            string code = k.Code.Length > 4 ? k.Code[..4] : k.Code.PadRight(4);
+            lines.Add($"{code} {used,2}/{cap,-2} ({pct,3}%) {flag}");
+        }
+
+        var far = plan.Nodes.Where(n => n.Kind == PlanKind.Place && n.Ink != PlanInk.Struck).Take(4);
+        foreach (var node in far)
+        {
+            string st = node.Ink == PlanInk.Ink ? "LIVE" : "WORK";
+            string lbl = node.Label.Length > 26 ? node.Label[..25] + "~" : node.Label;
+            lines.Add($"[{st}] {lbl}");
+        }
+        return lines;
+    }
+
+    /// <summary>WALL2: Compact 40-column green-text terminal readout of the Memory Wall (<see cref="Tree.TreeView"/>), respecting PROG1 fog.</summary>
+    public static List<string> MemoryWallTerminalLines(GameState s, Content.ContentDb c)
+    {
+        var wall = Tree.TreeView.Lay(s, c);
+        int maxAct = Town.StoryGuideRules.RevealedMaxAct(s);
+        var lines = new List<string>
+        {
+            $"ERA: ACT {s.ActIndex} ({c.ActAt(s.ActIndex).Years})  {s.Archive} ARCH",
+        };
+        int doneProj = wall.Cards.Count(k => k.Kind == Tree.CardKind.Project && k.State == Tree.CardState.Done);
+        int openProj = wall.Cards.Count(k => k.Kind == Tree.CardKind.Project && k.State == Tree.CardState.Open);
+        int donePages = wall.Cards.Count(k => k.Kind == Tree.CardKind.Page && k.State == Tree.CardState.Done);
+        lines.Add($"PROJ {doneProj} DONE/{openProj} OPEN  PAGES {donePages}");
+
+        foreach (var k in wall.Cards.Where(k => k.Kind is Tree.CardKind.Project or Tree.CardKind.Page && k.State == Tree.CardState.Open).Take(6))
+        {
+            string mark = k.Kind == Tree.CardKind.Project ? "PRJ" : "ALM";
+            string title = k.Title.Length > 24 ? k.Title[..23] + "~" : k.Title;
+            lines.Add($"[{mark}] {title} {k.Note}");
+        }
+
+        int sealedCards = wall.Cards.Count(k => k.State == Tree.CardState.Ahead && k.Act > maxAct);
+        if (sealedCards > 0)
+            lines.Add($"... {sealedCards} FUTURE CARD(S) SEALED");
+        return lines;
+    }
 }

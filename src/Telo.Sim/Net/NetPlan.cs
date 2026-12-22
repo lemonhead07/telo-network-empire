@@ -88,7 +88,12 @@ public static class NetPlan
         {
             if (!SwitchRules.Arrived(s, k) || k.Plan.Count != 3) continue;
             double x0 = k.Plan[0], y = k.Plan[1], x1 = k.Plan[2];
-            nodes.Add(new PlanNode(k.Id, PlanKind.Cable, x0, y, k.Code, SwitchRules.IsLanded(s, k) ? PlanInk.Ink : PlanInk.Pencil, k.Colour, X2: x1, Notes: NotesOf(k.Id)));
+            var cableTags = new List<string>(NotesOf(k.Id));
+            if (k.Loaded) cableTags.Add("COIL");
+            if (s.PairGainUnits.GetValueOrDefault(k.Id) > 0) cableTags.Add("PG");
+            bool sfHere = s.StreetFault is { } sf && sf.CableId == k.Id;
+            if (sfHere) cableTags.Add(StreetFaults.KindCode(s.StreetFault!.Kind).ToUpperInvariant());
+            nodes.Add(new PlanNode(k.Id, PlanKind.Cable, x0, y, k.Code, SwitchRules.IsLanded(s, k) ? PlanInk.Ink : PlanInk.Pencil, k.Colour, X2: x1, Notes: cableTags, Fault: sfHere));
             string feed = k.Via ?? "frame";
             if (k.Via is { } via && c.Project(via)?.Plan?.From is null) Add(links, new PlanLink("frame", via, LinkMedium.Copper, PlanInk.Ink, k.Colour, Elbow: true));
             Add(links, new PlanLink(feed, k.Id, LinkMedium.Copper, PlanInk.Ink, k.Colour, Elbow: true));

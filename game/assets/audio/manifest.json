@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "encoding": {
+    "format": "OGG Vorbis",
+    "sampleRateHz": 44100,
+    "music": "stereo 96-128 kbps",
+    "sfx": "mono 64-96 kbps",
+    "voice": "mono 64-96 kbps"
+  },
+  "lyria4MasterPrompt": "Upbeat retro-futuristic driving instrumental blending Daft Punk French-house synth grooves, cyberpunk analog arpeggiators, and dusty 1980s country-road electric guitar twang. Sidechained warm bassline, crisp punchy drum machine, subtle tape saturation, talkbox/vocoder synth hooks, slide guitar lead flourishes, seamless loopable highway cruise energy, 118-124 BPM, clean punchy mix with big low-end headroom, no lyrics.",
+  "music": [
+    {
+      "id": "tape_01_copper_highway",
+      "path": "game/assets/audio/music/tape_01_copper_highway.ogg",
+      "use": "Act 0-1 driving / Walkman Tape 1",
+      "bpm": 114,
+      "key": "E minor",
+      "vibe": "Warm twangy Telecaster riff, dusty brushed snare + punchy 808 kick, rubbery octave synth bass, light vocoder chorus hook"
+    },
+    {
+      "id": "tape_02_valley_cruise",
+      "path": "game/assets/audio/music/tape_02_valley_cruise.ogg",
+      "use": "Act 2-3 daytime cruising / Tape 2 / Valley Highway FM",
+      "bpm": 120,
+      "key": "A minor",
+      "vibe": "Classic Daft-Punk-style sidechained filter-swept Rhodes + wah guitar chug, clap-heavy four-on-the-floor, slide-guitar melody over neon arps"
+    },
+    {
+      "id": "tape_03_neon_switchboard",
+      "path": "game/assets/audio/music/tape_03_neon_switchboard.ogg",
+      "use": "Exchange/Data Centre / Tape 3 / Nocturne Relay",
+      "bpm": 124,
+      "key": "D minor",
+      "vibe": "Funky slap-synth bassline, tight analog hats, rhythmic relay-click percussion, sweeping low-pass filter drops, soaring talkbox lead"
+    },
+    {
+      "id": "tape_04_storm_bypass",
+      "path": "game/assets/audio/music/tape_04_storm_bypass.ogg",
+      "use": "Storm days & Migration Night / Tape 4",
+      "bpm": 132,
+      "key": "C minor",
+      "vibe": "Urgent cyberpunk arpeggiator, driving electro-rock kick/snare, distorted slide-guitar power swells, moody brassy Juno pads"
+    },
+    {
+      "id": "tape_05_coastal_horizon",
+      "path": "game/assets/audio/music/tape_05_coastal_horizon.ogg",
+      "use": "Late Act 4-5 / Planet wonders / Tape 5",
+      "bpm": 116,
+      "key": "G major",
+      "vibe": "Sunset euphoria — shimmering acoustic/electric country strum, lush French-house chorus pads, buoyant synth bass, crisp tambourine"
+    },
+    {
+      "id": "station_pirate_drift",
+      "path": "game/assets/audio/music/station_pirate_drift.ogg",
+      "use": "Copperwire Pirate van radio loop",
+      "bpm": 122,
+      "key": "F minor",
+      "vibe": "Gritty cassette saturation, rebel FM talkbox licks, punchy lo-fi drums, cheeky twang riffs"
+    }
+  ],
+  "sfxOverrides": [
+    {
+      "id": "switch.throw.big",
+      "path": "game/assets/audio/sfx/switch.throw.big.ogg",
+      "description": "Heavy industrial steel knife-switch slam + resonant relay cascade + warm power-up hum"
+    },
+    {
+      "id": "fault.short.arc",
+      "path": "game/assets/audio/sfx/fault.short.arc.ogg",
+      "description": "Dramatic crackling electrical arc snap + sizzling spark tail + bassy breaker pop"
+    },
+    {
+      "id": "fault.mend.success",
+      "path": "game/assets/audio/sfx/fault.mend.success.ogg",
+      "description": "Crisp metallic click + satisfying warm analog synth chime chord"
+    },
+    {
+      "id": "van.start.beefy",
+      "path": "game/assets/audio/sfx/van.start.beefy.ogg",
+      "description": "Chunky 1983 carburetted engine crank, exhaust cough, low V-rumble settle"
+    },
+    {
+      "id": "van.boost.whoosh",
+      "path": "game/assets/audio/sfx/van.boost.whoosh.ogg",
+      "description": "Electric turbo-whine swell + gravel spray rush"
+    },
+    {
+      "id": "build.complete.pop",
+      "path": "game/assets/audio/sfx/build.complete.pop.ogg",
+      "description": "Tactile hydraulic thud + bright rising analog arpeggio hit"
+    },
+    {
+      "id": "pickup.tape.sparkle",
+      "path": "game/assets/audio/sfx/pickup.tape.sparkle.ogg",
+      "description": "Glossy cassette clack + glittering synth shimmer"
+    },
+    {
+      "id": "storm.thunder.close",
+      "path": "game/assets/audio/sfx/storm.thunder.close.ogg",
+      "description": "Razor-sharp nearby crack into rolling canyon sub-bass boom"
+    }
+  ],
+  "radio": {
+    "stations": [
+      {
+        "id": "valley",
+        "name": "Valley Highway FM",
+        "freq": "88.7",
+        "clips": [
+          "game/assets/audio/radio/valley/dj_01.ogg",
+          "game/assets/audio/radio/valley/dj_02.ogg"
+        ]
+      },
+      {
+        "id": "pirate",
+        "name": "Copperwire Pirate",
+        "freq": "104.3",
+        "clips": [
+          "game/assets/audio/radio/pirate/dj_01.ogg",
+          "game/assets/audio/radio/pirate/dj_02.ogg"
+        ]
+      },
+      {
+        "id": "nocturne",
+        "name": "Nocturne Relay",
+        "freq": "96.1",
+        "clips": [
+          "game/assets/audio/radio/nocturne/dj_01.ogg",
+          "game/assets/audio/radio/nocturne/dj_02.ogg"
+        ]
+      }
+    ],
+    "ads": [
+      "game/assets/audio/radio/ads/ad_sols_radio.ogg",
+      "game/assets/audio/radio/ads/ad_betty_pie.ogg",
+      "game/assets/audio/radio/ads/ad_alfs_garage.ogg",
+      "game/assets/audio/radio/ads/ad_neztel_spoof.ogg"
+    ]
+  },
+  "voice": {
+    "greet": "game/assets/audio/voice/greet/01.ogg .. 05.ogg",
+    "install_ok": "game/assets/audio/voice/install_ok/01.ogg .. 05.ogg",
+    "fault_grumble": "game/assets/audio/voice/fault_grumble/01.ogg .. 05.ogg",
+    "shop_sol": "game/assets/audio/voice/shop_sol/01.ogg .. 05.ogg",
+    "market": "game/assets/audio/voice/market/01.ogg .. 05.ogg",
+    "neztel_gripe": "game/assets/audio/voice/neztel_gripe/01.ogg .. 05.ogg"
+  }
+}

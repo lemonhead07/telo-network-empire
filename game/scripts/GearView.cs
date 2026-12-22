@@ -46,7 +46,15 @@ public partial class GameRoot
             OnUse = () =>
             {
                 var (ok, msg) = GearRules.BrewCoffee(Sim.State);
-                if (ok) { Sfx.Play("work.done", _coffeeProp!.GlobalPosition); _pip.Say(msg); SyncGearStats(); }
+                if (ok)
+                {
+                    var p = _coffeeProp!.GlobalPosition + _coffeeProp.GlobalBasis.Y * 0.28f;
+                    Sfx.Play("work.done", p);
+                    Juice.SteamPuff(p, 0.42f, 4);
+                    Juice.PopScale(_coffeeProp, 1.18f, 0.24f);
+                    _pip.Say(msg);
+                    SyncGearStats();
+                }
             },
         };
         _coffeeProp.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.40f, 0.34f, 0.28f) }, Position = new Vector3(0, 0.17f, 0) });
@@ -65,7 +73,7 @@ public partial class GameRoot
             OnUse = () =>
             {
                 var (ok, msg) = GearRules.PatCat(Sim.State);
-                if (ok) { Sfx.Play("ui.click", _catProp!.GlobalPosition, db: -4, pitch: 0.72f); _pip.Say(msg); SyncGearStats(); }
+                if (ok) { Sfx.Play("ui.click", _catProp!.GlobalPosition, db: -4, pitch: 0.72f); Juice.PopScale(_catProp, 1.12f, 0.26f); _pip.Say(msg); SyncGearStats(); }
             },
         };
         _catProp.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.70f, 0.36f, 0.56f) }, Position = new Vector3(0, 0.18f, 0) });
@@ -88,7 +96,14 @@ public partial class GameRoot
             OnUse = () =>
             {
                 var (ok, msg) = GearRules.RefurbishSalvage(Sim.State, keepAsModem: true);
-                if (ok) { Sfx.Play("work.done", _workbenchProp!.GlobalPosition); _pip.Say(msg); _cargo.Refresh(); SyncGearWorld(); }
+                if (ok)
+                {
+                    var p = _workbenchProp!.GlobalPosition + _workbenchProp.GlobalBasis.Y * 0.95f;
+                    Sfx.Play("build.complete.pop", p);
+                    Juice.Sparks(p, _workbenchProp.GlobalBasis.Y, 12, new Color(1.0f, 0.82f, 0.34f));
+                    Juice.PopScale(_workbenchProp, 1.07f, 0.22f);
+                    _pip.Say(msg); _cargo.Refresh(); SyncGearWorld();
+                }
             },
             OnAlt = () =>
             {
@@ -119,6 +134,16 @@ public partial class GameRoot
             Scale = new Vector3(0.84f, 0.92f, 0.92f),
             CollisionLayer = 2, CollisionMask = 0, Visible = false,
             Prompt = () => $"Bulk Spare-Parts Shelving ({Sim.State.Modems} modems, {Sim.State.Gear.SalvageQueue} salvage — 10% off salvage)",
+            AltPrompt = () => MarketEventsRules.HasPendingWarranty(Sim.State)
+                ? $"Claim warranty batch credit (+${MarketEventsRules.WarrantyCreditAmount(Sim.State)})"
+                : null,
+            OnAlt = () =>
+            {
+                var res = MarketEventsRules.ClaimWarrantyBatch(Sim.State);
+                Sfx.Play(res.Ok ? "coin.chime" : "ui.no", _stockShelfProp!.GlobalPosition);
+                _pip.Say(res.Message);
+                SyncEventDelivery();
+            },
             CanUse = () => false,
         };
         _stockShelfProp.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.25f, 1.72f, 0.44f) }, Position = new Vector3(0, 0.86f, 0) });
@@ -177,6 +202,7 @@ public partial class GameRoot
                 Sfx.Play(ok ? "work.done" : "ui.click", _petrolPump!.GlobalPosition);
                 _pip.Say(msg);
                 SyncGearStats();
+                _van.SetDashReadout(Sim.State.Gear.OdometerKm, Sim.State.Gear.Fuel);
             },
         };
         _petrolPump.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.9f, 2.0f, 0.65f) }, Position = new Vector3(0, 1.0f, 0) });
@@ -195,7 +221,9 @@ public partial class GameRoot
         _van.OnDistanceDriven = metres =>
         {
             GearRules.ConsumeFuel(Sim.State, metres);
+            Sim.State.Gear.OdometerKm += metres / 1000f;
             _van.FuelCap = GearRules.VanFuelSpeedCap(Sim.State);
+            _van.SetDashReadout(Sim.State.Gear.OdometerKm, Sim.State.Gear.Fuel);
         };
         _cargo.HeavyPace = () => Mathf.Min(1.05f, GearRules.CarryPace(Sim.State) + FitnessRules.CarryPaceBonus(Sim.State));
 
@@ -261,8 +289,11 @@ public partial class GameRoot
         if (_solGearSlots is null) return;
         foreach (var c in _solGearSlots.GetChildren()) { _solGearSlots.RemoveChild(c); c.QueueFree(); }
         var s = Sim.State;
-        // Show available GEAR1 items (9 crisp slots: 3 shelves × 3 columns, never clipped)
-        var items = GearRules.Catalog.Where(g => g.MinAct <= s.ActIndex).Take(9).ToList();
+        // Show available GEAR1/RICH1 items (prioritise unowned newer-act tools like TDR so they always appear on the 9-slot shelf)
+        var items = GearRules.Catalog.Where(g => g.MinAct <= s.ActIndex)
+            .OrderBy(g => GearRules.Has(s, g.Id) ? 1 : 0)
+            .ThenByDescending(g => g.MinAct)
+            .Take(9).ToList();
         float[] shelfY = { 1.52f, 0.94f, 0.36f };
         for (int idx = 0; idx < items.Count; idx++)
         {
@@ -296,7 +327,13 @@ public partial class GameRoot
                     GearKind.Fleet => "box.cable",
                     _ => "box.appliance",
                 };
-                if (Props.HasModel(boxProp))
+                if (g.Id == "gear.tdr" && Props.HasModel("prop.tdr-meter"))
+                {
+                    var m = Props.Make("prop.tdr-meter");
+                    m.Scale = Vector3.One * 0.85f;
+                    spot.AddChild(m);
+                }
+                else if (Props.HasModel(boxProp))
                 {
                     var m = Props.Make(boxProp);
                     m.Scale = new Vector3(0.46f, 0.46f, 0.46f);
@@ -355,6 +392,20 @@ public partial class GameRoot
     }
 
     /// <summary>Sync visible HQ props, salvage cartons, bulk stock shelf boxes, BMX bike, van upgrades & Sol's gear rack.</summary>
+    private float _steamTimer;
+    private void TickGearSteam(float dt)
+    {
+        if (_coffeeProp is null || !_coffeeProp.Visible) return;
+        if (!GearRules.HasCoffeeToday(Sim.State)) return;
+        _steamTimer -= dt;
+        if (_steamTimer <= 0f)
+        {
+            _steamTimer = 1.6f;
+            if (_coffeeProp.GlobalPosition.DistanceSquaredTo(_player.GlobalPosition) < 12f * 12f)
+                Juice.SteamPuff(_coffeeProp.GlobalPosition + _coffeeProp.GlobalBasis.Y * 0.30f, 0.28f, 1);
+        }
+    }
+
     private void SyncGearWorld()
     {
         var s = Sim.State;
@@ -419,6 +470,16 @@ public partial class GameRoot
         {
             string msg = GearRules.CycleTape(Sim.State);
             Sfx.Play("ui.click", _player.GlobalPosition, db: -4, pitch: 1.1f);
+            if (Sim.State.Gear.WalkmanOn)
+            {
+                _radio.YieldToWalkman();
+                string track = Audio.MusicPlayer.PickContextTrack(Sim.State.ActIndex, _stormLevel > 0.35f, walkmanOn: true, Sim.State.Gear.TapeIndex);
+                _music.PlayTrack(track, crossfadeSeconds: 0.9f, volumeDb: -8f);
+            }
+            else if (!_radio.IsOn)
+            {
+                _music.Stop(0.8f);
+            }
             _pip.Say(msg);
             return true;
         }

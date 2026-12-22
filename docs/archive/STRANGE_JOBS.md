@@ -122,6 +122,18 @@ A **strange job** is a proper side quest, small enough to finish in an evening:
 - **Choice:** switch it off (power saved; the gamers' goodwill drops); or **carry** it to the hall, give it a slot, a label and two power leads, and **connect** it like any customer.
 - *Field note:* "Every network has a box nobody remembers and somebody depends on. Know what you run: label it, write it down, and ask before you pull the plug."
 
-## 5. After launch (shaped, not ready)
+## 5. Added in QU3 & remaining ideas (shaped, not ready)
 
-The Humming Line (Ruth Adeyemi's electric fence hums on her line: induction, and why pairs are twisted) · The Wedding Line (a temporary line into the Farland chapel for a grandmother who can't travel) · Election Night (three temporary lines to three village halls, then mind the board while the results come in) · The Twins on One Pair (pair gain, and a twenty-year feud about who hogs the line) · Bees in the Pillar (Act 4, heat in street boxes) · The Far Station (a radio concentrator to a farm too far for cable: the bush phone) · The Speaking Clock (record the town's time announcements; every network runs on a clock) · The Lighthouse (a cable to the rock, laid in the tide's window).
+**Shipped in QU3 (2026-12-21, `quests.json` + `tools/models/qu3.py`):**
+- **10. The Humming Line (Act 1, Hollow Farm — Ruth Adeyemi):** an electric paddock fence induces a tick-and-hum every 1.25 s on an untwisted drop wire. Choice: twisted pair high on the arm (`$18`) or double-staked earth & separation (free). Models: `site.electric-fence`, `keep.fence-insulator`.
+- **11. Bees in the Pillar (Act 4, Eastgate High Street — Post Office & Rev. Ojo):** a bee colony packs the street pillar's lower louver vent, pushing cabinet temps to 54°C on sunny afternoons. Choice: wait for Rev. Ojo to rehome the swarm tomorrow (+100 village goodwill) or clear & bolt brass bee-mesh (`$25`). Models: `site.bee-pillar`, `keep.honey-jar`.
+
+**Shipped in QU4 / RICH2 (2026-12-21, `quests.json` + `tools/models/rich2.py`):**
+- **12. The Speaking Clock (Act 2, Town Hall square — Dot Brennan):** drifting oxide tape loop on the Borough Speaking Clock console. Choice: record Dot's warm voice (`local`, `$80`, `+100` goodwill) or county quartz module (`sponsor`, `$115`, `+60` goodwill). Models: `site.speaking-clock`, `keep.brass-bell`.
+- **13. The Twins on One Pair (Act 3, Kettle Cross — The Achterbergs):** knotted DIY splitter inside the lane pair-gain cabinet. Choice: dedicated twin conduit drop (`fresh`, `$120`, `+90` goodwill) or priority relay (`relay`, `$85`, `+65` goodwill). Models: `site.pair-feud-box`, `keep.split-plug`.
+
+**Shipped in QU5 / RICH3 (2026-12-21, `quests.json` + `tools/models/rich3.py` — ALL 17/17 COMPLETE!):**
+- **14. The Wedding Line (Act 3, Farland — The Kerrisons):** temporary chapel porch drop for a mainland grandmother. Choices: dedicated twin drop (`$110`) or porch coupler (`$75`). Models: `site.wedding-chapel`, `keep.wedding-ribbon`.
+- **15. Election Night (Act 3, Wrenfold — Wrenfold Primary School):** parish count room jammed on one rotary phone. Choices: 3 press drops (`$125`) or hunt-group relay (`$85`). Models: `site.election-desk`, `keep.rosette`.
+- **16. The Far Station (Act 4, Highmoor — Albert Nyquist):** solar bush radio concentrator misaligned past the copper limit. Choices: new Yagi & cell (`$150`) or clean & re-aim (`$95`). Models: `site.bush-radio`, `keep.solar-cell`.
+- **17. The Lighthouse (Act 4, Farland Coast — Harbourmaster):** salt-cracked tidal cable at the granite cleat. Choices: armoured sleeve & shackles (`$165`) or double pitch-tape seal (`$110`). Models: `site.tide-cable`, `keep.brass-shackle`.

@@ -34,6 +34,8 @@ public partial class GameRoot
     private Node3D? _titleCard;
     private WorldScreen? _titleScreen;
     private MenuView _title = null!, _pause = null!;
+    private DifficultyMode _startDifficulty = DifficultyMode.Standard;
+    private int _startEra;
     private Transform3D _phoneRest;
     private Node3D _deviceBody = null!;
     private static readonly string[] DevFlags = { "--smoke", "--shot=", "--shots=", "--shot-projects=", "--autoplay", "--from=", "--measure-travel", "--clip=" };
@@ -139,18 +141,105 @@ public partial class GameRoot
     private MenuView.Page PauseHome()
     {
         var s = Sim.State;
+        int chIdx = StoryGuideRules.ChapterIndex(s, _content) + 1;
+        int chTot = StoryGuideRules.ChapterCount(_content);
+        string next = Guidance.Next(s, _content).Text;
+        if (next.Length > 74) next = next[..71] + "...";
+        string modeTag = DifficultyRules.Name(s.Difficulty) + (s.GodAssist && s.Difficulty != DifficultyMode.Sandbox ? " + God Assist" : "");
         return new MenuView.Page("PAUSED",
-            $"{s.Date}  {Clock.Text(s)}   Act {s.ActIndex}: {_content.ActAt(s.ActIndex).Name}   ${s.Cash}\nThe clock is stopped. Esc goes back to work.",
+            $"{s.Date}  {Clock.Text(s)}  ·  Act {s.ActIndex}: {_content.ActAt(s.ActIndex).Name}  ·  ${s.Cash}  ·  {s.TotalSubscribers} subs\n" +
+            $"Mode: {modeTag}  ·  Ch {chIdx}/{chTot}\n" +
+            $"Next: {next}",
             new MenuView.Item[]
             {
                 new("Resume", () => _pause.Close()),
                 new("Save", () => _pause.Go(SavePage)),
                 new("Load", () => _pause.Go(() => LoadPage(_pause))),
                 new("Settings", OpenSettings),
+                new($"Difficulty, Era Jump & God Mode   [{modeTag}]", () => _pause.Go(PlaytestPage)),
                 new("How to play", OpenHowToPlay),
                 new("Quit to title", QuitToTitle),
                 new("Quit game", QuitGame),
             });
+    }
+
+    private MenuView.Page PlaytestPage()
+    {
+        var s = Sim.State;
+        bool god = DifficultyRules.IsGod(s);
+        return new MenuView.Page("DIFFICULTY & GOD MODE",
+            $"{DifficultyRules.Name(s.Difficulty)}: {DifficultyRules.Summary(s.Difficulty)}\n" +
+            $"Instant Work & Free Kit: {(god ? "ON (0.15s quick-tap holds, shops always open, kit everywhere)" : "OFF (normal trade rules)")}",
+            new MenuView.Item[]
+            {
+                new($"Difficulty: {DifficultyRules.Name(s.Difficulty)}   (click to cycle)", () =>
+                {
+                    s.Difficulty = DifficultyRules.Next(s.Difficulty);
+                    if (s.Difficulty == DifficultyMode.Sandbox) s.GodAssist = true;
+                    ApplyDifficultyFlags();
+                    _pause.Say($"Difficulty switched to {DifficultyRules.Name(s.Difficulty)}.");
+                }),
+                new($"Instant Work / God Assist: {(s.GodAssist ? "ON" : "OFF")}   (0.15s holds & kit anywhere)", () =>
+                {
+                    s.GodAssist = !s.GodAssist;
+                    ApplyDifficultyFlags();
+                    _pause.Say(s.GodAssist ? "God Assist ON — quick-tap holds, no shop hours, kit everywhere." : "God Assist OFF.");
+                }),
+                new("Quick-Complete Current Step (Next Stage)", () =>
+                {
+                    string did = Sim.GodNextStage(_planet);
+                    RefreshViews();
+                    SyncStoryPass();
+                    SyncEventDelivery();
+                    SyncContracts();
+                    _pause.Say($"Completed: {did}");
+                }),
+                new("Grant Playtest Funds (+$2,000 Cash & +25 Archive)", () =>
+                {
+                    _pause.Say(DifficultyRules.GodBoost(s));
+                    RefreshViews();
+                }),
+                new("Clear Faults, Fatigue & Top Up Fuel / Modems", () =>
+                {
+                    _pause.Say(DifficultyRules.GodClearTrouble(s));
+                    RefreshViews();
+                }),
+                new("Jump to Another Era / Age (Acts 0–6)", () => _pause.Go(EraJumpPage), !IsDemo),
+                new("Back", () => _pause.Back()),
+            });
+    }
+
+    private MenuView.Page EraJumpPage()
+    {
+        int maxAct = Math.Min(6, _content.Acts.Count - 1);
+        var items = new List<MenuView.Item>();
+        for (int a = 0; a <= maxAct; a++)
+        {
+            int act = a;
+            bool here = Sim.State.ActIndex == act;
+            items.Add(new MenuView.Item(
+                DifficultyRules.EraLabel(act, _content) + (here ? "   (current)" : ""),
+                () =>
+                {
+                    if (act == 0)
+                    {
+                        _pause.Say("To restart cleanly at Act 0 (1983), use Quit to title -> New game.");
+                        return;
+                    }
+                    StartFrom($"act{act}");
+                    _ages?.Sync(Sim.State.ActIndex, _nezVan);
+                    ApplyDifficultyFlags();
+                    SyncStoryPass();
+                    SyncEventDelivery();
+                    SyncContracts();
+                    _pause.Back();
+                    _pause.Say($"Jumped to {DifficultyRules.EraLabel(act, _content)}!");
+                }, !here));
+        }
+        items.Add(new("Back", () => _pause.Back()));
+        return new MenuView.Page("JUMP TO ERA / AGE",
+            "Pick an era to test! Prior projects, decade buildings & starter cash will be set up automatically.",
+            items);
     }
 
     private MenuView.Page SavePage() => new("SAVE", "Which slot? A slot that holds a game is written over.",
@@ -180,26 +269,36 @@ public partial class GameRoot
         {
             float back = -RoomBuilder.D / 2 + 0.1f;
             // on the wall above the desk, clear of the answering machine and PIP's handset below it
-            _titleCard = new Node3D { Name = "TitleLetter", Position = new Vector3(1.3f, 1.52f, back + 0.02f) };
+            _titleCard = new Node3D { Name = "TitleLetter", Position = new Vector3(1.14f, 1.52f, back + 0.02f) };
             _town.Hq.AddChild(_titleCard);
             // a cork board in a wooden frame with the letter drawing-pinned to it (ROOM2: room.title-board)
             _titleCard.AddChild(Props.Make("room.title-board", () => new LowPoly()
                 .Box(new Vector3(0, 0, -0.012f), new Vector3(1.46f, 0.98f, 0.024f), new Color(0.36f, 0.24f, 0.14f))
                 .Box(new Vector3(0, 0, -0.001f), new Vector3(1.38f, 0.9f, 0.006f), new Color(0.58f, 0.43f, 0.28f))
                 .Box(new Vector3(0, 0.405f, 0.006f), new Vector3(0.018f, 0.018f, 0.012f), new Color(0.75f, 0.12f, 0.1f)).Instance()));
-            _title = new MenuView { HeadingSize = 84, LeadSize = 30, ItemSize = 42, ItemGap = 12, Foot = "" };   // no key hints: the pencil is the hint
+            _title = new MenuView { HeadingSize = 70, LeadSize = 25, ItemSize = 33, ItemGap = 6, Foot = "" };   // fits all 8 rows with zero scrollbar
             _title.Home = TitleHome;
             _titleScreen = WorldScreen.Create(_title, 1.3f, glows: false);
             _titleScreen.Keys = true; _titleScreen.EscBack = true;   // its number keys, and Esc back a page
             _titleScreen.PointerScale = 1.6f;   // the pencil, at the size of the letter's type
             _titleScreen.Position = new Vector3(0, -0.01f, 0.004f);
             _titleCard.AddChild(_titleScreen);
+            // Warm sunlit reading glow over the opening Title Letter so the cork board feels inviting on launch
+            _titleCard.AddChild(new OmniLight3D
+            {
+                Name = "TitleLamp",
+                Position = new Vector3(0, 0.35f, 0.65f),
+                LightColor = new Color(1.0f, 0.90f, 0.70f),
+                LightEnergy = 0.72f,
+                OmniRange = 2.8f,
+            });
         }
+        if (_storyBoardHost is not null) _storyBoardHost.Visible = false;
         _title.Reset();
         _title.Open(InterfaceTier.Paper);
         // you stand in the room, just behind the desk, facing the letter on the cork board (IW1: the camera is always yours)
         float wall = -RoomBuilder.D / 2 + 0.1f;
-        _player.PlaceAt(_town.Hq.ToGlobal(new Vector3(1.3f, 0.01f, wall + 1.3f)), _town.Hq.GlobalBasis * Vector3.Forward);   // on the floor, so the aim holds
+        _player.PlaceAt(_town.Hq.ToGlobal(new Vector3(1.14f, 0.01f, wall + 1.3f)), _town.Hq.GlobalBasis * Vector3.Forward);   // on the floor, so the aim holds
         _player.Camera.Transform = new Transform3D(Basis.Identity, new Vector3(0, 1.62f, 0));
         LookAtPoint(_titleScreen!.GlobalPosition + _titleScreen.GlobalBasis.Y * 0.15f);   // on the first line (Continue, or New game)
         Input.MouseMode = Input.MouseModeEnum.Captured;
@@ -213,23 +312,62 @@ public partial class GameRoot
         items.Add(new("New game", StartNewGame));
         items.Add(new("Load", () => _title.Go(() => LoadPage(_title)), SaveSlots.All.Any(s => SaveSlots.Read(s) is not null)));
         items.Add(new("Settings", OpenSettings));
+        string eraTag = _startEra == 0 ? "1983 (Act 0)" : $"Act {_startEra}";
+        items.Add(new($"New game setup: {DifficultyRules.Name(_startDifficulty)} · {eraTag}", () => _title.Go(NewGameSetupPage)));
         items.Add(new("How to play", OpenHowToPlay));
         items.Add(new("The directory", OpenDirectory));   // LK1: the credits, as a page of the phone book
         items.Add(new("Quit", () => GetTree().Quit()));
-        return new MenuView.Page("TELO: Network Empire",
-            (IsDemo ? "DEMO. A telephone company, from one rented room: the first two years." : "A telephone company, from one rented room. 1983 to 2035.")
-            + (Version.Length > 0 ? $"      {Version}" : ""), items);
+        string lead = (IsDemo ? "DEMO. A telephone company, from one rented room: the first two years." : "A telephone company, from one rented room. 1983 to 2035.")
+                    + (Version.Length > 0 ? $"      {Version}" : "");
+        if (_startDifficulty != DifficultyMode.Standard || _startEra > 0)
+            lead += $"\nSelected: {DifficultyRules.Name(_startDifficulty)}  ·  {DifficultyRules.EraLabel(_startEra, _content)}";
+        return new MenuView.Page("TELO: Network Empire", lead, items);
     }
 
-    /// <summary>New game: the world behind the letter is already a fresh one. Put the letter away and the opening begins.</summary>
+    private MenuView.Page NewGameSetupPage()
+    {
+        int maxEra = IsDemo ? 0 : Math.Min(6, _content.Acts.Count - 1);
+        return new MenuView.Page("NEW GAME SETUP",
+            $"{DifficultyRules.Name(_startDifficulty)}: {DifficultyRules.Summary(_startDifficulty)}\n" +
+            $"Starting Era: {DifficultyRules.EraLabel(_startEra, _content)}",
+            new MenuView.Item[]
+            {
+                new($"Difficulty: {DifficultyRules.Name(_startDifficulty)}   (click to cycle)", () =>
+                {
+                    _startDifficulty = DifficultyRules.Next(_startDifficulty);
+                    _title.Say($"Mode set to {DifficultyRules.Name(_startDifficulty)}.");
+                }),
+                new($"Starting Era: {DifficultyRules.EraLabel(_startEra, _content)}   (click to cycle)", () =>
+                {
+                    _startEra = (_startEra + 1) % (maxEra + 1);
+                    _title.Say($"Will start in {DifficultyRules.EraLabel(_startEra, _content)}.");
+                }, maxEra > 0),
+                new("Start Game Now", StartNewGame),
+                new("Back", () => _title.Back()),
+            });
+    }
+
+    /// <summary>New game: apply chosen difficulty &amp; starting era, put the letter away and begin.</summary>
     private void StartNewGame()
     {
         if (!_frontDoor) return;
         _frontDoor = false;
         _title.Close();
         _titleCard?.QueueFree(); _titleCard = null; _titleScreen = null;
+        if (_storyBoardHost is not null) _storyBoardHost.Visible = true;
+        DifficultyRules.ApplyNewGameMode(Sim.State, _startDifficulty);
+        if (_startEra > 0 && !IsDemo)
+        {
+            StartFrom($"act{_startEra}");
+            _ages?.Sync(Sim.State.ActIndex, _nezVan);
+        }
+        ApplyDifficultyFlags();
+        SyncStoryPass();
+        SyncEventDelivery();
+        SyncContracts();
         Input.MouseMode = Input.MouseModeEnum.Captured;
-        if (_lastStep == OnboardingStep.Enquiry) _pip.Once("hello");
+        if (_lastStep == OnboardingStep.Enquiry && _startEra == 0) _pip.Once("hello");
+        else if (_startEra > 0) _pip.Say($"Started in {DifficultyRules.EraLabel(_startEra, _content)} ({DifficultyRules.Name(_startDifficulty)}). Press Esc anytime for God Mode!");
     }
 
     // ---- saving, loading, quitting ---------------------------------------------------------------------------------

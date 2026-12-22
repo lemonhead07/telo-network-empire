@@ -1,6 +1,6 @@
 # After launch (Post-Early Access Roadmap)
 
-*Genuine unbuilt post-Early Access work. Items that were pulled forward and shipped before launch (`IW3`, `IW4`, `EA4`, `DC3–DC9b`, `DC0`, `FX1`, `SB4`, `BH1`, `RC1`, `EA2d` mobile masts preview, `GEAR1`, `WORLD-PACK1`, `WORLD-PACK2`, `LIVE1`, `PROG1`) have been removed from here and recorded in `docs/archive/BUILD_PLAN_DONE.md` and `docs/archive/SESSION_LOG.md`. When an item below is picked up, promote its Definition-of-Ready write-up into `docs/BUILD_PLAN.md`.*
+*Genuine unbuilt post-Early Access work. Items that were pulled forward and shipped before launch (`IW3`, `IW4`, `CONTRACTS`, `WALL2`, `SB5`, `EA4`, `DC3–DC9b`, `DC0`, `FX1`, `SB4`, `BH1`, `RC1`, `EA2d` mobile masts preview, `GEAR1`, `WORLD-PACK1`, `WORLD-PACK2`, `LIVE1`, `PROG1`) have been removed from here and recorded in `docs/archive/BUILD_PLAN_DONE.md` and `docs/archive/SESSION_LOG.md`. When an item below is picked up, promote its Definition-of-Ready write-up into `docs/BUILD_PLAN.md`.*
 
 ## 1. World, Roads & New Towns (Act 6+)
 
@@ -11,10 +11,7 @@
 
 ## 2. Deepening Existing Systems (Free Updates)
 
-- **WALL2** `[Dev]` **The wall grows up.** Memory wall & line plan on green-text terminal pages (Act 2+), Planning Room copy at Halden (Act 5), and DC4 pin board reading `NetPlan` live.
-- **SB5** `[Dev]` **The frame's long life.** Recovering dead jumpers from churned customers, cable capacity exhaustion alerts, staff landing cables & pair changes, frame twists (mouse nest, blown lamp), cards moving onto the Board's terminal in Act 2 and digital switch panel in Acts 3–4. Pairs with shipped `RC1`.
 - **QU3** `[Dev]` **More strange jobs.** Additional side quests from `STRANGE_JOBS.md` §5 (two per free update), ideally data-only in `quests.json`.
-- **CONTRACTS** `[Idea → Dev]` **Commercial contracts & tenders (`DEPTH.md` §5 Option A).** Banks, colleges, shipping companies and council offer act-sized bespoke builds (lump sum + monthly SLA + soft deadline) to add high-stakes choices in Acts 3–5.
 
 ## 3. Tech Tree & Unified Spine Track
 

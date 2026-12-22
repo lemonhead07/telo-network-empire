@@ -48,6 +48,10 @@ public partial class GameRoot : Node3D
     /// <summary>Screenshots stop the clock so people in the street hold still for the picture.</summary>
     private bool _holdClock;
     private Walkers _walkers = null!;
+    private Juice _juice = null!;
+    private Audio.MusicPlayer _music = null!;
+    private Audio.RadioStation _radio = null!;
+    private Audio.TownVoice _townVoice = null!;
     private Ages _ages = null!;
     private int? _ageShotAct;
     /// <summary>Seconds into the day (which starts at six), as the sky and lamps want it. The sim owns the clock; this is a view of it.</summary>
@@ -57,7 +61,27 @@ public partial class GameRoot : Node3D
         set { float m = Mathf.Clamp(value / DayLengthSeconds * SleepRules.Bedtime, 0, Clock.MinutesPerDay - 1); Sim.State.Minute = (int)m; _minuteFrac = m - (int)m; }
     }
     /// <summary>Real seconds of holding E for a job step of this many game minutes: as long as the clock says, within reason, and longer when you're tired.</summary>
-    private float Hold(float minutes) => (float)DayClock.HoldSeconds(Sim.State, minutes, DayLengthSeconds / SleepRules.Bedtime) * GearRules.HoldDurationScale(Sim.State);
+    private float Hold(float minutes)
+    {
+        float secs = (float)DayClock.HoldSeconds(Sim.State, minutes, DayLengthSeconds / SleepRules.Bedtime)
+                   * GearRules.HoldDurationScale(Sim.State)
+                   * DifficultyRules.HoldScale(Sim.State);
+        return DifficultyRules.IsGod(Sim.State) ? MathF.Min(secs, 0.16f) : secs;
+    }
+
+    private void ApplyDifficultyFlags()
+    {
+        if (DifficultyRules.IsGod(Sim.State))
+        {
+            _ignoreHours = true;
+            _kitEverywhere = true;
+        }
+        else if (!_devRun)
+        {
+            _ignoreHours = false;
+            _kitEverywhere = false;
+        }
+    }
 
     /// <summary>
     /// Where the sun is for a clock hour. Daylight is stretched over the waking day so most of it is light: the sun is up
@@ -112,7 +136,27 @@ public partial class GameRoot : Node3D
         if (!_booted && !IsDevRun(OS.GetCmdlineUserArgs())) SaveSlots.MoveFromOldFolder();   // LK1: before the settings are read
         InputSetup.Register();
         GameSettings.Apply();   // the player's window, graphics and volume (automated runs get the defaults)
-        AddChild(new Telo.Game.Audio.Sfx());   // every sound, synthesised at startup (EA7, Audio/)
+        AddChild(new Telo.Game.Audio.Sfx());   // hybrid audio: EA7 synth + optional OGG overrides (AUDIO2)
+        _juice = new Juice(); AddChild(_juice);   // JUICE1: pooled sparks, dust, confetti, flashes, rings, rain, camera feel
+        _music = new Telo.Game.Audio.MusicPlayer(); AddChild(_music);
+        _radio = new Telo.Game.Audio.RadioStation();
+        _radio.Init(_music);
+        _radio.InVan = () => _van.Driven;
+        _radio.VanPos = () => _van.GlobalPosition;
+        _radio.Planet = () => _planet;
+        _radio.ActIndex = () => Sim.State.ActIndex;
+        _radio.IsStorm = () => _stormLevel > 0.35f;
+        _radio.SetDialGlow = (on, col) => _van.SetRadioDial(on, col);
+        _radio.Blip = msg => _pip?.Say(msg);
+        _radio.LiveBulletin = () =>
+        {
+            if (StormRules.Tonight(Sim.State, _content) && StormRules.Forecast(Sim.State, _content) is { } fc) return fc;
+            if (EventDeliveryRules.UnreadCount(Sim.State, DeliveryChannel.DeskRadio) > 0)
+                return EventDeliveryRules.TuneRadio(Sim.State, _content);
+            return null;
+        };
+        AddChild(_radio);
+        _townVoice = new Audio.TownVoice(); AddChild(_townVoice);
         InstallSite.HoldFor = minutes => Hold(minutes);
         InstallSite.Shake = () => SleepRules.Level(Sim.State) switch { Tiredness.Tired => 0.0015f, Tiredness.Exhausted => 0.003f, Tiredness.Wrecked => 0.005f, _ => 0f };   // tired hands (IN2)
         _content = LoadContent();
@@ -137,6 +181,7 @@ public partial class GameRoot : Node3D
         PlanetBuilder.Build(this, _planet);
         _sky = new PlanetSky(); AddChild(_sky);
         _sky.Setup(radius, PlanetBuilder.ToGodot(_planet.Town.Dir));
+        Juice.SkyLightning = level => _sky.Lightning = level;
         _town = TownBuilder.Build(this, _planet, _content);
         _ages = new Ages(_town);
         _ages.Sync(Sim.State.ActIndex, _nezVan);
@@ -174,6 +219,7 @@ public partial class GameRoot : Node3D
         BuildLivingWorld();         // LIVE1: moving road traffic, Route 42 bus stops, daily errands, Saturday market & Walkman tapes
         BuildStoryPass(_town.Hq);   // PROG1: readable Story & Instruction Board, Field Manual, plaques & progressive room/world lifecycle
         BuildEventDelivery(_town.Hq); // IW4: physical story event deliverers (Mail Tray, 1985 Thermal Fax, Transistor Desk Radio)
+        BuildContracts(_town.Hq);     // CONTRACTS: Commercial Tenders Brass Clipboard & world Leased-Line NTU cabinets
 
         // people who walk (EA2c): out to Sol's or round to a neighbour, as their routine in the sim says
         _walkers = new Walkers(Sim, _content, _planet, _town)
@@ -183,6 +229,11 @@ public partial class GameRoot : Node3D
             WorkUnderWay = WorkUnderWay,
         };
         AddChild(_walkers);
+        BuildFounderDesk(_town.Hq);   // RICH1: Bank Ledger, Halden Chronicle, Road Atlas, neighbours, storm branches & live window
+        BuildMobileNetwork();         // RICH3: Act 6 live hilltop mobile masts & Main Street Phone Shop
+        BuildOrbitComplex();          // RICH4: Act 7 Halden Flats orbital launch pad, tracking dish & satellites
+        BuildFestivals();             // RICH5: seasonal Main St garlands & Town Square festival post
+        _switch.OnCallerThrough = line => _pip.Say(line);   // RICH3: "Number Please" evening board caller gossip
 
         // what the ear is in: footsteps and the background read it (Audio/)
         Telo.Game.Audio.Sfx.Indoors = () => PlayerIndoors(_van.Driven ? _van.GlobalPosition : _player.GlobalPosition);
@@ -215,6 +266,7 @@ public partial class GameRoot : Node3D
                 StartInstall(midView, mid);
 
         RefreshIdleScreens();
+        ApplyDifficultyFlags();
         if (!_devRun) SaveSlots.MigrateOldSave();
         if (_frontDoor) EnterFrontDoor();
         if (_afterLoad is { } check) { _afterLoad = null; check(this); }   // --shots=title loads a slot and checks it here
@@ -455,12 +507,24 @@ public partial class GameRoot : Node3D
         // with your first hire. Worked where it stands: look at a line and click, or type its number (Hands.cs).
         _terminal = new Node3D { Position = new Vector3(2.62f, TerminalRaise, back + 0.42f), Visible = false };
         room.AddChild(_terminal);
-        var chests = new LowPoly();
-        foreach (float x in new[] { -0.19f, 0.19f })
-            chests.Box(new Vector3(x, -TerminalRaise / 2, 0), new Vector3(0.36f, TerminalRaise, 0.66f), new Color(0.6f, 0.48f, 0.32f))
-                  .Box(new Vector3(x, -0.06f, 0.332f), new Vector3(0.37f, 0.04f, 0.01f), new Color(0.35f, 0.26f, 0.16f))   // the tin edging
-                  .Box(new Vector3(x, -TerminalRaise + 0.06f, 0.332f), new Vector3(0.37f, 0.04f, 0.01f), new Color(0.35f, 0.26f, 0.16f));
-        _terminal.AddChild(chests.Instance("TeaChests"));
+        if (Props.HasModel("room.tea-chest"))
+        {
+            foreach (float x in new[] { -0.19f, 0.19f })
+            {
+                var tc = Props.Make("room.tea-chest");
+                tc.Position = new Vector3(x, -TerminalRaise / 2, 0);
+                _terminal.AddChild(tc);
+            }
+        }
+        else
+        {
+            var chests = new LowPoly();
+            foreach (float x in new[] { -0.19f, 0.19f })
+                chests.Box(new Vector3(x, -TerminalRaise / 2, 0), new Vector3(0.36f, TerminalRaise, 0.66f), new Color(0.6f, 0.48f, 0.32f))
+                      .Box(new Vector3(x, -0.06f, 0.332f), new Vector3(0.37f, 0.04f, 0.01f), new Color(0.35f, 0.26f, 0.16f))   // the tin edging
+                      .Box(new Vector3(x, -TerminalRaise + 0.06f, 0.332f), new Vector3(0.37f, 0.04f, 0.01f), new Color(0.35f, 0.26f, 0.16f));
+            _terminal.AddChild(chests.Instance("TeaChests"));
+        }
         _terminalChests = new StaticBody3D { CollisionLayer = 0, CollisionMask = 0, Position = new Vector3(0, -TerminalRaise / 2, 0) };
         _terminalChests.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.74f, TerminalRaise, 0.66f) } });
         _terminal.AddChild(_terminalChests);
@@ -504,8 +568,23 @@ public partial class GameRoot : Node3D
         _ads.Hot.OnAlt = () => { Sfx.Play("paper.page", _ads.Hot.GlobalPosition); BookingRules.SetAds(Sim.State, _content, Sim.State.AdLevel - 1); SyncPaper(); };
         _sheet.Hot.Prompt = () => $"Plan tomorrow: fill the timesheet with what fits";
         _sheet.Hot.OnUse = () => { Sfx.Play("paper.page", _sheet.Hot.GlobalPosition); Telo.Sim.Plan.PlanRules.AutoPlan(Sim.State, _content, _planet, PlanDay()); SyncPaper(); };
-        _sheet.Hot.AltPrompt = () => "Clear the sheet";
-        _sheet.Hot.OnAlt = () => { Sfx.Play("paper.page", _sheet.Hot.GlobalPosition); Telo.Sim.Plan.PlanRules.PlanFor(Sim.State, PlanDay()).Slots.Clear(); SyncPaper(); };
+        _sheet.Hot.AltPrompt = () => Sim.State.StaffMembers.Count > 0 && !Telo.Sim.Work.CrewMoraleRules.HasTreatThisWeek(Sim.State)
+            ? $"Buy Friday crew doughnuts (${Telo.Sim.Work.CrewMoraleRules.TreatCost})"
+            : "Clear the sheet";
+        _sheet.Hot.OnAlt = () =>
+        {
+            if (Sim.State.StaffMembers.Count > 0 && !Telo.Sim.Work.CrewMoraleRules.HasTreatThisWeek(Sim.State))
+            {
+                var res = Telo.Sim.Work.CrewMoraleRules.BuyCrewTreat(Sim.State);
+                Sfx.Play(res.Ok ? "coin.chime" : "ui.no", _sheet.Hot.GlobalPosition);
+                if (res.Ok) Juice.ConfettiBurst(_sheet.Hot.GlobalPosition, 16);
+                _pip.Say(res.Message);
+                return;
+            }
+            Sfx.Play("paper.page", _sheet.Hot.GlobalPosition);
+            Telo.Sim.Plan.PlanRules.PlanFor(Sim.State, PlanDay()).Slots.Clear();
+            SyncPaper();
+        };
 
         // Camp bed. Sleeping is how days pass quickly.
         var bed = RoomBuilder.Prop(room, "Bed", new Vector3(-2.2f, 0.22f, 1.4f), new Vector3(0.9f, 0.44f, 1.9f), RoomBuilder.Fabric,
@@ -1131,7 +1210,14 @@ public partial class GameRoot : Node3D
                 ? $"Modems, ${TownRules.ModemPrice}: {why} (you have {Sim.State.Modems})"
                 : $"Buy a modem at the counter: ${TownRules.ModemPrice}, {(modemBox is null ? "" : $"{Stock.Count(Sim.State, _content, modemBox)} on his table, ")}you have {Sim.State.Modems}";
             counter.CanUse = () => !Shut() && NoModem() is null;
-            counter.OnUse = () => { if (!Shut() && TownRules.BuyModem(Sim.State, _content)) Sfx.Play("cash.till", counter.GlobalPosition); };
+            counter.OnUse = () =>
+            {
+                if (!Shut() && TownRules.BuyModem(Sim.State, _content))
+                {
+                    Sfx.Play("cash.till", counter.GlobalPosition);
+                    Audio.TownVoice.SayAt("shop_sol", counter.GlobalPosition + Vector3.Up * 1.4f, 14f, 24f);
+                }
+            };
             // a second thing on Sol's counter: a module of numbers when the frame is nearly full (SB2), else a line card once the
             // Board has started filling up
             bool ModuleWanted() => SwitchRules.CanBuyModule(Sim.State) && Sim.State.Switch.ModuleBoxes == 0 && SwitchRules.Size(Sim.State.Switch) - Sim.State.Switch.Positions.Count <= 2
@@ -1158,6 +1244,7 @@ public partial class GameRoot : Node3D
         VanDoor();
         _player.SetActive(false);
         _van.SetDriven(true);
+        _van.SetDashReadout(Sim.State.Gear.OdometerKm, Sim.State.Gear.Fuel);
         _phone.Reparent(_van.Camera, false);
         _pip.Once("van");
     }
@@ -1203,12 +1290,18 @@ public partial class GameRoot : Node3D
         // a dream keeps its hour wherever it goes on the planet: the sun is set for where the eye is, not for the town
         _sky.SetHour(SkyHour(Hour) - (_sky.Dream > 0 && GetViewport().GetCamera3D() is { } eye ? _sky.HoursFromTown(eye.GlobalPosition) : 0));
         UpdateStorm((float)delta);   // the sky greys and the gale rises on a storm day (Storms.cs)
+        TickAtmosphere((float)delta); // RICH1: live room window glow + storm rain streaks & lightning
+        TickGearSteam((float)delta); // JUICE1: warm rising coffee maker steam
+        _van.SetHeadlights((Hour < 6.5f || Hour > 19.5f || _stormLevel > 0.35f) ? 1f : 0f);
         TickCrews(delta);            // CREW1: animated builders, mixer, cherry picker, removal van (GrowthView.cs)
         TickWorldPack((float)delta); // WORLD-PACK1: rotating windmill, lighthouse beacon, wagging pub dog, ringing phone box
         TickWorldPack2((float)delta);// WORLD-PACK2: spinning wind-pump, bobbing channel buoys/launch, flickering campfire
         TickLivingWorld((float)delta);// LIVE1: moving Route 42 bus, Royal Post van, milk float & spinning cassette tapes
         TickStoryPass((float)delta); // PROG1: warm pulsing diegetic NextBeacon room lamp
         TickEventDelivery((float)delta); // IW4: blinking Fax RECEIVE LED & warm pulsing Radio dial
+        TickContracts((float)delta);     // CONTRACTS: blinking amber SYNC LEDs on active commercial NTUs
+        TickOrbitComplex((float)delta);  // RICH4: orbiting TELO satellites & lift-off sequence
+        TickFestivals((float)delta);     // RICH5: festive Main St garland bulb shimmer
         _wallClock.Show(Hour, _holdClock ? 0 : (float)delta);
         _phone.Visible = _deviceUp || !AnyScreenOpen;
         if (_autosaveDue) { _autosaveDue = false; Autosave(); }
@@ -1240,6 +1333,11 @@ public partial class GameRoot : Node3D
             SyncLivingWorld(); // LIVE1: active errand parcel, collected Walkman tapes & Saturday market stalls
             SyncStoryPass();   // PROG1: live Story Board instructions, Field Manual & progressive room tool reveal
             SyncEventDelivery(); // IW4: physical Mail Tray, Thermal Fax & Desk Radio unread state & arrival audio
+            SyncContracts();     // CONTRACTS: Commercial Tenders clipboard summary & NTU cabinet visibility
+            SyncFounderDesk();   // RICH1: Bank Ledger unlock & storm fallen branch visuals
+            SyncMobileNetwork(); // RICH3: Act 6 mobile mast beacons, LOS coverage rings & Phone Shop
+            SyncOrbitComplex();  // RICH4: Act 7 orbital launch pad, dish & satellites
+            SyncFestivals();     // RICH5: seasonal Main St garlands & Town Square banner post
             WatchNezMoves(); // the council notice, NezTel's van on its street, PIP on NezTel's moves (NezMovesView.cs)
             WatchHouseTells(); // what each house needs of the standard, on the house (HouseTellsView.cs, IN1)
             WatchSheets();     // the job spike on the desk, PIP on callbacks (JobSheetsView.cs, IN3)
@@ -1307,7 +1405,7 @@ public partial class GameRoot : Node3D
         string where = $"{biome}  alt {who.Altitude:0} m" + (_van.Driven ? $"  {Mathf.Abs(_van.Speed) * 3.6f:0} km/h{(_van.OnRoad ? "" : " (off-road)")}  fuel {Sim.State.Gear.Fuel:0}%" : RidingBike ? $"  {Mathf.Abs(_bike!.Speed) * 3.6f:0} km/h (BMX)" : _player.Flying ? "  SURVEY FLIGHT" : "");
         // what the crosshair is on and what E does: on PIP's phone, never under the crosshair (IW1, IW2)
         string here = AnyScreenOpen ? ""
-            : _van.Driven ? "E get out   W/S drive   A/D steer"
+            : _van.Driven ? $"E get out   W/S drive   A/D steer   R radio{(_radio.IsOn ? $" ({_radio.Current?.Freq})" : "")}"
             : RidingBike ? "E dismount   W/S pedal   A/D steer   Space bell"
             : _player.Focus is { } f && f.Prompt() is { Length: > 0 } said ? (!f.CanUse() ? "" : f.HoldSeconds() > 0 ? "Hold E  " : "E  ") + said + (f.AltPrompt() is { } alt ? $"   R  {alt}" : "")
             : Reading is { } inHand ? $"Reading {inHand.Label}   G puts it down" + (inHand.View.PageTotal > 1 ? "   wheel turns" : "")
@@ -1330,6 +1428,7 @@ public partial class GameRoot : Node3D
     {
         if (AnyScreenOpen) return;
         if (_van.Driven && e.IsActionPressed("interact")) { ExitVan(); GetViewport().SetInputAsHandled(); }
+        else if (_van.Driven && e.IsActionPressed("alt_use")) { _radio.CycleStation(); GetViewport().SetInputAsHandled(); }
         else if (RidingBike && e.IsActionPressed("interact")) { ExitBike(); GetViewport().SetInputAsHandled(); }
         else if (HandleGearInput(e)) { GetViewport().SetInputAsHandled(); }
         else if (e.IsActionPressed("drop") && !_van.Driven && !RidingBike) { if (Reading is { } page) PutDownPaper(page); else if (!_verbHand.Empty) _verbHand.LetGo(); else _cargo.Drop(); }

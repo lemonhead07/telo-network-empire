@@ -22,7 +22,7 @@ public partial class SwitchboardStation : Node3D
     /// <summary>The frame's extent in its own space (its origin is where the old board's centre was): it grows to the left, towards the room's corner.</summary>
     public const float Left = -1.56f, Right = 0.86f, Top = 0.7f, Bottom = -0.68f, Face = 0.04f;
     private enum Hand { Empty, Probe, TestSet, Wire, Cord, Tail }
-    private enum Spot { Pair, Port, Probe, TestSet, Hook, Switch, Panel, Cord, Card, Land, Tail }
+    private enum Spot { Pair, Port, Probe, TestSet, Hook, Switch, Panel, Cord, Card, Land, Tail, MouseNest, DeadJumper }
     private sealed record Hot(Rect2 Area, Spot Kind, int Index, string Key, string Cable = "");
 
     private static readonly Color[] WireColours =
@@ -39,6 +39,8 @@ public partial class SwitchboardStation : Node3D
     public Action<string> Tip { get; set; } = _ => { };
     /// <summary>Before a tool or a jumper comes off the shelf: whatever else is in your hands is put down (paper, kit).</summary>
     public Action? MakeRoom { get; set; }
+    /// <summary>RICH3 ("Number Please"): fired with a warm caller snippet when plugging a caller through.</summary>
+    public Action<string>? OnCallerThrough { get; set; }
     /// <summary>Real seconds to hold E for work of so many game minutes (mending a dead number).</summary>
     public Func<int, float> HoldFor { get; set; } = _ => 0f;
     /// <summary>Work at the frame took so many game minutes (they pass when it's done, TIME2).</summary>
@@ -225,7 +227,7 @@ public partial class SwitchboardStation : Node3D
         _static.AddChild(lp.Instance());
     }
 
-    private string Key() => $"{B.Stage}|{SwitchRules.MaxStage(B)}|{B.ModuleBoxes}|{B.WetKnown.Count}|{string.Join(",", C.Cables.Select(k => SwitchRules.Stage(Sim.State, k)?.ToString() ?? "-"))}";
+    private string Key() => $"{Sim.State.ActIndex}|{B.Stage}|{SwitchRules.MaxStage(B)}|{B.ModuleBoxes}|{B.WetKnown.Count}|{B.MouseNest}|{B.DeadJumpers?.Count ?? 0}|{string.Join(",", C.Cables.Select(k => SwitchRules.Stage(Sim.State, k)?.ToString() ?? "-"))}";
 
     private static void ClearChildren(Node n)
     {
@@ -265,6 +267,49 @@ public partial class SwitchboardStation : Node3D
         else { ChalkBox(Left + 0.02f, Bottom + 0.06f, BayJoin - 0.02f, Top - 0.02f); Text(_static, "next bay", new Vector3((Left + BayJoin) / 2, 0.05f, 0.005f), 0.05f, Chalk); }
         Text(_static, "STREET SIDE", new Vector3(-0.45f, 0.6f, Face), 0.04f, Dark);
         Text(_static, "THE BOARD'S SIDE", new Vector3(0.48f, 0.6f, Face), 0.036f, Dark);
+
+        // SB5: Era-evolving header plate (Act 2 Terminal Cards -> Acts 3-4 Digital Switch Panel)
+        if (Sim.State.ActIndex >= 2)
+        {
+            bool digital = Sim.State.ActIndex >= 3;
+            var plateCol = digital ? new Color(0.06f, 0.14f, 0.10f) : new Color(0.10f, 0.12f, 0.16f);
+            var textCol = digital ? new Color(0.28f, 0.96f, 0.48f) : new Color(1.0f, 0.78f, 0.28f);
+            string tag = digital ? "DIGITAL SWITCH PANEL" : "TERMINAL CARDS SYNCED";
+            _static.AddChild(new LowPoly().Box(new Vector3(0.48f, 0.665f, Face + 0.008f), new Vector3(0.56f, 0.055f, 0.012f), plateCol).Instance("EraPlate"));
+            Text(_static, tag, new Vector3(0.48f, 0.665f, Face + 0.016f), 0.022f, textCol);
+        }
+
+        // SB5: Mouse nest twist in the jumper trough (clear with E!)
+        if (B.MouseNest)
+        {
+            var nestPos = new Vector3(-0.28f, TroughY - 0.008f, Face + 0.042f);
+            var straw = new Color(0.76f, 0.64f, 0.34f);
+            var tuft = new LowPoly()
+                .Box(nestPos, new Vector3(0.15f, 0.042f, 0.055f), straw)
+                .Box(nestPos + new Vector3(-0.04f, 0.024f, 0.01f), new Vector3(0.07f, 0.022f, 0.03f), Paper)
+                .Box(nestPos + new Vector3(0.04f, 0.018f, -0.008f), new Vector3(0.05f, 0.020f, 0.028f), new Color(0.45f, 0.36f, 0.20f));
+            _static.AddChild(tuft.Instance("MouseNest"));
+            Text(_static, "NEST", nestPos + new Vector3(0, 0.042f, 0.028f), 0.020f, new Color(0.95f, 0.35f, 0.20f));
+            _hots.Add(new Hot(new Rect2(nestPos.X - 0.09f, nestPos.Y - 0.03f, 0.18f, 0.08f), Spot.MouseNest, 0, "mousenest"));
+        }
+
+        // SB5: Recoverable dead jumpers left behind by churned customers (click with E for +$3 scrap copper)
+        if (B.DeadJumpers is { Count: > 0 } deadList)
+        {
+            float baseDx = -0.02f, dy = TroughY + 0.055f;
+            for (int i = 0; i < Math.Min(4, deadList.Count); i++)
+            {
+                var dj = deadList[i];
+                float dx = baseDx - i * 0.13f;
+                var dPos = new Vector3(dx, dy, Face + 0.036f);
+                _static.AddChild(new LowPoly()
+                    .Box(dPos, new Vector3(0.028f, 0.085f, 0.014f), new Color(0.46f, 0.36f, 0.28f))
+                    .Box(dPos + new Vector3(0, -0.04f, 0.008f), new Vector3(0.075f, 0.028f, 0.004f), new Color(0.84f, 0.72f, 0.56f))
+                    .Instance($"DeadJmp_{dj.Id}"));
+                Text(_static, $"DEAD #{SwitchRules.NumberName(dj.Port)}", dPos + new Vector3(0, -0.04f, 0.012f), 0.012f, Ink);
+                _hots.Add(new Hot(new Rect2(dx - 0.05f, dy - 0.06f, 0.10f, 0.11f), Spot.DeadJumper, i, dj.Id));
+            }
+        }
 
         // the street side (SB2): a cable not here yet is a chalk outline with its name and a "?"; one whose tail has come in hangs
         // coiled under its outline until its strips are mounted, the tail dressed in and its pairs punched down; landed, each
@@ -547,6 +592,7 @@ public partial class SwitchboardStation : Node3D
             Color col = new(0.05f, 0.05f, 0.05f); bool lit = false;
             var lamp = on is not null && tonight ? EveningBoard.LampOf(s, on.CustomerId) : Lamp.Off;
             if (port == _mendPort && now - _mendSeen < 0.2) { col = new Color(1f, 0.95f, 0.8f); lit = (int)(now * 17) % 2 == 0; }
+            else if (port == s.Switch.BlownLampPort) { col = new Color(0.06f, 0.05f, 0.05f); lit = false; }   // SB5: blown bulb stays dead dark until replaced
             else if (on is not null && _lastThrow.TryGetValue(on.CustomerId, out var r) && r == ThrowResult.Crossed && _flash > 0) { col = new Color(1f, 0.1f, 0.1f); lit = blink; }
             else if (lamp == Lamp.Ringing) { col = amber; lit = flash; if (!lit) col *= 0.35f; }
             else if (lamp == Lamp.Through) { col = amber; lit = true; }
@@ -727,7 +773,20 @@ public partial class SwitchboardStation : Node3D
     private (int Minutes, Func<bool> Do, string Sound)? HoldJob()
     {
         var s = Sim.State;
-        if (MendTarget() is var m and >= 0) return (SwitchRules.MendMinutes, () => SwitchRules.Mend(s, m), "sw.test.ok");
+        if (MendTarget() is var m and >= 0) return (SwitchRules.MendMinutes, () =>
+        {
+            bool ok = SwitchRules.Mend(s, m);
+            if (ok)
+            {
+                var at = ToGlobal(PortAt(m));
+                Juice.Sparks(at, GlobalBasis.Z, 18, new Color(0.68f, 0.94f, 1.0f), big: true);
+                Juice.ArcFlash(at + GlobalBasis.Z * 0.08f, new Color(0.65f, 0.92f, 1.0f), 4.2f, 0.24f, 4.5f);
+                Juice.RingPulse(at + GlobalBasis.Z * 0.04f, new Color(0.28f, 0.96f, 0.56f), 0.32f, 0.4f, GlobalBasis.Z);
+                Juice.PunchShake(0.055f, 0.14f);
+                Sfx.Play("fault.mend.success", at);
+            }
+            return ok;
+        }, "sw.test.ok");
         switch (_hover)
         {
             case { Kind: Spot.Land, Cable: var id } when C.Cable(id) is { } k && SwitchRules.Stage(s, k) is { } st:
@@ -739,7 +798,22 @@ public partial class SwitchboardStation : Node3D
                 string who = o.CustomerId;
                 return (SwitchRules.PairChangeMinutes, () => SwitchRules.PairChange(s, C, who), "sw.jumper.in");
             case { Kind: Spot.Panel } when B.ModuleBoxes > 0 && (KitHere() & SwitchRules.ModuleNeeds) != 0:
-                return (SwitchRules.ModuleFitMinutes, () => { bool ok = SwitchRules.FitModuleBox(s, KitHere()); if (ok) UsedModuleBox?.Invoke(); return ok; }, "tool.screw");
+                return (SwitchRules.ModuleFitMinutes, () =>
+                {
+                    bool ok = SwitchRules.FitModuleBox(s, KitHere());
+                    if (ok)
+                    {
+                        UsedModuleBox?.Invoke();
+                        var at = GlobalPosition + GlobalBasis.Z * 0.15f;
+                        Juice.Sparks(at, GlobalBasis.Z, 22, new Color(1.0f, 0.86f, 0.42f), big: true);
+                        Juice.ArcFlash(at, new Color(1.0f, 0.86f, 0.42f), 5.0f, 0.3f, 6.5f);
+                        Juice.RingPulse(at, new Color(0.24f, 0.94f, 0.82f), 1.35f, 0.6f, GlobalBasis.Z);
+                        Juice.PopScale(_static, 1.06f, 0.28f);
+                        Juice.PunchShake(0.09f, 0.22f);
+                        Sfx.Play("build.complete.pop", at);
+                    }
+                    return ok;
+                }, "tool.screw");
         }
         return null;
     }
@@ -754,7 +828,12 @@ public partial class SwitchboardStation : Node3D
         if (HurryPrompt() is null || _hover is not { } h || SwitchRules.OnPair(Sim.State, C, h.Cable, h.Index) is not { } o) return;
         if (SwitchRules.HotWire(Sim.State, o.CustomerId, -1, C))
         {
-            Sfx.Play("sw.jumper.in", SpotAt(h), pitch: 0.85f);
+            var at = SpotAt(h);
+            Sfx.Play("sw.jumper.in", at, pitch: 0.85f);
+            Sfx.Play("fault.short.arc", at, db: -4);
+            Juice.Sparks(at, GlobalBasis.Z, 18, new Color(1.0f, 0.82f, 0.32f), big: true);
+            Juice.ArcFlash(at + GlobalBasis.Z * 0.08f, new Color(0.75f, 0.90f, 1.0f), 4.6f, 0.22f, 5.0f);
+            Juice.PunchShake(0.065f, 0.16f);
             _hand = Hand.Empty; _wireFrom = null;
             Tip("hotwire");
         }
@@ -837,6 +916,7 @@ public partial class SwitchboardStation : Node3D
                 {
                     Sfx.Play("sw.jumper.in", at);
                     Tip(put == PlugResult.Through ? "through" : "quietport");
+                    if (put == PlugResult.Through) OnCallerThrough?.Invoke(EveningBoard.CallSnippet(s, Sim.Content, caller.CustomerId));
                     _hand = Hand.Empty; _cordLine = -1;
                 }
                 else Sfx.Play("ui.error", at, db: -10);
@@ -847,20 +927,45 @@ public partial class SwitchboardStation : Node3D
             case Spot.Port when _hand == Hand.Empty && SwitchRules.OnPort(s, hot.Index) is { } bell && EveningBoard.LampOf(s, bell.CustomerId) == Lamp.Ringing:
                 break;   // a ringing number wants a cord, not its jumper pulled
             case Spot.Port:
-                if (_hand == Hand.TestSet) { bool good = SwitchRules.TestPort(s, hot.Index); Sfx.Play(good ? "sw.test.ok" : "sw.test.bad", at); if (!good) Tip("badport"); }
+                if (_hand == Hand.Empty && s.Switch.BlownLampPort == hot.Index && SwitchRules.ReplaceLamp(s, hot.Index))
+                {
+                    Sfx.Play("tool.clip", at);
+                    Juice.Sparks(at, GlobalBasis.Z, 12, new Color(1.0f, 0.92f, 0.52f), big: false);
+                    Juice.ArcFlash(at + GlobalBasis.Z * 0.06f, new Color(1.0f, 0.85f, 0.35f), 3.6f, 0.2f, 3.8f);
+                    Tip("lampfixed");
+                }
+                else if (_hand == Hand.TestSet) { bool good = SwitchRules.TestPort(s, hot.Index); Sfx.Play(good ? "sw.test.ok" : "sw.test.bad", at); if (!good) { Juice.Sparks(at, GlobalBasis.Z, 8, new Color(1f, 0.42f, 0.25f)); Tip("badport"); } }
                 else if (_hand == Hand.Wire && _wireFrom is not null)
                 {
                     Sfx.Play("sw.jumper.in", at);
+                    Juice.Sparks(at, GlobalBasis.Z, 6, new Color(0.9f, 0.95f, 1.0f));
                     if (SwitchRules.Jumper(s, _wireFrom, hot.Index) is not null) Tip("pulled");
                     _hand = Hand.Empty; _wireFrom = null;
                 }
                 else if (_hand == Hand.Empty && SwitchRules.OnPort(s, hot.Index) is { } on) EmptyHandOn(on);
+                break;
+            case Spot.MouseNest:
+                if (SwitchRules.ClearMouseNest(s))
+                {
+                    Sfx.Play("tool.clip", at);
+                    Juice.DustPuff(at + GlobalBasis.Z * 0.08f, 0.42f, 6, new Color(0.84f, 0.78f, 0.64f, 0.65f));
+                    Worked?.Invoke(10);
+                }
+                break;
+            case Spot.DeadJumper:
+                if (SwitchRules.RecoverDeadJumper(s, hot.Key))
+                {
+                    Sfx.Play("sw.jumper.out", at);
+                    Juice.Sparks(at, GlobalBasis.Z, 10, new Color(1.0f, 0.78f, 0.35f));
+                    Worked?.Invoke(5);
+                }
                 break;
             case Spot.Switch:
                 var tried = Sim.ThrowSwitch();
                 _lastThrow = tried.ToDictionary(r => r.CustomerId, r => r.Result);
                 _flash = 4;
                 ThrowSounds(at, tried);
+                ThrowJuice(at, tried);
                 if (_lastThrow.Count > 0) Tip(_lastThrow.Values.All(r => r == ThrowResult.Live) ? "thrown" : "thrownbad");
                 break;
             case Spot.Panel: Tip("module"); break;   // fitted by holding E with the box from Sol's (HoldJob)
@@ -898,17 +1003,48 @@ public partial class SwitchboardStation : Node3D
     /// </summary>
     private void ThrowSounds(Vector3 at, List<(string CustomerId, ThrowResult Result)> tried)
     {
-        Sfx.Play("sw.throw", at);
+        Sfx.Play("switch.throw.big", at);
         for (int i = 0; i < tried.Count; i++)
         {
             var (id, result) = tried[i];
             double when = 0.35 + i * 0.16;
             var port = SwitchRules.Pos(Sim.State, id) is { Jumper: >= 0 } p ? ToGlobal(PortAt(p.Jumper)) : at;
             Sfx.PlayAfter(when, "sw.relay", port);
-            if (result == ThrowResult.Crossed) Sfx.PlayAfter(when + 0.1, "line.crossed", port);
+            if (result == ThrowResult.Crossed) Sfx.PlayAfter(when + 0.1, "fault.short.arc", port);
             else if (result == ThrowResult.Dead) Sfx.PlayAfter(when + 0.1, "line.dead", port, db: -8);
         }
         if (tried.Any(t => t.Result == ThrowResult.Live)) SoundCue.Coins(at, after: 0.6 + tried.Count * 0.16);   // a line live: the modem and the first month paid
+    }
+
+    /// <summary>JUICE1: big spark shower, arc flash, lever snap, ring pulse and impact feel on throwing the test switch.</summary>
+    private void ThrowJuice(Vector3 at, List<(string CustomerId, ThrowResult Result)> tried)
+    {
+        if (_blade is not null && IsInstanceValid(_blade))
+        {
+            var tw = _blade.CreateTween();
+            tw.TweenProperty(_blade, "rotation_degrees:x", -62f, 0.07f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+            tw.TweenProperty(_blade, "rotation_degrees:x", 0f, 0.24f).SetTrans(Tween.TransitionType.Elastic).SetEase(Tween.EaseType.Out).SetDelay(0.18f);
+        }
+        bool anyBad = tried.Any(t => t.Result is ThrowResult.Crossed or ThrowResult.Dead);
+        bool anyLive = tried.Any(t => t.Result == ThrowResult.Live);
+        Juice.Sparks(at, GlobalBasis.Z, anyBad ? 26 : 18, anyBad ? new Color(1.0f, 0.62f, 0.28f) : new Color(0.68f, 0.94f, 1.0f), big: true);
+        Juice.ArcFlash(at + GlobalBasis.Z * 0.14f, anyBad ? new Color(1.0f, 0.55f, 0.22f) : new Color(0.62f, 0.92f, 1.0f), anyBad ? 3.8f : 3.2f, 0.26f, 6.0f);
+        Juice.PunchShake(anyBad ? 0.12f : 0.075f, 0.22f);
+        if (tried.Count > 0) Juice.Hitstop(anyBad ? 0.055f : 0.038f);
+        if (anyLive)
+        {
+            Juice.RingPulse(at + GlobalBasis.Z * 0.06f, new Color(1.0f, 0.78f, 0.22f), 0.75f, 0.5f, GlobalBasis.Z);
+            foreach (var (id, res) in tried)
+            {
+                if (res != ThrowResult.Live) continue;
+                if (SwitchRules.Pos(Sim.State, id) is { Jumper: >= 0 } p)
+                {
+                    var pp = ToGlobal(PortAt(p.Jumper));
+                    Juice.ArcFlash(pp + GlobalBasis.Z * 0.05f, new Color(1f, 0.78f, 0.22f), 2.4f, 0.35f, 2.2f);
+                    Juice.Sparks(pp, GlobalBasis.Z, 8, new Color(1f, 0.85f, 0.3f));
+                }
+            }
+        }
     }
 
     /// <summary>What is in your hand and what to do with it (the phone's line when the crosshair is off the frame).</summary>
@@ -933,6 +1069,8 @@ public partial class SwitchboardStation : Node3D
             : $"{Person(p)}: waiting for a jumper to No. {PortName(p.AssignedPort)}";
         switch (hot.Kind)
         {
+            case Spot.MouseNest: return "Mouse nest of paper scraps in the trough — press E to clear it (10 min)";
+            case Spot.DeadJumper: return $"Dead jumper from former customer — press E to pull & recover (+${SwitchRules.ScrapCopperValue} scrap copper)";
             case Spot.Probe: return _hand == Hand.Probe ? "Put the tone probe down" : "Pick up the tone probe (finds a pair nobody wrote down)";
             case Spot.TestSet: return _hand == Hand.TestSet ? "Put the test set down" : "Pick up the test set (checks a number is good)";
             case Spot.Hook: return _hand == Hand.Wire ? "Put the jumper wire back on the reel" : "Take a jumper off the reel";
@@ -1008,6 +1146,7 @@ public partial class SwitchboardStation : Node3D
                     return $"{Person(sub)}'s ringing: take a cord from the shelf under the rack";
                 if (_hand == Hand.Wire && _wireFrom is not null)
                     return sub is { } taken && SwitchRules.IsLive(s, taken) ? $"{port}: {Person(taken)} is LIVE on it. Punching here cuts them off" : $"Punch the jumper on {port}{state}";
+                if (_hand == Hand.Empty && s.Switch.BlownLampPort == hot.Index) return $"{port}: indicator lamp is BLOWN — press E to swap the bulb";
                 if (MendTarget() == hot.Index) return $"{port} is dead: hold E to mend it ({SwitchRules.MendMinutes} minutes)";
                 return sub is { } onIt ? OnWire(onIt) : port + (SwitchRules.IsSpare(B, hot.Index) ? ", a spare circuit: for someone whose own number is dead" : "") + state;
         }

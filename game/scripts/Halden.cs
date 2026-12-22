@@ -44,9 +44,16 @@ public partial class GameRoot
         _dc.Card.OnUse = () => Lift(_cardPaper!);   // read in your hands, like the notebook (IW1, Hands.cs)
         _cardPaper = Paper(_dc.Card, _cardScreen, "the card", () => InterfaceTier.Paper, new Color(0.86f, 0.82f, 0.72f), 0.012f, fill: 0.46f);
         _dcWasLit = ProjectRules.Done(Sim.State, "proj-dc-lit");
-        // DC3 + DC4 + DC8: bind Core Rack, Planning Room Pin Board, Plant Room Load Dial & Meet-Me Cross-Connects
+        // DC3 + DC4 + DC8 + WALL2: bind Core Rack, Planning Room Pin Board (live NetPlan), Line Plan & Memory Wall copies
         _dc.CoreRack.Bind(Telo.Sim.Net.RackRules.EnsureCoreRack(Sim.State), msg => _pip?.Say(msg), () => SyncHalden());
-        _dc.PinBoard.Bind(Sim.State, msg => _pip?.Say(msg), () => SyncHalden());
+        _dc.PinBoard.Bind(Sim.State, msg => _pip?.Say(msg), () => SyncHalden(), _content);
+        _dc.PlanningLinePlan.Lay = () => Telo.Sim.Net.NetPlan.Lay(Sim.State, _content);
+        _dc.PlanningLinePlan.Line = n => Telo.Sim.Net.NetPlan.Line(Sim.State, _content, n);
+        _dc.PlanningLinePlan.Asof = () => $"HALDEN COPY · as at {Sim.State.Date}";
+        _dc.PlanningMemoryWall.Lay = () => Telo.Sim.Tree.TreeView.Lay(Sim.State, _content);
+        _dc.PlanningMemoryWall.Line = k => Telo.Sim.Tree.TreeView.Line(Sim.State, _content, k);
+        _dc.PlanningMemoryWall.MaxAct = () => Telo.Sim.Town.StoryGuideRules.RevealedMaxAct(Sim.State);
+        _dc.PlanningMemoryWall.Dreamt = id => Sim.State.Dreamt.Contains(id);
         _dc.LoadDialSpot.Prompt = () =>
         {
             var s = Sim.State;

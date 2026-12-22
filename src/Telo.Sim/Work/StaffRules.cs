@@ -82,7 +82,13 @@ public static class StaffRules
         foreach (var key in s.Assigned.Keys.Except(Tickets(s, c).Select(t => t.Key)).ToList()) s.Assigned.Remove(key);
         foreach (var m in s.StaffMembers)
         {
-            if (Clock.IsWorkingDay(dayEnded)) while (m.JobsToday < m.JobsPerDay && Work(s, c, rng, m)) { }
+            if (Clock.IsWorkingDay(dayEnded))
+            {
+                while (m.JobsToday < m.JobsPerDay && Work(s, c, rng, m)) { }
+                // SB5: with a depot (or Act 2+), idle staff can advance a pending cable landing step or wet-pair change!
+                if (m.JobsToday < m.JobsPerDay && (s.HasDepot || s.ActIndex >= 2) && m.Does.Contains(TicketKind.Install))
+                    FrameChore(s, c, rng, m);
+            }
             m.JobsToday = 0;
         }
         // with a depot, people collect their own tickets in the morning: oldest first
@@ -98,6 +104,43 @@ public static class StaffRules
     {
         foreach (var t in Tickets(s, c).Where(x => x.AssignedTo == m.Id).ToList())
             if (Work(s, c, rng, m, t)) return true;
+        return false;
+    }
+
+    /// <summary>SB5: Idle technicians can land one pending cable step, test pairs, or move a waiting line off a known wet pair.</summary>
+    private static bool FrameChore(GameState s, ContentDb c, DetRng rng, StaffMember m)
+    {
+        // 1. Move a waiting subscriber off a known wet pair to a clean spare pair
+        foreach (var pos in SwitchRules.Pending(s))
+        {
+            var cust = SwitchRules.Who(s, pos);
+            if (cust is null || SwitchRules.PairOf(s, c, cust) is not { } at) continue;
+            if (!SwitchRules.KnownWet(s, at.Cable, at.Pair)) continue;
+            if (SwitchRules.PairChange(s, c, cust.Id))
+            {
+                m.JobsToday++; m.JobsThisWeek++;
+                s.Emit(EventKind.Work, $"{m.Name} moved {cust.Name} off wet pair {at.Cable.Code} {at.Pair} onto a clean spare.", cust.Id);
+                return true;
+            }
+        }
+        // 2. Advance a coiled/mounted/dressed cable one landing step
+        var unlanded = SwitchRules.ToLand(s, c).FirstOrDefault();
+        if (unlanded is not null && SwitchRules.LandStep(s, c, unlanded.Id))
+        {
+            m.JobsToday++; m.JobsThisWeek++;
+            var stage = SwitchRules.Stage(s, unlanded);
+            s.Emit(EventKind.Work, $"{m.Name} worked the {unlanded.Name} cable tail on the frame (now {stage}).", unlanded.Id);
+            return true;
+        }
+        // 3. Test pairs on a newly punched cable (accurate staff only; own derived dice so main sim RNG stays untouched)
+        var untested = c.Cables.FirstOrDefault(k => SwitchRules.Stage(s, k) == LandStage.Punched);
+        var choreRng = new DetRng(DetRng.Derive(s.Seed, $"sb5-chore:{m.Id}:{s.Day}"));
+        if (untested is not null && choreRng.ChancePermille(m.AccuracyPermille) && SwitchRules.TestPairs(s, c, untested.Id))
+        {
+            m.JobsToday++; m.JobsThisWeek++;
+            s.Emit(EventKind.Work, $"{m.Name} tested every pair on the {untested.Name} cable.", untested.Id);
+            return true;
+        }
         return false;
     }
 
@@ -130,10 +173,13 @@ public static class StaffRules
             s.Assigned.Remove(t.Key);
             return false;
         }
-        bool sloppy = !rng.ChancePermille(m.AccuracyPermille);
+        bool sloppy = !rng.ChancePermille(CrewMoraleRules.EffectiveAccuracyPermille(s, m));
         SwitchRules.AutoWire(s, c, cust, sloppy);
         s.Assigned.Remove(t.Key);
         m.JobsToday++; m.JobsThisWeek++; s.TechInstalls++;
+        CrewMoraleRules.RecordJobDone(s, m.Id);
+        if (CrewMoraleRules.HasTreatThisWeek(s))
+            cust.Satisfaction = Math.Min(100, cust.Satisfaction + 3);
         if (sloppy)
             s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + rng.Range(7, 41), Source = "technician", CustomerId = cust.Id, Text = $"an install {m.Name.Split(' ')[0]} swore was tested" });
         JobSheets.SignStaff(s, c, cust, m);   // IN3: their sheet goes on the spike too
@@ -155,8 +201,9 @@ public static class StaffRules
         s.FaultsFixed++;
         m.JobsToday++; m.JobsThisWeek++;
         var cust = s.Customers.FirstOrDefault(x => x.Id == fault.CustomerId);
-        if (cust is not null) cust.Satisfaction = Math.Min(100, cust.Satisfaction + 10);
-        if (!rng.ChancePermille(m.AccuracyPermille) && cust is not null)
+        if (cust is not null) cust.Satisfaction = Math.Min(100, cust.Satisfaction + (CrewMoraleRules.HasTreatThisWeek(s) ? 13 : 10));
+        CrewMoraleRules.RecordJobDone(s, m.Id);
+        if (!rng.ChancePermille(CrewMoraleRules.EffectiveAccuracyPermille(s, m)) && cust is not null)
             s.Defects.Add(new LatentDefect { Id = s.NewId("defect"), SurfaceDay = s.Day + rng.Range(7, 41), Source = "lineman", CustomerId = cust.Id, Text = $"the fault {m.Name.Split(' ')[0]} said was mended" });
         return true;
     }

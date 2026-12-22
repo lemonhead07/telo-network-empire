@@ -151,4 +151,45 @@ public class QuestTests
         Assert.True(sim.QuestChoose(box.Id, "keep"));
         Assert.Equal(-5000, s.Cash);
     }
+
+    [Fact]
+    public void Qu3_HummingLineAndBeesInPillar_PlayCleanly()
+    {
+        foreach (var (qid, answer, expectedCashDelta) in new[]
+        {
+            ("quest-humming-line", "twist", -18L + 40L),
+            ("quest-humming-line", "earth", 25L),
+            ("quest-bees-pillar", "rehome", 90L),
+            ("quest-bees-pillar", "seal", -25L + 65L),
+        })
+        {
+            var sim = TestContent.NewGame(1983);
+            var s = sim.State; var c = sim.Content;
+            while (!Onboarding.Reached(s, c, OnboardingStep.Free)) sim.GodNextStage(null);
+            s.ActIndex = 4;
+            ProjectRules.GodBuild(s, c, c.Project("proj-eastgate-cabinet")!);
+            var farm = TownRules.SignUp(s, c.Lots["lot-hollow-farm"]);
+            var eg = TownRules.SignUp(s, c.Lots["lot-eg-n3"]);
+            s.Modems += 2;
+            TownRules.FitSocket(s, farm.Id, c);
+            TownRules.FitSocket(s, eg.Id, c);
+            TestContent.WireUp(sim);
+            s.Cash = 500;
+
+            var q = c.Quest(qid)!;
+            Assert.Equal(0, QuestRules.Fits(s, c, q));
+            QuestRules.Offer(s, c, q, 0);
+            Assert.True(sim.TakeQuest(qid));
+            Assert.NotNull(s.Quests[qid].Fault);
+
+            long before = s.Cash;
+            WorkPart(sim, qid, answer);
+            Assert.Equal(QuestStage.WriteUp, s.Quests[qid].Stage);
+            Assert.Null(s.Quests[qid].Fault);
+            var end = sim.QuestWriteUp(qid)!;
+            Assert.Equal(QuestStage.Done, s.Quests[qid].Stage);
+            Assert.Equal(before + expectedCashDelta, s.Cash);
+            Assert.False(string.IsNullOrWhiteSpace(end.Text));
+        }
+    }
 }

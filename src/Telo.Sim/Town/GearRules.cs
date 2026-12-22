@@ -34,6 +34,8 @@ public sealed class GearState
     public bool WalkmanOn { get; set; }
     /// <summary>Whether the brass headtorch is switched on.</summary>
     public bool TorchOn { get; set; }
+    /// <summary>RICH1 (v55): Cumulative kilometres driven in the TELO van (shown on dashboard strip).</summary>
+    public float OdometerKm { get; set; }
 }
 
 /// <summary>
@@ -64,6 +66,7 @@ public static class GearRules
         new("gear.walkman",    "Pocket Cassette Walkman",   GearKind.Personal, "sols",    0,  30, "Play & switch 80s tapes on the move [T]"),
         new("gear.pager",      "Belt Pager",                GearKind.Personal, "sols",    1,  35, "Live street beeps whenever a town line faults"),
         new("gear.brickphone", "1988 Brick Mobile",         GearKind.Personal, "silicon", 2, 160, "Check stock & crew status from the street"),
+        new("gear.tdr",        "TDR Pulse Reflectometer",   GearKind.Personal, "silicon", 2, 135, "Exact metre-accurate fault distance at frame, pillars & pits"),
 
         // ---- Pillar 2: Your Wheels & Fleet ----
         new("fleet.bike",      "Second-Hand BMX Bike",      GearKind.Fleet,    "sols",    0,  45, "Parked outside your door: 11.5 m/s & rings bell"),
@@ -93,12 +96,15 @@ public static class GearRules
         if (!ById.TryGetValue(id, out var def)) return (false, "Unknown item.");
         if (Has(s, id)) return (false, $"You already own the {def.Name}.");
         if (s.ActIndex < def.MinAct) return (false, $"{def.Name} arrives in Act {def.MinAct}.");
-        if (s.Cash < def.Price) return (false, $"Need ${def.Price} for {def.Name}.");
+        long price = MarketEventsRules.AdjustedGearPrice(s, def.Price);
+        if (s.Cash < price) return (false, $"Need ${price} for {def.Name}.");
 
-        s.Cash -= def.Price;
+        s.Cash -= price;
         s.Gear.Owned.Add(id);
-        s.Emit(EventKind.Milestone, $"Bought {def.Name} (${def.Price}): {def.Effect}.", id);
-        return (true, $"Bought {def.Name}.");
+        int disc = MarketEventsRules.GearDiscountPct(s);
+        string discNote = disc > 0 ? $" (-{disc}% surplus sale!)" : "";
+        s.Emit(EventKind.Milestone, $"Bought {def.Name} (${price}{discNote}): {def.Effect}.", id);
+        return (true, $"Bought {def.Name} (${price}){discNote}.");
     }
 
     public static bool HasCoffeeToday(GameState s) => Has(s, "room.coffee") && s.Gear.CoffeeDay == s.Day;
@@ -133,8 +139,10 @@ public static class GearRules
         long price = SalvagePrice(s);
         if (s.Cash < price) return (false, $"Need ${price} for a broken salvage unit.");
         s.Cash -= price;
-        s.Gear.SalvageQueue++;
-        return (true, $"Picked up a broken salvage unit (${price}) — {s.Gear.SalvageQueue} on the bench.");
+        int add = Math.Min(MaxSalvageQueue - s.Gear.SalvageQueue, 1 + MarketEventsRules.BonusSalvageUnits(s));
+        s.Gear.SalvageQueue += add;
+        string bonusNote = add > 1 ? " (+1 auction bonus!)" : "";
+        return (true, $"Picked up {add} broken salvage unit{(add == 1 ? "" : "s")} (${price}){bonusNote} — {s.Gear.SalvageQueue} on the bench.");
     }
 
     /// <summary>Refurbish one broken unit on the workbench: keep as a spare modem or resell for cash.</summary>
@@ -157,7 +165,9 @@ public static class GearRules
     public static void ConsumeFuel(GameState s, float metresDriven)
     {
         if (metresDriven <= 0) return;
-        s.Gear.Fuel = MathF.Max(0f, s.Gear.Fuel - metresDriven / MetresPerFuelPct);
+        float scale = DifficultyRules.FuelDrainScale(s);
+        if (scale <= 0f) return;
+        s.Gear.Fuel = MathF.Max(0f, s.Gear.Fuel - (metresDriven * scale) / MetresPerFuelPct);
     }
 
     public static (bool Ok, string Message) Refuel(GameState s)

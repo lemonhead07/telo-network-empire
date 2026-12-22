@@ -104,10 +104,37 @@ public static class StreetFaults
             .Where(j => DeadIf(s, c, j.k, j.t).Count >= MinDead).ToList();
         if (joints.Count == 0) return;
         var (cable, term) = joints[rng.Range(0, joints.Count)];
-        s.StreetFault = new StreetFault { CableId = cable.Id, Terminal = term, Day = s.Day };
+        // RICH1: pick fault signature from an isolated derived RNG so existing morning rng sequence stays unchanged
+        var kindRng = new DetRng(DetRng.Derive(s.Seed, $"sfkind:{s.Day}:{cable.Id}"));
+        var kind = (StreetFaultKind)kindRng.Range(0, 4);
+        s.StreetFault = new StreetFault { CableId = cable.Id, Terminal = term, Day = s.Day, Kind = kind };
         int n = Dead(s, c).Count;
-        s.Emit(EventKind.Defect, $"{Cap(Count(n))} homes on the {cable.Name} cable went dead overnight. Somebody rang from the phone box: rain's got into a joint.", cable.Id);
+        s.Emit(EventKind.Defect, $"{Cap(Count(n))} homes on the {cable.Name} cable went dead overnight. Somebody rang from the phone box: looks like a {KindTitle(kind)} in a pit.", cable.Id);
     }
+
+    public static string KindCode(StreetFaultKind k) => k switch
+    {
+        StreetFaultKind.OpenCircuit => "dis",
+        StreetFaultKind.ShortCircuit => "short",
+        StreetFaultKind.EarthLeak => "earth",
+        _ => "wet",
+    };
+
+    public static string KindTitle(StreetFaultKind k) => k switch
+    {
+        StreetFaultKind.OpenCircuit => "open circuit (dis)",
+        StreetFaultKind.ShortCircuit => "dead short",
+        StreetFaultKind.EarthLeak => "earth leak",
+        _ => "wet joint",
+    };
+
+    public static string RemakeVerb(StreetFaultKind k) => k switch
+    {
+        StreetFaultKind.OpenCircuit => "Splice the broken pair",
+        StreetFaultKind.ShortCircuit => "Separate & insulate the short",
+        StreetFaultKind.EarthLeak => "Dry & re-bond the earth screen",
+        _ => "Re-make the wet joint",
+    };
 
     /// <summary>A day dead is remembered by everyone on it.</summary>
     public static void Day(GameState s, ContentDb c)
@@ -129,11 +156,23 @@ public static class StreetFaults
 
     public static string Km(double km) => km.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>The needle on a dead pair, in the trade's words, with the sum.</summary>
+    /// <summary>The needle on a dead pair, in the trade's words, with the sum (plus exact TDR metre echo if owned).</summary>
     public static string Words(GameState s, ContentDb c)
     {
-        if (CableOf(s, c) is not { } k || Reading(s, c) is not { } r) return "";
-        return $"WET: insulation 0.3 MΩ. {r.Ohms} Ω loop to the water ÷ {k.OhmsPerKm} Ω/km = {Km(r.Km)} km out";
+        if (s.StreetFault is not { } f || CableOf(s, c) is not { } k || Reading(s, c) is not { } r) return "";
+        string sig = f.Kind switch
+        {
+            StreetFaultKind.OpenCircuit => $"DIS (open): infinite loop on leg A. Capacitance kick ≈ {Km(r.Km)} km out",
+            StreetFaultKind.ShortCircuit => $"SHORT: 2 Ω across A/B. {r.Ohms} Ω loop ÷ {k.OhmsPerKm} Ω/km = {Km(r.Km)} km out",
+            StreetFaultKind.EarthLeak => $"EARTH LEAK: A-leg 0.8 MΩ to sheath. {r.Ohms} Ω ÷ {k.OhmsPerKm} Ω/km = {Km(r.Km)} km out",
+            _ => $"WET: insulation 0.3 MΩ. {r.Ohms} Ω loop to the water ÷ {k.OhmsPerKm} Ω/km = {Km(r.Km)} km out",
+        };
+        if (GearRules.Has(s, "gear.tdr"))
+        {
+            double metres = PitM(c, k, f.Terminal);
+            sig += $"  |  TDR echo: {metres:0} m ±2 m — pit {PitName(k, f.Terminal)}";
+        }
+        return sig;
     }
 
     /// <summary>Clip the test set on a dead pair at the frame: the reading goes on the job card.</summary>
@@ -198,11 +237,17 @@ public static class StreetFaults
     }
 
     /// <summary>What a pit's lid and its test each way say, in the trade's words (for the phone and the job card).</summary>
-    public static string SideWords(JointSide side) => side switch
+    public static string SideWords(JointSide side, StreetFaultKind kind = StreetFaultKind.WetJoint) => side switch
     {
-        JointSide.Further => "frame side reads good, street side reads wet: it's further out",
-        JointSide.Nearer => "frame side reads wet: it's back towards the exchange",
-        _ => "the joint's sleeve is full of water: this is it",
+        JointSide.Further => $"frame side reads good, street side reads {KindCode(kind)}: it's further out",
+        JointSide.Nearer => $"frame side reads {KindCode(kind)}: it's back towards the exchange",
+        _ => kind switch
+        {
+            StreetFaultKind.OpenCircuit => "the copper leg snapped clean inside the sleeve: this is it",
+            StreetFaultKind.ShortCircuit => "crushed pair shorted bare across A and B: this is it",
+            StreetFaultKind.EarthLeak => "corroded braid leaking to the wet earth screen: this is it",
+            _ => "the joint's sleeve is full of water: this is it",
+        },
     };
 
     private static readonly string[] Small = { "no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve" };

@@ -27,6 +27,7 @@ public partial class GameRoot
     private MagazineView _magazine = null!;
     private int _magazineShown = -1;
     private int? _shopActOverride;
+    private Label3D? _solBulletinLabel;
 
     private sealed record ExtraShop(string PropId, string Name, string Site, float East, float South, float Yaw, int MinAct, Vector3 SolidSize, Node3D Host, CollisionShape3D Solid, Interactable Door);
     private readonly List<ExtraShop> _extraShops = new();
@@ -81,6 +82,19 @@ public partial class GameRoot
             cardDisplay.Scale = new Vector3(0.75f, 0.75f, 0.75f);
             sol.Body.AddChild(cardDisplay);
         }
+
+        // RICH2: Diegetic Weekly Trade Bulletin board mounted above Sol's shop counter
+        var board = new LowPoly().Box(new Vector3(-1.35f, 1.92f, TownBuilder.ShopCounterZ - 0.55f), new Vector3(1.16f, 0.30f, 0.03f), new Color(0.14f, 0.24f, 0.28f)).Instance("TradeBulletin");
+        _solBulletinLabel = new Label3D
+        {
+            Text = MarketEventsRules.Current(Sim.State).Headline,
+            Position = new Vector3(-1.35f, 1.92f, TownBuilder.ShopCounterZ - 0.525f),
+            FontSize = 32, PixelSize = 0.0020f,
+            Modulate = new Color(0.98f, 0.92f, 0.62f), OutlineSize = 0, Width = 540,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        };
+        sol.Body.AddChild(board);
+        sol.Body.AddChild(_solBulletinLabel);
     }
 
     /// <summary>Map each catalogue item to its SHOP1 Blender carton model and shelf scale.</summary>
@@ -186,6 +200,12 @@ public partial class GameRoot
             Sfx.Play("cash.till", pile.GlobalPosition);
             _pip.Once("shelf");
             SyncSolShelf();
+        if (_solBulletinLabel is not null)
+        {
+            var bull = MarketEventsRules.Current(Sim.State);
+            string want = $"{bull.Headline}";
+            if (_solBulletinLabel.Text != want) _solBulletinLabel.Text = want;
+        }
         };
         _shelfPiles[item.Id] = pile;
         return pile;
@@ -351,6 +371,12 @@ public partial class GameRoot
     private void WatchShops()
     {
         SyncSolShelf();
+        if (_solBulletinLabel is not null)
+        {
+            var bull = MarketEventsRules.Current(Sim.State);
+            string want = $"{bull.Headline}";
+            if (_solBulletinLabel.Text != want) _solBulletinLabel.Text = want;
+        }
         SyncExtraShops();
         var s = Sim.State;
         if (_parcel is not null)

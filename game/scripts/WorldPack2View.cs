@@ -58,7 +58,14 @@ public partial class GameRoot
             {
                 var (isNew, wMsg) = ExploreRules.Discover(Sim.State, "wonder.garage");
                 var (ok, msg) = ExploreRules.GarageTuneUp(Sim.State);
-                Sfx.Play(ok ? "work.done" : "ui.click", garage.GlobalPosition + garage.GlobalBasis.Y);
+                var p = garage.GlobalPosition + garage.GlobalBasis.Y * 1.4f;
+                Sfx.Play(ok ? "build.complete.pop" : "ui.click", p);
+                if (ok)
+                {
+                    Juice.Sparks(p, garage.GlobalBasis.Y, 16, new Color(1.0f, 0.86f, 0.32f), big: true);
+                    Juice.RingPulse(p, new Color(0.28f, 0.94f, 0.72f), 2.2f, 0.55f, garage.GlobalBasis.Y);
+                    Juice.DustPuff(p, 1.1f, 4);
+                }
                 _pip.Say(isNew ? $"{wMsg} | {msg}" : msg);
                 SyncGearStats();
             },

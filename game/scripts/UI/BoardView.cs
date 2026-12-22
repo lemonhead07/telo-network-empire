@@ -17,7 +17,7 @@ public partial class BoardView : ModalView
 
     /// <summary>Letters big enough to read from standing at the table: forty columns across the screen.</summary>
     public const int Letters = 48, Columns = 40;
-    private enum Page { Main, Callers, Files, OneFile }
+    private enum Page { Main, Callers, Files, OneFile, LinePlan, MemoryWall, FrameCards }
     private Page _page = Page.Main;
     private string? _fileId;
     private string _status = "";
@@ -62,6 +62,46 @@ public partial class BoardView : ModalView
                         SpendMinutes(BoardService.MailSetupMinutes + min);
                         _status = $"dialling... {min} min... swapped. ${min * BoardService.CentsPerMinute / 100.0:0.00} on the bill.";
                     });
+                // WALL2 + SB5: green-text terminal views once Act 2+ digital era arrives
+                if (s.ActIndex >= 2)
+                {
+                    Key("LINE PLAN (NETWORK MAP)", () => _page = Page.LinePlan);
+                    Key("MEMORY WALL (ERA ROADMAP)", () => _page = Page.MemoryWall);
+                    Key(s.ActIndex >= 3 ? "DIGITAL SWITCH PANEL" : "FRAME CARDS (SB5)", () => _page = Page.FrameCards);
+                }
+                break;
+
+            case Page.LinePlan:
+                foreach (var ln in TopologyRules.NetPlanTerminalLines(s, Sim.Content).Take(9)) Line(ln);
+                Key("BACK", Back, key: 0);
+                break;
+
+            case Page.MemoryWall:
+                foreach (var ln in TopologyRules.MemoryWallTerminalLines(s, Sim.Content).Take(9)) Line(ln);
+                Key("BACK", Back, key: 0);
+                break;
+
+            case Page.FrameCards:
+                foreach (var ln in SwitchRules.FrameTerminalLines(s, Sim.Content).Take(7)) Line(ln);
+                if (s.Switch.DeadJumpers?.Count > 0)
+                    Key($"RECOVER DEAD JUMPER (+${SwitchRules.ScrapCopperValue})", () =>
+                    {
+                        var dead = s.Switch.DeadJumpers[0];
+                        if (SwitchRules.RecoverDeadJumper(s, dead.Id))
+                            _status = $"pulled dead #{SwitchRules.NumberName(dead.Port)}. +${SwitchRules.ScrapCopperValue} scrap.";
+                    });
+                if (s.Switch.MouseNest)
+                    Key("CLEAR MOUSE NEST", () =>
+                    {
+                        if (SwitchRules.ClearMouseNest(s)) _status = "trough cleared. no more chewing.";
+                    });
+                if (s.Switch.BlownLampPort >= 0)
+                    Key($"REPLACE LAMP NO. {SwitchRules.NumberName(s.Switch.BlownLampPort)}", () =>
+                    {
+                        int p = s.Switch.BlownLampPort;
+                        if (SwitchRules.ReplaceLamp(s, p)) _status = $"new bulb on No. {SwitchRules.NumberName(p)}.";
+                    });
+                Key("BACK", Back, key: 0);
                 break;
 
             case Page.Callers:

@@ -88,7 +88,13 @@ public partial class RackStation : Node3D
         {
             if (_rack is null) return;
             _rack.Powered = !_rack.Powered;
-            Sfx.Play("switch.throw", breaker.GlobalPosition);
+            var bAt = breaker.GlobalPosition;
+            Sfx.Play("switch.throw.big", bAt);
+            Juice.Sparks(bAt, GlobalBasis.Z, 22, _rack.Powered ? new Color(0.58f, 0.94f, 1.0f) : new Color(1.0f, 0.62f, 0.25f), big: true);
+            Juice.ArcFlash(bAt + GlobalBasis.Z * 0.12f, _rack.Powered ? new Color(0.35f, 0.92f, 1.0f) : new Color(1.0f, 0.48f, 0.2f), 5.8f, 0.28f, 8f);
+            Juice.RingPulse(bAt + GlobalBasis.Z * 0.08f, _rack.Powered ? new Color(0.22f, 0.98f, 0.56f) : new Color(1.0f, 0.36f, 0.22f), 1.4f, 0.55f, GlobalBasis.Z);
+            Juice.PunchShake(0.1f, 0.2f);
+            if (_rack.Powered) Juice.Hitstop(0.045f);
             _say?.Invoke(_rack.Powered ? "Core rack powered up. Watch the port lamps." : "Core rack powered down.");
             Rebuild();
             _onChanged?.Invoke();
@@ -104,7 +110,11 @@ public partial class RackStation : Node3D
             if (_rack is null) return;
             bool next = !_rack.GeneratorTestActive;
             var dark = RackRules.RunGeneratorTest(_rack, next);
-            Sfx.Play("switch.throw", genTest.GlobalPosition);
+            var gAt = genTest.GlobalPosition;
+            Sfx.Play("switch.throw.big", gAt);
+            Juice.Sparks(gAt, GlobalBasis.Z, 18, dark.Count == 0 ? new Color(0.42f, 0.98f, 0.62f) : new Color(1.0f, 0.42f, 0.20f), big: true);
+            Juice.ArcFlash(gAt + GlobalBasis.Z * 0.12f, dark.Count == 0 ? new Color(0.3f, 0.95f, 0.5f) : new Color(1.0f, 0.32f, 0.18f), 5.2f, 0.26f, 7f);
+            Juice.PunchShake(0.09f, 0.18f);
             _say?.Invoke(next
                 ? (dark.Count == 0 ? "Generator caught cleanly — every box stayed lit on B power!" : $"Mains off! {dark.Count} single-fed box{(dark.Count == 1 ? "" : "es")} went dark without a B feed.")
                 : "Grid mains restored.");
@@ -185,6 +195,8 @@ public partial class RackStation : Node3D
                         if (RackRules.ConnectPower(_rack, box.Id, needB))
                         {
                             Sfx.Play("tool.clip", pwrSpot.GlobalPosition);
+                            Juice.Sparks(pwrSpot.GlobalPosition, GlobalBasis.Z, 10, new Color(0.58f, 0.94f, 1.0f));
+                            Juice.ArcFlash(pwrSpot.GlobalPosition + GlobalBasis.Z * 0.06f, new Color(0.4f, 0.9f, 1.0f), 2.4f, 0.16f, 2.5f);
                             _say?.Invoke($"Plugged Power {(needB ? "B" : "A")} into {box.Label} — now dual-fed.");
                             Rebuild(); _onChanged?.Invoke();
                         }
@@ -319,6 +331,7 @@ public partial class RackStation : Node3D
             if (created is not null)
             {
                 Sfx.Play("tool.clip", at);
+                Juice.Sparks(at, GlobalBasis.Z, created.DirtyFibre ? 12 : 7, created.DirtyFibre ? new Color(1.0f, 0.72f, 0.18f) : new Color(0.35f, 0.98f, 0.62f));
                 if (created.DirtyFibre) _say?.Invoke("Amber flicker! Dirty fibre end — use the yellow fibre pen on the trolley.");
                 else if (!created.Dressed) _say?.Invoke("Quick-plugged straight across the front. Works today — adds to spaghetti.");
                 else _say?.Invoke("Patched and dressed neatly through the side cable arms.");

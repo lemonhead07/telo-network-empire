@@ -18,6 +18,9 @@ public partial class GameRoot
     private Node3D? _councilNotice;
     private Interactable? _councilHot;
     private Label3D? _councilText;
+    private UI.NezPaperView? _councilPaperView;
+    private WorldScreen? _councilScreen;
+    private HeldPaper? _councilPaper;
     private Transform3D? _vanHome;
     private string? _vanOn;
 
@@ -56,9 +59,19 @@ public partial class GameRoot
                 ? $"Council notice: the pole fee stands, ${NezMoves.PoleFeePerMonth} a month. It comes up again each month: {against} of {seats} councillors would vote it down today."
                 : $"Council notice: a pole fee of ${NezMoves.PoleFeePerMonth} a month, the vote on {Sim.State.DateOf(Sim.State.Campaign.PoleVote)}. {against} of {seats} councillors would vote it down today.";
         };
-        hot.CanUse = () => false;
+        hot.CanUse = () => _councilPaper is not null;
+        hot.OnUse = () =>
+        {
+            if (_councilPaper is null) return;
+            Audio.Sfx.Play("paper.slip", _councilNotice!.GlobalPosition);
+            _councilPaperView?.Rebuild();
+            Lift(_councilPaper);
+        };
         _councilHot = hot;
         _councilNotice.AddChild(hot);
+        _councilPaperView = new UI.NezPaperView { Sim = Sim, Content = _content, Kind = UI.NezPaperView.PaperKind.Council };
+        _councilScreen = Screen(_councilNotice, _councilPaperView, 0.34f, new Vector3(0, 0, 0.02f), Vector3.Zero, glows: false);
+        _councilPaper = Paper(hot, _councilScreen, "the council notice", () => Telo.Sim.Content.InterfaceTier.Paper, new Color(0.97f, 0.96f, 0.9f), 0.012f);
         room.AddChild(_councilNotice);
     }
 

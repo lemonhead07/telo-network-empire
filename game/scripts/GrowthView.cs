@@ -53,8 +53,22 @@ public partial class GameRoot
         {
             var stage = PlotStageNow(id);
             if (stage == pv.Rendered) continue;
+            bool wasBuilt = pv.Rendered >= PlotStage.Empty;
             pv.Rendered = stage;
             RebuildPlot(pv, stage);
+            if (wasBuilt && stage > PlotStage.Empty && pv.Host.IsInsideTree())
+            {
+                var pos = pv.Host.GlobalPosition;
+                var up = pv.Host.GlobalBasis.Y;
+                Juice.PopScale(stage == PlotStage.MovedIn ? pv.Lot.Body : pv.Host, 1.12f, 0.34f);
+                Juice.DustPuff(pos + up * 0.6f, 2.2f, 8, new Color(0.82f, 0.76f, 0.66f, 0.56f));
+                if (stage == PlotStage.MovedIn)
+                {
+                    Juice.RingPulse(pos + up * 0.25f, new Color(1.0f, 0.80f, 0.22f), 5.5f, 0.7f, up);
+                    Juice.ConfettiBurst(pos + up * 3.0f, 24);
+                    Sfx.Play("build.complete.pop", pos + up * 1.5f);
+                }
+            }
         }
     }
 
@@ -206,6 +220,10 @@ public partial class GameRoot
                 {
                     pv.SoundTimer = sfx == "crew.mixer" ? 2.4 : 3.6;
                     Sfx.Play(sfx, pv.Host.GlobalPosition);
+                    if (sfx == "crew.hammer")
+                        Juice.Sparks(pv.Host.GlobalPosition + pv.Host.GlobalBasis.Y * 1.4f, pv.Host.GlobalBasis.Y, 4, new Color(1.0f, 0.84f, 0.42f));
+                    else if (sfx == "crew.mixer")
+                        Juice.DustPuff(pv.Host.GlobalPosition + pv.Host.GlobalBasis.Y * 0.8f, 0.85f, 2);
                 }
             }
         }

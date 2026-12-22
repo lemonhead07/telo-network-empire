@@ -121,6 +121,30 @@ public static class SaveCodec
         if (s.Version < 49) s.Explore ??= new();   // v49 (WORLD-PACK2): planet wonder discoveries & specialist fleet
         if (s.Version < 50) s.Living ??= new();    // v50 (LIVE1): Route 42 bus, daily errands, Saturday market, Walkman tapes & overtime
         if (s.Version < 51) s.Inbox ??= new();     // v51 (IW4): Physical room event delivery inbox (mail tray, fax roll, desk radio)
+        if (s.Version < 52) s.Contracts ??= new(); // v52 (CONTRACTS): Commercial tenders & monthly SLA retainers
+        // v53 (FRONT1): Difficulty defaults to Standard, GodAssist defaults to false on older saves
+        if (s.Version < 54)   // v54 (SB5): dead jumpers, frame twists & cable exhaustion alerts
+        {
+            s.Switch.DeadJumpers ??= new();
+            s.Switch.ExhaustionAlerts ??= new();
+            s.Switch.BlownLampPort = -1;
+        }
+        if (s.Version < 55)   // v55 (RICH1): founder's credit/bank loans, Chronicle ad state & street neighbours
+        {
+            s.Finance ??= new();
+            s.Neighbours ??= new();
+        }
+        if (s.Version < 56)   // v56 (RICH2): weekly trade bulletins, warranty credits & crew morale/ranks
+        {
+            s.MarketEvents ??= new();
+            s.CrewMorale ??= new();
+        }
+        if (s.Version < 57)   // v57 (RICH3): Act 6 live mobile masts & phone shop
+            s.Mobile ??= new();
+        if (s.Version < 58)   // v58 (RICH4): Act 7 orbital launch complex & satellites
+            s.Orbit ??= new();
+        if (s.Version < 59)   // v59 (RICH5): seasonal town festivals & lights
+            s.Festivals ??= new();
         s.Version = GameState.CurrentVersion;
         return s;
     }

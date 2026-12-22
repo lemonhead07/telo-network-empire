@@ -24,6 +24,7 @@ public static partial class Sounds
         RegisterFoley();
         RegisterLine();
         RegisterAmbience();
+        RegisterHero();
     }
 
     public static Recipe? Get(string id) => ById.TryGetValue(id, out var r) ? r : null;
@@ -60,6 +61,7 @@ public static partial class Sounds
     static partial void RegisterFoley();
     static partial void RegisterLine();
     static partial void RegisterAmbience();
+    static partial void RegisterHero();
 
     /// <summary>A stand-in beep for an id not made yet (so wiring can be heard before the recipe exists).</summary>
     private static float[] Placeholder(double hz) => Synth.Sine(0.08, hz).Env(0.002, 0.03).Normalize(0.5f);

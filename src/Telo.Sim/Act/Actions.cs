@@ -77,7 +77,7 @@ public static class Actions
                 list.Add(new($"fault:open:{jCable}:{jT}", $"Lift the lid of pit {pit} and test each way", StreetFaults.OpenMinutes, null,
                     () => StreetFaults.OpenPit(s, jCable, jT), Pace: Pace.Work));
             else if (jT == sf.Terminal && !sf.Remade)
-                list.Add(new("fault:remake", $"Re-make the wet joint in pit {pit}", StreetFaults.RemakeMinutes, StreetFaults.RemakeBlocked(s, onSite),
+                list.Add(new("fault:remake", $"{StreetFaults.RemakeVerb(sf.Kind)} in pit {pit}", StreetFaults.RemakeMinutes, StreetFaults.RemakeBlocked(s, onSite),
                     () => StreetFaults.Remake(s, onSite), Pace: Pace.Work));
             else if (jT == sf.Terminal)
                 list.Add(new("fault:prove", $"Test the re-made joint in pit {pit} each way", StreetFaults.ProveMinutes, null,

@@ -443,15 +443,157 @@ public static class SwitchRules
         return true;
     }
 
-    /// <summary>Daily: people who have left give their terminal back; anyone waiting for one gets it.</summary>
-    public static void Tidy(GameState s)
+    public const long ScrapCopperValue = 3;
+    public const int MaxDeadJumpers = 12;
+
+    /// <summary>SB5: Pull a dead jumper left by a churned customer to tidy the frame (+$3 scrap copper).</summary>
+    public static bool RecoverDeadJumper(GameState s, string deadId)
     {
-        var live = s.Customers.Where(c => c.Live).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        s.Switch.DeadJumpers ??= new();
+        int idx = s.Switch.DeadJumpers.FindIndex(d => d.Id == deadId);
+        if (idx < 0) return false;
+        s.Switch.DeadJumpers.RemoveAt(idx);
+        s.Cash += ScrapCopperValue;
+        return true;
+    }
+
+    /// <summary>SB5: Clear a mouse nest from the jumper trough before it causes a crackling fault.</summary>
+    public static bool ClearMouseNest(GameState s)
+    {
+        if (!s.Switch.MouseNest) return false;
+        s.Switch.MouseNest = false;
+        s.Defects.RemoveAll(d => d.Source == "mouse-nest");
+        return true;
+    }
+
+    /// <summary>SB5: Replace a blown indicator lamp on a live port.</summary>
+    public static bool ReplaceLamp(GameState s, int port)
+    {
+        if (s.Switch.BlownLampPort != port) return false;
+        s.Switch.BlownLampPort = -1;
+        return true;
+    }
+
+    /// <summary>
+    /// SB5: Daily frame maintenance check — emits one-time cable capacity exhaustion alerts (85% / 100%)
+    /// and periodically triggers a seeded frame twist (mouse nest or blown lamp) from Act 1 onward.
+    /// </summary>
+    public static void FrameDailyTick(GameState s, ContentDb c, DetRng rng)
+    {
+        s.Switch.ExhaustionAlerts ??= new();
+        s.Switch.DeadJumpers ??= new();
+
+        // 1. Cable capacity exhaustion alerts (routed straight to IW4 Thermal Fax)
+        foreach (var k in c.Cables)
+        {
+            if (!IsLanded(s, k)) continue;
+            int used = CapacityRules.UsedPairs(s, c, k);
+            int cap = CapacityRules.PairCapacity(s, k);
+            if (cap <= 0) continue;
+            int pct = used * 100 / cap;
+
+            string key85 = $"{k.Id}:85", key100 = $"{k.Id}:100";
+            if (pct < 80)
+            {
+                s.Switch.ExhaustionAlerts.Remove(key85);
+                s.Switch.ExhaustionAlerts.Remove(key100);
+            }
+            else if (pct >= 100 && !s.Switch.ExhaustionAlerts.Contains(key100))
+            {
+                s.Switch.ExhaustionAlerts.Add(key100);
+                s.Emit(EventKind.Defect, $"{k.Name} pillar is FULL ({used}/{cap} pairs)! Fit a pair gain unit or augment the cable.", k.Id);
+            }
+            else if (pct >= 85 && !s.Switch.ExhaustionAlerts.Contains(key85))
+            {
+                s.Switch.ExhaustionAlerts.Add(key85);
+                s.Emit(EventKind.Defect, $"{k.Name} cable is nearing capacity ({used}/{cap} pairs, {pct}% full). Plan relief soon.", k.Id);
+            }
+        }
+
+        // 2. Seeded frame twists (Act 1+, never during God Mode / Sandbox; own derived dice so main sim RNG stays untouched)
+        if (s.ActIndex < 1 || Town.DifficultyRules.IsGod(s)) return;
+        if (s.Day <= 0 || s.Day % 21 != 0) return;
+        var twistRng = new DetRng(DetRng.Derive(s.Seed, $"sb5-twist:{s.Day}"));
+
+        var livePositions = s.Switch.Positions.Where(p => p.Jumper >= 0 && IsLive(s, p)).ToList();
+        if (!s.Switch.MouseNest && twistRng.ChancePermille(450))
+        {
+            s.Switch.MouseNest = true;
+            s.Emit(EventKind.Defect, "Something rustled in the frame's jumper trough: a mouse nest of paper scraps. Clear it before it chews a pair.");
+            if (livePositions.Count > 0)
+            {
+                var victim = livePositions[twistRng.Range(0, livePositions.Count)];
+                s.Defects.Add(new LatentDefect
+                {
+                    Id = s.NewId("defect"),
+                    SurfaceDay = s.Day + twistRng.Range(7, 20),
+                    Source = "mouse-nest",
+                    CustomerId = victim.CustomerId,
+                    Text = "chewed insulation from the mouse nest in the frame trough",
+                });
+            }
+        }
+        else if (s.Switch.BlownLampPort < 0 && livePositions.Count > 0 && twistRng.ChancePermille(500))
+        {
+            var victim = livePositions[twistRng.Range(0, livePositions.Count)];
+            s.Switch.BlownLampPort = victim.Jumper;
+            s.Emit(EventKind.Defect, $"The indicator lamp on No. {NumberName(victim.Jumper)} has blown dark. Swap the bulb on the frame.");
+        }
+    }
+
+    /// <summary>SB5: Compact 40-column green-text terminal readout of the frame's live state, twists &amp; dead jumpers.</summary>
+    public static List<string> FrameTerminalLines(GameState s, ContentDb c)
+    {
+        s.Switch.DeadJumpers ??= new();
+        int live = s.Switch.Positions.Count(p => IsLive(s, p));
+        int cap = Size(s.Switch);
+        string eraHdr = s.ActIndex >= 3 ? "DIGITAL SWITCH PANEL" : "TERMINAL FRAME CARDS";
+        var lines = new List<string>
+        {
+            $"{eraHdr}: {live}/{cap} PORTS",
+            $"DEAD JUMPERS: {s.Switch.DeadJumpers.Count}  FAULTY: {s.Switch.FaultyPorts.Count}",
+        };
+        if (s.Switch.MouseNest) lines.Add("!! TWIST: MOUSE NEST IN TROUGH");
+        if (s.Switch.BlownLampPort >= 0) lines.Add($"!! TWIST: LAMP BLOWN ON NO. {NumberName(s.Switch.BlownLampPort)}");
+        foreach (var d in s.Switch.DeadJumpers.Take(3))
+        {
+            string nm = d.CustomerName.Length > 14 ? d.CustomerName[..14] : d.CustomerName;
+            lines.Add($"DEAD #{NumberName(d.Port)} {d.CableCode} {d.Pair} ({nm})");
+        }
+        var pending = ToLand(s, c).ToList();
+        if (pending.Count > 0) lines.Add($"UNLANDED: {pending.Count} CABLE(S) WAITING");
+        var unseated = Unseated(s);
+        if (unseated.Count > 0) lines.Add($"UNSEATED: {unseated.Count} HOME(S) WAITING");
+        if (s.Switch.DeadJumpers.Count == 0 && !s.Switch.MouseNest && s.Switch.BlownLampPort < 0 && pending.Count == 0)
+            lines.Add("FRAME STATUS: TIDY & ALL LAMPS OK");
+        return lines;
+    }
+
+    /// <summary>Daily: people who have left give their terminal back (leaving a recoverable dead jumper on the frame, SB5); anyone waiting gets it.</summary>
+    public static void Tidy(GameState s, ContentDb? c = null)
+    {
+        s.Switch.DeadJumpers ??= new();
+        var live = s.Customers.Where(x => x.Live).Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var gone in s.Switch.Positions.Where(p => !live.Contains(p.CustomerId) && p.Jumper >= 0).ToList())
+        {
+            if (s.Switch.DeadJumpers.Count >= MaxDeadJumpers) continue;
+            var cust = s.Customers.FirstOrDefault(x => x.Id == gone.CustomerId);
+            var pairInfo = c is not null ? PairOf(s, c, cust) : null;
+            s.Switch.DeadJumpers.Add(new DeadJumper
+            {
+                Id = s.NewId("dead"),
+                Port = gone.Jumper,
+                CableCode = pairInfo?.Cable.Code ?? "MS",
+                Pair = pairInfo?.Pair ?? 0,
+                CustomerName = cust?.Name ?? "Former sub",
+                RemovedDay = s.Day,
+            });
+        }
         s.Switch.Positions.RemoveAll(p => !live.Contains(p.CustomerId));
         foreach (var id in s.Switch.PairMoves.Keys.Where(id => !live.Contains(id)).ToList()) s.Switch.PairMoves.Remove(id);
         s.PairGainCustomers.RemoveWhere(id => !live.Contains(id));
         foreach (var line in s.Evening.Cords.Where(kv => !live.Contains(kv.Value)).Select(kv => kv.Key).ToList()) s.Evening.Cords.Remove(line);
-        SeatWaiting(s);
+        SeatWaiting(s, c);
     }
 
     /// <summary>For saves from before the switchboard was an object: everyone already connected is wired as they should be.</summary>

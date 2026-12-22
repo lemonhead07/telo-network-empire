@@ -86,7 +86,8 @@ public sealed class Simulation
         Growth.Tick(s, Content, _rng);        // GROW1: empty building plots advance stage by stage when their town is served well
         OrderRules.Tick(s, Content);
         Stock.Morning(s, Content);            // shelves filled on Mondays, the town's shopping, the magazine on the 1st (CAL1)
-        SwitchRules.Tidy(s);
+        SwitchRules.Tidy(s, Content);
+        SwitchRules.FrameDailyTick(s, Content, _rng);   // SB5: cable exhaustion alerts & frame twists (mouse nest / blown lamp)
         StaffRules.EndOfDay(s, Content, _rng, s.Day - 1);
         StormRules.Night(s, Content);         // last night's storm (DP5): the weak things break first, a town may be cut off
         StormRules.Day(s, Content);           // a town cut off loses lines to NezTel
@@ -113,17 +114,30 @@ public sealed class Simulation
         s.RngState = _rng.State;
     }
 
-    /// <summary>What the month's billing brings in: every connected line, built projects, and DC8 colo + cross-connects.</summary>
-    public static long MonthBilled(GameState s, ContentDb c) =>
-        s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee) + Build.ProjectRules.MonthlyRevenue(s, c) + Net.DataCentreOps.MonthlyRevenue(s);
+    /// <summary>What the month's billing brings in: every connected line, built projects, DC8 colo + cross-connects, and commercial SLAs.</summary>
+    public static long MonthBilled(GameState s, ContentDb c)
+    {
+        long raw = s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee)
+                 + Build.ProjectRules.MonthlyRevenue(s, c)
+                 + Net.DataCentreOps.MonthlyRevenue(s)
+                 + Town.ContractRules.MonthlyRevenue(s)
+                 + Net.MobileRules.MonthlyRevenue(s)
+                 + Net.OrbitRules.MonthlyRevenue(s);
+        return raw * Town.DifficultyRules.PayoutPermille(s) / 1000;
+    }
 
     /// <summary>The late payers: the share of the customers' bills that never comes in, by how billing is done (<see cref="WorkRules.UnpaidPermille"/>).</summary>
     public static long MonthUnpaid(GameState s, ContentDb c) =>
         s.Customers.Where(x => x.Live && x.Installed).Sum(x => x.MonthlyFee) * WorkRules.UnpaidPermille(s, c) / 1000;
 
     /// <summary>The month's bills, but for the Board's mail bill (it adds up a few pence at a time as the month goes).</summary>
-    public static long MonthBills(GameState s, ContentDb c) =>
-        Build.ProjectRules.MonthlyCost(s, c) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0) + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s) + Net.CapacityRules.MonthlyPortUpkeep(s) + Nez.NezMoves.Bills(s) + Net.DataCentreOps.MonthlyPowerBill(s);
+    public static long MonthBills(GameState s, ContentDb c)
+    {
+        long raw = Build.ProjectRules.MonthlyCost(s, c) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0)
+                 + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s) + Net.CapacityRules.MonthlyPortUpkeep(s)
+                 + Nez.NezMoves.Bills(s) + Net.DataCentreOps.MonthlyPowerBill(s);
+        return raw * Town.DifficultyRules.BillPermille(s) / 1000;
+    }
 
     private void MonthEnd()
     {
@@ -141,6 +155,7 @@ public sealed class Simulation
         if (s.EngagedThisMonth > 0) s.Emit(EventKind.Defect, $"The tally sheet for the month: {s.EngagedThisMonth} engaged tones on {BoardRules.Home(s).LinesIn} lines.");
         s.EngagedThisMonth = 0;
         Nez.NezMoves.Month(s, Content);   // DP4: the pole fee comes off once you beat NezTel by a nine
+        Town.FinanceRules.ApplyMonthEnd(s);   // RICH1: bank loan instalment (no-op when no loan is active)
         if (s.Cash < 0) s.Emit(EventKind.Money, "The bank has written. In red ink, which feels personal.");
     }
 
@@ -150,6 +165,7 @@ public sealed class Simulation
         foreach (var d in s.Defects.Where(d => d.SurfaceDay <= s.Day).ToList())
         {
             s.Defects.Remove(d);
+            if (!Town.DifficultyRules.ShouldSurfaceDefect(s, d.Id)) continue;
             var cust = s.Customers.FirstOrDefault(c => c.Id == d.CustomerId);
             if (cust is { Live: true, LotId: not null })
             {
