@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-22 — AGY1 (gameplay): Separated 4 focused agent roles & trimmed active docs
+
+- **Built:** Added 4 progressive-disclosure Antigravity skills (`.agents/skills/{main-game,art-models,media-launch,design-plan}/SKILL.md`), 4 thin Claude Code subagent wrappers (`.claude/agents/*.md`), slimmed `.claude/commands/{dev,idea}.md`, consolidated `docs/WORKFLOW.md`, archived 27 stale/built/superseded docs (incl. `TELO_GAMEPLAY_HANDOFF.md`) into `docs/archive/` (`docs/*.md` 37 → 12), slimmed `CLAUDE.md` (15.4 KB → <4.5 KB) and `AGENTS.md` (3.1 KB → <2 KB), updated `README.md` & `docs/README.md`, added Quick Jump Index to `docs/SYSTEMS.md`, and tightened `tools/check.sh docs` budgets (`CLAUDE.md` 6 KB, `AGENTS.md` 4 KB, `docs/WORKFLOW.md` 6 KB).
+- **Checked:** `tools/check.sh docs` (`ok docs: within budget, links resolve`), `tools/check.sh quick` (`0 warnings`), `.agents/hooks.json` JSON validation, and file count/byte audit.
+- **Bar:** Zero history deleted (all 27 docs preserved via `git mv` in `docs/archive/`); zero code/gameplay changes; progressive disclosure keeps unrelated art/audio/launch/design docs out of `main-game` context.
+- **Left:** Ready for owner PR merge `feature/gameplay -> master`. Code-side file splitting (`GameRoot.cs`, `WorldPackView.cs`) remains open on `BUILD_PLAN.md` backlog item 4 if desired next.
+
 ## 2026-12-21: RICH5 — Seasonal Town Festivals, 7 Stand-In Models & WallCalendar Fix (gameplay lane)
 
 - **Built:** 7 core stand-in Blender replacements (`tools/models/rich5.py`, `props.json`, `surfaces.json`, `docs/img/props/lineup-rich5.jpg`): `room.line-plan`, `staff.grace`, `person.club-member`, `piece.council-notice`, `piece.neztel-leaflet`, `piece.storm-branch`, `house.bent-aerial`. Pure sim rules (saves v59, `SaveCodec` migration, `Rich5PackTests.cs`): `Town/FestivalRules.cs` (4 seasonal valley festivals: Spring Blossom Fair, Midsummer Gala, Autumn Harvest Fete, Winter Frost Fair; opt-in `$25` sponsor for `+3` sat across live customers), integrated into `ChronicleRules` wire/ticker, `NeighbourRules` greetings & `LedgerView` Page 2 lifetime line. In-world Godot: `FestivalView.cs` (5 overhead Main St catenary pennant & fairy-bulb strands clear of traffic + Town Square oak Banner Post with interactive sponsor hold & confetti/ring pulse), `DeskWall.cs` `WallCalendar` text centering fix (`x: 0 -> -0.31f`), and `--shots=rich5`.

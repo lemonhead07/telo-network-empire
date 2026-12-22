@@ -2,7 +2,29 @@
 
 *Moved here word for word from `CLAUDE.md` on 2026-11-29 (clean-up CU2), so the rules file every session loads stays short. `CLAUDE.md` holds the rules; this file says how each built system works and where its code lives. Find a system with `grep -n "<name>" docs/SYSTEMS.md` and read its section before changing it; when you change a system, update its lines here in the same commit.*
 
-**Contents:** Sim architecture cheatsheet · The planet · In the world: today's screens · Town gameplay (The town, doors and the first hour · The Board, the switchboard and the catalogue · Doing work: time, work points, installs, kit and faults · People and staff · Building: pole lines, the Yard and roads · Strange jobs · Places: villages, far towns, the ferry, Halden and the data centre · The front door, saves and settings) · Assets and sound · Developer tools · Recipes (adding to the tech tree, adding a building minigame).
+## Quick Jump Index (read only the lines you need)
+
+| Lines | Section | Key code |
+|---|---|---|
+| 29 | Sim architecture cheatsheet | `src/Telo.Sim/` (`Simulation.cs`, `GameState.cs`) |
+| 41 | The planet | `src/Telo.Sim/Planet/`, `game/scripts/World/PlanetBuilder.cs` |
+| 53 | In the world: today's screens | `game/scripts/Hands.cs`, `UI/`, `World/HeldPaper.cs` |
+| 65 | Town gameplay (Act 0–1) | `src/Telo.Sim/Town/` |
+| 67 | ↳ The town, doors and the first hour | `TownRules.cs`, `Onboarding.cs`, `PipTips.cs` |
+| 86 | ↳ The Board, the switchboard and the catalogue | `SwitchRules.cs`, `BoardService.cs`, `Stock.cs` |
+| 103 | ↳ Doing work: time, work points, installs, kit and faults | `DayClock.cs`, `WorkPoints.cs`, `InstallJob.cs` |
+| 126 | ↳ People and staff | `CrewRules.cs`, `PeopleRules.cs` |
+| 133 | ↳ Building: pole lines, the Yard and roads | `ProjectRules.cs`, `TownBuilder.cs` |
+| 140 | ↳ Strange jobs (QU1, QU2) | `QuestRules.cs`, `quests.json`, `Quests.cs` |
+| 148 | ↳ Storm days (DP5) | `StormRules.cs`, `Storms.cs` |
+| 154 | ↳ Places: villages, far towns, the ferry, Halden and the data centre | `Places.cs`, `Ferry.cs`, `Halden.cs` |
+| 162 | ↳ World growth, crews, Data Centre ops & bonus systems (v40–v59) | `Growth.cs`, `DataCentreOps`, `RICH1–5` |
+| 187 | ↳ The front door, saves and settings | `SaveCodec.cs`, `FrontDoor.cs`, `GameSettings.cs` |
+| 191 | Assets and sound | `tools/models/`, `game/scripts/Audio/`, `docs/AUDIO_PIPELINE.md` |
+| 207 | Developer tools (`game/scripts/Dev/`) | `--smoke`, `--shot`, `--autoplay`, `tools/check.sh` |
+| 236 | Recipes | overview |
+| 238 | ↳ Adding to the tech tree | `game/content/`, `TreeView.cs` |
+| 246 | ↳ Adding a new building minigame | `src/Telo.Sim/Minigames/` |
 
 ## Sim architecture cheatsheet
 
