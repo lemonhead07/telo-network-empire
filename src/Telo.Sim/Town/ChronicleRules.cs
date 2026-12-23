@@ -190,6 +190,11 @@ public static class ChronicleRules
         if (FestivalRules.Active(s) is { } fest)
             items.Add($"FESTIVAL: {fest.Name} ({fest.Dates}) — {fest.Blurb}");
 
+        if (CertificationRules.RecentlyEarned(s, 14) is { } recentCert)
+            items.Add($"GUILD: Congratulations to TELO on earning {recentCert.Title}.");
+        else if (CertificationRules.Has(s, CertificationRules.CoreId))
+            items.Add("GUILD: TELO holds the county's Chartered Network Engineer diploma.");
+
         string[] filler =
         {
             "WEATHER: Light coastal mist clearing by nine, warm spells inland; fair conditions for ladder work.",

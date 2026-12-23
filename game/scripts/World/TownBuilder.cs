@@ -416,11 +416,13 @@ public static class TownBuilder
         {
             card = Props.Make("shop.repairs-card", RepairsCard);
             card.Position = new Vector3(-2.2f, 1.3f, front + 0.08f);   // on the glass (the display window reads as opaque from the street)
+            AddRepairsCardInk(card);
             card.Visible = false;
             body.AddChild(card);
             // and his price card (DP3): what the modems on the ladder cost us today, crossed out and written again as they come down
             priceCard = Props.Make("shop.price-card", PriceCardModel);
             priceCard.Position = new Vector3(-1.96f, 1.3f, front + 0.08f);
+            AddPriceCardInk(priceCard);
             priceCard.Visible = false;
             body.AddChild(priceCard);
             prices = priceCard.FindChild("Prices", true, false) as Label3D;
@@ -682,16 +684,21 @@ public static class TownBuilder
         foreach (var (x, y) in new[] { (-1, 1), (1, 1), (-1, -1), (1, -1) })
             lp.Box(new Vector3(x * (W / 2 - 0.006f), H / 2 + y * (H / 2 - 0.008f), 0.0025f), new Vector3(0.03f, 0.012f, 0.0006f), tape);
         root.AddChild(lp.Instance("Card"));
+        return root;
+    }
+
+    private static void AddRepairsCardInk(Node3D card)
+    {
+        const float H = 0.21f;
         Label3D Ink(string text, float y, float size, Color col) => new()
         {
-            Text = text, Position = new Vector3(0, y, 0.0035f), FontSize = 48, PixelSize = size / 48f, Modulate = col, OutlineSize = 0,
+            Text = text, Position = new Vector3(0, y, 0.0038f), FontSize = 48, PixelSize = size / 48f, Modulate = col, OutlineSize = 0,
             Shaded = true, DoubleSided = false,
         };
-        root.AddChild(Ink("REPAIRS", H - 0.035f, 0.03f, new Color(0.72f, 0.14f, 0.12f)));
-        root.AddChild(Ink("taken in here", H - 0.065f, 0.016f, new Color(0.12f, 0.12f, 0.2f)));
-        root.AddChild(Ink("radios · tellies\nkettles · aerials\nphones (ask)", H - 0.115f, 0.014f, new Color(0.12f, 0.12f, 0.2f)));
-        root.AddChild(Ink("ready Thursday — Sol", 0.022f, 0.012f, new Color(0.12f, 0.12f, 0.2f)));
-        return root;
+        card.AddChild(Ink("REPAIRS", H - 0.035f, 0.03f, new Color(0.72f, 0.14f, 0.12f)));
+        card.AddChild(Ink("taken in here", H - 0.065f, 0.016f, new Color(0.12f, 0.12f, 0.2f)));
+        card.AddChild(Ink("radios · tellies\nkettles · aerials\nphones (ask)", H - 0.115f, 0.014f, new Color(0.12f, 0.12f, 0.2f)));
+        card.AddChild(Ink("ready Thursday — Sol", 0.022f, 0.012f, new Color(0.12f, 0.12f, 0.2f)));
     }
 
     /// <summary>
@@ -707,16 +714,21 @@ public static class TownBuilder
         lp.Box(new Vector3(0, H - 0.06f, 0.0018f), new Vector3(W * 0.8f, 0.0012f, 0.0004f), rule);   // a rule under the heading; the prices sit clear of it
         foreach (var x in new[] { -1, 1 }) lp.Box(new Vector3(x * (W / 2 - 0.006f), H - 0.008f, 0.0025f), new Vector3(0.03f, 0.012f, 0.0006f), tape);
         root.AddChild(lp.Instance("Card"));
+        return root;
+    }
+
+    private static void AddPriceCardInk(Node3D priceCard)
+    {
+        const float H = 0.21f;
         Label3D Ink(string name, string text, float y, float size, Color col) => new()
         {
-            Name = name, Text = text, Position = new Vector3(0, y, 0.0035f), FontSize = 48, PixelSize = size / 48f, Modulate = col, OutlineSize = 0,
+            Name = name, Text = text, Position = new Vector3(0, y, 0.0038f), FontSize = 48, PixelSize = size / 48f, Modulate = col, OutlineSize = 0,
             Shaded = true, DoubleSided = false, VerticalAlignment = VerticalAlignment.Top,
         };
-        root.AddChild(Ink("Title", "MODEMS", H - 0.012f, 0.026f, new Color(0.12f, 0.2f, 0.55f)));
-        root.AddChild(Ink("Week", "this week", H - 0.042f, 0.013f, new Color(0.12f, 0.12f, 0.2f)));
-        root.AddChild(Ink("Prices", "", H - 0.068f, 0.0125f, new Color(0.12f, 0.12f, 0.2f)));
-        root.AddChild(Ink("Sign", "to the trade — Sol", 0.02f, 0.011f, new Color(0.12f, 0.12f, 0.2f)));
-        return root;
+        priceCard.AddChild(Ink("Title", "MODEMS", H - 0.012f, 0.026f, new Color(0.12f, 0.2f, 0.55f)));
+        priceCard.AddChild(Ink("Week", "this week", H - 0.042f, 0.013f, new Color(0.12f, 0.12f, 0.2f)));
+        priceCard.AddChild(Ink("Prices", "", H - 0.068f, 0.0125f, new Color(0.12f, 0.12f, 0.2f)));
+        priceCard.AddChild(Ink("Sign", "to the trade — Sol", 0.02f, 0.011f, new Color(0.12f, 0.12f, 0.2f)));
     }
 
     /// <summary>1 Main Street: a small yard and workshop, to let.</summary>

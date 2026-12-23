@@ -157,7 +157,10 @@ public static class ContractRules
         foreach (string id in s.Contracts.Completed)
             if (Find(id) is { } spec) raw += spec.MonthlySla;
         bool openFaults = s.Faults.Count > 0 || s.StreetFault is not null;
-        return openFaults ? (raw * 3) / 4 : raw;
+        long total = openFaults ? (raw * 3) / 4 : raw;
+        if (CertificationRules.Has(s, CertificationRules.FibreId))
+            total = (long)(total * CertificationRules.ContractRetainerMultiplier(s));
+        return total;
     }
 
     /// <summary>Compact status summary rendered straight onto the room.tender-clip clipboard face.</summary>

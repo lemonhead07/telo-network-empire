@@ -233,6 +233,7 @@ public partial class GameRoot : Node3D
         BuildMobileNetwork();         // RICH3: Act 6 live hilltop mobile masts & Main Street Phone Shop
         BuildOrbitComplex();          // RICH4: Act 7 Halden Flats orbital launch pad, tracking dish & satellites
         BuildFestivals();             // RICH5: seasonal Main St garlands & Town Square festival post
+        BuildGuildBoard(_town.Hq);    // RICH6: HQ South Wall Trade Guild Certificates Board
         _switch.OnCallerThrough = line => _pip.Say(line);   // RICH3: "Number Please" evening board caller gossip
 
         // what the ear is in: footsteps and the background read it (Audio/)
@@ -808,7 +809,7 @@ public partial class GameRoot : Node3D
             {
                 // a termination (IN2): the sim judges where E was let go; nobody says how it went (the test, or the weather, will)
                 var tired = SleepRules.Level(Sim.State);
-                if (job.Terminate(step, release, tired, fast, GameSettings.SteadyGenerous, KitOnSite()))
+                if (job.Terminate(step, release, tired, fast, GameSettings.SteadyGenerous, KitOnSite(), Telo.Sim.Town.CertificationRules.SteadyWindowMultiplier(Sim.State)))
                 {
                     _pip.Once("termination-done");
                     if (tired >= Tiredness.Tired) _pip.Once("shaky");
@@ -1338,6 +1339,7 @@ public partial class GameRoot : Node3D
             SyncMobileNetwork(); // RICH3: Act 6 mobile mast beacons, LOS coverage rings & Phone Shop
             SyncOrbitComplex();  // RICH4: Act 7 orbital launch pad, dish & satellites
             SyncFestivals();     // RICH5: seasonal Main St garlands & Town Square banner post
+            SyncGuildBoard();    // RICH6: HQ Trade Guild Certificates Board
             WatchNezMoves(); // the council notice, NezTel's van on its street, PIP on NezTel's moves (NezMovesView.cs)
             WatchHouseTells(); // what each house needs of the standard, on the house (HouseTellsView.cs, IN1)
             WatchSheets();     // the job spike on the desk, PIP on callbacks (JobSheetsView.cs, IN3)

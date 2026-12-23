@@ -101,6 +101,18 @@ public partial class SettingsView : ModalView
             },
             new Row
             {
+                Name = "Sound effects", Value = () => GameSettings.SfxVolume == 0 ? "Off" : $"{GameSettings.SfxVolume}%", Fill = () => GameSettings.SfxVolume / 100f,
+                Step = (d, _) => GameSettings.SfxVolume = Math.Clamp(GameSettings.SfxVolume + d * 10, 0, 100),
+                Hint = () => "Tools, switches, footsteps, phone rings, and voices.",
+            },
+            new Row
+            {
+                Name = "Town ambience", Value = () => GameSettings.AmbVolume == 0 ? "Off" : $"{GameSettings.AmbVolume}%", Fill = () => GameSettings.AmbVolume / 100f,
+                Step = (d, _) => GameSettings.AmbVolume = Math.Clamp(GameSettings.AmbVolume + d * 10, 0, 100),
+                Hint = () => "Wind, birds, rain, coastal surf, and room tone.",
+            },
+            new Row
+            {
                 // LK1: where the game keeps its files, so a player can send a save and a log with a report
                 Name = "Saves and logs", Value = () => _opened ? "Opened" : "Open the folder",
                 Step = (_, _) => { _opened = OS.ShellOpen(SaveSlots.FolderPath) == Error.Ok; },
@@ -116,18 +128,19 @@ public partial class SettingsView : ModalView
     {
         Clear(Body); Clear(Footer);
         Title.Text = "SETTINGS";
-        Title.AddThemeFontSizeOverride("font_size", 36);
-        Text(Body, "Changes take effect at once, and are kept for next time.", 20).Modulate = new Color(1, 1, 1, 0.75f);
+        Title.AddThemeFontSizeOverride("font_size", 32);
+        Body.AddThemeConstantOverride("separation", 2);
+        Text(Body, "Changes take effect at once, and are kept for next time.", 17).Modulate = new Color(1, 1, 1, 0.75f);
 
         for (int i = 0; i < _rows.Count; i++) Body.AddChild(MakeRow(i));
 
-        _hint = Text(Body, "", 21);
-        _hint.CustomMinimumSize = new Vector2(0, 64);
+        _hint = Text(Body, "", 17);
+        _hint.CustomMinimumSize = new Vector2(0, 46);
 
-        Btn(Footer, "Back", Close).AddThemeFontSizeOverride("font_size", 22);
-        Btn(Footer, "Defaults", () => { GameSettings.ResetToDefaults(); Changed(); }).AddThemeFontSizeOverride("font_size", 22);
-        var keys = new Label { Text = $"↑↓ choose   ←→ change   1–{_rows.Count} jump to a line", SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Modulate = new Color(1, 1, 1, 0.7f) };
-        keys.AddThemeFontSizeOverride("font_size", 19);
+        Btn(Footer, "Back", Close).AddThemeFontSizeOverride("font_size", 20);
+        Btn(Footer, "Defaults", () => { GameSettings.ResetToDefaults(); Changed(); }).AddThemeFontSizeOverride("font_size", 20);
+        var keys = new Label { Text = "↑↓ choose   ←→ change   1–9 jump", SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Modulate = new Color(1, 1, 1, 0.7f) };
+        keys.AddThemeFontSizeOverride("font_size", 17);
         Footer.AddChild(keys);
         Refresh();
     }
@@ -138,29 +151,29 @@ public partial class SettingsView : ModalView
         r.Panel = new PanelContainer { MouseFilter = MouseFilterEnum.Stop };
         r.Panel.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) { if (_sel != i) Telo.Game.Audio.Sfx.Play("ui.move"); _sel = i; Refresh(); } };
         var h = new HBoxContainer();
-        h.AddThemeConstantOverride("separation", 14);
+        h.AddThemeConstantOverride("separation", 10);
         r.Panel.AddChild(h);
 
-        r.Marker = Small(h, "", 26, 34);
-        Small(h, $"[{i + 1}]", 22, 48).Modulate = new Color(1, 1, 1, 0.6f);
-        var name = Small(h, r.Name, 26, 0);
+        r.Marker = Small(h, "", 20, 24);
+        Small(h, $"[{i + 1}]", 17, 46).Modulate = new Color(1, 1, 1, 0.6f);
+        var name = Small(h, r.Name, 20, 0);
         name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 
         Arrow(h, "◀", () => { _sel = i; Change(-1, false); });
-        var value = new HBoxContainer { CustomMinimumSize = new Vector2(330, 0), Alignment = BoxContainer.AlignmentMode.Center };
-        value.AddThemeConstantOverride("separation", 4);
+        var value = new HBoxContainer { CustomMinimumSize = new Vector2(300, 0), Alignment = BoxContainer.AlignmentMode.Center };
+        value.AddThemeConstantOverride("separation", 3);
         h.AddChild(value);
         if (r.Fill is not null)
         {
             r.Cells = new ColorRect[10];
             for (int c = 0; c < r.Cells.Length; c++)
             {
-                r.Cells[c] = new ColorRect { CustomMinimumSize = new Vector2(20, 24), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
+                r.Cells[c] = new ColorRect { CustomMinimumSize = new Vector2(18, 17), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
                 value.AddChild(r.Cells[c]);
             }
-            value.AddChild(new Control { CustomMinimumSize = new Vector2(10, 0) });
+            value.AddChild(new Control { CustomMinimumSize = new Vector2(8, 0) });
         }
-        r.ValueLabel = Small(value, "", 26, r.Fill is null ? 330 : 70);
+        r.ValueLabel = Small(value, "", 20, r.Fill is null ? 300 : 62);
         r.ValueLabel.HorizontalAlignment = r.Fill is null ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         Arrow(h, "▶", () => { _sel = i; Change(+1, false); });
         return r.Panel;
@@ -176,8 +189,8 @@ public partial class SettingsView : ModalView
 
     private void Arrow(Container parent, string text, Action onPress)
     {
-        var b = new Button { Text = text, CustomMinimumSize = new Vector2(52, 44), FocusMode = FocusModeEnum.None };
-        b.AddThemeFontSizeOverride("font_size", 22);
+        var b = new Button { Text = text, CustomMinimumSize = new Vector2(40, 28), FocusMode = FocusModeEnum.None };
+        b.AddThemeFontSizeOverride("font_size", 16);
         b.Pressed += onPress;
         parent.AddChild(b);
     }
@@ -192,8 +205,8 @@ public partial class SettingsView : ModalView
             var r = _rows[i];
             bool on = i == _sel && IsOpen;
             var box = new StyleBoxFlat { BgColor = on ? new Color(accent, 0.16f) : new Color(0, 0, 0, 0), BorderColor = accent };
-            box.BorderWidthLeft = on ? 5 : 0;
-            box.SetContentMarginAll(6); box.ContentMarginLeft = 10;
+            box.BorderWidthLeft = on ? 4 : 0;
+            box.ContentMarginTop = 2; box.ContentMarginBottom = 2; box.ContentMarginLeft = 8; box.ContentMarginRight = 8;
             r.Panel.AddThemeStyleboxOverride("panel", box);
             r.Marker.Text = on ? "▸" : "";
             r.Marker.AddThemeColorOverride("font_color", accent);

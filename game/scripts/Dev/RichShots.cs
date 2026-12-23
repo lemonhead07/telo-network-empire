@@ -396,4 +396,92 @@ public partial class GameRoot
         cam.Current = cur;
         _holdClock = false;
     }
+
+    /// <summary>--shots=rich6: HQ Trade Guild Board, site.storm-pit, meadow stand-in lineup &amp; Sol window cards.</summary>
+    private async Task Rich6Shots(string path, Camera3D cam)
+    {
+        var s = Sim.State;
+        s.ActIndex = 3;
+        s.Cash = 5000;
+        CertificationRules.Enrol(s, CertificationRules.CopperId);
+        CertificationRules.Enrol(s, CertificationRules.FaultId);
+        SyncGuildBoard();
+        SyncStoryPass();
+        SyncEventDelivery();
+        _holdClock = true;
+
+        bool cur = cam.Current;
+        cam.Current = true;
+
+        // 1. HQ South Wall: Trade Guild Certificates Board (2 earned diplomas + 2 velvet slots) clear of MemoryWall
+        s.Minute = 4 * 60; // 10:00 morning sun
+        _minuteFrac = 0f;
+        var room = _town.Hq;
+        var gEye = room.ToGlobal(new Vector3(-2.15f, 1.58f, 0.72f));
+        var gLook = room.ToGlobal(new Vector3(-2.12f, 1.58f, RoomBuilder.D / 2 - 0.05f));
+        cam.GlobalTransform = new Transform3D(Basis.LookingAt(gLook - gEye, room.GlobalBasis.Y.Normalized()), gEye);
+        await Frames(8);
+        GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich6-guild.png"));
+        GD.Print("SHOT rich6-guild saved");
+
+        // 2. site.storm-pit showcase in morning sun (concrete pit, muddy floor, lid + frog, joint, branch, terminal)
+        var pit = Props.Make("site.storm-pit");
+        AddChild(pit);
+        pit.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 108f, -60f, 0f, 0f);
+        var sAt = pit.GlobalPosition + pit.GlobalBasis.X * 0.45f + pit.GlobalBasis.Y * 0.14f;
+        var sUp = sAt.Normalized();
+        var sEye = pit.GlobalPosition + pit.GlobalBasis.Z * 3.1f + pit.GlobalBasis.X * 0.85f + sUp * 1.9f;
+        cam.GlobalTransform = new Transform3D(Basis.LookingAt(sAt - sEye, sUp), sEye);
+        await Frames(8);
+        GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich6-storm.png"));
+        GD.Print("SHOT rich6-storm saved");
+        pit.QueueFree();
+
+        // 3. Open meadow lineup of all remaining stand-in replacements
+        var pole = Props.Make("piece.pole-planted");
+        var stake = Props.Make("piece.route-stake");
+        var parcel = Props.Make("piece.wrapped-part"); parcel.Scale = new Vector3(0.75f, 0.90f, 0.45f);
+        var meter = Props.Make("piece.test-clip"); meter.Scale = Vector3.One * 3.0f;
+        var cableEnd = Props.Make("piece.cable-end"); cableEnd.Scale = Vector3.One * 3.0f;
+        var rod = Props.Make("piece.rods"); rod.Scale = Vector3.One * 2.5f;
+        var stain = Props.Make("house.gutter-stain");
+        var crack = Props.Make("house.cracked-render");
+        var items = new Node3D[] { pole, stake, parcel, meter, cableEnd, rod, stain, crack };
+        foreach (var n in items) AddChild(n);
+        pole.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 101f, -58f, 0f, 0f);
+        stake.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 103f, -58f, 0f, 0f);
+        parcel.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 104.3f, -58f, 12f, 0f);
+        meter.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 105.6f, -58f, 0f, 0.6f);
+        cableEnd.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 106.5f, -58f, 0f, 0.2f);
+        rod.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 107.2f, -58f, 0f, 0.5f);
+        stain.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 108.5f, -58f, 0f, 2.65f);
+        crack.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 110.1f, -58f, 0f, 2.1f);
+        var mid = (stake.GlobalPosition + crack.GlobalPosition) * 0.5f;
+        var pUp = mid.Normalized();
+        var pEye = mid + stake.GlobalBasis.Z * 7.8f + pUp * 2.2f;
+        cam.GlobalTransform = new Transform3D(Basis.LookingAt(mid + pUp * 1.4f - pEye, pUp), pEye);
+        await Frames(8);
+        GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich6-props.png"));
+        GD.Print("SHOT rich6-props saved");
+        foreach (var n in items) n.QueueFree();
+
+        // 4. Sol's display window close-up showing shop.repairs-card and shop.price-card with crisp live ink
+        if (_town.Lots.FirstOrDefault(l => l.Lot.Kind == Telo.Sim.Content.LotKind.Shop) is { } sol)
+        {
+            _slowTick = 999f;
+            if (sol.Card is not null) sol.Card.Visible = true;
+            if (sol.PriceCard is not null) sol.PriceCard.Visible = true;
+            if (sol.Prices is not null) sol.Prices.Text = "2400    $95\n14.4k   $180\nADSL    $240";
+            var front = sol.Card?.Position.Z ?? 3.6f;
+            var cAt = sol.Body.ToGlobal(new Vector3(-2.08f, 1.40f, front));
+            var cEye = sol.Body.ToGlobal(new Vector3(-2.08f, 1.41f, front + 0.74f));
+            cam.GlobalTransform = new Transform3D(Basis.LookingAt(cAt - cEye, sol.Body.GlobalBasis.Y.Normalized()), cEye);
+            await Frames(8);
+            GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-rich6-cards.png"));
+            GD.Print("SHOT rich6-cards saved");
+        }
+
+        cam.Current = cur;
+        _holdClock = false;
+    }
 }

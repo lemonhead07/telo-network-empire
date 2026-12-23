@@ -362,7 +362,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 59;
+    public const int CurrentVersion = 60;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -592,6 +592,10 @@ public sealed class GameState
     public Net.OrbitState Orbit { get; set; } = new();
     /// <summary>RICH5 (v59): Seasonal valley town festivals sponsored per year.</summary>
     public Town.FestivalState Festivals { get; set; } = new();
+    /// <summary>RICH6 (v60): Trade Guild certificates earned &amp; award days.</summary>
+    public Town.CertificationState Certifications { get; set; } = new();
+    /// <summary>RICH6 (v60): Desk Fax remote courier restock orders.</summary>
+    public Town.FaxOrderState FaxOrders { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;

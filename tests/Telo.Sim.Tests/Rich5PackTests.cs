@@ -41,7 +41,7 @@ public class Rich5PackTests
         // Round-trip save v59
         string json = SaveCodec.ToJson(s);
         var loaded = SaveCodec.FromJson(json);
-        Assert.Equal(59, loaded.Version);
+        Assert.Equal(GameState.CurrentVersion, loaded.Version);
         Assert.Equal(1, loaded.Festivals.TotalSponsored);
         Assert.True(FestivalRules.IsSponsored(loaded));
 

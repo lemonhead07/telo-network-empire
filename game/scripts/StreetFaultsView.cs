@@ -67,7 +67,7 @@ public partial class GameRoot
                 var pit = new JointPit(k, term, body, lid, water, sleeve, earthStrap);
                 body.Prompt = () => JointPrompt(pit);
                 body.CanUse = () => JointJob(pit) is not null;
-                body.HoldSeconds = () => JointJob(pit) is { } j ? Hold(j.Minutes) : 0f;
+                body.HoldSeconds = () => JointJob(pit) is { } j ? Hold(j.Minutes) * (float)Telo.Sim.Town.CertificationRules.FaultHoldMultiplier(Sim.State) : 0f;
                 body.StartSound = () => "tool.clip";
                 // no bar (HO1): the lid levered up at its keyhole and the test set clipped on each way; the sleeve cut off, the pairs
                 // taped, a new sleeve set over; then the test set each way again
