@@ -74,9 +74,9 @@ public partial class GameRoot
         foreach (var def in _content.Projects)
         {
             if (_planet.SiteById(def.Site) is not { } site) continue;
-            // on Halden Flats the data centre itself shows the work (Halden.cs); Act 7 Solar DC / Edge CDN show custom operational visuals (PlatformView.cs)
+            // on Halden Flats the data centre itself shows the work (Halden.cs); Act 7-8 custom sites show dedicated operational views (PlatformView.cs / FinaleView.cs)
             bool dc = def.Site == "halden";
-            bool customVisual = dc || def.Id is "proj-solar-dc" or "proj-edge-cdn";
+            bool customVisual = dc || def.Id is "proj-solar-dc" or "proj-edge-cdn" or "proj-port-5g" or "proj-sensor-mesh" or "proj-exchange-zero";
             var view = new ProjectSiteView(def, frame: !customVisual) { Transform = TownBuilder.Place(_planet, site, (float)def.East, (float)def.South, dc ? DataCentre.Yaw : 0) };
             _town.Root.AddChild(view);
             _projects[def.Id] = view;

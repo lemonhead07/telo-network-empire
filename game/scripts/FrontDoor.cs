@@ -205,14 +205,14 @@ public partial class GameRoot
                     _pause.Say(DifficultyRules.GodClearTrouble(s));
                     RefreshViews();
                 }),
-                new("Jump to Another Era / Age (Acts 0–7)", () => _pause.Go(EraJumpPage), !IsDemo),
+                new("Jump to Another Era / Age (Acts 0–8)", () => _pause.Go(EraJumpPage), !IsDemo),
                 new("Back", () => _pause.Back()),
             });
     }
 
     private MenuView.Page EraJumpPage()
     {
-        int maxAct = Math.Min(7, _content.Acts.Count - 1);
+        int maxAct = _content.Acts.Count - 1;
         var items = new List<MenuView.Item>();
         for (int a = 0; a <= maxAct; a++)
         {
@@ -349,7 +349,7 @@ public partial class GameRoot
 
     private MenuView.Page NewGameSetupPage()
     {
-        int maxEra = IsDemo ? 0 : Math.Min(7, _content.Acts.Count - 1);
+        int maxEra = IsDemo ? 0 : _content.Acts.Count - 1;
         return new MenuView.Page("NEW GAME SETUP",
             $"{DifficultyRules.Name(_startDifficulty)}: {DifficultyRules.Summary(_startDifficulty)}\n" +
             $"Starting Era: {DifficultyRules.EraLabel(_startEra, _content)}",
@@ -389,6 +389,8 @@ public partial class GameRoot
         SyncEventDelivery();
         SyncContracts();
         SyncGuildBoard();
+        SyncPlatformWorld();
+        SyncFinaleWorld();
         Input.MouseMode = Input.MouseModeEnum.Captured;
         if (_lastStep == OnboardingStep.Enquiry && _startEra == 0) _pip.Once("hello");
         else if (_startEra > 0) _pip.Say($"Started in {DifficultyRules.EraLabel(_startEra, _content)} ({DifficultyRules.Name(_startDifficulty)}). Press Esc anytime for God Mode!");

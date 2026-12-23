@@ -362,7 +362,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 62;
+    public const int CurrentVersion = 63;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -602,6 +602,8 @@ public sealed class GameState
     public Net.PlatformState Platform { get; set; } = new();
     /// <summary>FULL3 (v62): Act 7 Halden 42U Core Rack NOC Alarm Storm state.</summary>
     public Net.AlarmStormState AlarmStorm { get; set; } = new();
+    /// <summary>FULL4 (v63): Act 8 Intelligent Infrastructure, 2034 Blackout Finale &amp; Exchange 0 state.</summary>
+    public Net.FinaleState Finale { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;
@@ -617,7 +619,8 @@ public sealed class GameState
     /// <summary>Everyone on your network: the people you connected one by one, and the towns your projects opened.</summary>
     public int RegionSubscribers => RegionSigned.Values.Sum();
     public int TotalSubscribers => LiveSubscribers + RegionSubscribers + (Mobile?.MobileSubscribers ?? 0)
-        + Net.SpectrumAuctionRules.BonusSubscribers(this) + Net.PlatformRules.BonusSubscribers(this);
+        + Net.SpectrumAuctionRules.BonusSubscribers(this) + Net.PlatformRules.BonusSubscribers(this)
+        + Net.FinaleRules.BonusSubscribers(this);
     public int PendingInstalls => Customers.Count(c => c.Live && !c.Installed);
     public int ReadyForFrame => Customers.Count(c => c.Live && !c.Installed && c.SocketFitted);
     public int LedgerServed => Ledger.Values.Count(p => p.Status == PromiseStatus.Served);

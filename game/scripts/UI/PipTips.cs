@@ -170,6 +170,10 @@ public sealed class PipTips
         ["w.bgp"] = "BGP: Border Gateway Protocol — how independent networks announce routes to each other. A flapping peer shakes the whole core.",
         ["w.transponder"] = "A coherent 100G transponder: packs ten times the light down the same buried fibre without digging a fresh trench.",
         ["w.privacy"] = "Subscriber telemetry: every query, call record and stream passing through your core. Worth a fortune to brokers — and worth your valley's trust if you burn the folder.",
+        ["w.5g"] = "Private 5G: a dedicated, low-latency wireless slice reserved for harbour cranes, weather sensors and smart-grid relays — no consumer traffic crowding it out.",
+        ["w.blackout"] = "Black-start: bringing a dead network back from zero power by hand — timber switchboard, bare copper jumper, and manual core breakers before any console boots.",
+        ["w.cme"] = "Coronal mass ejection: a solar superstorm inducing massive currents in long lines and unshielded satellites. Faraday arrestors and safe-mode firmware save the hardware.",
+        ["w.exchange0"] = "Exchange 0: the first handmade brass-and-bakelite jumper block you bolted behind 1 Main Street in 1983 — before there was a logo, a van, or a rival.",
     };
 
     /// <summary>
@@ -190,6 +194,8 @@ public sealed class PipTips
         ("w.interference", new[] { "interference", "notch filter" }), ("w.roaming", new[] { "roaming" }), ("w.backhaul", new[] { "backhaul" }),
         ("w.cdn", new[] { "Edge CDN", "CDN" }), ("w.alarmstorm", new[] { "Alarm Storm", "ALARM STORM" }),
         ("w.bgp", new[] { "BGP" }), ("w.transponder", new[] { "transponder", "transponders" }), ("w.privacy", new[] { "Privacy", "Zero-Logs", "telemetry" }),
+        ("w.5g", new[] { "5G", "sensor mesh" }), ("w.blackout", new[] { "blackout", "black-start", "BLACKOUT" }),
+        ("w.cme", new[] { "Faraday", "safe-mode", "solar storm" }), ("w.exchange0", new[] { "Exchange 0" }),
     };
 
     /// <summary>The words of the thing you just did (its prompt): PIP explains each trade word in it the first time.</summary>

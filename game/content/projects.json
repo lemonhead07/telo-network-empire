@@ -464,6 +464,52 @@
       { "kind": "test", "verb": "Failover-test a simulated fibre cut on the live ring", "clicks": 1, "minutes": 15 }
     ] },
 
+  { "id": "proj-port-5g", "model": "site.sensor-mast", "name": "Port Private 5G", "word": "5G", "plan": {"at": [0.88, 0.42], "from": "proj-ocean-cable", "medium": "cell", "label": "Port Private 5G"}, "act": 8, "site": "farland", "east": 6, "south": -24, "cost": 38000, "parts": "lorry",
+    "requiresProjects": ["proj-100g-ring"],
+    "story": "Farland Harbour's cranes, customs scanners, and pilot launches need deterministic sub-two-millisecond wireless slices that never drop in coastal fog. Raise a sleek galvanised 5G smart monopole on Harbour Lane.",
+    "doneText": "Farland's Port Private 5G slice is live at 1.2 milliseconds. Even the harbourmaster's kettle now reports water temperature to the quay.",
+    "reward": { "region": 18000, "regionName": "port & logistics private 5G devices", "regionFee": 26, "regionCost": 23, "monthlyRevenue": 6200, "monthlyCost": 2800 },
+    "steps": [
+      { "kind": "fasten", "verb": "Bolt the galvanised smart-street monopole onto the quay plinth", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "climb", "verb": "Mount the triple wrap-around 5G micro-sector radomes", "clicks": 3, "minutes": 20, "needs": ["ladder", "toolbox"] },
+      { "kind": "connect", "verb": "Patch the coiled yellow fibre loop inside the ground collar", "clicks": 2, "minutes": 15, "needs": ["cableDrum", "toolbox"] },
+      { "kind": "test", "verb": "Verify 1.2 ms private 5G telemetry across the harbour", "clicks": 1, "minutes": 10 }
+    ] },
+
+  { "id": "proj-sensor-mesh", "model": "site.sensor-mast", "name": "City Sensor Mesh", "word": "mesh", "plan": {"at": [0.44, 0.30], "from": "proj-edge-cdn", "medium": "cell", "label": "City Sensor Mesh"}, "act": 8, "site": "town-start", "east": -13.5, "south": 11.2, "cost": 34000, "parts": "lorry",
+    "requiresProjects": ["proj-port-5g"],
+    "story": "Tie weather anemometers, flood gauges, street-lamp dimmers, and transformer monitors into one low-power valley sensor mesh anchored right on Main Street.",
+    "doneText": "The City Sensor Mesh is pulsing along Main Street. Every storm gust, power sag, and rainfall gauge reports back in real time.",
+    "reward": { "region": 22000, "regionName": "city sensor & smart-grid endpoints", "regionFee": 24, "regionCost": 21, "monthlyRevenue": 5800, "monthlyCost": 2400 },
+    "steps": [
+      { "kind": "fasten", "verb": "Set the smart-street sensor monopole beside Main Street", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "climb", "verb": "Fit the crown anemometer, weather pod, and obstruction strobe", "clicks": 3, "minutes": 20, "needs": ["ladder", "toolbox"] },
+      { "kind": "connect", "verb": "Splice the mesh telemetry uplink inside the locked collar", "clicks": 2, "minutes": 15, "needs": ["cableDrum", "toolbox"] },
+      { "kind": "test", "verb": "Poll live valley weather and grid telemetry", "clicks": 1, "minutes": 10 }
+    ] },
+
+  { "id": "proj-solar-safe", "model": "site.fibre-joint", "name": "Solar-Storm Safe Mode", "word": "safe mode", "plan": {"at": [0.72, 0.42], "from": "proj-solar-dc", "medium": "fibre", "label": "Solar Safe Mode"}, "act": 8, "site": "halden", "east": -30, "south": 16, "cost": 42000, "parts": "lorry",
+    "requiresProjects": ["proj-sensor-mesh"],
+    "story": "Solar observatories are warning of a once-in-a-century Carrington-class coronal mass ejection aimed straight at Earth in 2034. Wire Faraday surge arrestors and orbital safe-mode interlocks at Halden before the sky turns green.",
+    "doneText": "Faraday surge arrestors are armed at Halden Flats — just as the sky overhead crackles with green aurora. The 2034 Solar Superstorm is hitting now!",
+    "reward": { "monthlyRevenue": 4500, "monthlyCost": 1600 },
+    "steps": [
+      { "kind": "carry", "verb": "Set Faraday surge arrestor cabinets beside Halden Plant", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "connect", "verb": "Wire the orbital safe-mode and geomagnetic trip interlock", "clicks": 3, "minutes": 20, "needs": ["cableDrum", "toolbox"] },
+      { "kind": "test", "verb": "Dry-run the geomagnetic relay and orbital safe-mode link", "clicks": 1, "minutes": 15 }
+    ] },
+
+  { "id": "proj-exchange-zero", "model": "site.exchange-zero", "name": "Exchange 0", "word": "Exchange 0", "plan": {"at": [0.34, 0.24], "from": "frame", "medium": "copper", "label": "Exchange 0"}, "act": 8, "site": "town-start", "east": -6.4, "south": 2.2, "cost": 0, "parts": "none",
+    "requiresProjects": ["proj-solar-safe"],
+    "story": "The 2034 Blackout is behind you, and PIP's final Almanac page has finally un-corrupted: 'WORK ORDER: Exchange 0. Assigned engineer: you.' Beside 1 Main Street stands a weathered 1983 cast-iron pedestal you walked past for fifty years.",
+    "doneText": "Inside the hinged iron lid sits an original handmade brass-and-bakelite jumper block — and in your own pencil handwriting: 'START HERE, DON'T FORGET THE DRIP LOOP.'",
+    "reward": { "monthlyRevenue": 1000 },
+    "steps": [
+      { "kind": "remove", "verb": "Unbolt the weathered 1983 cast-iron pedestal door", "clicks": 2, "minutes": 10 },
+      { "kind": "connect", "verb": "Seat the original handmade brass-and-bakelite master jumper", "clicks": 2, "minutes": 10 },
+      { "kind": "test", "verb": "Read the pencil note inside the lid and ring the original pair", "clicks": 1, "minutes": 5 }
+    ] },
+
   { "id": "proj-aug-eg", "augments": "cable-eg", "model": "net.aug-drum", "name": "Augment the Eastgate cable", "word": "Eastgate cable", "plan": {"on": "cable-eg", "label": "augmented"}, "act": 1, "site": "eastgate", "east": 61, "south": 3, "route": [[-6, 0.5], [-12, 0.5]], "cost": 320, "parts": "van",
     "requiresProjects": ["proj-eastgate-cabinet"],
     "story": "Eastgate's working pairs are full. Pull a fresh twenty-pair relief cable into the pillar so every house gets clean copper.",

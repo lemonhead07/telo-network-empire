@@ -19,7 +19,7 @@ namespace Telo.Game.UI;
 /// </summary>
 public partial class NezPaperView : ModalView
 {
-    public enum PaperKind { Council, Leaflet, SpectrumAuction, RoamingSheet, RfMeter, PrivacyFolder, NezMergerFax }
+    public enum PaperKind { Council, Leaflet, SpectrumAuction, RoamingSheet, RfMeter, PrivacyFolder, NezMergerFax, EpilogueDossier }
 
     public Simulation Sim { get; set; } = null!;
     public ContentDb Content { get; set; } = null!;
@@ -36,6 +36,14 @@ public partial class NezPaperView : ModalView
         Clear(Footer);
         var s = Sim.State;
         Body.AddThemeConstantOverride("separation", 5);
+        if (Kind == PaperKind.EpilogueDossier)
+        {
+            PageTotal = 2;
+            PageNo = Math.Clamp(PageNo, 0, PageTotal - 1);
+            BuildEpilogueDossier(s);
+            PageNumber(24);
+            return;
+        }
         PageTotal = 1;
         PageNo = 0;
 
@@ -319,6 +327,46 @@ public partial class NezPaperView : ModalView
 
         Text(Body, pl.NezFork == NezForkChoice.Undecided ? "[1] Contest Nadir   ·   [2] Merge with NezTel   ·   [G] Put down" : "[G] Put down", 20)
             .Modulate = new Color(0.40f, 0.35f, 0.28f);
+    }
+
+    private void BuildEpilogueDossier(GameState s)
+    {
+        var ep = FinaleRules.BuildEpilogue(s, Content);
+        Body.AddThemeConstantOverride("separation", 10);
+        const int epBig = 40, epMed = 31, epSmall = 26;
+        if (PageNo == 0)
+        {
+            Title.Text = $"EXCHANGE 0 — EPILOGUE ({ep.SpanText})";
+            Title.AddThemeFontSizeOverride("font_size", epBig);
+
+            Text(Body, ep.RevealQuote, epMed).Modulate = new Color(0.08f, 0.30f, 0.20f);
+            Text(Body, $"LIFETIME LEDGER ({ep.DaysPlayed:N0} days from 1 Main Street):", epMed)
+                .Modulate = new Color(0.14f, 0.20f, 0.38f);
+            Text(Body, $"• Cash reserve: ${ep.Cash:N0}   ·   Total lines: {ep.TotalSubscribers:N0} ({ep.LiveSubscribers} hand-wired)", epSmall);
+            Text(Body, $"• Infrastructure built: {ep.ProjectsDone} projects   ·   Empire Milestones: {ep.MilestonesEarned}/{ep.MilestonesTotal}", epSmall);
+            Text(Body, $"• Strange jobs: {ep.QuestsDone}/{ep.QuestsTotal}   ·   Trade Guild certs: {ep.CertificationsEarned}/{ep.CertificationsTotal}", epSmall);
+            Text(Body, $"• Orbital relays: {ep.SatellitesLaunched}/3 ({(ep.OrbitShielded ? "Solar-Shielded" : "Unshielded")})   ·   NOC Storms: {ep.AlarmStormsCleared}", epSmall);
+            Text(Body, $"• 2034 Blackout: {ep.BlackoutDaysTaken} day(s)   ·   Loans repaid: {ep.LoansRepaid}   ·   Van: {ep.VanOdometerKm:0.0} km", epSmall);
+            Text(Body, "Scroll wheel for Page 2 (History & Open Sandbox)   ·   [G] Put down", 22)
+                .Modulate = new Color(0.38f, 0.33f, 0.26f);
+        }
+        else
+        {
+            Title.Text = "HISTORY REMEMBERED & OPEN SANDBOX";
+            Title.AddThemeFontSizeOverride("font_size", epBig);
+
+            Text(Body, "DATA PRIVACY:", epMed).Modulate = new Color(0.12f, 0.34f, 0.22f);
+            Text(Body, ep.PrivacyVerdict, epSmall);
+
+            Text(Body, "NEZTEL & NADIR:", epMed).Modulate = new Color(0.18f, 0.20f, 0.44f);
+            Text(Body, ep.NezVerdict, epSmall);
+
+            Text(Body, "WHAT COMES NEXT:", epMed).Modulate = new Color(0.48f, 0.26f, 0.08f);
+            Text(Body, ep.SandboxLine, epSmall);
+            Text(Body, $"Wonders discovered: {ep.WondersDiscovered}/12   ·   The valley, the ocean cable, Halden, and orbit remain yours to run.", epSmall);
+            Text(Body, "Scroll wheel for Page 1   ·   [G] Put down", 22)
+                .Modulate = new Color(0.38f, 0.33f, 0.26f);
+        }
     }
 
     public override bool OnKey(InputEventKey key)

@@ -109,6 +109,7 @@ public sealed class Simulation
         Net.MobileRules.DailyTick(s);              // FULL2: Act 6 RF interference hunts & handover drift (no-op in Acts 0-5)
         Net.PlatformRules.DailyTick(s);            // FULL3: Act 7 Platform briefing & state (no-op in Acts 0-6)
         Net.AlarmStormRules.DailyTick(s);          // FULL3: Act 7 Halden NOC Alarm Storms (no-op in Acts 0-6)
+        Net.FinaleRules.DailyTick(s, Content);     // FULL4: Act 8 2034 Blackout Finale & Exchange 0 (no-op in Acts 0-7)
         if (s.Date.IsFirstOfMonth) MonthEnd();
         while (ActRules.TryAdvance(s, Content)) { AlmanacRules.RefreshStatuses(s, Content); Act.WorldYear.Refresh(s, Content); }
         TownRules.HandOver(s, Content, Benches.Values.Where(b => b.Kind != "order").Select(b => b.RefId));   // from Act 3 odd jobs go to Sol's (OJ1)
@@ -127,7 +128,8 @@ public sealed class Simulation
                  + Town.ContractRules.MonthlyRevenue(s)
                  + Net.MobileRules.MonthlyRevenue(s)
                  + Net.OrbitRules.MonthlyRevenue(s)
-                 + Net.PlatformRules.MonthlyRevenue(s);
+                 + Net.PlatformRules.MonthlyRevenue(s)
+                 + Net.FinaleRules.MonthlyRevenue(s);
         return raw * Town.DifficultyRules.PayoutPermille(s) / 1000;
     }
 
@@ -142,7 +144,8 @@ public sealed class Simulation
                  + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s) + Net.CapacityRules.MonthlyPortUpkeep(s)
                  + Nez.NezMoves.Bills(s) + Net.DataCentreOps.MonthlyPowerBill(s)
                  + Net.MobileRules.MonthlyCost(s)
-                 + Net.PlatformRules.MonthlyCost(s);
+                 + Net.PlatformRules.MonthlyCost(s)
+                 + Net.FinaleRules.MonthlyCost(s);
         return raw * Town.DifficultyRules.BillPermille(s) / 1000;
     }
 

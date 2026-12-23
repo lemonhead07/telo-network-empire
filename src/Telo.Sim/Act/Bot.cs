@@ -221,6 +221,10 @@ public static class Bot
             return (Places.Room, new[] { "platform:alarm:clear" });
         if (text.StartsWith(Guidance.PlatformPrefix))
             return (Places.Room, new[] { "platform:regulator", "platform:privacy:protect", "platform:privacy:monetise", "platform:nez:contest", "platform:nez:merge" });
+        if (text.StartsWith(Guidance.BlackoutPrefix))
+            return (Places.Room, new[] { "finale:blackout:switchboard", "finale:blackout:copper", "finale:blackout:halden" });
+        if (text.StartsWith(Guidance.FinalePrefix))
+            return (Places.Room, new[] { "finale:exchange0:open", "finale:orbit:recover" });
         if (lotId is not null)
             return (lotId, text.Contains("modem") && text.Contains("Buy") ? new[] { "buy:modem" }
                 // the Yard sells every open project's parts: buy the one the line names (DP6: two upgrades can be on sale at once)

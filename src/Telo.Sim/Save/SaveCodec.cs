@@ -163,6 +163,11 @@ public static class SaveCodec
             s.Platform ??= new();
             s.AlarmStorm ??= new();
         }
+        if (s.Version < 63)   // v63 (FULL4): Act 8 Intelligent Infrastructure, 2034 Blackout Finale, Orbital Solar Shield & Exchange 0
+        {
+            s.Finale ??= new();
+            s.Orbit ??= new();
+        }
         s.Version = GameState.CurrentVersion;
         return s;
     }

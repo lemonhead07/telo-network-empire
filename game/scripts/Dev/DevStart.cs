@@ -62,6 +62,24 @@ public partial class GameRoot
                         s.Cash = Math.Max(s.Cash, coSysop.Cost);
                         WorkRules.Upgrade(s, _content, BoardService.WorkId);
                     }
+                    if (act >= 7)
+                    {
+                        SpectrumAuctionRules.EnsureOpen(s);
+                        SpectrumAuctionRules.StateOf(s, "band-900").Status = SpectrumBlockStatus.WonByPlayer;
+                        SwitchRules.LandAlreadyBuilt(s, _content);
+                        s.PairGainCustomers.Clear();
+                    }
+                    if (act >= 8)
+                    {
+                        s.Cash = Math.Max(s.Cash, 180_000);
+                        PlatformRules.DecidePrivacy(s, PrivacyStance.ProtectCustomers);
+                        PlatformRules.CompleteRegulatorVisit(s);
+                        PlatformRules.DecideNezFork(s, NezForkChoice.ContestNadir);
+                        s.AlarmStorm.StormsCleared = Math.Max(1, s.AlarmStorm.StormsCleared);
+                        s.AlarmStorm.ActiveStorm = null;
+                        foreach (var w in _content.Work.Keys)
+                            s.WorkStage[w] = _content.Work[w].Stages.Count - 1;
+                    }
                     s.Cash = Math.Max(s.Cash, 2000L * (act + 1) * (act + 1));
                 }
                 else GD.PrintErr($"--from={from}: use free, hire, poles or act1..act{_content.Acts.Count - 1}");
@@ -79,6 +97,8 @@ public partial class GameRoot
             _player.PlaceAt(stand, _dc.ToGlobal(new Vector3(-4f, 0, 14f)) - stand);
         }
         RefreshViews();
+        SyncPlatformWorld();
+        SyncFinaleWorld();
         GD.Print($"FROM {from}: {s.Date}, act {s.ActIndex}, {s.LiveSubscribers} subscribers. Next: {Line()}");
     }
 }

@@ -327,6 +327,38 @@ public static class Actions
                     null, () => PlatformRules.DecideNezFork(s, NezForkChoice.MergeWithNezTel)));
             }
         }
+        // FULL4 (Act 8): 2034 Blackout manual craft steps, Orbital Solar Shield, and Exchange 0 reveal
+        if (s.ActIndex >= 8)
+        {
+            if (FinaleRules.IsBlackoutActive(s))
+            {
+                if (!FinaleRules.IsStepDone(s, BlackoutStep.RoomSwitchboard))
+                    list.Add(new("finale:blackout:switchboard", "Patch 1983 timber switchboard emergency trunk by hand", 15, null,
+                        () => FinaleRules.CompleteBlackoutStep(s, c, BlackoutStep.RoomSwitchboard), Pace: Pace.Work));
+                if (!FinaleRules.IsStepDone(s, BlackoutStep.StreetCopper))
+                    list.Add(new("finale:blackout:copper", "Jumper Main Street bare-copper backup ring", 15, null,
+                        () => FinaleRules.CompleteBlackoutStep(s, c, BlackoutStep.StreetCopper), Pace: Pace.Work));
+                if (!FinaleRules.IsStepDone(s, BlackoutStep.HaldenBlackStart))
+                    list.Add(new("finale:blackout:halden", "Cold-start Halden 42U Core manual breakers", 20, null,
+                        () => FinaleRules.CompleteBlackoutStep(s, c, BlackoutStep.HaldenBlackStart), Pace: Pace.Work));
+            }
+            if (s.Orbit?.GroundDishBuilt == true && !s.Orbit.SolarShieldActive)
+            {
+                long sc = DifficultyRules.IsGod(s) ? 0 : OrbitRules.SolarShieldCost;
+                list.Add(new("finale:orbit:shield", $"Arm Orbital Solar-Storm Safe Mode (${sc:N0})", 10,
+                    s.Cash >= sc ? null : $"need ${sc:N0}", () => OrbitRules.EnableSolarShield(s)));
+            }
+            if (s.Orbit?.SatellitesInSafeMode == true)
+            {
+                list.Add(new("finale:orbit:recover", "Re-lock orbital relays out of Safe Mode", 10, null,
+                    () => OrbitRules.RecoverFromSafeMode(s)));
+            }
+            if (FinaleRules.CanOpenExchangeZero(s) && s.Finale?.ExchangeZeroOpened != true)
+            {
+                list.Add(new("finale:exchange0:open", "Unbolt Exchange 0 lid and read the 1983 note", 10, null,
+                    () => FinaleRules.OpenExchangeZero(s, c)));
+            }
+        }
 
         // tickets go from the rail into a person's hand
         foreach (var m in s.StaffMembers.Where(m => m.Does.Count > 0))

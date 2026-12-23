@@ -14,7 +14,9 @@ public enum UpgradeResult { Ok, AtFinalStage, NeedsAct, NeedsSubscribers, NeedsE
 public static class WorkRules
 {
     public static WorkStageDef Current(GameState s, ContentDb c, string workId) =>
-        c.Work[workId].Stages[Math.Min(s.WorkStage.GetValueOrDefault(workId), c.Work[workId].Stages.Count - 1)];
+        Net.FinaleRules.IsBlackoutActive(s)
+            ? c.Work[workId].Stages[0]
+            : c.Work[workId].Stages[Math.Min(s.WorkStage.GetValueOrDefault(workId), c.Work[workId].Stages.Count - 1)];
 
     public static WorkStageDef? Next(GameState s, ContentDb c, string workId)
     {
@@ -80,7 +82,8 @@ public static class WorkRules
     /// </summary>
     public static int FaultDayCost(GameState s, ContentDb c, Fault f)
     {
-        int stage = c.Work.ContainsKey(SupportWork) ? Math.Min(s.WorkStage.GetValueOrDefault(SupportWork), c.Work[SupportWork].Stages.Count - 1) : 0;
+        int stage = Net.FinaleRules.IsBlackoutActive(s) ? 0
+            : c.Work.ContainsKey(SupportWork) ? Math.Min(s.WorkStage.GetValueOrDefault(SupportWork), c.Work[SupportWork].Stages.Count - 1) : 0;
         int age = s.Day - f.OpenedDay;
         return stage switch
         {
@@ -100,7 +103,8 @@ public static class WorkRules
     /// </summary>
     public static int UnpaidPermille(GameState s, ContentDb c)
     {
-        int stage = c.Work.ContainsKey(BillingWork) ? Math.Min(s.WorkStage.GetValueOrDefault(BillingWork), c.Work[BillingWork].Stages.Count - 1) : 0;
+        int stage = Net.FinaleRules.IsBlackoutActive(s) ? 0
+            : c.Work.ContainsKey(BillingWork) ? Math.Min(s.WorkStage.GetValueOrDefault(BillingWork), c.Work[BillingWork].Stages.Count - 1) : 0;
         return stage switch { 0 => 30, 1 => 15, 2 => 5, _ => 0 };
     }
 

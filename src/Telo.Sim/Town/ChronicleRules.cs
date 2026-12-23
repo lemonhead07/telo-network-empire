@@ -101,6 +101,28 @@ public static class ChronicleRules
                 "Heavy rain and gusting winds are forecast across the ridge after dusk tonight. Valley engineers advise keeping spare jumpers dry and checking older subscriber lead-ins before nightfall.");
         }
 
+        if (s.ActIndex >= 8 && Net.FinaleRules.IsBlackoutActive(s))
+        {
+            int done = Net.FinaleRules.BlackoutStepsDone(s);
+            return (
+                $"2034 SOLAR SUPERSTORM BLACKS OUT DIGITAL CONSOLES ({done}/3 RESTORED)",
+                "A historic coronal mass ejection fried automated switching gear from Halden to Farland overnight. Only manual 1983 patch cords, bare copper jumpers, and cold-started breakers can put the valley back on line.");
+        }
+
+        if (s.ActIndex >= 8 && s.Finale?.ExchangeZeroOpened == true)
+        {
+            return (
+                "EXCHANGE 0 OPENED — FIFTY YEARS FROM ONE RENTED ROOM TO ORBIT",
+                "Residents gathered outside 1 Main Street as a weathered 1983 cast-iron pedestal was unbolted to reveal the original handmade jumper block. Inside the lid, a pencil note read simply: \"Start here, don't forget the drip loop.\"");
+        }
+
+        if (s.ActIndex >= 8 && s.Finale?.Blackout == Net.BlackoutPhase.Resolved)
+        {
+            return (
+                "VALLEY LIGHTS RETURN AFTER MANUAL 1983 RESCUE",
+                "Engineers cheered across Halden and Main Street as bare copper, a timber switchboard, and manual cold-start breakers carried the region through the 2034 Blackout. Automation is back — and a strange old pedestal behind 1 Main Street is blinking amber.");
+        }
+
         if (s.ActIndex >= 7 && Net.AlarmStormRules.HasActiveStorm(s))
         {
             var st = s.AlarmStorm.ActiveStorm!;
