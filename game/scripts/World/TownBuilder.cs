@@ -428,12 +428,32 @@ public static class TownBuilder
             prices = priceCard.FindChild("Prices", true, false) as Label3D;
         }
 
+        bool plaque = house || lot.Kind == LotKind.Farm;
+        float plaqueY = lot.Kind == LotKind.Farm ? 2.26f : 2.34f;
+        float plaqueZ = lot.Kind == LotKind.Farm ? front + 1.86f : front + 0.088f;
+        float plaquePx = (shop ? 0.5f : yard ? 0.4f : lot.Kind == LotKind.Depot ? 0.36f : 0.16f) / 64f;
+        if (plaque)
+        {
+            // Keep cleanly inside house door canopy brackets (x=+-0.75) and auto-fit longer resident names
+            float pw = Mathf.Clamp(lot.Resident.Length * 0.068f + 0.22f, 0.72f, 1.38f);
+            float fit = Mathf.Min(1f, (pw - 0.18f) / Mathf.Max(0.1f, lot.Resident.Length * 0.072f));
+            plaquePx = (0.145f * fit) / 64f;
+            var brass = new Color(0.80f, 0.64f, 0.26f);
+            var enamel = new Color(0.13f, 0.17f, 0.24f);
+            var rim = new LowPoly()
+                .Box(new Vector3(0, plaqueY, plaqueZ), new Vector3(pw + 0.046f, 0.22f, 0.022f), brass);
+            foreach (float rx in new[] { -pw / 2 + 0.025f, pw / 2 - 0.025f })
+                foreach (float ry in new[] { plaqueY - 0.075f, plaqueY + 0.075f })
+                    rim.Box(new Vector3(rx, ry, plaqueZ + 0.015f), new Vector3(0.016f, 0.016f, 0.010f), brass * 1.08f);
+            body.AddChild(rim.Instance("DoorPlaqueRim").MadeOf("metal"));
+            body.AddChild(new LowPoly().Box(new Vector3(0, plaqueY, plaqueZ + 0.010f), new Vector3(pw, 0.178f, 0.010f), enamel).Instance("DoorPlaqueFace"));
+        }
         var name = new Label3D
         {
             Text = yard ? $"{lot.Resident.ToUpperInvariant()}\nbuilders' and line merchants" : lot.Resident,
-            Position = new Vector3(0, shop ? 3.25f : yard ? 4.75f : lot.Kind == LotKind.Depot ? 2.95f : 2.45f, front + 0.12f), FontSize = 64,
-            PixelSize = (shop ? 0.5f : yard ? 0.4f : lot.Kind == LotKind.Depot ? 0.36f : 0.16f) / 64f,
-            Modulate = shop ? new Color(0.95f, 0.9f, 0.7f) : new Color(0.12f, 0.1f, 0.08f), OutlineSize = 0,
+            Position = new Vector3(0, shop ? 3.25f : yard ? 4.75f : lot.Kind == LotKind.Depot ? 2.95f : plaqueY, plaque ? plaqueZ + 0.022f : front + 0.12f), FontSize = 64,
+            PixelSize = plaquePx,
+            Modulate = shop ? new Color(0.95f, 0.9f, 0.7f) : plaque ? new Color(0.97f, 0.93f, 0.78f) : new Color(0.12f, 0.1f, 0.08f), OutlineSize = 0,
         };
         body.AddChild(name);
 

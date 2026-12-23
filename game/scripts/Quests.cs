@@ -182,6 +182,12 @@ public partial class GameRoot
         var part = q.Parts[index];
         var def = QuestRules.Site(q, part, cast);
         var view = new ProjectSiteView(def, quest: true, stands: QuestModel(part.Model));
+        if (part.Model == "keep.party-bell" && Props.HasModel("keep.party-bell") && view.Model is { } bell)
+        {
+            // FULL1 dual-use pivot: shelf model rests at y=0, rear z=-0.04; mount flush on front wall conduit here
+            bell.Position = new Vector3(0, 1.37f, 0.54f);
+            view.AddChild(new LowPoly().Box(new Vector3(0, 0.90f, 0.52f), new Vector3(0.014f, 0.94f, 0.014f), new Color(0.1f, 0.1f, 0.1f)).Instance("BellConduit"));
+        }
         LotView? house = part.At is { } at ? _town.Lots.FirstOrDefault(l => l.Lot.Id == QuestRules.Lot(q, cast, at)) : null;
         if (house is not null)
         {

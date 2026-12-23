@@ -15,7 +15,7 @@
    "tris": 220,
    "colours": ["glass-tint", "red-gingham", "tar-black", "copper-wire", "paper-cream"],
    "charm": "Half-peeled marmalade label on the back and a frog-shaped smudge on the glass.",
-   "status": "brief"
+   "status": "modelled"
   },
   {
    "id": "keep.party-bell",
@@ -27,7 +27,7 @@
    "tris": 320,
    "colours": ["bakelite-cream", "brass-bright", "brass-dull", "steel-dark"],
    "charm": "Left brass gong noticeably shinier than the right from years of fingers silencing it.",
-   "status": "brief"
+   "status": "modelled"
   },
   {
    "id": "keep.crest-feather",
@@ -38,7 +38,7 @@
    "tris": 140,
    "colours": ["sulphur-yellow", "feather-white", "wood-oak"],
    "charm": "Slightly notched/chewed near the quill tip.",
-   "status": "brief"
+   "status": "modelled"
   },
   {
    "id": "keep.child-drawing",
@@ -49,7 +49,7 @@
    "tris": 180,
    "colours": ["card-kraft", "paper-cream", "crayon-blue", "crayon-red", "crayon-yellow"],
    "charm": "Two red jack-holes drawn as eyes above a wobbly cord-loop smile.",
-   "status": "brief"
+   "status": "modelled"
   },
   {
    "id": "keep.logbook-page",
@@ -60,7 +60,7 @@
    "tris": 160,
    "colours": ["carbon-blue", "ink-navy", "steel-clip", "wood-base"],
    "charm": "Ruled timestamp columns and a heavier final ink stroke at the bottom.",
-   "status": "brief"
+   "status": "modelled"
   },
   {
    "id": "keep.branch-slice",
@@ -71,7 +71,7 @@
    "tris": 180,
    "colours": ["gum-bark", "wood-heart", "wood-ring", "ink-dark"],
    "charm": "Small radial split on the upper right edge and Ma Pruitt's notched year mark.",
-   "status": "brief"
+   "status": "modelled"
   },
   {
    "id": "keep.shark-tooth",
@@ -82,7 +82,7 @@
    "tris": 220,
    "colours": ["sheath-black", "copper-core", "steel-armour", "tooth-ivory"],
    "charm": "Exposed copper inner pairs peeking from the cut cable ends.",
-   "status": "brief"
+   "status": "modelled"
   },
   {
    "id": "keep.crew-thermos",
@@ -93,7 +93,7 @@
    "tris": 240,
    "colours": ["tartan-red", "tartan-green", "steel-cup", "rubber-black"],
    "charm": "A visible thumb-sized dent in the lower tin band from the third pit.",
-   "status": "brief"
+   "status": "modelled"
   },
   {
    "id": "keep.name-plate",
@@ -104,7 +104,7 @@
    "tris": 140,
    "colours": ["brass-patina", "brass-bright", "enamel-dark"],
    "charm": "Bottom-right corner rubbed mirror-bright by a thumb.",
-   "status": "brief"
+   "status": "modelled"
   }
  ],
  "act6_to_8_props": [
@@ -118,7 +118,7 @@
    "tris": 650,
    "colours": ["wood-oak", "felt-navy", "brass-bright", "paper-cream", "orange-telo"],
    "charm": "A NezTel briefcase resting beside one leg and chalk-smudged reserve figures.",
-   "status": "brief"
+   "status": "modelled"
   },
   {
    "id": "tool.rf-meter",
@@ -130,7 +130,7 @@
    "tris": 260,
    "colours": ["rubber-yellow", "plastic-charcoal", "lcd-green", "steel-whip"],
    "charm": "A strip of Dymo tape along the side reading 'TELO RF-1'.",
-   "status": "brief"
+   "status": "modelled"
   },
   {
    "id": "site.solar-dc",
@@ -142,7 +142,7 @@
    "tris": 1400,
    "colours": ["panel-white", "solar-blue", "steel-galv", "orange-telo", "louvre-dark"],
    "charm": "Shaded sun-hood over the entry keypad and glowing green breaker status bar.",
-   "status": "brief"
+   "status": "modelled"
   },
   {
    "id": "site.edge-cdn",
@@ -154,7 +154,7 @@
    "tris": 480,
    "colours": ["cabinet-slate", "concrete-plinth", "orange-telo", "led-green", "fibre-yellow"],
    "charm": "A small stencilled warning: 'ACTIVE OPTICS — KEEP VENTS CLEAR OF LEAVES'.",
-   "status": "brief"
+   "status": "modelled"
   },
   {
    "id": "site.sensor-mast",
@@ -166,7 +166,7 @@
    "tris": 560,
    "colours": ["steel-galv", "radome-white", "orange-telo", "sensor-teal"],
    "charm": "Tiny blinking white obstruction strobe at the crown and coiled yellow patch loop inside the collar.",
-   "status": "brief"
+   "status": "modelled"
   },
   {
    "id": "site.exchange-zero",
@@ -178,7 +178,7 @@
    "tris": 620,
    "colours": ["iron-weathered", "brass-patina", "bakelite-cream", "copper-wire", "orange-telo"],
    "charm": "Inside the lid: the same pencil handwriting as PIP's Almanac — 'START HERE, DON'T FORGET THE DRIP LOOP.'",
-   "status": "brief"
+   "status": "modelled"
   }
  ],
  "town_beauty_pass": [

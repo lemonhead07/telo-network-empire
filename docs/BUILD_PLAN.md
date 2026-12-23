@@ -10,14 +10,7 @@
 
 *Locked in `docs/DECISIONS.md` (`D81`, Owner Option A, 2026-12-23): complete the remaining visuals and Acts 6–8 gameplay first, then cut & polish the smaller Act 0 demo (`DEMO1` already slices Act 0 from the full game via `--demo` / `ActCap = 0`). Visual-first per D80; every slice preserves Acts 0–5 saves, tests, and `INWORLD OK` (D51).*
 
-- **FULL1** `[art-models, feature/geometry]` **Zero Fallbacks + Town Beauty & Act 6–8 Props (1–2 sessions)**
-  - **Goal:** Eliminate the last 9 code stand-ins (`FALLBACKS 0`), lift town street/coast surfaces, and ship D80 Blender models for Acts 6–8 before gameplay hooks land.
-  - **Brief:** `docs/props/full1.json` (locked sizes, pivots, `wp-*` anchors, colours, charm details, and `keep.party-bell` shelf/wall pivot note).
-  - **Where:** `tools/models/full1.py`, `game/assets/models/`, `game/content/props.json`, `game/content/surfaces.json`, `game/scripts/World/TownDressing.cs`, `game/scripts/World/Props.cs`, `docs/img/props/lineup-full1.jpg`.
-  - **Props:** Final 9 keepsakes (`keep.branch-slice`, `keep.child-drawing`, `keep.crest-feather`, `keep.crew-thermos`, `keep.joint-jar`, `keep.logbook-page`, `keep.name-plate`, `keep.party-bell`, `keep.shark-tooth`; ~0.18 m, base pivot, shelf-ready charm details); Act 6–8 props (`site.auction-board` 1.8 m town/Meridian spectrum bidding board w/ `wp-bid`, `tool.rf-meter` handheld azimuth/signal meter, `site.solar-dc` Glasspan solar array & desert container hall w/ `wp-cool`/`wp-power`, `site.edge-cdn` kerbside edge CDN micro-rack w/ `wp-rack`, `site.sensor-mast` 5G/sensor street pole w/ `wp-mount`, `site.exchange-zero` weathered 1983 Exchange 0 brass plaque & junction box w/ `wp-open` + `wp-wire`); town polish (split `TownDressing.Garden` wall/fence/hedge/paving meshes for LOOK2 textures, furrowed farm soil, Halden coastal sea wall + tide gauge, subtle brass door nameplates).
-  - **In the world (D51):** Every Act 6–8 prop carries `wp-*` interaction empties; zero floating labels.
-  - **Done when:** `--smoke` prints `FALLBACKS 0 (0 labelled boxes)`, `lineup-full1.jpg` + `--shots=full1` visually inspected, `tools/check.sh quick` 0 warnings.
-  - **Not in scope:** Moving buildings/lots or editing `src/Telo.Sim/`.
+- ✅ **FULL1** `[art-models, feature/geometry]` **Zero Fallbacks + Town Beauty & Act 6–8 Props** (done 2026-12-23, `archive/BUILD_PLAN_DONE.md`): final 9 keepsakes (`FALLBACKS 0`), 6 Act 6–8 props with locked `wp-*` empties (`tools/models/full1.py`, `docs/img/props/lineup-full1.jpg`), split LOOK2 garden surfaces, Hollow Farm `furrows` soil, Halden coastal stone sea wall + tide-gauge post, and brass/enamel house & farm door plaques (`--shots=full1` verified).
 
 - **FULL2** `[main-game, feature/gameplay]` **Act 6 Complete — Mobile Revolution (2010–15) (1–2 sessions)**
   - **Goal:** Turn Act 6 (`act5-mobile`) from a mast preview into a full hands-on mobile era with tower aiming, RF interference hunts, live Spectrum Auction vs NezTel, roaming settlement, and a rebalanced Act 6 economy.
@@ -49,7 +42,7 @@
 
 ### Early access core: Acts 0–5 (target: June Next Fest 14–21 Jun 2027, Early Access Thu 15 Jul 2027 — D77)
 
-**Status (2026-12-23): Every planned Geometry (G0–G10) and Gameplay (P0–P8d) Early Access item plus `LIVE1`, `PROG1`, `FRONT1`, `WALL2`, `SB5`, `JUICE1/AUDIO2`, `QU3–5` (17/17 strange jobs), and `RICH1–RICH6` (saves v60, 247 tests, 9 fallbacks) are DONE!** Active queue above (`FULL1–FULL5`) finishes the remaining visuals + Acts 6–8 and then polishes/cuts the Act 0 demo (`P5` / `FULL5`).
+**Status (2026-12-23): Every planned Geometry (G0–G10) and Gameplay (P0–P8d) Early Access item plus `LIVE1`, `PROG1`, `FRONT1`, `WALL2`, `SB5`, `JUICE1/AUDIO2`, `QU3–5` (17/17 strange jobs), `RICH1–RICH6` (saves v60, 247 tests), and `FULL1` (`FALLBACKS 0` + Act 6–8 props + town beauty pass) are DONE!** Active queue above (`FULL2–FULL5`) finishes Acts 6–8 gameplay and then polishes/cuts the Act 0 demo (`P5` / `FULL5`).
 
 *Geometry lane (how it looks):*
 

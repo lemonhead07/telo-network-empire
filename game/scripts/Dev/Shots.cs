@@ -216,6 +216,7 @@ public partial class GameRoot
         if (OS.GetCmdlineUserArgs().Contains("--shots=rich4")) { await Rich4Shots(path, cam); GetTree().Quit(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--shots=rich5")) { await Rich5Shots(path, cam); GetTree().Quit(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--shots=rich6")) { await Rich6Shots(path, cam); GetTree().Quit(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--shots=full1")) { await Full1Shots(path, cam); GetTree().Quit(); return; }
         // --shots=readings (FIT1, best with --from=act4): the test set's needle on a line, the cables' tags, a coil pit (ReadingShots.cs)
         if (OS.GetCmdlineUserArgs().Contains("--shots=readings")) { await ReadingShots(path, cam); GetTree().Quit(); return; }
         // --shots=streetfault (FX1, best with --from=act3): the frame's test set on a dead pair, the pits wrong and right, the plan's pins (FaultShots.cs)

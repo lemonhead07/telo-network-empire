@@ -2855,9 +2855,9 @@
    "name": "The old joint in a jam jar",
    "what": "The Ghost of Church Lane's keepsake: NezTel's 1977 joint, black and wet, in a jam jar.",
    "size": [
-    0.09,
-    0.12,
-    0.09
+    0.088,
+    0.131,
+    0.101
    ],
    "pivot": "bottom centre",
    "charm": "A frog-shaped smudge on the glass.",
@@ -2872,16 +2872,17 @@
    "usedBy": [
     "keepsake shelf"
    ],
-   "status": "box"
+   "status": "modelled",
+   "tris": 592
   },
   {
    "id": "keep.party-bell",
    "name": "NezTel's party-line bell",
    "what": "NezTel's twin-gong bell box from a party line: on the front wall in Two Longs and a Short, then the keepsake on your shelf.",
    "size": [
-    0.22,
-    0.16,
-    0.08
+    0.218,
+    0.166,
+    0.085
    ],
    "pivot": "back centre (it hangs on a wall)",
    "charm": "Two brass gongs, one polished by years of fingers.",
@@ -2898,7 +2899,8 @@
     "quest-party-line",
     "keepsake shelf"
    ],
-   "status": "box"
+   "status": "modelled",
+   "tris": 508
   },
   {
    "id": "site.churchyard-terminal",
@@ -3660,9 +3662,9 @@
    "name": "A yellow crest feather",
    "what": "Gerald's keepsake: one of his yellow crest feathers, left on the pub sign as a receipt.",
    "size": [
-    0.04,
-    0.16,
-    0.02
+    0.05,
+    0.162,
+    0.05
    ],
    "pivot": "bottom centre",
    "charm": "Slightly chewed at the quill.",
@@ -3676,7 +3678,8 @@
     "quest-gerald",
     "keepsake shelf"
    ],
-   "status": "box"
+   "status": "modelled",
+   "tris": 228
   },
   {
    "id": "keep.child-drawing",
@@ -3685,7 +3688,7 @@
    "size": [
     0.16,
     0.12,
-    0.03
+    0.057
    ],
    "pivot": "bottom centre",
    "charm": "The jacks are drawn as eyes.",
@@ -3699,16 +3702,17 @@
     "quest-dial-a-story",
     "keepsake shelf"
    ],
-   "status": "box"
+   "status": "modelled",
+   "tris": 216
   },
   {
    "id": "keep.logbook-page",
    "name": "A page of the logbook",
    "what": "The Man with the Logbook's keepsake: one carbon page, times and whistles, in a clip frame.",
    "size": [
-    0.12,
-    0.16,
-    0.02
+    0.118,
+    0.17,
+    0.056
    ],
    "pivot": "bottom centre",
    "charm": "The last line reads 'silence. Phone company attended.'",
@@ -3722,16 +3726,17 @@
     "quest-logbook",
     "keepsake shelf"
    ],
-   "status": "box"
+   "status": "modelled",
+   "tris": 312
   },
   {
    "id": "keep.branch-slice",
    "name": "A slice of the gum branch",
    "what": "The Tree in the Way's keepsake: a round slice of the branch, standing on its edge.",
    "size": [
-    0.12,
-    0.12,
-    0.03
+    0.115,
+    0.118,
+    0.04
    ],
    "pivot": "bottom centre",
    "charm": "Ma Pruitt has written the year on it.",
@@ -3745,15 +3750,16 @@
     "quest-tree",
     "keepsake shelf"
    ],
-   "status": "box"
+   "status": "modelled",
+   "tris": 520
   },
   {
    "id": "keep.shark-tooth",
    "name": "A tooth in a cable sheath",
    "what": "The Bite's keepsake: a short length of black cable sheath with a white tooth stuck in it.",
    "size": [
-    0.16,
-    0.04,
+    0.173,
+    0.071,
     0.04
    ],
    "pivot": "bottom centre",
@@ -3768,16 +3774,17 @@
     "quest-bite",
     "keepsake shelf"
    ],
-   "status": "box"
+   "status": "modelled",
+   "tris": 344
   },
   {
    "id": "keep.crew-thermos",
    "name": "The 1961 crew's thermos",
    "what": "The Coils of 1961's keepsake: a dented tartan thermos from the tin in the third pit.",
    "size": [
-    0.08,
+    0.079,
     0.2,
-    0.08
+    0.082
    ],
    "pivot": "bottom centre",
    "charm": "The cup is still on it.",
@@ -3791,7 +3798,8 @@
     "quest-coils",
     "keepsake shelf"
    ],
-   "status": "box"
+   "status": "modelled",
+   "tris": 684
   },
   {
    "id": "keep.name-plate",
@@ -3799,8 +3807,8 @@
    "what": "The Box Nobody Owns' keepsake: the brass plate off its front, T.O. 1987.",
    "size": [
     0.12,
-    0.05,
-    0.02
+    0.054,
+    0.026
    ],
    "pivot": "bottom centre",
    "charm": "Polished at one corner by a thumb.",
@@ -3814,7 +3822,8 @@
     "quest-box",
     "keepsake shelf"
    ],
-   "status": "box"
+   "status": "modelled",
+   "tris": 632
   },
   {
    "id": "site.chewed-pole",
@@ -6500,6 +6509,84 @@
    ],
    "pivot": "centre; back z=0, face +Z",
    "tris": 312,
+   "status": "modelled"
+  },
+  {
+   "id": "site.auction-board",
+   "name": "Spectrum auction board",
+   "what": "Act 6 (FULL2): municipal oak spectrum bidding board with 900/1800/2100 MHz cards, brass bid paddles on lectern, NezTel briefcase, and wp-bid/wp-notice empties.",
+   "size": [
+    1.8,
+    2.015,
+    0.75
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 2620,
+   "status": "modelled"
+  },
+  {
+   "id": "tool.rf-meter",
+   "name": "Handheld RF field meter",
+   "what": "Act 6 (FULL2): rugged yellow-and-charcoal handheld RF signal meter with sweeping analogue needle window, rotary band knob, dipole whip, Dymo tape and wp-screen empty.",
+   "size": [
+    0.112,
+    0.26,
+    0.06
+   ],
+   "pivot": "grip centre; front +Z",
+   "tris": 732,
+   "status": "modelled"
+  },
+  {
+   "id": "site.solar-dc",
+   "name": "Glasspan solar modular hall",
+   "what": "Act 7 (FULL3): desert-white modular container server hall under a twin-row solar canopy with chiller louvres, orange TELO stripe, shaded keypad door and wp-power/wp-cool/wp-door.",
+   "size": [
+    6.46,
+    3.385,
+    5.16
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 1272,
+   "status": "modelled"
+  },
+  {
+   "id": "site.edge-cdn",
+   "name": "Kerbside edge CDN cabinet",
+   "what": "Act 7 (FULL3): compact matte-slate micro-datacentre street cabinet on concrete plinth with optic LEDs, yellow fibre splice tray, cooling vents and wp-rack/wp-fibre.",
+   "size": [
+    1.105,
+    1.67,
+    0.842
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 544,
+   "status": "modelled"
+  },
+  {
+   "id": "site.sensor-mast",
+   "name": "5G & city sensor pole",
+   "what": "Act 8 (FULL4): sleek galvanised smart-street monopole with 3 wrap-around 5G radomes, teal weather/anemometer pod, ground equipment collar and wp-mount/wp-collar.",
+   "size": [
+    0.811,
+    5.8,
+    0.7
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 804,
+   "status": "modelled"
+  },
+  {
+   "id": "site.exchange-zero",
+   "name": "Exchange 0 junction box",
+   "what": "Act 8 Finale (FULL4): weathered 1983 cast-iron street pedestal with ajar hinged door, handwritten drip-loop note, handmade brass/bakelite master jumper block, 'EXCHANGE 0' brass plate and wp-open/wp-wire/wp-plaque.",
+   "size": [
+    1.016,
+    1.45,
+    1.043
+   ],
+   "pivot": "ground centre; front +Z",
+   "tris": 1424,
    "status": "modelled"
   }
  ]

@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-23, after **PLAN-FULL** (promoted Definition-of-Ready Full-Game Acts 6–8 + 0-fallback visuals + Demo Cut roadmap `FULL1–FULL5` into `docs/BUILD_PLAN.md`) on top of **RICH6** (12 Blender models, `FALLBACKS 9`, Trade Guild Certificates, Desk Fax Courier, save overwrite confirm, Act 7 Era Jump, SFX/Amb sliders; saves v60, 247/247 tests) and **AGY1**. Game is v0.1.0.*
+*Left off: 2026-12-23, after **FULL1** (`feature/geometry`: final 9 keepsake models hitting **`FALLBACKS 0 (0 labelled boxes)`**, 6 Act 6–8 props with locked `wp-*` anchors, `furrows` detail texture, split LOOK2 garden surfaces, Hollow Farm furrowed paddock, Halden coastal stone sea wall + tide gauge, and brass/enamel door plaques) on top of **D81-BRIEF** / **PLAN-FULL** and **RICH6** (saves v60, 247/247 tests). Game is v0.1.0.*
 
 ## Start here
 
@@ -11,28 +11,25 @@
 
 ## Where things stand
 
-**Launch schedule (D77):** Steam store page submission in mid-to-late Dec, devlog every two weeks (`docs/marketing/POSTS.md`), Act 0 demo in **June Next Fest (14–21 Jun 2027)**, features freeze **1 Jun 2027**, Early Access launch **Thu 15 Jul 2027** (`docs/LAUNCH.md`).
+**Launch schedule (D77 / D81):** Complete Acts 6–8 gameplay (`FULL2–FULL4`) with zero-fallback visuals already in place (`FULL1`), then run Owner Playtest (`P5`) + Act 0 Demo Polish & Press Refresh (`FULL5`), June Next Fest (**14–21 Jun 2027**), features freeze **1 Jun 2027**, Early Access launch **Thu 15 Jul 2027** (`docs/LAUNCH.md`).
 
-**Geometry lane — Launch Path (G0–G10) + World Packs + RICH1–6 DONE:**
-- Over 360 low-poly Blender `.glb` models across town, rooms, shops (`SHOP1`), decade swaps (`AGE1`), animated crews (`CREW1`), Data Centre (`dc.py`), personal gear & HQ (`GEAR1`), 84 world/gym/street/civic/fleet/wilderness models (`WORLD-PACK1` + `WORLD-PACK2`), and `RICH1–RICH6` (only 9 `keep.*` keepsakes remain as code fallbacks), all registered in `props.json` and `surfaces.json`.
-- **Next:** **`FULL1`** (`art-models`, D80 visual-first): replace the final 9 `keep.*` stand-ins (`FALLBACKS 0`), town beauty pass (split garden surfaces, Halden sea wall, door plaques), and Act 6–8 landmark/tool models (`docs/BUILD_PLAN.md`).
+**Geometry lane — Launch Path (G0–G10) + World Packs + RICH1–6 + FULL1 DONE (`FALLBACKS 0`):**
+- Over 375 low-poly Blender `.glb` models across town, rooms, shops (`SHOP1`), decade swaps (`AGE1`), animated crews (`CREW1`), Data Centre (`dc.py`), personal gear & HQ (`GEAR1`), 84 world/gym/street/civic/fleet/wilderness models (`WORLD-PACK1–2`), `RICH1–RICH6`, and **`FULL1`** (`tools/models/full1.py`, `lineup-full1.jpg`: final 9 keepsakes -> **`FALLBACKS 0 (0 labelled boxes)`** + 6 Act 6–8 props w/ locked `wp-*` anchors for `FULL2–FULL4`).
+- Town Beauty Pass shipped in `FULL1`: split `TownDressing.Garden` LOOK2 surfaces (`grass`/`wood`/`painted-wood`/`brick`/`paving`/`soil`/`slate`), `furrows` soil texture + Hollow Farm 3D tilled paddock, Halden Flats coastal stone sea wall + tide-gauge post, and brass/enamel house & farm door plaques (`--shots=full1` verified, 0 missing surfaces).
+- **Next (geometry / media):** Refresh Steam store shots/capsules & record remaining 4 dream clips during `FULL5` once `FULL2–FULL4` gameplay lands.
 
 **Gameplay lane — Acts 0–5 Core + RICH1–6 DONE; Acts 6–8 Queued (`FULL2–FULL4`):**
-- **Early Access Core (Acts 0–5):** Full timesheet day clock, hands-on verbs & work points, 1–5★ job sheets & steady-hand installs, indoor repairs, 17/17 strange jobs, two-sided frame + steel frame cutover (`SB4`), 99-item Calendar (`YR1–NET1`), zero floating marks (`IW3`), visible growing plots (`GROW1`), hireable crews (`EA4`), interactive 42U/12U racks & pin board (`DC0`, `DC3–DC8`), Migration Night & Big Switch (`DC9b`), Erlang-B (`BH1`), records audit (`RC1`), plus Act 6 hilltop masts/phone shop (`RICH3`) & Act 7 orbital launch pad (`RICH4`).
+- **Early Access Core (Acts 0–5):** Full timesheet day clock, hands-on verbs & work points, 1–5★ job sheets & steady-hand installs, indoor repairs, 17/17 strange jobs (all 17 modelled keepsakes!), two-sided frame + steel frame cutover (`SB4`), 99-item Calendar (`YR1–NET1`), zero floating marks (`IW3`), visible growing plots (`GROW1`), hireable crews (`EA4`), interactive 42U/12U racks & pin board (`DC0`, `DC3–DC8`), Migration Night & Big Switch (`DC9b`), Erlang-B (`BH1`), records audit (`RC1`), plus Act 6 hilltop masts/phone shop (`RICH3`) & Act 7 orbital launch pad (`RICH4`).
 - **World & Progression Life:** `GEAR1`, `WORLD-PACK1–2`, `LIVE1`, `IW4`/`CONTRACTS`/`FRONT1`, `RICH1–RICH6` (Bank Ledger, *Halden Chronicle*, Road Atlas, Crew Morale, Seasonal Festivals, Trade Guild Certificates, Desk Fax Courier, save overwrite confirmation, Act 7 Era Jump, SFX/Amb sliders).
-- **Next:** Complete Acts 6–8 in order (`FULL2` Act 6 Mobile → `FULL3` Act 7 Platform/Alarm Storm → `FULL4` Act 8 2034 Blackout Finale & Exchange 0), then **`FULL5` / P5** (Owner playtest + fix pass + refreshed press kit + final `--demo` cut).
+- **Next:** **`FULL2`** (`main-game`, `feature/gameplay`): Act 6 Complete — Mobile Revolution (`site.auction-board` & `tool.rf-meter` already modelled w/ `wp-*` anchors!), then `FULL3` (Act 7 Platform/Alarm Storm) → `FULL4` (Act 8 2034 Blackout Finale & Exchange 0) → `FULL5` / `P5` (Owner playtest + press refresh + `--demo` cut).
 
 **Recent work (full history in `docs/archive/SESSION_LOG.md` & `docs/archive/BUILD_PLAN_DONE.md`):**
-- **2026-12-23:** `PLAN-FULL` (promoted Definition-of-Ready `FULL1–FULL5` Full-Game Acts 6–8 + 0-fallback visuals + Demo Cut queue into `docs/BUILD_PLAN.md`, synced `AFTER_LAUNCH.md` & `NEXT_SESSION.md`).
-- **2026-12-22:** `RICH6` (12 Blender models `rich6.py`, `FALLBACKS 9` — zero `piece.*`/`house.*`/`shop.*`/`site.storm-pit` stand-ins left; `CertificationRules`+`GuildView`, `FaxOrderRules`, Trade Counter exams, save overwrite confirm, Act 7 Era Jump, SFX/Amb sliders; saves v60, 247/247 tests).
-- **2026-12-22:** `AGY1` (4 focused agent skills in `.agents/skills/` + thin `.claude/agents/`, slimmed `CLAUDE.md`/`AGENTS.md`, consolidated `docs/WORKFLOW.md`, archived 27 docs into `docs/archive/`, Quick Jump Index in `SYSTEMS.md`, tighter `check.sh docs` budgets).
-- **2026-12-21:** `RICH5` (7 stand-in models `rich5.py`, `FestivalRules`+`FestivalView` 4 seasonal Main St garlands & banner post, `WallCalendar` fix; saves v59, 244/244 tests).
-- **2026-12-21:** `RICH4` (6 Act 0 stand-in models `rich4.py`, `OrbitRules`+`OrbitView` pad/dish/3 sats at `(126,-66)`/`(152,-58)`, `MilestoneRules` 12 milestones on Ledger Page 2; saves v58, 242/242 tests).
-- **2026-12-21:** `RICH3` (8 Blender models `rich3.py`, QU5 [17/17!], `MobileRules`+`MobileView` masts & `shop.phone-shop`, `NezPaperView`, caller gossip; saves v57, 240/240 tests).
-- **2026-12-21:** `RICH2` (8 Blender models `rich2.py`, QU4 [13 total], `MarketEventsRules`, `CrewMoraleRules`, Sol's plaque; saves v56, 237/237 tests).
-- **2026-12-21:** `RICH1` (8 Blender models `rich1.py`, Bank Ledger, *Halden Chronicle*, Road Atlas, Job Sheets spike, `Walkers`, `Van` odo, `StreetFaults`+TDR, storm weather; saves v55, 234/234 tests).
-- **2026-12-19–21:** `QU3`, `JUICE1`, `AUDIO2`, `WALL2`, `SB5` (11th strange job + 4 models; pooled `Juice.cs` FX, hybrid `Sfx.cs`/`MusicPlayer`/`RadioStation`/`TownVoice`; terminal `LINE PLAN`/`MEMORY WALL`/`FRAME CARDS`, Halden copies, dead jumpers, nest, blown lamp; saves v54, 230 tests).
-- **2026-12-15–17:** `LIVE1`–`PROG1`–`IW4`–`CONTRACTS`–`FRONT1`, `WORLD-PACK1–2`, `GEAR1`, Bonus Pack (`SB4`, `BH1`, `RC1`, `EA2d`, `DC9b`, `DC0`, `MK1`), `DC3–DC8`, `EA4`, `GROW1/CREW1`, `SHOP1`, `AGE1`, `IW3`, `NET1` (saves v39–v53).
+- **2026-12-23:** `FULL1` (`feature/geometry`: 15 Blender models `full1.py` + `lineup-full1.jpg`, **`FALLBACKS 0`**, 6 Act 6–8 props w/ `wp-*` empties, `keep.party-bell` wall conduit hook, split LOOK2 garden surfaces, `furrows` texture & Hollow Farm tilled paddock, Halden coastal sea wall + tide gauge, brass/enamel door plaques; `--shots=full1`, 0 warnings, `SMOKE OK`, `INWORLD OK`).
+- **2026-12-23:** `D81-BRIEF` + `PLAN-FULL` (locked D81 Option A, authored `docs/props/full1.json`, promoted `FULL1–FULL5` into `docs/BUILD_PLAN.md`).
+- **2026-12-22:** `RICH6` (12 Blender models `rich6.py`, `FALLBACKS 9`; `CertificationRules`+`GuildView`, `FaxOrderRules`, Trade Counter exams, save overwrite confirm, Act 7 Era Jump, SFX/Amb sliders; saves v60, 247/247 tests).
+- **2026-12-22:** `AGY1` (4 focused agent skills in `.agents/skills/` + thin `.claude/agents/`, slimmed `CLAUDE.md`/`AGENTS.md`, consolidated `docs/WORKFLOW.md`, archived 27 docs into `docs/archive/`, Quick Jump Index in `SYSTEMS.md`).
+- **2026-12-21:** `RICH1–RICH5` (37 Blender models, Bank Ledger, *Halden Chronicle*, Road Atlas, Crew Morale, QU4–QU5 [17/17], Act 6 Mobile preview, Act 7 Orbital Complex, 12 Empire Milestones, Seasonal Festivals; saves v55–v59).
+- **2026-12-15–21:** `QU3`, `JUICE1`, `AUDIO2`, `WALL2`, `SB5`, `LIVE1`–`PROG1`–`IW4`–`CONTRACTS`–`FRONT1`, `WORLD-PACK1–2`, `GEAR1`, Bonus Pack (`SB4`, `BH1`, `RC1`, `EA2d`, `DC9b`, `DC0`, `MK1`), `DC3–DC8`, `EA4`, `GROW1/CREW1`, `SHOP1`, `AGE1`, `IW3`, `NET1`.
 
 ## Useful to know
 

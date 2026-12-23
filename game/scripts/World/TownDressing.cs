@@ -53,7 +53,7 @@ public static class TownDressing
             }
             if (view.Lot.Kind != LotKind.House || TownBuilder.StreetOf(view.Lot) is not { } street) continue;
             var garden = Garden(view.Lot, street, lots, view.Body);
-            if (garden.TriangleCount > 0) view.Body.AddChild(garden.Instance("Garden"));
+            if (garden.GetChildCount() > 0) view.Body.AddChild(garden);
         }
         StreetLamps(root, gen, lots, town.StreetLights, town.Lamps);
     }
@@ -61,9 +61,19 @@ public static class TownDressing
     /// <summary>World east of a point at local x in a lot (yaw 0 faces south, so +x is east; yaw 180 turns it round).</summary>
     private static int EastSign(LotDef lot) => Mathf.Abs(Mathf.Wrap((float)lot.Yaw, -180f, 180f)) < 90 ? 1 : -1;
 
-    private static LowPoly Garden(LotDef lot, TownBuilder.Street street, List<LotView> all, Node3D body)
+    private static Node3D Garden(LotDef lot, TownBuilder.Street street, List<LotView> all, Node3D body)
     {
-        var lp = new LowPoly();
+        var garden = new Node3D { Name = "Garden" };
+        // FULL1: separate surface-tagged meshes so every material gets its own LOOK2 texture from surfaces.json
+        var lawn = new LowPoly();
+        var wood = new LowPoly();
+        var picket = new LowPoly();
+        var brick = new LowPoly();
+        var hedge = new LowPoly();
+        var paving = new LowPoly();
+        var soil = new LowPoly();
+        var roof = new LowPoly();
+        var trim = new LowPoly();
         uint h = Hash(lot.Id);
         int es = EastSign(lot);
         bool facingSouth = es == 1;
@@ -103,7 +113,7 @@ public static class TownDressing
         {
             float x1 = Mathf.Min(x + Stripe, hwR);
             var c = k % 2 == 0 ? g1 : g2;
-            lp.Quad(new Vector3(x, 0.015f, BackZ), new Vector3(x1, 0.015f, BackZ), new Vector3(x1, 0.015f, zf), new Vector3(x, 0.015f, zf), c, Vector3.Up);
+            lawn.Quad(new Vector3(x, 0.015f, BackZ), new Vector3(x1, 0.015f, BackZ), new Vector3(x1, 0.015f, zf), new Vector3(x, 0.015f, zf), c, Vector3.Up);
         }
 
         // --- fences: close-board down the sides and across the back ---------------------------------
@@ -111,9 +121,9 @@ public static class TownDressing
         {
             var mid = (a + b) / 2; var d = b - a; float len = d.Length();
             bool alongX = Mathf.Abs(d.X) > Mathf.Abs(d.Z);
-            lp.Box(mid + new Vector3(0, 0.6f, 0), alongX ? new Vector3(len, 1.15f, 0.05f) : new Vector3(0.05f, 1.15f, len), Wood);
+            wood.Box(mid + new Vector3(0, 0.6f, 0), alongX ? new Vector3(len, 1.15f, 0.05f) : new Vector3(0.05f, 1.15f, len), Wood);
             int posts = Mathf.Max(1, Mathf.RoundToInt(len / 2.4f));
-            for (int i = 0; i <= posts; i++) lp.Box(a + d * (i / (float)posts) + new Vector3(0, 0.65f, 0), new Vector3(0.11f, 1.3f, 0.11f), Post);
+            for (int i = 0; i <= posts; i++) wood.Box(a + d * (i / (float)posts) + new Vector3(0, 0.65f, 0), new Vector3(0.11f, 1.3f, 0.11f), Post);
         }
         if (backFence) BoardFence(new Vector3(-hwL, 0, BackZ), new Vector3(hwR, 0, BackZ));
         BoardFence(new Vector3(-hwL, 0, BackZ), new Vector3(-hwL, 0, 3.5f));
@@ -131,38 +141,40 @@ public static class TownDressing
             float mid = (a + b) / 2, len = b - a;
             switch (front)
             {
-                case 0: lp.Box(new Vector3(mid, 0.45f, zf), new Vector3(len, 0.9f, 0.7f), Hedge * (0.95f + Frac(h, 8) * 0.12f)); break;
+                case 0: hedge.Box(new Vector3(mid, 0.45f, zf), new Vector3(len, 0.9f, 0.7f), Hedge * (0.95f + Frac(h, 8) * 0.12f)); break;
                 case 1:
-                    lp.Box(new Vector3(mid, 0.45f, zf), new Vector3(len, 0.06f, 0.04f), Picket);
-                    for (float x = a + 0.12f; x < b; x += 0.32f) lp.Box(new Vector3(x, 0.42f, zf), new Vector3(0.09f, 0.84f, 0.03f), Picket);
+                    picket.Box(new Vector3(mid, 0.45f, zf), new Vector3(len, 0.06f, 0.04f), Picket);
+                    for (float x = a + 0.12f; x < b; x += 0.32f) picket.Box(new Vector3(x, 0.42f, zf), new Vector3(0.09f, 0.84f, 0.03f), Picket);
                     break;
                 case 2:
-                    lp.Box(new Vector3(mid, 0.3f, zf), new Vector3(len, 0.6f, 0.3f), Brick).Box(new Vector3(mid, 0.63f, zf), new Vector3(len + 0.04f, 0.06f, 0.36f), Slab);
+                    brick.Box(new Vector3(mid, 0.3f, zf), new Vector3(len, 0.6f, 0.3f), Brick);
+                    paving.Box(new Vector3(mid, 0.63f, zf), new Vector3(len + 0.04f, 0.06f, 0.36f), Slab);
                     break;
                 default: break; // open-plan: the lawn runs to the pavement
             }
         }
 
         // a path of stepping stones to the front door, and the letterbox at the end of it
-        for (float z = 5.4f; z < zf - 0.2f; z += 0.95f) lp.Box(new Vector3(0, 0.03f, z), new Vector3(0.95f, 0.04f, 0.6f), Slab);
+        for (float z = 5.4f; z < zf - 0.2f; z += 0.95f) paving.Box(new Vector3(0, 0.03f, z), new Vector3(0.95f, 0.04f, 0.6f), Slab);
         var mail = (h >> 4) % 3 == 0 ? new Color(0.25f, 0.4f, 0.3f) : new Color(0.7f, 0.2f, 0.16f);
         float mz = zf + 0.7f;
-        lp.Box(new Vector3(1.35f, 0.5f, mz), new Vector3(0.08f, 1.0f, 0.08f), Post).Box(new Vector3(1.35f, 1.1f, mz), new Vector3(0.3f, 0.26f, 0.46f), mail);
+        wood.Box(new Vector3(1.35f, 0.5f, mz), new Vector3(0.08f, 1.0f, 0.08f), Post);
+        trim.Box(new Vector3(1.35f, 1.1f, mz), new Vector3(0.3f, 0.26f, 0.46f), mail);
 
         // flower beds under the front windows (kept low: the junction box goes on the wall above the left one)
         foreach (float x in new[] { -2.5f, 2.5f })
         {
-            lp.Box(new Vector3(x, 0.06f, 3.95f), new Vector3(1.7f, 0.12f, 0.65f), Soil);
+            soil.Box(new Vector3(x, 0.06f, 3.95f), new Vector3(1.7f, 0.12f, 0.65f), Soil);
             for (int i = 0; i < 5; i++)
             {
                 uint fh = Hash(lot.Id, (uint)(i * 31 + (x > 0 ? 7 : 0)));
                 var col = Flowers[(fh + (h >> 3)) % (uint)Flowers.Length];
                 float fx = x - 0.65f + i * 0.33f, fz = 3.8f + Frac(fh, 8) * 0.3f, fy = 0.2f + Frac(fh, 16) * 0.12f;
-                lp.Box(new Vector3(fx, fy / 2 + 0.05f, fz), new Vector3(0.04f, fy, 0.04f), Leaf * 0.8f).Box(new Vector3(fx, fy + 0.08f, fz), new Vector3(0.16f, 0.12f, 0.16f), col);
+                trim.Box(new Vector3(fx, fy / 2 + 0.05f, fz), new Vector3(0.04f, fy, 0.04f), Leaf * 0.8f).Box(new Vector3(fx, fy + 0.08f, fz), new Vector3(0.16f, 0.12f, 0.16f), col);
             }
         }
         // a shrub by each back corner of the house
-        lp.Gem(new Vector3(-4.8f, 0.55f, -2.6f), 0.7f, 0.55f, 0.5f, 6, Hedge * 1.1f).Gem(new Vector3(4.8f, 0.5f, -2.8f), 0.6f, 0.5f, 0.45f, 6, Hedge);
+        hedge.Gem(new Vector3(-4.8f, 0.55f, -2.6f), 0.7f, 0.55f, 0.5f, 6, Hedge * 1.1f).Gem(new Vector3(4.8f, 0.5f, -2.8f), 0.6f, 0.5f, 0.45f, 6, Hedge);
 
         // --- the back garden: a tree, then some of a shed, a vegetable patch, a washing line ---------
         int side = (h >> 9) % 2 == 0 ? 1 : -1;
@@ -178,38 +190,56 @@ public static class TownDressing
             tree.RotationDegrees = new Vector3(0, Frac(h, 14) * 360f, 0);
             body.AddChild(tree);
         }
-        else Tree(lp, treeAt, treeScale);
+        else Tree(trim, treeAt, treeScale);
         if ((h >> 13) % 5 < 3)
         {
             float sx = -side * ((side > 0 ? hwL : hwR) - 1.7f);
             var shedCol = new Color(0.45f + Frac(h, 2) * 0.15f, 0.42f, 0.32f);
-            lp.Box(new Vector3(sx, 0.95f, BackZ + 1.7f), new Vector3(2.0f, 1.9f, 1.8f), shedCol)
-              .GableRoof(new Vector3(sx, 1.9f, BackZ + 1.7f), 2.3f, 2.1f, 0.6f, new Color(0.3f, 0.3f, 0.32f))
-              .Box(new Vector3(sx, 0.85f, BackZ + 2.62f), new Vector3(0.7f, 1.6f, 0.04f), shedCol * 0.7f);
+            wood.Box(new Vector3(sx, 0.95f, BackZ + 1.7f), new Vector3(2.0f, 1.9f, 1.8f), shedCol)
+                .Box(new Vector3(sx, 0.85f, BackZ + 2.62f), new Vector3(0.7f, 1.6f, 0.04f), shedCol * 0.7f);
+            roof.GableRoof(new Vector3(sx, 1.9f, BackZ + 1.7f), 2.3f, 2.1f, 0.6f, new Color(0.3f, 0.3f, 0.32f));
         }
         if ((h >> 17) % 2 == 0)
         {
             var c = new Vector3(-side * 3.2f, 0, -8.5f);
-            lp.Box(c + new Vector3(0, 0.06f, 0), new Vector3(3.6f, 0.12f, 2.6f), Soil);
+            soil.Box(c + new Vector3(0, 0.06f, 0), new Vector3(3.6f, 0.12f, 2.6f), Soil);
             for (int r = 0; r < 4; r++)
                 for (int i = 0; i < 5; i++)
-                    lp.Gem(c + new Vector3(-1.4f + i * 0.7f, 0.2f, -0.95f + r * 0.63f), 0.17f, 0.12f, 0.05f, 4, Leaf * (r % 2 == 0 ? 1f : 0.85f));
+                    trim.Gem(c + new Vector3(-1.4f + i * 0.7f, 0.2f, -0.95f + r * 0.63f), 0.17f, 0.12f, 0.05f, 4, Leaf * (r % 2 == 0 ? 1f : 0.85f));
         }
         if ((h >> 21) % 3 != 0)
         {
             // a rotary washing line with the week's washing on it
             var c = new Vector3(side * 1.2f, 0, -7f);
-            lp.Box(c + new Vector3(0, 1.0f, 0), new Vector3(0.06f, 2.0f, 0.06f), new Color(0.75f, 0.75f, 0.72f))
-              .Box(c + new Vector3(0, 1.95f, 0), new Vector3(2.6f, 0.03f, 0.03f), new Color(0.75f, 0.75f, 0.72f))
-              .Box(c + new Vector3(0, 1.95f, 0), new Vector3(0.03f, 0.03f, 2.6f), new Color(0.75f, 0.75f, 0.72f));
+            trim.Box(c + new Vector3(0, 1.0f, 0), new Vector3(0.06f, 2.0f, 0.06f), new Color(0.75f, 0.75f, 0.72f))
+                .Box(c + new Vector3(0, 1.95f, 0), new Vector3(2.6f, 0.03f, 0.03f), new Color(0.75f, 0.75f, 0.72f))
+                .Box(c + new Vector3(0, 1.95f, 0), new Vector3(0.03f, 0.03f, 2.6f), new Color(0.75f, 0.75f, 0.72f));
             for (int i = 0; i < 4; i++)
             {
                 var off = i switch { 0 => new Vector3(0.9f, 0, 0), 1 => new Vector3(-0.8f, 0, 0), 2 => new Vector3(0, 0, 0.9f), _ => new Vector3(0, 0, -0.7f) };
                 bool alongX = i >= 2;
-                lp.Box(c + off + new Vector3(0, 1.62f, 0), alongX ? new Vector3(0.55f, 0.6f, 0.02f) : new Vector3(0.02f, 0.6f, 0.55f), Washing[(i + (int)(h % 4)) % Washing.Length]);
+                trim.Box(c + off + new Vector3(0, 1.62f, 0), alongX ? new Vector3(0.55f, 0.6f, 0.02f) : new Vector3(0.02f, 0.6f, 0.55f), Washing[(i + (int)(h % 4)) % Washing.Length]);
             }
         }
-        return lp;
+
+        void AddBucket(LowPoly lp, string name, string? surface, bool castShadow = true)
+        {
+            if (lp.TriangleCount == 0) return;
+            var mi = lp.Instance(name);
+            if (surface is not null) mi.MadeOf(surface);
+            if (!castShadow) mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            garden.AddChild(mi);
+        }
+        AddBucket(lawn, "Lawn", "grass", castShadow: false);
+        AddBucket(wood, "Wood", "wood");
+        AddBucket(picket, "Picket", "painted-wood");
+        AddBucket(brick, "Brick", "brick");
+        AddBucket(hedge, "Hedge", "grass");
+        AddBucket(paving, "Paving", "paving", castShadow: false);
+        AddBucket(soil, "Soil", "soil", castShadow: false);
+        AddBucket(roof, "ShedRoof", "slate");
+        AddBucket(trim, "Trim", null);
+        return garden;
     }
 
     private static void Tree(LowPoly lp, Vector3 at, float s)
@@ -435,16 +465,21 @@ public static class TownDressing
             }
 
             var lp = new LowPoly();
+            var ploughedLp = new LowPoly();
             foreach (var f in FieldsOf(gen).Where(f => f.Site == site))
             {
+                bool furrowed = f.Crop == Crop.Ploughed || (site.Id == "farm-hollow" && f.Crop == Crop.Greens);
                 var (ca, cb) = f.Crop switch
                 {
                     Crop.Wheat => (new Color(0.84f, 0.72f, 0.38f), new Color(0.77f, 0.64f, 0.32f)),
                     Crop.Ploughed => (new Color(0.46f, 0.34f, 0.23f), new Color(0.38f, 0.27f, 0.18f)),
-                    Crop.Greens => (new Color(0.40f, 0.58f, 0.25f), new Color(0.32f, 0.49f, 0.21f)),
+                    Crop.Greens => site.Id == "farm-hollow"
+                        ? (new Color(0.44f, 0.33f, 0.21f), new Color(0.36f, 0.26f, 0.17f))
+                        : (new Color(0.40f, 0.58f, 0.25f), new Color(0.32f, 0.49f, 0.21f)),
                     Crop.Rapeseed => (new Color(0.92f, 0.84f, 0.30f), new Color(0.85f, 0.76f, 0.26f)),
                     _ => (new Color(0.52f, 0.68f, 0.33f), new Color(0.50f, 0.66f, 0.32f)),
                 };
+                var targetLp = furrowed ? ploughedLp : lp;
                 // a grid of quads draped on the terrain: 3 m furrows one way, 4 m the other
                 float stepA = 3f, stepB = 4f;
                 int na = Mathf.CeilToInt((f.StripesAcross ? f.L : f.W) / stepA), nb = Mathf.CeilToInt((f.StripesAcross ? f.W : f.L) / stepB);
@@ -462,7 +497,7 @@ public static class TownDressing
                         {
                             var col = a % 2 == 0 ? ca : cb;
                             col *= 0.97f + Frac(f.Seed ^ (uint)(a * 7 + b * 13), 4) * 0.06f; col.A = 1;
-                            lp.Quad(p00, p10, p11, p01, col, p00.Normalized());
+                            targetLp.Quad(p00, p10, p11, p01, col, p00.Normalized());
                         }
 
                 // hedgerows round the edge, with a gate gap; an oak in the hedge now and then (one raycast shared by hedge, foot, oak)
@@ -509,9 +544,23 @@ public static class TownDressing
                     }
                 }
             }
+
+            // FULL1: Hollow Farm close-in furrowed tilled paddock south of the farmyard fence (clear of roads & buildings)
+            if (site.Id == "farm-hollow")
+                HollowFarmPaddock(gen, site, Ground, ploughedLp);
+
+            var (sc, _, sNorth) = Frame(site);
             if (lp.TriangleCount > 0)
             {
                 var mi = lp.Instance("Fields-" + site.Id);
+                mi.MaterialOverride = Surfaces.ForRoad("grass", sNorth, sc);
+                mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+                root.AddChild(mi);
+            }
+            if (ploughedLp.TriangleCount > 0)
+            {
+                var mi = ploughedLp.Instance("Fields-" + site.Id + "-Furrows");
+                mi.MaterialOverride = Surfaces.ForRoad("furrows", sNorth, sc);
                 mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
                 root.AddChild(mi);
             }
@@ -531,6 +580,209 @@ public static class TownDressing
                 };
                 GameSettings.ApplyFarProps(mmi);
                 root.AddChild(mmi);
+            }
+        }
+        HaldenCoast(root, gen);
+    }
+
+    /// <summary>Drape a close-in ploughed tilled-earth paddock south of Hollow Farm's yard fence with real 3D furrow ridges + LOOK2 furrows texture.</summary>
+    private static void HollowFarmPaddock(PlanetGen gen, Site farm, Func<Vector3, float, Vector3?> ground, LowPoly ploughedLp)
+    {
+        // Clear open pasture south of the farmyard fence (z=12) and south of the east road (z=10)
+        const float E0 = -9f, E1 = 15f, S0 = 15.5f, S1 = 33.5f;
+        const int Na = 24, Nb = 8; // 1.0 m across ridges -> alternating crest (+0.26 m) and trough (+0.16 m)
+        var grid = new Vector3?[Na + 1, Nb + 1];
+        for (int a = 0; a <= Na; a++)
+            for (int b = 0; b <= Nb; b++)
+            {
+                float east = Mathf.Lerp(E0, E1, a / (float)Na);
+                float south = Mathf.Lerp(S0, S1, b / (float)Nb);
+                var dir = Dir(gen, farm, east, south);
+                var sd = PlanetBuilder.ToSim(dir);
+                if (gen.Height(sd) < 0.4) continue;
+                float ridge = (a % 2 == 0) ? 0.28f : 0.16f;
+                // Feather outer border slightly down into grass so the tilled patch sits naturally in the turf
+                if (a == 0 || a == Na || b == 0 || b == Nb) ridge = 0.08f;
+                grid[a, b] = ground(dir, ridge);
+            }
+        var ridgeCol = new Color(0.46f, 0.32f, 0.20f);
+        var troughCol = new Color(0.32f, 0.21f, 0.13f);
+        for (int a = 0; a < Na; a++)
+            for (int b = 0; b < Nb; b++)
+                if (grid[a, b] is { } p00 && grid[a + 1, b] is { } p10 && grid[a + 1, b + 1] is { } p11 && grid[a, b + 1] is { } p01)
+                {
+                    var col = a % 2 == 0 ? ridgeCol : troughCol;
+                    col *= 0.95f + Frac(Hash("hollow-furrow", (uint)(a * 37 + b * 17)), 4) * 0.10f; col.A = 1;
+                    ploughedLp.Quad(p00, p10, p11, p01, col, p00.Normalized());
+                }
+    }
+
+    // =============================================================================================
+    //  Halden Flats coastal stone sea wall & timber tide-gauge post (FULL1, visual only)
+    // =============================================================================================
+
+    /// <summary>World position of Halden Flats's coastal tide-gauge post (and seaward direction), used by --shots=full1.</summary>
+    public static Vector3 HaldenTideGaugePos { get; private set; }
+    public static Vector3 HaldenSeawardDir { get; private set; }
+
+    private static void HaldenCoast(Node3D root, PlanetGen gen)
+    {
+        HaldenTideGaugePos = Vector3.Zero;
+        HaldenSeawardDir = Vector3.Zero;
+        if (gen.SiteById("halden") is not { } halden) return;
+        float R = (float)gen.RadiusM;
+
+        // Sweep 120 radials around Halden Flats to trace where dry flats meet the coastal waterline (no lot/road moves)
+        const int Rays = 120;
+        var hits = new (float East, float South, float Dist, float LandH)?[Rays];
+        for (int i = 0; i < Rays; i++)
+        {
+            float ang = i * Mathf.Tau / Rays;
+            float ce = Mathf.Cos(ang), cs = Mathf.Sin(ang);
+            bool sawLand = false;
+            float prevH = 0f;
+            for (float r = 26f; r <= 280f; r += 2.5f)
+            {
+                float e = ce * r, s = cs * r;
+                var dir = Dir(gen, halden, e, s);
+                var sd = PlanetBuilder.ToSim(dir);
+                float ht = (float)gen.Height(sd);
+                if (ht >= 0.55f) { sawLand = true; prevH = ht; continue; }
+                if (sawLand && ht <= 0.35f)
+                {
+                    if (!gen.IsPaved(sd)) hits[i] = (e, s, r, prevH);
+                    break;
+                }
+            }
+        }
+
+        // Group adjacent radial hits into contiguous shoreline arcs and pick the best coastal stretch near Halden
+        var arcs = new List<List<(float East, float South, float Dist, float LandH)>>();
+        int firstGap = -1;
+        for (int i = 0; i < Rays; i++) if (hits[i] is null) { firstGap = i; break; }
+        int start = firstGap >= 0 ? firstGap : 0;
+        List<(float East, float South, float Dist, float LandH)>? cur = null;
+        for (int k = 0; k < Rays; k++)
+        {
+            var h = hits[(start + k) % Rays];
+            if (h is { } pt)
+            {
+                if (cur is null || new Vector2(pt.East - cur[^1].East, pt.South - cur[^1].South).Length() > 14f)
+                {
+                    cur = new List<(float, float, float, float)>();
+                    arcs.Add(cur);
+                }
+                cur.Add(pt);
+            }
+            else cur = null;
+        }
+        var bestArc = arcs.Where(a => a.Count >= 4)
+            .OrderBy(a => a.Average(p => p.Dist) - a.Count * 1.6f)
+            .FirstOrDefault();
+        if (bestArc is null) return;
+
+        // Focus on up to 18 bays centred on the shoreline point closest to Halden Flats
+        int closestIdx = 0;
+        for (int i = 1; i < bestArc.Count; i++)
+            if (bestArc[i].Dist < bestArc[closestIdx].Dist) closestIdx = i;
+        int take = Math.Min(bestArc.Count, 19);
+        int lo = Math.Clamp(closestIdx - take / 2, 0, bestArc.Count - take);
+        var pts = bestArc.GetRange(lo, take);
+
+        var coast = new Node3D { Name = "HaldenCoast" };
+        root.AddChild(coast);
+        var stoneCol = new Color(0.56f, 0.55f, 0.51f);
+        var dampCol = new Color(0.32f, 0.35f, 0.30f);
+        var copingCol = new Color(0.70f, 0.68f, 0.63f);
+        var ironCol = new Color(0.24f, 0.25f, 0.27f);
+        var haldenCentre = Dir(gen, halden, 0, 0) * R;
+
+        int midBay = (pts.Count - 1) / 2;
+        for (int i = 0; i < pts.Count - 1; i++)
+        {
+            var a = pts[i];
+            var b = pts[i + 1];
+            var dA = Dir(gen, halden, a.East, a.South);
+            var dB = Dir(gen, halden, b.East, b.South);
+            var pA = dA * R;
+            var pB = dB * R;
+            float segLen = pA.DistanceTo(pB);
+            if (segLen < 0.8f || segLen > 24f) continue;
+
+            var up = (dA + dB).Normalized();
+            var along = (pB - pA);
+            along = (along - up * along.Dot(up)).Normalized();
+            var right = up.Cross(along).Normalized(); // perpendicular to wall
+            // Orient +X of bay outward toward the sea (away from Halden's centre)
+            var midSea = up * R;
+            if (right.Dot(midSea - haldenCentre) < 0) right = -right;
+            var fwd = right.Cross(up).Normalized();
+
+            float crest = Mathf.Clamp(Mathf.Max(1.38f, (a.LandH + b.LandH) * 0.5f + 0.35f), 1.38f, 2.35f);
+            float wallH = crest + 1.25f;
+            var bayNode = new Node3D { Name = $"SeaWallBay_{i}", Transform = new Transform3D(new Basis(right, up, fwd), midSea) };
+            coast.AddChild(bayNode);
+
+            var stone = new LowPoly();
+            var coping = new LowPoly();
+            var wood = new LowPoly();
+            var metal = new LowPoly();
+
+            // Coursed stone coastal embankment wall + dark tidal seaweed waterline base
+            stone.Box(new Vector3(0, -1.25f + wallH / 2, 0), new Vector3(1.22f, wallH, segLen + 0.42f), stoneCol);
+            stone.Box(new Vector3(0.08f, 0.14f, 0), new Vector3(1.20f, 0.56f, segLen + 0.44f), dampCol);
+            coping.Box(new Vector3(0, crest + 0.085f, 0), new Vector3(1.42f, 0.17f, segLen + 0.46f), copingCol);
+
+            // Every 3rd bay: seaward battered buttress + weathered timber mooring bollard with iron collar
+            if (i % 3 == 0)
+            {
+                stone.Box(new Vector3(0.68f, -1.1f + (wallH - 0.1f) / 2, 0), new Vector3(0.54f, wallH - 0.2f, 0.72f), stoneCol * 0.94f);
+                wood.Cylinder(new Vector3(-0.22f, crest + 0.17f, 0), 0.15f, 0.13f, 0.56f, 8, Post);
+                metal.Cylinder(new Vector3(-0.22f, crest + 0.58f, 0), 0.14f, 0.14f, 0.08f, 8, ironCol);
+            }
+
+            bayNode.AddChild(stone.Instance("Stone").MadeOf("stone"));
+            bayNode.AddChild(coping.Instance("Coping").MadeOf("paving"));
+            if (wood.TriangleCount > 0) bayNode.AddChild(wood.Instance("Bollard").MadeOf("wood"));
+            if (metal.TriangleCount > 0) bayNode.AddChild(metal.Instance("Iron").MadeOf("metal"));
+
+            // Standing timber tide-gauge post planted seaward of the middle bay
+            if (i == midBay)
+            {
+                var gWood = new LowPoly();
+                var gMetal = new LowPoly();
+                var gBoard = new LowPoly();
+                const float gx = 2.05f;
+                // Heavy creosote timber pile + horizontal timber tie-beam back to the stone wall
+                gWood.Box(new Vector3(gx, 0.55f, 0), new Vector3(0.24f, 3.60f, 0.24f), Post);
+                gWood.Box(new Vector3(gx * 0.5f, crest - 0.18f, 0), new Vector3(gx - 0.15f, 0.16f, 0.14f), Wood);
+                // Iron strap collars + brass finial cap
+                foreach (float sy in new[] { 0.45f, 1.25f, 2.05f })
+                    gMetal.Box(new Vector3(gx, sy, 0), new Vector3(0.27f, 0.06f, 0.27f), ironCol);
+                gMetal.Box(new Vector3(gx, 2.38f, 0), new Vector3(0.26f, 0.08f, 0.26f), new Color(0.80f, 0.64f, 0.26f));
+
+                // Painted white tide-gauge graduated scale board on both landward (-X) and seaward (+X) faces
+                var boardWhite = new Color(0.95f, 0.94f, 0.89f);
+                var tickNavy = new Color(0.12f, 0.17f, 0.28f);
+                var surgeRed = new Color(0.82f, 0.18f, 0.14f);
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    gBoard.Box(new Vector3(gx + side * 0.135f, 1.22f, 0), new Vector3(0.03f, 1.92f, 0.22f), boardWhite);
+                    for (int t = 0; t <= 8; t++)
+                    {
+                        float ty = 0.35f + t * 0.20f;
+                        bool major = t % 2 == 0;
+                        gBoard.Box(new Vector3(gx + side * 0.153f, ty, major ? 0 : 0.03f),
+                            new Vector3(0.012f, major ? 0.042f : 0.024f, major ? 0.18f : 0.11f), tickNavy);
+                    }
+                    // Red storm-surge high-water line matching sea wall crest
+                    gBoard.Box(new Vector3(gx + side * 0.155f, crest, 0), new Vector3(0.014f, 0.055f, 0.20f), surgeRed);
+                }
+                bayNode.AddChild(gWood.Instance("TideGaugePile").MadeOf("wood"));
+                bayNode.AddChild(gMetal.Instance("TideGaugeIron").MadeOf("metal"));
+                bayNode.AddChild(gBoard.Instance("TideGaugeBoard"));
+                HaldenTideGaugePos = bayNode.ToGlobal(new Vector3(gx, 1.25f, 0));
+                HaldenSeawardDir = right;
             }
         }
     }

@@ -484,4 +484,110 @@ public partial class GameRoot
         cam.Current = cur;
         _holdClock = false;
     }
+
+    /// <summary>--shots=full1 (FULL1): 17/17 keepsake shelf (0 fallbacks), 6 Act 6-8 props w/ wp-* check, town garden textures + brass door plaque, Hollow Farm furrows, and Halden Flats sea wall + tide gauge.</summary>
+    private async Task Full1Shots(string path, Camera3D cam)
+    {
+        var s = Sim.State;
+        foreach (var q in _content.Quests)
+            s.Quests[q.Id] = new QuestState { Stage = QuestStage.Done, Choice = "local" };
+        SyncQuests();
+        _holdClock = true;
+        s.Minute = 4 * 60; // 10:00 warm morning sun
+        _minuteFrac = 0f;
+
+        bool cur = cam.Current;
+        cam.Current = true;
+
+        // 1. Wide oak keepsake shelf with all 17/17 modelled keepsakes (including all 9 FULL1 keepsakes)
+        var room = _town.Hq;
+        var sEye = room.ToGlobal(new Vector3(1.88f, 1.32f, 0.80f));
+        var sLook = room.ToGlobal(new Vector3(2.94f, 1.07f, 0.80f));
+        cam.GlobalTransform = new Transform3D(Basis.LookingAt(sLook - sEye, room.GlobalBasis.Y.Normalized()), sEye);
+        await Frames(8);
+        GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-full1-shelf.png"));
+        GD.Print("SHOT full1-shelf saved");
+
+        // 2. Open meadow showcase of the 6 Act 6-8 props (+ verify every locked wp-* anchor exists)
+        var auction = Props.Make("site.auction-board");
+        var rf = Props.Make("tool.rf-meter"); rf.Scale = Vector3.One * 3.2f;
+        var solar = Props.Make("site.solar-dc");
+        var edge = Props.Make("site.edge-cdn");
+        var sensor = Props.Make("site.sensor-mast");
+        var ex0 = Props.Make("site.exchange-zero");
+        var showcase = new (string Id, Node3D Node, string[] Anchors)[]
+        {
+            ("site.auction-board", auction, new[] { "wp-bid", "wp-notice" }),
+            ("tool.rf-meter", rf, new[] { "wp-screen" }),
+            ("site.solar-dc", solar, new[] { "wp-power", "wp-cool", "wp-door" }),
+            ("site.edge-cdn", edge, new[] { "wp-rack", "wp-fibre" }),
+            ("site.sensor-mast", sensor, new[] { "wp-mount", "wp-collar" }),
+            ("site.exchange-zero", ex0, new[] { "wp-open", "wp-wire", "wp-plaque" }),
+        };
+        foreach (var item in showcase)
+        {
+            AddChild(item.Node);
+            var wps = Props.Parts(item.Node, "wp-").Select(n => n.Name.ToString()).ToHashSet();
+            var missingWp = item.Anchors.Where(a => !wps.Contains(a)).ToList();
+            GD.Print($"FULL1_ANCHORS {item.Id}: found=[{string.Join(",", wps.OrderBy(x => x))}] missing=[{string.Join(",", missingWp)}]");
+        }
+        auction.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 100.5f, -58f, 10f, 0f);
+        rf.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 102.6f, -57.2f, -10f, 0.55f);
+        edge.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 104.2f, -58f, 6f, 0f);
+        ex0.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 106.4f, -58f, -12f, 0f);
+        sensor.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 108.4f, -58.5f, 0f, 0f);
+        solar.GlobalTransform = TownBuilder.Place(_planet, _planet.Town, 113.2f, -59.5f, -8f, 0f);
+        var mid = (auction.GlobalPosition + solar.GlobalPosition) * 0.5f;
+        var mUp = mid.Normalized();
+        var mEye = mid + auction.GlobalBasis.Z * 11.8f + mUp * 3.4f - auction.GlobalBasis.X * 1.0f;
+        cam.GlobalTransform = new Transform3D(Basis.LookingAt(mid + mUp * 1.55f - mEye, mUp), mEye);
+        await Frames(8);
+        GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-full1-act68.png"));
+        GD.Print("SHOT full1-act68 saved");
+        foreach (var item in showcase) item.Node.QueueFree();
+
+        // 3. Town beauty pass: house front garden (split brick/fence/hedge/paving LOOK2 textures) + brass/enamel door plaque
+        var house = _town.Lots.FirstOrDefault(l => l.Lot.Kind == Telo.Sim.Content.LotKind.House && l.Lot.Site == _planet.Town.Id && l.Lot.South < TownBuilder.StreetSouth);
+        if (house is not null)
+        {
+            var gEye = house.Body.ToGlobal(new Vector3(2.8f, 2.25f, 10.2f));
+            var gLook = house.Body.ToGlobal(new Vector3(-0.2f, 1.55f, 3.5f));
+            cam.GlobalTransform = new Transform3D(Basis.LookingAt(gLook - gEye, house.Body.GlobalBasis.Y.Normalized()), gEye);
+            await Frames(8);
+            GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-full1-garden.png"));
+            GD.Print("SHOT full1-garden saved");
+        }
+
+        // 4. Hollow Farm furrowed tilled-earth surface treatment + farmhouse porch brass nameplate
+        if (_planet.SiteById("farm-hollow") is { } farm)
+        {
+            var fEye = TownBuilder.Place(_planet, farm, -14f, 39f, 0f, 8.0f).Origin;
+            var fLook = TownBuilder.Place(_planet, farm, 4f, 18f, 0f, 0.8f).Origin;
+            cam.GlobalTransform = new Transform3D(Basis.LookingAt(fLook - fEye, fEye.Normalized()), fEye);
+            await Frames(8);
+            GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-full1-farm.png"));
+            GD.Print("SHOT full1-farm saved");
+        }
+
+        // 5. Halden Flats coastal stone sea wall & timber tide-gauge post
+        if (TownDressing.HaldenTideGaugePos != Vector3.Zero)
+        {
+            var gPos = TownDressing.HaldenTideGaugePos;
+            var gUp = gPos.Normalized();
+            var sea = TownDressing.HaldenSeawardDir.Normalized();
+            var along = gUp.Cross(sea).Normalized();
+            var cEye = gPos + sea * 8.5f + along * 9.5f + gUp * 3.4f;
+            cam.GlobalTransform = new Transform3D(Basis.LookingAt(gPos - sea * 1.4f - cEye, gUp), cEye);
+            await Frames(8);
+            GetViewport().GetTexture().GetImage().SavePng(path.Replace(".png", "-full1-coast.png"));
+            GD.Print("SHOT full1-coast saved");
+        }
+
+        // Surface audit check (0 missing materials expected)
+        var missingSurf = Surfaces.Audit();
+        GD.Print($"FULL1_SURFACES_MISSING {missingSurf.Count}: {string.Join("; ", missingSurf.Take(10))}");
+
+        cam.Current = cur;
+        _holdClock = false;
+    }
 }

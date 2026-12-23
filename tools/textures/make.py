@@ -309,11 +309,21 @@ def cardboard():
     return norm(flutes + (fbm((8, 32), 201) - 0.5) * 0.4 + (value_noise(256, 202, smooth=False) - 0.5) * 0.2, spread=0.3)
 
 
+def furrows():
+    # ploughed tilled soil: 6 wavy ridges across 2.4 m (~0.4 m furrow pitch) with clods and organic grit
+    warp = (fbm((2, 4), 211) - 0.5) * 0.35
+    ridge = np.cos((U * 6 + warp) * 2 * np.pi)
+    trough_shadow = -np.clip(-ridge - 0.35, 0, 1) * 0.45
+    clods = (fbm((16, 32, 64), 212) - 0.5) * 0.55 + (value_noise(128, 213, smooth=False) - 0.5) * 0.35
+    return norm(ridge * 0.55 + trough_shadow + clods, spread=0.46)
+
+
 TEXTURES = {
     "brick": brick, "roof-tile": roof_tile, "slate": slate, "render": render, "plaster": plaster,
     "weatherboard": weatherboard, "wood": wood, "floorboard": floorboard, "carpet": carpet, "fabric": fabric,
     "wallpaper": wallpaper, "wallpaper-bold": wallpaper_bold, "concrete": concrete, "floor-tile": floor_tile, "lino": lino, "metal": metal,
     "corrugated": corrugated, "asphalt": asphalt, "paving": paving, "stone": stone, "bark": bark, "cardboard": cardboard,
+    "furrows": furrows,
 }
 
 
