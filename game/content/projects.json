@@ -428,6 +428,42 @@
       { "verb": "Swap the copper out at the last mast", "clicks": 2, "minutes": 15, "needs": ["toolbox"] }
     ] },
 
+  { "id": "proj-solar-dc", "model": "site.solar-dc", "name": "Glasspan Solar Modular DC", "word": "solar", "plan": {"at": [0.76, 0.28], "from": "proj-dc-slab", "medium": "fibre", "label": "Glasspan Solar DC"}, "act": 7, "site": "halden", "east": -38, "south": -14, "cost": 32000, "parts": "lorry",
+    "requiresProjects": ["proj-backhaul"],
+    "story": "Cloud workloads and streaming are pushing Halden's cooling bill into the stratosphere. Drop a desert-white modular server hall under a twin-row solar canopy west of the Flats so the sun pays for the chillers.",
+    "doneText": "The Glasspan Solar Modular DC is humming beside Halden Flats. Solar breakers green, evaporative chillers purring, and cloud accounts pouring in.",
+    "reward": { "region": 14000, "regionName": "national cloud & streaming accounts", "regionFee": 24, "regionCost": 22, "monthlyRevenue": 4800, "monthlyCost": 2400 },
+    "steps": [
+      { "kind": "carry", "verb": "Set the modular container hall onto its plinth", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "climb", "verb": "Bolt and angle the twin-row solar canopy", "clicks": 3, "minutes": 20, "needs": ["ladder", "toolbox"] },
+      { "kind": "connect", "verb": "Wire the solar inverters and chiller loops", "clicks": 2, "minutes": 20, "needs": ["cableDrum", "toolbox"] },
+      { "kind": "test", "verb": "Load-test solar changeover and chiller fans", "clicks": 1, "minutes": 15 }
+    ] },
+
+  { "id": "proj-edge-cdn", "model": "site.edge-cdn", "name": "Town Edge CDN Cabinets", "word": "edge", "plan": {"at": [0.50, 0.30], "from": "proj-dc-slab", "medium": "fibre", "label": "Edge CDN"}, "act": 7, "site": "town-start", "east": 14.6, "south": 11.2, "cost": 26000, "parts": "lorry",
+    "requiresProjects": ["proj-solar-dc"],
+    "story": "Every evening at eight the whole valley streams the same drama at once, hammering your upstream transit. Bolt kerbside Edge CDN micro-racks along Main Street so video serves locally in four milliseconds.",
+    "doneText": "The kerbside Edge CDN cabinets are lit along Main Street. Stencilled on the door: 'ACTIVE OPTICS — KEEP VENTS CLEAR OF LEAVES.'",
+    "reward": { "region": 16000, "regionName": "edge CDN & local streaming subscribers", "regionFee": 24, "regionCost": 22, "monthlyRevenue": 4200, "monthlyCost": 1800 },
+    "steps": [
+      { "kind": "fasten", "verb": "Bolt the kerbside micro-DC plinth and cabinet", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "connect", "verb": "Splice the yellow fibre tray onto the town ring", "clicks": 3, "minutes": 15, "needs": ["cableDrum", "toolbox"] },
+      { "kind": "wait", "verb": "Wait for valley edge caches to mirror", "clicks": 1, "minutes": 10, "waitDays": 5, "waitText": "edge caches are mirroring across the valley" },
+      { "kind": "test", "verb": "Verify sub-4 ms local stream cache hit", "clicks": 1, "minutes": 10 }
+    ] },
+
+  { "id": "proj-100g-ring", "model": "site.fibre-joint", "name": "100G Live Ring Swap", "word": "100G", "plan": {"on": "proj-fibre-ring", "from": "proj-solar-dc", "medium": "fibre", "label": "100G live ring"}, "act": 7, "site": "eastgate", "east": -48, "south": -24, "cost": 36000, "parts": "lorry",
+    "requiresProjects": ["proj-edge-cdn"],
+    "story": "Ten-gig links are hitting 95% every evening. Swap the bay fibre ring over to coherent 100G transponders while live traffic rides the other side of the loop — no maintenance window, no dropped streams.",
+    "doneText": "100G coherent optics locked both ways round the bay. You pulled a test jumper live and traffic swung in twelve milliseconds without a single phone call.",
+    "reward": { "region": 14000, "regionName": "100G national platform subscribers", "regionFee": 25, "regionCost": 23, "perSubscriber": 2, "monthlyRevenue": 5500, "monthlyCost": 3200 },
+    "steps": [
+      { "kind": "run", "verb": "Pull coherent 100G optics through the bay ducts", "clicks": 3, "minutes": 20, "needs": ["cableDrum"] },
+      { "kind": "connect", "verb": "Hot-swap east and west ring transponders live", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "wait", "verb": "Wait for upstream peering routes to reconverge", "clicks": 1, "minutes": 10, "waitDays": 6, "waitText": "upstream carriers are swinging routes onto the 100G ring" },
+      { "kind": "test", "verb": "Failover-test a simulated fibre cut on the live ring", "clicks": 1, "minutes": 15 }
+    ] },
+
   { "id": "proj-aug-eg", "augments": "cable-eg", "model": "net.aug-drum", "name": "Augment the Eastgate cable", "word": "Eastgate cable", "plan": {"on": "cable-eg", "label": "augmented"}, "act": 1, "site": "eastgate", "east": 61, "south": 3, "route": [[-6, 0.5], [-12, 0.5]], "cost": 320, "parts": "van",
     "requiresProjects": ["proj-eastgate-cabinet"],
     "story": "Eastgate's working pairs are full. Pull a fresh twenty-pair relief cable into the pillar so every house gets clean copper.",

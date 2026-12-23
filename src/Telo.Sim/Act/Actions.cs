@@ -296,6 +296,38 @@ public static class Actions
             }
         }
 
+        // FULL3 (Act 7): Halden NOC Alarm Storm, Data Privacy folder, Regulator clipboard & NezTel merger fax
+        if (PlatformRules.IsUnlocked(s))
+        {
+            if (AlarmStormRules.HasActiveStorm(s))
+            {
+                var st = s.AlarmStorm.ActiveStorm!;
+                list.Add(new("platform:alarm:clear", $"Isolate {st.Title} root cause on Halden 42U rack", 20,
+                    null, () => AlarmStormRules.IsolateAndClear(s, st.RootBoxId)));
+            }
+            if (s.Platform?.Privacy == PrivacyStance.Undecided)
+            {
+                list.Add(new("platform:privacy:protect", "Burn Data Broker folder — Zero-Logs Charter", 5,
+                    DifficultyRules.IsGod(s) || s.Cash >= PlatformRules.ProtectSetupCost ? null : $"need ${PlatformRules.ProtectSetupCost:N0}",
+                    () => PlatformRules.DecidePrivacy(s, PrivacyStance.ProtectCustomers)));
+                list.Add(new("platform:privacy:monetise", "Sign subscriber telemetry brokerage deal", 5,
+                    null, () => PlatformRules.DecidePrivacy(s, PrivacyStance.MonetiseTelemetry)));
+            }
+            if (s.Platform?.RegulatorVisitPending == true)
+            {
+                list.Add(new("platform:regulator", "Sign off Communications Regulator clipboard inspection", 10,
+                    null, () => PlatformRules.CompleteRegulatorVisit(s)));
+            }
+            if (s.Platform?.NezFork == NezForkChoice.Undecided)
+            {
+                list.Add(new("platform:nez:contest", "Tear up NezTel merger fax — contest Nadir", 5,
+                    DifficultyRules.IsGod(s) || s.Cash >= PlatformRules.ContestNadirEntryCost ? null : $"need ${PlatformRules.ContestNadirEntryCost:N0}",
+                    () => PlatformRules.DecideNezFork(s, NezForkChoice.ContestNadir)));
+                list.Add(new("platform:nez:merge", "Countersign NezTel Joint National Platform merger", 5,
+                    null, () => PlatformRules.DecideNezFork(s, NezForkChoice.MergeWithNezTel)));
+            }
+        }
+
         // tickets go from the rail into a person's hand
         foreach (var m in s.StaffMembers.Where(m => m.Does.Count > 0))
             foreach (var t in StaffRules.Tickets(s, c).Where(t => t.AssignedTo is null && m.Does.Contains(t.Kind)))

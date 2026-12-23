@@ -19,7 +19,7 @@ namespace Telo.Game.UI;
 /// </summary>
 public partial class NezPaperView : ModalView
 {
-    public enum PaperKind { Council, Leaflet, SpectrumAuction, RoamingSheet, RfMeter }
+    public enum PaperKind { Council, Leaflet, SpectrumAuction, RoamingSheet, RfMeter, PrivacyFolder, NezMergerFax }
 
     public Simulation Sim { get; set; } = null!;
     public ContentDb Content { get; set; } = null!;
@@ -55,6 +55,12 @@ public partial class NezPaperView : ModalView
                 break;
             case PaperKind.RfMeter:
                 BuildRfMeter(s);
+                break;
+            case PaperKind.PrivacyFolder:
+                BuildPrivacyFolder(s);
+                break;
+            case PaperKind.NezMergerFax:
+                BuildNezMergerFax(s);
                 break;
         }
 
@@ -245,6 +251,76 @@ public partial class NezPaperView : ModalView
             .Modulate = new Color(0.40f, 0.35f, 0.28f);
     }
 
+    private void BuildPrivacyFolder(GameState s)
+    {
+        var pl = s.Platform ?? new();
+        Title.Text = "CONFIDENTIAL — SUBSCRIBER DATA PRIVACY";
+        Title.AddThemeFontSizeOverride("font_size", Big);
+
+        Text(Body, $"Status: {PlatformRules.PrivacyLabel(pl.Privacy)}   ·   Cash: ${s.Cash:N0}", Med)
+            .Modulate = pl.Privacy == PrivacyStance.ProtectCustomers
+                ? new Color(0.12f, 0.44f, 0.22f)
+                : pl.Privacy == PrivacyStance.MonetiseTelemetry
+                    ? new Color(0.68f, 0.16f, 0.14f)
+                    : new Color(0.14f, 0.28f, 0.42f);
+
+        Text(Body, "Every household DNS lookup, mobile tower ping and streaming log crosses Halden's 42U core. A national data broker has delivered a ready-to-sign contract on your desk.", Small);
+
+        if (pl.Privacy == PrivacyStance.Undecided)
+        {
+            long protectCost = DifficultyRules.IsGod(s) ? 0 : PlatformRules.ProtectSetupCost;
+            var opt1 = Text(Body, $"[1] BURN THE FOLDER — Publish TELO Zero-Logs Charter (-${protectCost:N0})", Med);
+            opt1.Modulate = new Color(0.12f, 0.44f, 0.22f);
+            Text(Body, $"    +{PlatformRules.ProtectBonusSubs:N0} privacy-loyal subs, +12 valley trust, Regulator commendation (+${PlatformRules.ProtectRegulatorGrant}).", Small);
+
+            var opt2 = Text(Body, $"[2] SIGN TELEMETRY BROKERAGE DEAL (+${PlatformRules.MonetiseSigningBonus:N0} now, +${PlatformRules.MonetiseMonthlyRevenue:N0}/mo)", Med);
+            opt2.Modulate = new Color(0.68f, 0.22f, 0.12f);
+            Text(Body, $"    Lucrative monthly cash — triggers Halden Chronicle inquiry & Regulator compliance audit (-${PlatformRules.MonetiseRegulatorFine:N0} fine).", Small);
+        }
+        else
+        {
+            Text(Body, $"Decision recorded on {s.DateOf(pl.PrivacyDay)}.", Small);
+            if (!string.IsNullOrWhiteSpace(pl.RegulatorNote))
+                Text(Body, $"REGULATOR: {pl.RegulatorNote}", Small).Modulate = new Color(0.22f, 0.26f, 0.46f);
+        }
+
+        Text(Body, pl.Privacy == PrivacyStance.Undecided ? "[1] Burn & Protect   ·   [2] Sign & Monetise   ·   [G] Put down" : "[G] Put down", 20)
+            .Modulate = new Color(0.40f, 0.35f, 0.28f);
+    }
+
+    private void BuildNezMergerFax(GameState s)
+    {
+        var pl = s.Platform ?? new();
+        Title.Text = "THERMAL FAX — NEZTEL HEAD OFFICE (NADIR)";
+        Title.AddThemeFontSizeOverride("font_size", Big);
+
+        Text(Body, $"Status: {PlatformRules.NezForkLabel(pl.NezFork)}   ·   Cash: ${s.Cash:N0}", Med)
+            .Modulate = new Color(0.16f, 0.26f, 0.44f);
+
+        Text(Body, "\"To the Engineer at 1 Main Street — You built a real backbone out of a rented workshop. Stop fighting us across the bay. Countersign below to form one Joint National Platform, or come to Nadir and try to take our home exchange.\"", Small);
+        Text(Body, "Margin note (pencil, eerily familiar handwriting): \"Don't forget the drip loop.\"", Small)
+            .Modulate = new Color(0.48f, 0.30f, 0.12f);
+
+        if (pl.NezFork == NezForkChoice.Undecided)
+        {
+            long contestCost = DifficultyRules.IsGod(s) ? 0 : PlatformRules.ContestNadirEntryCost;
+            var opt1 = Text(Body, $"[1] TEAR UP FAX — Contest Nadir Independently (-${contestCost:N0})", Med);
+            opt1.Modulate = new Color(0.12f, 0.42f, 0.28f);
+            Text(Body, $"    +{PlatformRules.ContestNadirSubs:N0} subs, +${PlatformRules.ContestNadirMonthlyRevenue:N0}/mo wholesale peering, +6 valley pride (tougher NOC storms).", Small);
+
+            var opt2 = Text(Body, $"[2] COUNTERSIGN JOINT NATIONAL PLATFORM (+${PlatformRules.MergeSettlementBonus:N0} now, +${PlatformRules.MergeMonthlyRevenue:N0}/mo)", Med);
+            opt2.Modulate = new Color(0.56f, 0.24f, 0.14f);
+            Text(Body, $"    +{PlatformRules.MergeSubs:N0} subs, -${PlatformRules.MergeMonthlyOverhead:N0}/mo joint compliance overhead, -6 valley warmth.", Small);
+        }
+        else
+        {
+            Text(Body, $"Reply faxed to Nadir on {s.DateOf(pl.NezForkDay)}.", Small);
+        }
+
+        Text(Body, pl.NezFork == NezForkChoice.Undecided ? "[1] Contest Nadir   ·   [2] Merge with NezTel   ·   [G] Put down" : "[G] Put down", 20)
+            .Modulate = new Color(0.40f, 0.35f, 0.28f);
+    }
+
     public override bool OnKey(InputEventKey key)
     {
         if (!key.Pressed || key.Echo) return false;
@@ -282,6 +358,24 @@ public partial class NezPaperView : ModalView
             RoamingTier[] options = { RoamingTier.CappedWholesale, RoamingTier.ReciprocalPact, RoamingTier.FullNationalHost };
             var (ok, msg) = MobileRules.SignRoaming(Sim.State, options[num - 1]);
             Sfx.Play(ok ? "coin.chime" : "ui.no");
+            OnChanged?.Invoke(msg);
+            Rebuild();
+            return true;
+        }
+        if (num is 1 or 2 && Kind == PaperKind.PrivacyFolder)
+        {
+            var choice = num == 1 ? PrivacyStance.ProtectCustomers : PrivacyStance.MonetiseTelemetry;
+            var (ok, msg) = PlatformRules.DecidePrivacy(Sim.State, choice);
+            Sfx.Play(ok ? "work.done" : "ui.no");
+            OnChanged?.Invoke(msg);
+            Rebuild();
+            return true;
+        }
+        if (num is 1 or 2 && Kind == PaperKind.NezMergerFax)
+        {
+            var choice = num == 1 ? NezForkChoice.ContestNadir : NezForkChoice.MergeWithNezTel;
+            var (ok, msg) = PlatformRules.DecideNezFork(Sim.State, choice);
+            Sfx.Play(ok ? "work.done" : "ui.no");
             OnChanged?.Invoke(msg);
             Rebuild();
             return true;

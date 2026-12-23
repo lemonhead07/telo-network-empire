@@ -225,6 +225,18 @@ public static class Guidance
                 return ($"{SpectrumPrefix} {(rival ? "NezTel outbid you — raise on" : "bid on")} {specBand.BandLabel} (${nextBid:N0}) at the Town Square auction board or desk fax.", null);
             }
         }
+        // FULL3 (Act 7): Halden NOC Alarm Storm, Data Privacy folder, Regulator clipboard visit, NezTel Merger Fax
+        if (s.ActIndex >= 7)
+        {
+            if (AlarmStormRules.HasActiveStorm(s))
+                return ($"{AlarmStormPrefix} {s.AlarmStorm.ActiveStorm!.Title} at Halden — trace red LEDs on the 42U Core Rack to isolate the root cause.", null);
+            if (s.Platform?.RegulatorVisitPending == true)
+                return ($"{PlatformPrefix} Communications Regulator is waiting outside HQ with a clipboard — sign off the privacy inspection.", null);
+            if (s.Platform?.Privacy == PrivacyStance.Undecided)
+                return ($"{PlatformPrefix} open the Data Privacy folder on your HQ desk (protect subscriber logs or sign the telemetry deal).", null);
+            if (s.Platform?.NezFork == NezForkChoice.Undecided)
+                return ($"{PlatformPrefix} answer the NezTel Merger Fax on your HQ desk (contest Nadir or merge).", null);
+        }
         // a town two steps behind (DP6): its upgrade, when the next build isn't ready to work on (the biggest town first)
         if (OldTowns.Offer(s, c) is { } up && ProjectLine(s, c, up) is { } upgrade) return upgrade;
         // the next project is waiting on something you can do: remember a page, lease the depot
@@ -352,6 +364,9 @@ public static class Guidance
     public const string PairGainPrefix = "Pillar full:", CutOverPrefix = "Cut over:", PortCardPrefix = "Exchange ports:", PortFitPrefix = "Slot the";
     /// <summary>FULL2: Act 6 Spectrum Auction guidance prefix.</summary>
     public const string SpectrumPrefix = "Spectrum auction:";
+    /// <summary>FULL3: Act 7 Halden NOC Alarm Storm &amp; Platform decision guidance prefixes.</summary>
+    public const string AlarmStormPrefix = "Alarm storm:";
+    public const string PlatformPrefix = "Platform:";
 
     /// <summary>The street fault's next move: test at the frame, lift the pit nearest the reading, re-make the joint, prove it.</summary>
     public static (string Text, string? LotId)? StreetLine(GameState s, ContentDb c)

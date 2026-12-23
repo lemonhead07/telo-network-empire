@@ -23,6 +23,8 @@ public static class ActRules
         ConditionKind.ServiceNines => Town.ServiceRules.Nines(Town.ServiceRules.Ppm(s)),
         ConditionKind.Knocked =>s.Customers.Count >= 2 || s.Households.Values.Any(h => h.RetryDay > 0) ? 1 : 0,
         ConditionKind.SpectrumWon => Net.SpectrumAuctionRules.WonCount(s),
+        ConditionKind.AlarmStormCleared => s.AlarmStorm?.StormsCleared ?? 0,
+        ConditionKind.PlatformChoices => Net.PlatformRules.ChoicesMadeCount(s),
         _ => 0,
     };
 

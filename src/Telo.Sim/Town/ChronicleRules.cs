@@ -101,6 +101,42 @@ public static class ChronicleRules
                 "Heavy rain and gusting winds are forecast across the ridge after dusk tonight. Valley engineers advise keeping spare jumpers dry and checking older subscriber lead-ins before nightfall.");
         }
 
+        if (s.ActIndex >= 7 && Net.AlarmStormRules.HasActiveStorm(s))
+        {
+            var st = s.AlarmStorm.ActiveStorm!;
+            return (
+                $"ALARM STORM ROCKS HALDEN CORE ({st.Title.ToUpperInvariant()})",
+                $"Engineers raced into Halden's switching hall this morning as cascading red rack alerts lit the 42U core. Streaming and cloud accounts await root-cause isolation while the valley holds its breath.");
+        }
+
+        if (s.ActIndex >= 7 && s.Platform?.Privacy == Net.PrivacyStance.MonetiseTelemetry)
+        {
+            return (
+                "REGULATOR PROBES TELO OVER SUBSCRIBER TELEMETRY DEAL",
+                "Privacy campaigners and the Communications Regulator are demanding answers after TELO countersigned a commercial telemetry brokerage deal. A compliance inspector has been seen heading down Main Street with a thick clipboard.");
+        }
+
+        if (s.ActIndex >= 7 && s.Platform?.NezFork == Net.NezForkChoice.ContestNadir)
+        {
+            return (
+                "TELO REFUSES NEZTEL MERGER — TAKES FIGHT TO NADIR",
+                "In a dramatic turnaround, TELO tore up NezTel's national merger fax and lit an independent peering cage in Nadir. \"Small-town wiring, national backbone,\" cheered regulars outside Sol's Electronics.");
+        }
+
+        if (s.ActIndex >= 7 && s.Platform?.NezFork == Net.NezForkChoice.MergeWithNezTel)
+        {
+            return (
+                "HISTORIC MERGER: TELO & NEZTEL SIGN JOINT PLATFORM",
+                "Rivals since 1983 signed a sweeping Joint National Platform charter overnight. Long-time valley subscribers note the combined network is vast, though some miss the days of a lone teal van.");
+        }
+
+        if (s.ActIndex >= 7 && s.Platform?.Privacy == Net.PrivacyStance.ProtectCustomers)
+        {
+            return (
+                "TELO BURNS DATA BROKER OFFER — PUBLISHES ZERO-LOGS CHARTER",
+                "Valley households applauded after TELO turned down lucrative telemetry resale contracts and published a binding Zero-Logs Privacy Charter. The Communications Regulator hailed the move as a national benchmark.");
+        }
+
         if (s.ActIndex >= 6 && Net.SpectrumAuctionRules.WonCount(s) > 0)
         {
             return (

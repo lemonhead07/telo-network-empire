@@ -309,6 +309,7 @@ public partial class DataCentre : Node3D
         LoadDialSpot.CollisionLayer = _plant.Visible ? 2u : 0u;
         CrossConnectSpot.CollisionLayer = _meetme.Visible ? 2u : 0u;
         MigrationSpot.CollisionLayer = _racks.Visible ? 2u : 0u;
+        CoreRack.BindAlarmState(s);
         if (_migrationSign is not null)
         {
             var m = s.Migration;

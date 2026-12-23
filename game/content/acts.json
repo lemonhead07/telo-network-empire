@@ -34,7 +34,7 @@
   { "id": "act6-platform", "index": 7, "name": "The Platform", "years": "2015–20",
     "businessModel": "Cloud, CDN, streaming, IoT", "bindingConstraint": "Power, privacy, content cost",
     "signatureMinigame": "alarm-storm", "gateAnnouncement": "ann-4g",
-    "exitMilestone": [ { "kind": "subscribers", "value": 50000 } ], "exitText": "A national platform — or the refusal to become one." },
+    "exitMilestone": [ { "kind": "subscribers", "value": 50000 }, { "kind": "built", "id": "proj-100g-ring" }, { "kind": "alarmStormCleared", "value": 1 }, { "kind": "platformChoices", "value": 2 } ], "exitText": "A national platform — or the refusal to become one." },
   { "id": "act7-intelligent", "index": 8, "name": "Intelligent Infrastructure", "years": "2020–35",
     "businessModel": "5G, edge, LEO, sovereign cloud", "bindingConstraint": "Systemic risk and regulation",
     "signatureMinigame": "sensor-mesh", "gateAnnouncement": "ann-5g",

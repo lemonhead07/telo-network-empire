@@ -232,6 +232,7 @@ public partial class GameRoot : Node3D
         BuildFounderDesk(_town.Hq);   // RICH1: Bank Ledger, Halden Chronicle, Road Atlas, neighbours, storm branches & live window
         BuildMobileNetwork();         // RICH3: Act 6 live hilltop mobile masts & Main Street Phone Shop
         BuildOrbitComplex();          // RICH4: Act 7 Halden Flats orbital launch pad, tracking dish & satellites
+        BuildPlatformWorld(_town.Hq); // FULL3: Act 7 Data Privacy folder, NezTel merger fax, Regulator, Solar DC & Edge CDN
         BuildFestivals();             // RICH5: seasonal Main St garlands & Town Square festival post
         BuildGuildBoard(_town.Hq);    // RICH6: HQ South Wall Trade Guild Certificates Board
         _switch.OnCallerThrough = line => _pip.Say(line);   // RICH3: "Number Please" evening board caller gossip
@@ -1302,6 +1303,7 @@ public partial class GameRoot : Node3D
         TickEventDelivery((float)delta); // IW4: blinking Fax RECEIVE LED & warm pulsing Radio dial
         TickContracts((float)delta);     // CONTRACTS: blinking amber SYNC LEDs on active commercial NTUs
         TickOrbitComplex((float)delta);  // RICH4: orbiting TELO satellites & lift-off sequence
+        TickPlatformWorld((float)delta); // FULL3: Act 7 desk fax lamp & Edge CDN LED shimmer
         TickFestivals((float)delta);     // RICH5: festive Main St garland bulb shimmer
         _wallClock.Show(Hour, _holdClock ? 0 : (float)delta);
         _phone.Visible = _deviceUp || !AnyScreenOpen;
@@ -1338,6 +1340,7 @@ public partial class GameRoot : Node3D
             SyncFounderDesk();   // RICH1: Bank Ledger unlock & storm fallen branch visuals
             SyncMobileNetwork(); // RICH3: Act 6 mobile mast beacons, LOS coverage rings & Phone Shop
             SyncOrbitComplex();  // RICH4: Act 7 orbital launch pad, dish & satellites
+            SyncPlatformWorld(); // FULL3: Act 7 Privacy folder, NezTel merger fax, Regulator, Solar DC & Edge CDN
             SyncFestivals();     // RICH5: seasonal Main St garlands & Town Square banner post
             SyncGuildBoard();    // RICH6: HQ Trade Guild Certificates Board
             WatchNezMoves(); // the council notice, NezTel's van on its street, PIP on NezTel's moves (NezMovesView.cs)

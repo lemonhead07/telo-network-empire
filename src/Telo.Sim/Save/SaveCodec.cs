@@ -158,6 +158,11 @@ public static class SaveCodec
             s.Spectrum.Blocks ??= new(StringComparer.Ordinal);
             s.Spectrum.RivalFaxes ??= new();
         }
+        if (s.Version < 62)   // v62 (FULL3): Act 7 Platform (Privacy, Regulator, NezTel fork, Solar DC / Edge CDN) & Halden NOC Alarm Storm
+        {
+            s.Platform ??= new();
+            s.AlarmStorm ??= new();
+        }
         s.Version = GameState.CurrentVersion;
         return s;
     }

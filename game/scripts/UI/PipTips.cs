@@ -165,6 +165,11 @@ public sealed class PipTips
         ["w.interference"] = "RF interference: a noisy transformer, dodgy booster or rogue CB amp drowning out your mobile uplink. Follow the rising dBm on the RF meter and fit a notch filter.",
         ["w.roaming"] = "Roaming: when your mobile subscribers step onto NezTel's towers. Without a wholesale pact they bill you retail; sign a reciprocal deal at the Phone Shop counter.",
         ["w.backhaul"] = "Backhaul: the high-capacity fibre link carrying traffic from the hilltop mast back to Halden's core.",
+        ["w.cdn"] = "Edge CDN: a kerbside cache cabinet that serves local video and web traffic in four milliseconds instead of hauling every byte back to Halden.",
+        ["w.alarmstorm"] = "An Alarm Storm: one root failure at Halden setting off red alerts across every downstream shelf. Trace the root cause — rebooting symptoms only bleeds SLA credits.",
+        ["w.bgp"] = "BGP: Border Gateway Protocol — how independent networks announce routes to each other. A flapping peer shakes the whole core.",
+        ["w.transponder"] = "A coherent 100G transponder: packs ten times the light down the same buried fibre without digging a fresh trench.",
+        ["w.privacy"] = "Subscriber telemetry: every query, call record and stream passing through your core. Worth a fortune to brokers — and worth your valley's trust if you burn the folder.",
     };
 
     /// <summary>
@@ -183,6 +188,8 @@ public sealed class PipTips
         ("w.filter", new[] { "line filter" }), ("w.setup", new[] { "setup string" }), ("w.sync", new[] { "sync" }),
         ("w.azimuth", new[] { "azimuth" }), ("w.downtilt", new[] { "downtilt" }), ("w.spectrum", new[] { "spectrum" }),
         ("w.interference", new[] { "interference", "notch filter" }), ("w.roaming", new[] { "roaming" }), ("w.backhaul", new[] { "backhaul" }),
+        ("w.cdn", new[] { "Edge CDN", "CDN" }), ("w.alarmstorm", new[] { "Alarm Storm", "ALARM STORM" }),
+        ("w.bgp", new[] { "BGP" }), ("w.transponder", new[] { "transponder", "transponders" }), ("w.privacy", new[] { "Privacy", "Zero-Logs", "telemetry" }),
     };
 
     /// <summary>The words of the thing you just did (its prompt): PIP explains each trade word in it the first time.</summary>

@@ -74,9 +74,10 @@ public partial class GameRoot
         foreach (var def in _content.Projects)
         {
             if (_planet.SiteById(def.Site) is not { } site) continue;
-            // on Halden Flats the data centre itself shows the work (Halden.cs), so no grey frame there
+            // on Halden Flats the data centre itself shows the work (Halden.cs); Act 7 Solar DC / Edge CDN show custom operational visuals (PlatformView.cs)
             bool dc = def.Site == "halden";
-            var view = new ProjectSiteView(def, frame: !dc) { Transform = TownBuilder.Place(_planet, site, (float)def.East, (float)def.South, dc ? DataCentre.Yaw : 0) };
+            bool customVisual = dc || def.Id is "proj-solar-dc" or "proj-edge-cdn";
+            var view = new ProjectSiteView(def, frame: !customVisual) { Transform = TownBuilder.Place(_planet, site, (float)def.East, (float)def.South, dc ? DataCentre.Yaw : 0) };
             _town.Root.AddChild(view);
             _projects[def.Id] = view;
             var s = Sim.State;

@@ -20,11 +20,13 @@ public partial class RackStation : Node3D
     public const float RailFrontZ = 0.40f;
 
     private readonly Node3D _dynamic = new() { Name = "RackDynamic" };
-    private readonly StandardMaterial3D _ledGreen, _ledAmber, _ledTwoTone, _ledOff, _ledRed;
+    private readonly StandardMaterial3D _ledGreen, _ledAmber, _ledTwoTone, _ledOff, _ledRed, _ledAlarmRed;
     private readonly StandardMaterial3D _cableCopper, _cableFibre, _cablePowerA, _cablePowerB;
     private RackState? _rack;
+    private GameState? _state;
     private Action<string>? _say;
     private Action? _onChanged;
+    private string? _lastAlarmKey;
 
     // In-hand station state (lightweight, non-saved interaction state)
     private (string BoxId, int Port)? _pendingFrom;
@@ -40,6 +42,7 @@ public partial class RackStation : Node3D
         _ledAmber = Glow(new Color(1.00f, 0.68f, 0.12f), 2.6f);
         _ledTwoTone = Glow(new Color(0.25f, 0.85f, 1.00f), 2.8f);
         _ledRed = Glow(new Color(0.98f, 0.22f, 0.18f), 2.4f);
+        _ledAlarmRed = Glow(new Color(1.00f, 0.14f, 0.12f), 4.2f);
         _ledOff = new StandardMaterial3D { AlbedoColor = new Color(0.12f, 0.13f, 0.14f), Roughness = 0.7f };
 
         _cableCopper = CableMat(new Color(0.16f, 0.44f, 0.92f));
@@ -123,6 +126,46 @@ public partial class RackStation : Node3D
         };
         AddChild(genTest);
 
+        // FULL3 (Act 7): Side NOC Alarm Storm diagnostic panel on the left post
+        var nocSpot = Spot("NocAlarmPanel", new Vector3(-0.56f, 1.48f, 0.44f), new Vector3(0.36f, 0.52f, 0.18f));
+        nocSpot.Prompt = () =>
+        {
+            if (_state is null || !AlarmStormRules.IsUnlocked(_state)) return "NOC Alarm Telemetry Panel (activates Act 7)";
+            if (AlarmStormRules.HasActiveStorm(_state))
+                return $"ALARM STORM: {_state.AlarmStorm.ActiveStorm!.Title} — press E for NOC syslog clues (then E/R on red rack boxes)";
+            return $"NOC Alarm Panel — ALL CLEAR ({_state.AlarmStorm.StormsCleared} cleared). Press R for live failover drill";
+        };
+        nocSpot.AltPrompt = () => (_state is not null && AlarmStormRules.IsUnlocked(_state) && !AlarmStormRules.HasActiveStorm(_state))
+            ? "Run live NOC Alarm Storm drill"
+            : null;
+        nocSpot.OnUse = () =>
+        {
+            if (_state is null || !AlarmStormRules.IsUnlocked(_state)) { _say?.Invoke("NOC Alarm Panel wakes up in Act 7 (The Platform)."); return; }
+            if (_state.AlarmStorm.ActiveStorm is { } st)
+            {
+                Sfx.Play("tone.ok", nocSpot.GlobalPosition);
+                _say?.Invoke($"ALARM STORM ({st.Title}): " + string.Join(" · ", st.Clues));
+            }
+            else
+            {
+                Sfx.Play("tone.ok", nocSpot.GlobalPosition);
+                _say?.Invoke($"Halden NOC green across all 42U shelves ({_state.AlarmStorm.StormsCleared} storms cleared, {_state.AlarmStorm.CleanClears} spotless).");
+            }
+        };
+        nocSpot.OnAlt = () =>
+        {
+            if (_state is null || !AlarmStormRules.IsUnlocked(_state) || AlarmStormRules.HasActiveStorm(_state)) return;
+            if (AlarmStormRules.TriggerStorm(_state, force: true))
+            {
+                Sfx.Play("switch.throw.big", nocSpot.GlobalPosition);
+                Juice.PunchShake(0.14f, 0.35f);
+                _say?.Invoke($"ALARM STORM TRIGGERED: {_state.AlarmStorm.ActiveStorm!.Title}! Trace the red LEDs on the 42U rack!");
+                Rebuild();
+                _onChanged?.Invoke();
+            }
+        };
+        AddChild(nocSpot);
+
         AddChild(_dynamic);
     }
 
@@ -132,6 +175,11 @@ public partial class RackStation : Node3D
         bool alt = ((int)(_blinkTime * 2.4)) % 2 == 0;
         _ledTwoTone.AlbedoColor = alt ? new Color(0.20f, 0.85f, 1.00f) : new Color(1.00f, 0.45f, 0.10f);
         _ledTwoTone.Emission = _ledTwoTone.AlbedoColor;
+
+        float alarmPulse = 0.45f + 0.55f * (0.5f + 0.5f * Mathf.Sin((float)_blinkTime * 11.0f));
+        _ledAlarmRed.AlbedoColor = new Color(1.0f, 0.14f * alarmPulse, 0.12f * alarmPulse);
+        _ledAlarmRed.Emission = _ledAlarmRed.AlbedoColor;
+        _ledAlarmRed.EmissionEnergyMultiplier = 1.6f + alarmPulse * 4.0f;
     }
 
     public void Bind(RackState rack, Action<string> say, Action onChanged)
@@ -142,16 +190,70 @@ public partial class RackStation : Node3D
         Rebuild();
     }
 
+    public void BindAlarmState(GameState state)
+    {
+        _state = state;
+        var st = state.AlarmStorm?.ActiveStorm;
+        string key = st is null ? "clear" : $"{st.Id}:{st.CheckedBoxes.Count}:{st.FalseClears}";
+        if (key != _lastAlarmKey)
+        {
+            _lastAlarmKey = key;
+            Rebuild();
+        }
+    }
+
     public void Rebuild()
     {
         foreach (var c in _dynamic.GetChildren()) { _dynamic.RemoveChild(c); c.QueueFree(); }
         if (_rack is null) return;
 
-        // Status plate on rack top showing heat, spaghetti count, and generator test state
-        string status = _rack.GeneratorTestActive
-            ? $"GEN TEST  ·  {RackRules.RackTempC(_rack)}°C"
-            : $"{_rack.Name}  ·  {RackRules.RackTempC(_rack)}°C  ·  {RackRules.SpaghettiCount(_rack)} UNDRESSED";
-        AddDynamicSign(status, new Vector3(0, 2.02f, 0.51f), _rack.GeneratorTestActive ? new Color(1f, 0.55f, 0.18f) : new Color(0.82f, 0.94f, 0.86f), 0.0018f);
+        bool stormOn = _state is not null && AlarmStormRules.HasActiveStorm(_state);
+        var activeStorm = stormOn ? _state!.AlarmStorm.ActiveStorm : null;
+
+        // Status plate on rack top showing Alarm Storm banner, heat, spaghetti count, and generator test state
+        string status = activeStorm is not null
+            ? $"ALARM STORM · {activeStorm.Title.ToUpperInvariant()}"
+            : _rack.GeneratorTestActive
+                ? $"GEN TEST  ·  {RackRules.RackTempC(_rack)}°C"
+                : $"{_rack.Name}  ·  {RackRules.RackTempC(_rack)}°C  ·  {RackRules.SpaghettiCount(_rack)} UNDRESSED";
+        AddDynamicSign(status, new Vector3(0, 2.02f, 0.51f),
+            activeStorm is not null ? new Color(1f, 0.22f, 0.18f) : _rack.GeneratorTestActive ? new Color(1f, 0.55f, 0.18f) : new Color(0.82f, 0.94f, 0.86f), 0.0018f);
+
+        // FULL3: Red pulsing NOC alarm beacon & side telemetry plate when an Alarm Storm is raging
+        if (activeStorm is not null)
+        {
+            _dynamic.AddChild(new MeshInstance3D
+            {
+                Mesh = new CylinderMesh { TopRadius = 0.09f, BottomRadius = 0.11f, Height = 0.16f, RadialSegments = 12 },
+                Position = new Vector3(0, 2.18f, 0.24f),
+                MaterialOverride = _ledAlarmRed,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+            var panelBack = new StandardMaterial3D { AlbedoColor = new Color(0.11f, 0.12f, 0.15f), Roughness = 0.6f };
+            var armMat = new StandardMaterial3D { AlbedoColor = new Color(0.32f, 0.35f, 0.38f), Metallic = 0.5f, Roughness = 0.45f };
+            _dynamic.AddChild(new MeshInstance3D
+            {
+                Mesh = new BoxMesh { Size = new Vector3(0.42f, 0.56f, 0.04f) },
+                Position = new Vector3(-0.56f, 1.48f, 0.42f),
+                MaterialOverride = panelBack,
+            });
+            foreach (float ay in new[] { 1.32f, 1.64f })
+                _dynamic.AddChild(new MeshInstance3D
+                {
+                    Mesh = new BoxMesh { Size = new Vector3(0.18f, 0.03f, 0.03f) },
+                    Position = new Vector3(-0.34f, ay, 0.41f),
+                    MaterialOverride = armMat,
+                });
+            string clues = "NOC ALARM STORM\n" + string.Join("\n", activeStorm.Clues.Select(c => "• " + c));
+            _dynamic.AddChild(new Label3D
+            {
+                Text = clues,
+                Position = new Vector3(-0.56f, 1.50f, 0.445f),
+                FontSize = 22, PixelSize = 0.00095f, Width = 380,
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                Modulate = new Color(1.0f, 0.72f, 0.56f), OutlineSize = 3, OutlineModulate = Colors.Black,
+            });
+        }
 
         // 1. Mount each RackBox model + port LEDs + interactive ports + power feed indicators
         foreach (var box in _rack.Boxes)
@@ -174,11 +276,18 @@ public partial class RackStation : Node3D
             _dynamic.AddChild(model);
 
             bool powered = RackRules.IsBoxPowered(_rack, box);
-            // Box nameplate + A/B power badge (sized cleanly inside 19-inch rails, z = 0.445f in front of bezel)
+            bool boxAlarmed = _state is not null && AlarmStormRules.IsBoxAlarmed(_state, box.Id);
+            bool boxRoot = _state is not null && AlarmStormRules.IsBoxRootConfirmed(_state, box.Id);
+            bool boxSym = _state is not null && AlarmStormRules.IsBoxClearedSymptom(_state, box.Id);
+
+            // Box nameplate + A/B power badge + Alarm Storm tag
             string pwrTag = !RackRules.NeedsPower(box.Kind) ? "" : (box.PowerA && box.PowerB ? " [A+B]" : box.PowerA ? " [A ONLY]" : box.PowerB ? " [B ONLY]" : " [NO PWR]");
-            AddDynamicSign($"{box.Label}{pwrTag}", new Vector3(0, y + h + 0.014f, RailFrontZ + 0.045f),
-                !powered ? new Color(0.95f, 0.30f, 0.25f) : (RackRules.NeedsPower(box.Kind) && !(box.PowerA && box.PowerB) ? new Color(1f, 0.78f, 0.22f) : new Color(0.94f, 0.94f, 0.90f)),
-                0.00072f);
+            string alarmTag = boxRoot ? " [ROOT — R TO ISOLATE]" : boxSym ? " [SYMPTOM]" : boxAlarmed ? " [ALARM!]" : "";
+            var nameColor = boxRoot ? new Color(1.0f, 0.28f, 0.22f)
+                : boxAlarmed && !boxSym ? new Color(1.0f, 0.36f, 0.24f)
+                : !powered ? new Color(0.95f, 0.30f, 0.25f)
+                : (RackRules.NeedsPower(box.Kind) && !(box.PowerA && box.PowerB) ? new Color(1f, 0.78f, 0.22f) : new Color(0.94f, 0.94f, 0.90f));
+            AddDynamicSign($"{box.Label}{pwrTag}{alarmTag}", new Vector3(0, y + h + 0.014f, RailFrontZ + 0.045f), nameColor, 0.00072f);
 
             // Power feed cords to PDU A (left) and PDU B (right) + clickable power-feed spot if missing A or B
             if (RackRules.NeedsPower(box.Kind))
@@ -211,17 +320,22 @@ public partial class RackStation : Node3D
                 var port = box.Ports[i];
                 var pPos = PortPos(box, i);
                 var lamp = RackRules.PortLamp(_rack, box, i);
+                StandardMaterial3D ledMat;
+                if (boxRoot) ledMat = _ledAlarmRed;
+                else if (boxSym) ledMat = _ledAmber;
+                else if (boxAlarmed) ledMat = (i % 2 == 0) ? _ledAlarmRed : _ledRed;
+                else ledMat = lamp switch
+                {
+                    LampState.Green => _ledGreen,
+                    LampState.Amber => _ledAmber,
+                    LampState.TwoTone => _ledTwoTone,
+                    _ => !powered && RackRules.NeedsPower(box.Kind) ? _ledRed : _ledOff,
+                };
                 var led = new MeshInstance3D
                 {
                     Mesh = new BoxMesh { Size = new Vector3(0.014f, 0.010f, 0.008f) },
                     Position = pPos + new Vector3(0, 0.015f, 0.004f),
-                    MaterialOverride = lamp switch
-                    {
-                        LampState.Green => _ledGreen,
-                        LampState.Amber => _ledAmber,
-                        LampState.TwoTone => _ledTwoTone,
-                        _ => !powered && RackRules.NeedsPower(box.Kind) ? _ledRed : _ledOff,
-                    },
+                    MaterialOverride = ledMat,
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                 };
                 _dynamic.AddChild(led);
@@ -255,6 +369,12 @@ public partial class RackStation : Node3D
     private string PortPrompt(RackBox box, int portIdx)
     {
         if (_rack is null) return "";
+        if (_state is not null && AlarmStormRules.HasActiveStorm(_state) && AlarmStormRules.IsBoxAlarmed(_state, box.Id))
+        {
+            return AlarmStormRules.IsBoxRootConfirmed(_state, box.Id)
+                ? $"ALARM STORM ROOT: {box.Label} — press R to isolate & clear cascade!"
+                : $"ALARM STORM: Trace telemetry on {box.Label} (R to isolate shelf)";
+        }
         var p = box.Ports[portIdx];
         var lead = RackRules.LeadAt(_rack, box.Id, portIdx);
         var lamp = RackRules.PortLamp(_rack, box, portIdx);
@@ -283,6 +403,8 @@ public partial class RackStation : Node3D
     private string? PortAltPrompt(RackBox box, int portIdx)
     {
         if (_rack is null) return null;
+        if (_state is not null && AlarmStormRules.HasActiveStorm(_state) && AlarmStormRules.IsBoxAlarmed(_state, box.Id))
+            return $"Isolate & clear Alarm Storm on {box.Label}";
         if (RackRules.PortLamp(_rack, box, portIdx) == LampState.TwoTone)
             return $"Re-label port sticker to match wrong cable (chaos bodge — fast now, lies to next tech)";
         var lead = RackRules.LeadAt(_rack, box.Id, portIdx);
@@ -294,6 +416,17 @@ public partial class RackStation : Node3D
     private void ClickPort(RackBox box, int portIdx, Vector3 at)
     {
         if (_rack is null) return;
+        if (_state is not null && AlarmStormRules.HasActiveStorm(_state) && AlarmStormRules.IsBoxAlarmed(_state, box.Id))
+        {
+            var (_, isRoot, msg) = AlarmStormRules.InspectBox(_state, box.Id);
+            Sfx.Play(isRoot ? "work.done" : "tone.ok", at);
+            if (isRoot) Juice.Sparks(at, GlobalBasis.Z, 12, new Color(1.0f, 0.34f, 0.18f));
+            _say?.Invoke(msg);
+            _lastAlarmKey = null;
+            Rebuild();
+            _onChanged?.Invoke();
+            return;
+        }
         var p = box.Ports[portIdx];
         if (_holdingPen)
         {
@@ -356,6 +489,26 @@ public partial class RackStation : Node3D
     private void AltPort(RackBox box, int portIdx, Vector3 at)
     {
         if (_rack is null) return;
+        if (_state is not null && AlarmStormRules.HasActiveStorm(_state) && AlarmStormRules.IsBoxAlarmed(_state, box.Id))
+        {
+            var (_, cleared, msg) = AlarmStormRules.IsolateAndClear(_state, box.Id);
+            Sfx.Play(cleared ? "work.done" : "ui.no", at);
+            if (cleared)
+            {
+                Juice.Sparks(at, GlobalBasis.Z, 24, new Color(0.28f, 0.98f, 0.56f), big: true);
+                Juice.RingPulse(at + GlobalBasis.Z * 0.08f, new Color(0.24f, 0.98f, 0.62f), 1.8f, 0.6f, GlobalBasis.Z);
+                Juice.ConfettiBurst(at + GlobalBasis.Y * 0.35f, 18);
+            }
+            else
+            {
+                Juice.PunchShake(0.10f, 0.25f);
+            }
+            _say?.Invoke(msg);
+            _lastAlarmKey = null;
+            Rebuild();
+            _onChanged?.Invoke();
+            return;
+        }
         if (RackRules.PortLamp(_rack, box, portIdx) == LampState.TwoTone && RackRules.LeadAt(_rack, box.Id, portIdx) is { } crossedLead)
         {
             var otherBoxId = crossedLead.FromBoxId == box.Id ? crossedLead.ToBoxId : crossedLead.FromBoxId;

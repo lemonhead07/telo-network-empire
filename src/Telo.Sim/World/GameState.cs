@@ -362,7 +362,7 @@ public sealed class PromiseRecord
 /// </summary>
 public sealed class GameState
 {
-    public const int CurrentVersion = 61;
+    public const int CurrentVersion = 62;
 
     public int Version { get; set; } = CurrentVersion;
     public ulong Seed { get; set; }
@@ -598,6 +598,10 @@ public sealed class GameState
     public Town.FaxOrderState FaxOrders { get; set; } = new();
     /// <summary>FULL2 (v61): Act 6 live Spectrum Auction vs NezTel (900/1800/2100 MHz + fallback).</summary>
     public Net.SpectrumAuctionState Spectrum { get; set; } = new();
+    /// <summary>FULL3 (v62): Act 7 Platform choices (Data Privacy, Regulator visit, NezTel fork, Solar DC / Edge CDN).</summary>
+    public Net.PlatformState Platform { get; set; } = new();
+    /// <summary>FULL3 (v62): Act 7 Halden 42U Core Rack NOC Alarm Storm state.</summary>
+    public Net.AlarmStormState AlarmStorm { get; set; } = new();
     public BoardState Switch { get; set; } = new();
     public List<GameEvent> Log { get; set; } = new();
     public int NextId { get; set; } = 1;
@@ -612,7 +616,8 @@ public sealed class GameState
     public int LiveSubscribers => Customers.Count(c => c.Live && c.Installed);
     /// <summary>Everyone on your network: the people you connected one by one, and the towns your projects opened.</summary>
     public int RegionSubscribers => RegionSigned.Values.Sum();
-    public int TotalSubscribers => LiveSubscribers + RegionSubscribers + (Mobile?.MobileSubscribers ?? 0) + Net.SpectrumAuctionRules.BonusSubscribers(this);
+    public int TotalSubscribers => LiveSubscribers + RegionSubscribers + (Mobile?.MobileSubscribers ?? 0)
+        + Net.SpectrumAuctionRules.BonusSubscribers(this) + Net.PlatformRules.BonusSubscribers(this);
     public int PendingInstalls => Customers.Count(c => c.Live && !c.Installed);
     public int ReadyForFrame => Customers.Count(c => c.Live && !c.Installed && c.SocketFitted);
     public int LedgerServed => Ledger.Values.Count(p => p.Status == PromiseStatus.Served);
