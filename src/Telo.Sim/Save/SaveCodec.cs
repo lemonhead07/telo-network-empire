@@ -150,6 +150,14 @@ public static class SaveCodec
             s.Certifications ??= new();
             s.FaxOrders ??= new();
         }
+        if (s.Version < 61)   // v61 (FULL2): Act 6 tower aiming, RF hunts, Spectrum Auction & wholesale roaming
+        {
+            s.Mobile ??= new();
+            s.Mobile.MastAims ??= new(StringComparer.Ordinal);
+            s.Spectrum ??= new();
+            s.Spectrum.Blocks ??= new(StringComparer.Ordinal);
+            s.Spectrum.RivalFaxes ??= new();
+        }
         s.Version = GameState.CurrentVersion;
         return s;
     }

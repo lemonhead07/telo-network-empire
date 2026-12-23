@@ -213,6 +213,18 @@ public static class Guidance
         }
         // the next thing to build: each project opens the next part of the game (a lane, a village, the dial-up years)
         if (ProjectLine(s, c) is { } build) return build;
+        // FULL2 (Act 6): Spectrum Auction vs NezTel — bid once backhaul is built or reply to a rival counter-bid
+        if (s.ActIndex >= 6 && SpectrumAuctionRules.WonCount(s) == 0
+            && (s.ProjectsDone.Contains("proj-backhaul") || SpectrumAuctionRules.PendingRivalOutbid(s) is not null)
+            && SpectrumAuctionRules.NextRecommendedBid(s) is { } specBand)
+        {
+            long nextBid = SpectrumAuctionRules.NextBidAmount(s, specBand.Id);
+            if (DifficultyRules.IsGod(s) || s.Cash >= nextBid + 4_000)
+            {
+                bool rival = SpectrumAuctionRules.PendingRivalOutbid(s) is not null;
+                return ($"{SpectrumPrefix} {(rival ? "NezTel outbid you — raise on" : "bid on")} {specBand.BandLabel} (${nextBid:N0}) at the Town Square auction board or desk fax.", null);
+            }
+        }
         // a town two steps behind (DP6): its upgrade, when the next build isn't ready to work on (the biggest town first)
         if (OldTowns.Offer(s, c) is { } up && ProjectLine(s, c, up) is { } upgrade) return upgrade;
         // the next project is waiting on something you can do: remember a page, lease the depot
@@ -272,6 +284,18 @@ public static class Guidance
         }
         else if (c.Projects.FirstOrDefault(x => !Build.ProjectRules.IsOptional(x) && x.Act <= s.ActIndex && !Build.ProjectRules.Done(s, x.Id)) is { } next && Build.ProjectRules.Locked(s, c, next) is { } why)
             return $"{QuietPrefix} {next.Name} {why}.";
+        if (s.ActIndex == 6 && SpectrumAuctionRules.WonCount(s) == 0)
+        {
+            var leading = SpectrumAuctionRules.ActiveCatalog(s)
+                .FirstOrDefault(b => SpectrumAuctionRules.StateOf(s, b.Id) is { Status: SpectrumBlockStatus.Bidding, Leader: "player" });
+            if (leading is not null)
+                return $"{QuietPrefix} Spectrum auction: your bid leads on {leading.BandLabel} — waiting for NezTel's fax or the Regulator's hammer.";
+            if (SpectrumAuctionRules.NextRecommendedBid(s) is { } nextBand)
+            {
+                long need = SpectrumAuctionRules.NextBidAmount(s, nextBand.Id);
+                return $"{QuietPrefix} Spectrum auction: {nextBand.BandLabel} needs ${need:N0}. You have ${s.Cash:N0}; {money}.";
+            }
+        }
         if (c.Projects.FirstOrDefault(x => x.Reward.Region > 0 && Build.ProjectRules.Done(s, x.Id) && s.RegionSigned.GetValueOrDefault(x.Id) < x.Reward.Region) is { } town && town.Reward.RegionName.Length > 0)
             return $"{QuietPrefix} {town.Reward.RegionName} is signing up: {s.RegionSigned.GetValueOrDefault(town.Id)} of {town.Reward.Region} so far.";
         if (s.AtActCap(c)) return DemoDoneText;   // DEMO1: the demo is played out; Act 0 goes on as long as you like
@@ -326,6 +350,8 @@ public static class Guidance
     public const string StreetPrefix = "Street fault:";
     /// <summary>NET1: pairs and ports guidance prefixes.</summary>
     public const string PairGainPrefix = "Pillar full:", CutOverPrefix = "Cut over:", PortCardPrefix = "Exchange ports:", PortFitPrefix = "Slot the";
+    /// <summary>FULL2: Act 6 Spectrum Auction guidance prefix.</summary>
+    public const string SpectrumPrefix = "Spectrum auction:";
 
     /// <summary>The street fault's next move: test at the frame, lift the pit nearest the reading, re-make the joint, prove it.</summary>
     public static (string Text, string? LotId)? StreetLine(GameState s, ContentDb c)

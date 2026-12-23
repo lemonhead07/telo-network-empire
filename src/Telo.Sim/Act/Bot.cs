@@ -215,6 +215,8 @@ public static class Bot
         if (text.StartsWith(Guidance.PortFitPrefix)) return (Places.Room, new[] { "port:fit:" });
         if (text.StartsWith(Guidance.PortCardPrefix) && lotId is not null && Net.CapacityRules.PortShort(s, c) is { } pk)
             return (lotId, new[] { $"buy:port:{pk.ToString().ToLowerInvariant()}" });
+        if (text.StartsWith(Guidance.SpectrumPrefix) && Net.SpectrumAuctionRules.NextRecommendedBid(s) is { } specBand)
+            return (Places.Room, new[] { $"spectrum:bid:{specBand.Id}" });
         if (lotId is not null)
             return (lotId, text.Contains("modem") && text.Contains("Buy") ? new[] { "buy:modem" }
                 // the Yard sells every open project's parts: buy the one the line names (DP6: two upgrades can be on sale at once)

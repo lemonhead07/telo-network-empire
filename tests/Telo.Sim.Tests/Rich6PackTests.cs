@@ -134,13 +134,13 @@ public class Rich6PackTests
 
         string json = SaveCodec.ToJson(s);
         var loaded = SaveCodec.FromJson(json);
-        Assert.Equal(60, loaded.Version);
+        Assert.Equal(GameState.CurrentVersion, loaded.Version);
         Assert.True(CertificationRules.Has(loaded, CertificationRules.CopperId));
         Assert.Equal(2, loaded.FaxOrders.TotalOrders);
         Assert.Equal(s.Day, loaded.FaxOrders.LastOrderDay);
 
         // Older v59 save migrates cleanly
-        var migrated = SaveCodec.FromJson(json.Replace("\"Version\": 60", "\"Version\": 59"));
+        var migrated = SaveCodec.FromJson(json.Replace($"\"version\": {GameState.CurrentVersion}", "\"version\": 59"));
         Assert.Equal(GameState.CurrentVersion, migrated.Version);
         Assert.NotNull(migrated.Certifications);
         Assert.NotNull(migrated.FaxOrders);

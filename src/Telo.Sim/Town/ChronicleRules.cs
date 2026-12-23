@@ -101,6 +101,20 @@ public static class ChronicleRules
                 "Heavy rain and gusting winds are forecast across the ridge after dusk tonight. Valley engineers advise keeping spare jumpers dry and checking older subscriber lead-ins before nightfall.");
         }
 
+        if (s.ActIndex >= 6 && Net.SpectrumAuctionRules.WonCount(s) > 0)
+        {
+            return (
+                "TELO WINS REGIONAL MOBILE SPECTRUM LICENCE",
+                $"Cheers broke out in Town Square as the Regulator's hammer fell in TELO's favour ({Net.SpectrumAuctionRules.WonCount(s)} band{(Net.SpectrumAuctionRules.WonCount(s) == 1 ? "" : "s")} won). NezTel's Meridian bid desk declined to comment beyond a terse fax.");
+        }
+
+        if (s.ActIndex >= 6 && Net.SpectrumAuctionRules.PendingRivalOutbid(s) is { } outbid)
+        {
+            return (
+                $"NEZTEL RAISES STAKES ON {outbid.BandLabel.ToUpperInvariant()} AUCTION",
+                $"Bidding heated up on the municipal auction board overnight as NezTel faxed a fresh counter-offer on the {outbid.Title}. Local phone shop queues wait to see who wins the airwaves.");
+        }
+
         if (s.Migration?.Completed == true)
         {
             return (
@@ -169,7 +183,9 @@ public static class ChronicleRules
     {
         var items = new List<string>();
 
-        if (s.StreetFault is { } sf && c.Cable(sf.CableId) is { } k)
+        if (s.Mobile?.ActiveInterference is { } rf)
+            items.Add($"RF NOISE: {rf.CulpritName} jamming mobile reception near {rf.NearSiteId} — field meter sweeps underway.");
+        else if (s.StreetFault is { } sf && c.Cable(sf.CableId) is { } k)
             items.Add($"FAULT: {k.Name} cable reporting {Net.StreetFaults.KindTitle(sf.Kind)} — engineers sectionalising street pits.");
         else if (s.Faults.Count > 0)
             items.Add($"LINES: {s.Faults.Count} household fault{(s.Faults.Count == 1 ? "" : "s")} awaiting attention across the local exchange.");

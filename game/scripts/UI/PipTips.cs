@@ -159,6 +159,12 @@ public sealed class PipTips
         ["pairgain"] = "Pair gain: two customers sharing one copper pair through a little box on the pillar. Cheap today, and everybody on it will remember when faster modems arrive.",
         ["cutover"] = "Cut over: moved the pair-gained homes onto fresh copper and took the box off the pillar. Clean lines all the way down the street.",
         ["ports"] = "Exchange ports by kind: Board lines, modem bank ports, ISDN cards, DSLAM shelves. The line plan shows which bank is filling up; slot a new card into the rack beside the switchboard.",
+        ["w.azimuth"] = "Azimuth: the compass bearing a mast's sector antenna faces. Crank it until the RF meter peaks toward the town.",
+        ["w.downtilt"] = "Downtilt: angling the sector panels slightly down off the ridge so the signal lands in the valley instead of sailing out to sea.",
+        ["w.spectrum"] = "Spectrum: the slice of radio frequencies the Regulator auctions off. No licence, no legal airwaves — and NezTel will bid you up to keep it.",
+        ["w.interference"] = "RF interference: a noisy transformer, dodgy booster or rogue CB amp drowning out your mobile uplink. Follow the rising dBm on the RF meter and fit a notch filter.",
+        ["w.roaming"] = "Roaming: when your mobile subscribers step onto NezTel's towers. Without a wholesale pact they bill you retail; sign a reciprocal deal at the Phone Shop counter.",
+        ["w.backhaul"] = "Backhaul: the high-capacity fibre link carrying traffic from the hilltop mast back to Halden's core.",
     };
 
     /// <summary>
@@ -175,6 +181,8 @@ public sealed class PipTips
         ("w.joint", new[] { "joint" }), ("w.strip", new[] { "strip" }), ("w.ring", new[] { "rings" }), ("w.spare", new[] { "spare circuit" }), ("w.tail", new[] { "tail" }),
         ("w.drip", new[] { "drip loop" }), ("w.plug", new[] { "wall plugs", "wall plug" }), ("w.sparepair", new[] { "spare pair" }), ("w.jobsheet", new[] { "job sheet" }), ("w.callback", new[] { "callback" }),
         ("w.filter", new[] { "line filter" }), ("w.setup", new[] { "setup string" }), ("w.sync", new[] { "sync" }),
+        ("w.azimuth", new[] { "azimuth" }), ("w.downtilt", new[] { "downtilt" }), ("w.spectrum", new[] { "spectrum" }),
+        ("w.interference", new[] { "interference", "notch filter" }), ("w.roaming", new[] { "roaming" }), ("w.backhaul", new[] { "backhaul" }),
     };
 
     /// <summary>The words of the thing you just did (its prompt): PIP explains each trade word in it the first time.</summary>

@@ -19,12 +19,7 @@
   - **Done when:** `--smoke` prints `FALLBACKS 0 (0 labelled boxes)`, `lineup-full1.jpg` + `--shots=full1` visually inspected, `tools/check.sh quick` 0 warnings.
   - **Not in scope:** Moving buildings/lots or editing `src/Telo.Sim/`.
 
-- **FULL2** `[main-game, feature/gameplay]` **Act 6 Complete — Mobile Revolution (2010–15) (1–2 sessions)**
-  - **Goal:** Turn Act 6 (`act5-mobile`) from a mast preview into a full hands-on mobile era with tower aiming, RF interference hunts, live Spectrum Auction vs NezTel, roaming settlement, and a rebalanced Act 6 economy.
-  - **Where:** `src/Telo.Sim/Net/MobileRules.cs`, `src/Telo.Sim/Net/SpectrumAuctionRules.cs`, `src/Telo.Sim/Save/SaveCodec.cs` (v61), `game/content/acts.json`, `game/content/projects.json`, `game/scripts/MobileView.cs`, `game/scripts/UI/NezPaperView.cs`, `tests/Telo.Sim.Tests/MobileAct6Tests.cs`.
-  - **In the world (D51):** Physical azimuth/tilt crank & `tool.rf-meter` reading at each hilltop mast (`wp-*` anchors); live Spectrum Auction sheet at `site.auction-board` & desk faxed rival NezTel bids (`HeldPaper`); wholesale roaming term sheet at the Phone Shop counter.
-  - **Done when:** Act 6 playable start-to-finish (`proj-first-mast` → `proj-cell-sites` → `proj-backhaul` → Spectrum Auction → Act 7 advance), Act 6 `$300k` economy cap cleanly rebalanced without drifting Acts 0–5 `ScriptPlayerTests`, `MobileAct6Tests` green, `INWORLD OK`, `--shots=act6` inspected.
-  - **Not in scope:** Graded hairpin mountain roads (`RD2`) or new towns (`RD3` — stay in `docs/AFTER_LAUNCH.md`).
+- ✅ **FULL2** `[main-game, feature/gameplay]` **Act 6 Complete — Mobile Revolution (2010–15)** (2026-12-23, `archive/BUILD_PLAN_DONE.md`): hilltop mast azimuth/downtilt aiming + `tool.rf-meter`, valley RF interference hunts, live Spectrum Auction vs NezTel (`site.auction-board` + desk faxed bids + 850 MHz anti-monopoly fallback), Phone Shop wholesale roaming settlement, Act 6 → Act 7 progression, and Act 6 economy rebalance (`$44,955` cash / `10,880` subs a year in, zero Acts 0–5 drift; saves v61, 254/254 tests, `--shots=act6`, `INWORLD OK`).
 
 - **FULL3** `[main-game, feature/gameplay]` **Act 7 Complete — The Platform (2015–20) (1–2 sessions)**
   - **Goal:** Build out Act 7 (`act6-platform`) with physical cloud/edge projects, a hands-on NOC **Alarm Storm** root-cause minigame at Halden, the Data Privacy dilemma, and the NezTel merger vs contest-Nadir choice.
@@ -97,10 +92,9 @@
 
 ## Engineering backlog (open items only)
 
-*Resolved items from Nov–Dec 2026 (FIT1 coil pit `WorkPoints`, speed-3 scrollbar crash, terrain mesh snags/Unsnag, Dot Brennan door assist, Hollow Farm van route, customer names, party-line slot, possessives) are verified fixed and logged in `docs/archive/SESSION_LOG.md`.*
+*Resolved items from Nov–Dec 2026 (FIT1 coil pit `WorkPoints`, speed-3 scrollbar crash, terrain mesh snags/Unsnag, Dot Brennan door assist, Hollow Farm van route, customer names, party-line slot, possessives, Act 6 economy cap via `FULL2`) are verified fixed and logged in `docs/archive/SESSION_LOG.md`.*
 
-1. **Multi-seed pace tuning (Q14).** `ScriptPlayerTests` currently passes across seeds (1983/7/42 ~24–26 h; caps: ≤36 h total, ≤12 h/act). Re-check pace bands and Act 4–5 engagement after the owner's playtest; measure on 3+ seeds before and after any balance change.
-2. **Act 6 economy cap.** The script player's "year into Act 6" cash reads `$297,319` against the `$300,000` ceiling. Rebalance when Act 6 mobile work starts rather than blindly widening the cap.
-3. **Slow-frame filmed autoplay edge cases (bot only).** Under slow `xvfb-run` filming frames, taking the cable drum/ladder off the van tailboard occasionally needs a retry (`take-miss`), and the bot can clip a door jamb before replanning. Headless runs are clean (0 assists).
-4. **Data-driven world placement & `GameRoot.cs` split.** `GameRoot.cs` (1,338 lines) plus `WorldPackView.cs` (954 lines) and `WorldPack2View.cs` (503 lines) hardcode many settlement props/interactables in C#. Moving static/interactive prop placements to JSON (`world_props.json` / `landmarks.json`) will let future world packs ship in minutes with zero `GameRoot` edits (post-playtest / pre-Act 6).
-5. **Localisation tables (deferred post-launch, Q29).** Extract sim and UI strings into keyed tables only when a translation is commissioned.
+1. **Multi-seed pace tuning (Q14).** `ScriptPlayerTests` currently passes across seeds (1983/7/42 ~24–29 h; caps: ≤36 h total, ≤12 h/act). Re-check pace bands and Act 4–5 engagement after the owner's playtest; measure on 3+ seeds before and after any balance change.
+2. **Slow-frame filmed autoplay edge cases (bot only).** Under slow `xvfb-run` filming frames, taking the cable drum/ladder off the van tailboard occasionally needs a retry (`take-miss`), and the bot can clip a door jamb before replanning. Headless runs are clean (0 assists).
+3. **Data-driven world placement & `GameRoot.cs` split.** `GameRoot.cs` (1,338 lines) plus `WorldPackView.cs` (954 lines) and `WorldPack2View.cs` (503 lines) hardcode many settlement props/interactables in C#. Moving static/interactive prop placements to JSON (`world_props.json` / `landmarks.json`) will let future world packs ship in minutes with zero `GameRoot` edits (post-playtest / pre-Act 6).
+4. **Localisation tables (deferred post-launch, Q29).** Extract sim and UI strings into keyed tables only when a translation is commissioned.

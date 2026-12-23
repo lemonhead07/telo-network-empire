@@ -30,7 +30,7 @@
   { "id": "act5-mobile", "index": 6, "name": "Mobile Revolution", "years": "2010–15",
     "businessModel": "Plans, spectrum, towers, roaming", "bindingConstraint": "Spectrum, backhaul, rooftop leases",
     "signatureMinigame": "aim", "gateAnnouncement": "ann-smartphone",
-    "exitMilestone": [ { "kind": "subscribers", "value": 10000 }, { "kind": "built", "id": "proj-backhaul" } ], "exitText": "Fixed and mobile in one region." },
+    "exitMilestone": [ { "kind": "subscribers", "value": 10000 }, { "kind": "built", "id": "proj-backhaul" }, { "kind": "spectrumWon", "value": 1 } ], "exitText": "Fixed and mobile in one region." },
   { "id": "act6-platform", "index": 7, "name": "The Platform", "years": "2015–20",
     "businessModel": "Cloud, CDN, streaming, IoT", "bindingConstraint": "Power, privacy, content cost",
     "signatureMinigame": "alarm-storm", "gateAnnouncement": "ann-4g",

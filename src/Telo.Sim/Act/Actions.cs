@@ -280,6 +280,22 @@ public static class Actions
         if (Nez.NezMoves.CanMatch(s))
             list.Add(new("nez:match", $"Match NezTel's price in {c.Project(s.Campaign.CutTown!)?.Reward.RegionName}", 2, null, () => Nez.NezMoves.Match(s, c)));
 
+        // FULL2 (Act 6): fax a Spectrum Auction bid from the desk (or bid in person at Town Square)
+        if (SpectrumAuctionRules.IsUnlocked(s))
+        {
+            SpectrumAuctionRules.EnsureOpen(s);
+            foreach (var band in SpectrumAuctionRules.ActiveCatalog(s))
+            {
+                if (!SpectrumAuctionRules.CanBid(s, band.Id)) continue;
+                var b = band;
+                long amt = SpectrumAuctionRules.NextBidAmount(s, b.Id);
+                long needed = DifficultyRules.IsGod(s) ? 0 : Math.Max(0, amt - SpectrumAuctionRules.StateOf(s, b.Id).PlayerEscrow);
+                list.Add(new($"spectrum:bid:{b.Id}", $"Fax bid (${amt:N0}) on {b.BandLabel}", 5,
+                    s.Cash >= needed ? null : $"need ${needed:N0} cash",
+                    () => SpectrumAuctionRules.PlaceBid(s, b.Id)));
+            }
+        }
+
         // tickets go from the rail into a person's hand
         foreach (var m in s.StaffMembers.Where(m => m.Does.Count > 0))
             foreach (var t in StaffRules.Tickets(s, c).Where(t => t.AssignedTo is null && m.Does.Contains(t.Kind)))

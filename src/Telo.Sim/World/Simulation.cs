@@ -105,6 +105,8 @@ public sealed class Simulation
         Build.CrewRules.Night(s, Content, _rng);   // EA4: hired crews finish one step overnight on handed-over projects (85-88% accuracy)
         Net.DataCentreOps.Night(s, Content, _rng); // DC7/DC8: Moss plans pencil strings, Dana clears remote hands
         Build.ProjectRules.Day(s, Content);        // towns your projects opened sign up
+        Net.SpectrumAuctionRules.DailyTick(s);     // FULL2: Act 6 live Spectrum Auction rounds & NezTel faxed counter-bids (no-op in Acts 0-5)
+        Net.MobileRules.DailyTick(s);              // FULL2: Act 6 RF interference hunts & handover drift (no-op in Acts 0-5)
         if (s.Date.IsFirstOfMonth) MonthEnd();
         while (ActRules.TryAdvance(s, Content)) { AlmanacRules.RefreshStatuses(s, Content); Act.WorldYear.Refresh(s, Content); }
         TownRules.HandOver(s, Content, Benches.Values.Where(b => b.Kind != "order").Select(b => b.RefId));   // from Act 3 odd jobs go to Sol's (OJ1)
@@ -135,7 +137,8 @@ public sealed class Simulation
     {
         long raw = Build.ProjectRules.MonthlyCost(s, c) + RentPerMonth + (s.HasDepot ? StaffRules.DepotRentPerMonth : 0)
                  + WorkRules.MonthlyUpkeep(s, c) + BoardRules.MonthlyRental(s) + Net.CapacityRules.MonthlyPortUpkeep(s)
-                 + Nez.NezMoves.Bills(s) + Net.DataCentreOps.MonthlyPowerBill(s);
+                 + Nez.NezMoves.Bills(s) + Net.DataCentreOps.MonthlyPowerBill(s)
+                 + Net.MobileRules.MonthlyCost(s);
         return raw * Town.DifficultyRules.BillPermille(s) / 1000;
     }
 

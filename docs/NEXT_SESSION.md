@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-23, after **PLAN-FULL** (promoted Definition-of-Ready Full-Game Acts 6–8 + 0-fallback visuals + Demo Cut roadmap `FULL1–FULL5` into `docs/BUILD_PLAN.md`) on top of **RICH6** (12 Blender models, `FALLBACKS 9`, Trade Guild Certificates, Desk Fax Courier, save overwrite confirm, Act 7 Era Jump, SFX/Amb sliders; saves v60, 247/247 tests) and **AGY1**. Game is v0.1.0.*
+*Left off: 2026-12-23, after **FULL2** (Act 6 Mobile Revolution complete: hilltop mast azimuth/downtilt cranks + `tool.rf-meter`, valley RF interference hunts, live Spectrum Auction vs NezTel with `site.auction-board` + desk faxed bids + 850 MHz fallback, Phone Shop wholesale roaming settlement, Act 6 → Act 7 progression, and Act 6 economy rebalance; saves v61, 254/254 tests, `--shots=act6`, `INWORLD OK`) on top of **PLAN-FULL**, **RICH6**, and **AGY1**. Game is v0.1.0.*
 
 ## Start here
 
@@ -11,19 +11,19 @@
 
 ## Where things stand
 
-**Launch schedule (D77):** Steam store page submission in mid-to-late Dec, devlog every two weeks (`docs/marketing/POSTS.md`), Act 0 demo in **June Next Fest (14–21 Jun 2027)**, features freeze **1 Jun 2027**, Early Access launch **Thu 15 Jul 2027** (`docs/LAUNCH.md`).
+**Launch schedule (D77 / D81 Option A):** Complete Full Game visuals (`FULL1`) + Acts 6–8 (`FULL2`–`FULL4`) before the Act 0 demo cut & playtest (`FULL5` / P5), ahead of **June Next Fest (14–21 Jun 2027)**, features freeze **1 Jun 2027**, and Early Access launch **Thu 15 Jul 2027** (`docs/LAUNCH.md`).
 
-**Geometry lane — Launch Path (G0–G10) + World Packs + RICH1–6 DONE:**
-- Over 360 low-poly Blender `.glb` models across town, rooms, shops (`SHOP1`), decade swaps (`AGE1`), animated crews (`CREW1`), Data Centre (`dc.py`), personal gear & HQ (`GEAR1`), 84 world/gym/street/civic/fleet/wilderness models (`WORLD-PACK1` + `WORLD-PACK2`), and `RICH1–RICH6` (only 9 `keep.*` keepsakes remain as code fallbacks), all registered in `props.json` and `surfaces.json`.
-- **Next:** **`FULL1`** (`art-models`, D80 visual-first): replace the final 9 `keep.*` stand-ins (`FALLBACKS 0`), town beauty pass (split garden surfaces, Halden sea wall, door plaques), and Act 6–8 landmark/tool models (`docs/BUILD_PLAN.md`).
+**Geometry lane (`feature/geometry`) — Launch Path (G0–G10) + World Packs + RICH1–6 + FULL1 DONE:**
+- `FULL1` finished on `feature/geometry` (final 9 keepsakes → `FALLBACKS 0`, town beauty pass, 6 Act 6–8 props incl. `site.auction-board` & `tool.rf-meter` with `wp-*` anchors). Ready for owner PR merge `feature/geometry → master`.
 
-**Gameplay lane — Acts 0–5 Core + RICH1–6 DONE; Acts 6–8 Queued (`FULL2–FULL4`):**
-- **Early Access Core (Acts 0–5):** Full timesheet day clock, hands-on verbs & work points, 1–5★ job sheets & steady-hand installs, indoor repairs, 17/17 strange jobs, two-sided frame + steel frame cutover (`SB4`), 99-item Calendar (`YR1–NET1`), zero floating marks (`IW3`), visible growing plots (`GROW1`), hireable crews (`EA4`), interactive 42U/12U racks & pin board (`DC0`, `DC3–DC8`), Migration Night & Big Switch (`DC9b`), Erlang-B (`BH1`), records audit (`RC1`), plus Act 6 hilltop masts/phone shop (`RICH3`) & Act 7 orbital launch pad (`RICH4`).
-- **World & Progression Life:** `GEAR1`, `WORLD-PACK1–2`, `LIVE1`, `IW4`/`CONTRACTS`/`FRONT1`, `RICH1–RICH6` (Bank Ledger, *Halden Chronicle*, Road Atlas, Crew Morale, Seasonal Festivals, Trade Guild Certificates, Desk Fax Courier, save overwrite confirmation, Act 7 Era Jump, SFX/Amb sliders).
-- **Next:** Complete Acts 6–8 in order (`FULL2` Act 6 Mobile → `FULL3` Act 7 Platform/Alarm Storm → `FULL4` Act 8 2034 Blackout Finale & Exchange 0), then **`FULL5` / P5** (Owner playtest + fix pass + refreshed press kit + final `--demo` cut).
+**Gameplay lane (`feature/gameplay`) — Acts 0–6 Complete (`FULL2` DONE); Acts 7–8 Queued (`FULL3–FULL4`):**
+- **Acts 0–5 Core + RICH1–6:** Full timesheet clock, hands-on verbs & work points, 1–5★ job sheets, indoor repairs, 17/17 strange jobs, two-sided frame + steel frame cutover (`SB4`), 99-item Calendar (`YR1–NET1`), zero floating marks (`IW3`), growing plots (`GROW1`), hireable crews (`EA4`), 42U/12U racks & pin board (`DC0`, `DC3–DC8`), Migration Night & Big Switch (`DC9b`), Erlang-B (`BH1`), records audit (`RC1`), `GEAR1`, `WORLD-PACK1–2`, `LIVE1`, `PROG1`, `IW4`, `CONTRACTS`, `FRONT1`, `RICH1–RICH6`.
+- **Act 6 Mobile Revolution (`FULL2`, saves v61, 254/254 tests):** Hilltop mast commissioning + azimuth/downtilt cranks + `tool.rf-meter` peak lock, valley RF interference hunts, live Spectrum Auction vs NezTel (`site.auction-board` + desk faxed rival bids + 850 MHz fallback), TELO Mobile Shop wholesale roaming settlement, rebalanced Act 6 economy (`$44,955` cash / `10,880` subs a year into Act 6; Acts 0–5 untouched across seeds 1983/7/42), and full Act 6 → Act 7 advance (`MobileAct6Tests`, `--shots=act6`).
+- **Next:** **`FULL3`** (`main-game`, Act 7 Complete — The Platform: Glasspan Solar DC, Town Edge CDN, Halden NOC Alarm Storm minigame, Data Privacy dilemma, NezTel merger vs contest-Nadir fork), then **`FULL4`** (Act 8 + 2034 Blackout Finale + Exchange 0), then **`FULL5` / P5** (Owner playtest + press refresh + Act 0 demo cut).
 
 **Recent work (full history in `docs/archive/SESSION_LOG.md` & `docs/archive/BUILD_PLAN_DONE.md`):**
-- **2026-12-23:** `PLAN-FULL` (promoted Definition-of-Ready `FULL1–FULL5` Full-Game Acts 6–8 + 0-fallback visuals + Demo Cut queue into `docs/BUILD_PLAN.md`, synced `AFTER_LAUNCH.md` & `NEXT_SESSION.md`).
+- **2026-12-23:** `FULL2` (Act 6 Mobile Revolution complete: `SpectrumAuctionRules`, expanded `MobileRules`, v61 saves, rebalanced Act 6 projects/economy, `MobileView` cranks/`tool.rf-meter`/`site.auction-board`/RF culprit/roaming counter, `NezPaperView` Act 6 `HeldPaper` modes, `MobileAct6Tests`, `--shots=act6`; 254/254 tests, `SMOKE OK`, `INWORLD OK`).
+- **2026-12-23:** `PLAN-FULL` & `D81-BRIEF` (locked D81 Option A, promoted `FULL1–FULL5` roadmap into `docs/BUILD_PLAN.md`, authored `docs/props/full1.json`).
 - **2026-12-22:** `RICH6` (12 Blender models `rich6.py`, `FALLBACKS 9` — zero `piece.*`/`house.*`/`shop.*`/`site.storm-pit` stand-ins left; `CertificationRules`+`GuildView`, `FaxOrderRules`, Trade Counter exams, save overwrite confirm, Act 7 Era Jump, SFX/Amb sliders; saves v60, 247/247 tests).
 - **2026-12-22:** `AGY1` (4 focused agent skills in `.agents/skills/` + thin `.claude/agents/`, slimmed `CLAUDE.md`/`AGENTS.md`, consolidated `docs/WORKFLOW.md`, archived 27 docs into `docs/archive/`, Quick Jump Index in `SYSTEMS.md`, tighter `check.sh docs` budgets).
 - **2026-12-21:** `RICH5` (7 stand-in models `rich5.py`, `FestivalRules`+`FestivalView` 4 seasonal Main St garlands & banner post, `WallCalendar` fix; saves v59, 244/244 tests).

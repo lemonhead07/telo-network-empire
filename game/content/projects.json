@@ -392,11 +392,11 @@
       { "verb": "Shake hands with NezTel's engineer", "clicks": 1, "minutes": 20 }
     ] },
 
-  { "id": "proj-first-mast", "model": "site.cell-mast", "name": "First cell mast on the ridge", "word": "mast", "plan": {"at": [0.56, 0.22], "from": "lot-hollow-farm", "medium": "cell", "label": "cell mast"}, "act": 6, "site": "farm-hollow", "east": 35, "south": -25, "cost": 10000, "parts": "lorry",
+  { "id": "proj-first-mast", "model": "site.cell-mast", "name": "First cell mast on the ridge", "word": "mast", "plan": {"at": [0.56, 0.22], "from": "lot-hollow-farm", "medium": "cell", "label": "cell mast"}, "act": 6, "site": "farm-hollow", "east": 35, "south": -25, "cost": 14000, "parts": "lorry",
     "requiresEntry": "alm-smartphone", "requiresProjects": ["proj-dc-lit"],
     "story": "Everyone has a phone in their pocket now and it doesn't need a wall. A mast on the ridge by the farm is your first cell: the whole valley in one sweep.",
     "doneText": "The first mast is live. Phones across the valley show your name in the corner of the screen.",
-    "reward": { "region": 1500, "regionName": "mobile subscribers in the valley", "regionFee": 25, "regionCost": 20, "monthlyCost": 800 },
+    "reward": { "region": 1800, "regionName": "mobile subscribers in the valley", "regionFee": 24, "regionCost": 22, "monthlyCost": 2200 },
     "steps": [
       { "verb": "Pour the mast's footing", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
       { "verb": "Climb and fit the antennas", "clicks": 3, "minutes": 20, "needs": ["ladder", "toolbox"] },
@@ -404,11 +404,11 @@
       { "verb": "Make the first call on it", "clicks": 1, "minutes": 5 }
     ] },
 
-  { "id": "proj-cell-sites", "model": "site.cell-mast", "name": "Cell sites along the coast", "word": "coast", "plan": {"at": [0.70, 0.62], "from": "proj-fibre-ring", "medium": "cell", "label": "coast masts"}, "act": 6, "site": "eastgate", "east": 50, "south": -40, "cost": 15000, "parts": "lorry",
+  { "id": "proj-cell-sites", "model": "site.cell-mast", "name": "Cell sites along the coast", "word": "coast", "plan": {"at": [0.70, 0.62], "from": "proj-fibre-ring", "medium": "cell", "label": "coast masts"}, "act": 6, "site": "eastgate", "east": 50, "south": -40, "cost": 24000, "parts": "lorry",
     "requiresProjects": ["proj-first-mast"],
     "story": "One mast was a start. Masts along the whole coast, on church towers, water tanks and the Plough's chimney, and everyone between here and Farland is covered.",
     "doneText": "The coast is covered. The Plough charges you rent for the chimney in pints.",
-    "reward": { "region": 4000, "regionName": "mobile subscribers along the coast", "regionFee": 25, "regionCost": 21, "monthlyCost": 3000 },
+    "reward": { "region": 4800, "regionName": "mobile subscribers along the coast", "regionFee": 24, "regionCost": 22, "monthlyCost": 4200 },
     "steps": [
       { "stage": -1, "verb": "Agree the sites (church, tank, chimney)", "clicks": 2, "minutes": 15 },
       { "verb": "Fit the first of the coast masts", "clicks": 3, "minutes": 20, "needs": ["ladder", "toolbox"] },
@@ -416,11 +416,11 @@
       { "verb": "Hand calls between the masts on a drive down the coast", "clicks": 2, "minutes": 15 }
     ] },
 
-  { "id": "proj-backhaul", "model": "site.fibre-joint", "name": "Fibre to every mast", "word": "backhaul", "plan": {"on": "proj-cell-sites", "from": "proj-dc-slab", "medium": "fibre", "label": "fibre to the masts"}, "act": 6, "site": "town-start", "east": -104, "south": -40, "cost": 12000, "parts": "lorry",
+  { "id": "proj-backhaul", "model": "site.fibre-joint", "name": "Fibre to every mast", "word": "backhaul", "plan": {"on": "proj-cell-sites", "from": "proj-dc-slab", "medium": "fibre", "label": "fibre to the masts"}, "act": 6, "site": "town-start", "east": -104, "south": -40, "cost": 22000, "parts": "lorry",
     "requiresProjects": ["proj-cell-sites"],
     "story": "The masts are only as fast as the line behind them, and half of them run on borrowed copper. Fibre to every mast, and the phones in people's pockets get fast.",
     "doneText": "Every mast has fibre behind it. Data on the phones is fast enough that people stop noticing it, which is the point.",
-    "reward": { "perSubscriber": 3, "monthlyCost": 1500 },
+    "reward": { "region": 1600, "regionName": "high-speed mobile data subscribers", "regionFee": 26, "regionCost": 23, "perSubscriber": 3, "monthlyCost": 3500 },
     "steps": [
       { "stage": -1, "verb": "Plan the backhaul routes", "clicks": 1, "minutes": 20 },
       { "verb": "Blow fibre to the nearest masts", "clicks": 3, "minutes": 15, "needs": ["cableDrum"] },
