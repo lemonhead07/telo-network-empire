@@ -27,13 +27,18 @@ print(" ".join(seen))
 EOF
 )
 
+extra=()
+if [ -n "${GODOT_ARGS:-}" ]; then read -r -a extra <<< "$GODOT_ARGS"; fi
+if [ -z "${DISPLAY:-}" ] && ! compgen -G "/usr/share/vulkan/icd.d/*.json" > /dev/null; then
+  extra+=(--rendering-driver opengl3 --audio-driver Dummy)
+fi
 run() { if [ -n "${DISPLAY:-}" ]; then "$@"; else xvfb-run -a -s "-screen 0 3840x2160x24" "$@"; fi; }
 for from in $starts; do
   args=(--shots=press "--shot=$WORK/x.png")
   [ "$from" = start ] || args=("--from=$from" "${args[@]}")
   [ -z "$only" ] || args+=("--press=$only")
   echo "press: rendering the shots from $from"
-  run "$GODOT" --path game --resolution 1920x1080 -- "${args[@]}" > "$WORK/$from.log" 2>&1 || true
+  run "$GODOT" --path game --resolution 1920x1080 "${extra[@]}" -- "${args[@]}" > "$WORK/$from.log" 2>&1 || true
   grep -E "^PRESS|PRESS .*skipped" "$WORK/$from.log" || { echo "press: the $from run took no shots; see $WORK/$from.log"; exit 1; }
 done
 python3 tools/press/compose.py "$WORK"

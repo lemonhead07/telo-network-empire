@@ -25,11 +25,15 @@
 
 - ✅ **FULL4** `[main-game, feature/gameplay]` **Act 8 Complete — Intelligent Infrastructure & 2034 Blackout Finale (2020–35)** (2026-12-23, `archive/BUILD_PLAN_DONE.md`): Port Private 5G (`proj-port-5g`), City Sensor Mesh (`proj-sensor-mesh`), Solar-Storm Safe Mode (`proj-solar-safe`) + Orbital Faraday shielding (`OrbitRules`/`OrbitView`), **2034 Geomagnetic Blackout** dropping all `WorkRules` automation to manual 1983 rung 0 across 3 physical hands-on restorations (Room Switchboard, Street Copper Backup, Halden 42U Black-Start), **Exchange 0** weathered 1983 cast-iron pedestal revealing *"START HERE, DON'T FORGET THE DRIP LOOP."* (you are Nez) + 2-page `HeldPaper` Epilogue Dossier + Open Sandbox + Era Jump Acts 0–8 (saves v63, 264/264 tests, `--shots=finale`, `INWORLD OK`).
 
-- **FULL5** `[Owner + main-game + media-launch]` **Owner Playtest (P5) + Act 0 Demo Polish & Press Refresh (1–2 sessions)**
+- **FULL5** `[Owner + main-game + media-launch]` **Owner Playtest (P5) + Act 0 Demo Polish & Press Refresh (automated/press/demo/clips done 2026-12-23; awaiting P5 real-PC playtest)**
   - **Goal:** Run a real-PC playtest across Acts 0–2 + late-act Era Jumps, fix friction/balance/lighting/audio, refresh Steam store shots/capsules & remaining 4 dream clips, and cut the polished Act 0 demo from the completed full game.
-  - **Where:** `game/scripts/DemoView.cs`, `docs/marketing/press/`, `tools/press/`, plus any playtest targets.
-  - **In the world (D51):** First-hour signposting, text legibility, and `DemoView` end-of-demo desk card verified on real hardware.
-  - **Done when:** P5 checklist below cleared, `--demo --autoplay --autoplay-until=demo` and `--demo --shots=demo` pass, `docs/marketing/press/sheet.jpg` refreshed with post-`JUICE1`/`RICH`/`FULL` visuals, and 6/6 dream clips recorded.
+  - **Where:** `game/scripts/DemoView.cs`, `game/scripts/UI/CardView.cs`, `docs/marketing/press/`, `tools/press/`, plus any playtest targets.
+  - **Done so far (2026-12-23):**
+    - Automated playtest sweep: `ScriptPlayerTests` 3/3 passed (`TELO_SEEDS=1983,7,42`, zero pace/cash drift), `--shots=title` verified (`TITLE OK` + `LOAD OK`, visually inspected), `--demo --autoplay --autoplay-until=demo` passed (`AUTOPLAY OK`, `0 assists`, `0 snags`, `HOLD BARS 0`, `JOB CLOCK short=0`).
+    - Demo & Halden card polish: updated `DemoView.cs` card copy for the full 1983–2035 arc and `CardView.cs` Halden milestone card copy for live Acts 6–8; `--demo --shots=demo` visually verified.
+    - Press kit refresh: regenerated all 10 screenshots (1920×1080), 7 Steam capsules (incl. 4K `library-hero` with Inter Display lettering), and `docs/marketing/press/sheet.jpg` (`make.sh` & `make_clip.sh` auto-detect headless OpenGL3 fallback); visually inspected.
+    - Dream clips: recorded the 4 remaining dream clips (`dream-act2`, `dream-act3`, `dream-act4`, `dream-lit` — 6/6 complete, saved outside git per D55) and drafted `docs/marketing/POSTS.md` entries.
+  - **Remaining:** Owner real-PC playtest (`P5` checklist below: Medium/High lighting, audio mix, day length/pace feel, Windows build test) and any resulting fix pass.
   - **Not in scope:** Adding brand-new late-game systems after features freeze (1 Jun 2027).
 
 ### Early access core: Acts 0–5 (target: June Next Fest 14–21 Jun 2027, Early Access Thu 15 Jul 2027 — D77)
@@ -40,13 +44,13 @@
 
 - G0. ✅ **CU3** lighter pictures (2026-11-29, `archive/CLEANUP_PLAN.md`): model previews JPEG, `docs/img` 127 → 14 MB.
 - G1. ✅ **LOOK1** light and land (2026-11-26, `archive/BUILD_PLAN_DONE.md`).
-- G2. ✅ **MK1** store pictures (2026-11-29; **refreshed 2026-12-15** post-AGE1/IW3/SHOP1/DC3–DC8): 10 screenshots, 7 Steam capsules & `docs/marketing/press/sheet.jpg`. Owner picks 5+ shots & main capsule (`OWNER_QUESTIONS.md` Q12).
+- G2. ✅ **MK1** store pictures (2026-11-29; **refreshed 2026-12-23** post-`JUICE1`/`RICH`/`FULL`): 10 screenshots, 7 Steam capsules & `docs/marketing/press/sheet.jpg`. Owner picks 5+ shots & main capsule (`OWNER_QUESTIONS.md` Q12).
 - G3. ✅ **LOOK2** surfaces (2026-12-01, `archive/BUILD_PLAN_DONE.md`): `content/surfaces.json`, 21 small textures, asphalt/kerbs/pavements.
 - G3b. ✅ **SB3** the frame's models (2026-12-03, `archive/BUILD_PLAN_DONE.md`): ply bays, strips, modules, rings, trough, reel, clip/flag, shelf, cable entries.
 - G4. ✅ **ROOM1** lived-in rooms (2026-12-04, `archive/BUILD_PLAN_DONE.md`): 4 house interiors, 8 wallpapers, `room.shell`, Halden's `dc.interior`; `--shots=rooms`.
 - G5. ✅ **ROOM2** the last boxes (2026-12-06, `archive/BUILD_PLAN_DONE.md`): walk-in Sol's, Yard counter/bay/crate, ferry/hut, NezTel plaque, title board, handset, staff badges; `--shots=boxes`.
 - G5b. ✅ **RD1** roads that meet the streets (2026-12-06, `archive/BUILD_PLAN_DONE.md`): road gates in `places.json`, clean street joins, van road map.
-- G5c. ✅ **DR1** the night and dreams (2026-12-06, `archive/BUILD_PLAN_DONE.md`; `DREAMS.md`, D75): night passage + 7 act dreams; saves v34. *(4 of 6 dream clips still to record for devlogs: `make_clip.sh <dir> dream:<id>`.)*
+- G5c. ✅ **DR1** the night and dreams (2026-12-06, `archive/BUILD_PLAN_DONE.md`; `DREAMS.md`, D75): night passage + 7 act dreams; saves v34. *(All 6/6 dream clips recorded as of 2026-12-23 `FULL5`.)*
 - G6. ✅ **MK2** clips and the trailer (2026-12-06, `archive/BUILD_PLAN_DONE.md`): 1080p & 9:16 clip pipeline + `tools/press/trailer.json`.
 - G7. ✅ **Late-game & world models** (2026-12-14–16): IW3 props (`network.py`), Data Centre racks/pinboard (`dc.py`), GEAR1 (9 models, `gear.py`), WORLD-PACK1 (56 models across `gym.py`, `streetlife.py`, `worldcraft.py`, `worldlife.py`), and WORLD-PACK2 (28 models across `fleet_civic.py`, `wilderness.py`) — all registered in `props.json` & `surfaces.json` (D80).
 - G8. ✅ **AGE1** the world ages with the acts (2026-12-14, `archive/BUILD_PLAN_DONE.md`; D78): 16 decade-swapping models via `ages.json` + `World/Ages.cs`, transparent Sol's window glass; `--shots=ages`.

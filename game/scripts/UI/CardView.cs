@@ -12,16 +12,16 @@ public partial class CardView : ModalView
     /// <summary>One side of the card: its heading, then its lines (the first a little bigger).</summary>
     public sealed record Side(string Heading, params string[] Lines);
 
-    /// <summary>The early-access card (DC9).</summary>
+    /// <summary>The Halden night-shift milestone card (DC9, updated for Acts 6–8 complete).</summary>
     public static readonly Side[] EarlyAccess =
     {
-        new("EARLY ACCESS ENDS HERE",
+        new("THE BOARD IS LIT",
             "Every light on the board is on. For one night, nothing is broken.",
-            "Thank you for playing. You started alone, wiring a frame in a rented room. Tonight the whole planet's traffic runs through a building you poured the slab for.",
-            "Your network keeps running and your save carries on."),
-        new("COMING NEXT, FREE",
-            "Act 6, the phone in everyone's pocket: masts on the hills, and a man in the car park with leaflets.",
-            "The rack, patched by hand; following the lights when something breaks; the pin board with its string; and Dana, Moss and the night shift.",
+            "You started alone, wiring a frame in a rented room. Tonight the whole planet's traffic runs through a building you poured the slab for.",
+            "Take a breath on the roof — your network keeps running, and Act 6 begins right outside."),
+        new("AHEAD OF YOU",
+            "Act 6, the phone in everyone's pocket: masts on the hills, spectrum auctions, and a man in the car park with leaflets.",
+            "Then the solar cloud on Glasspan, low-Earth orbit, and one weathered 1983 cabinet you never quite forgot.",
             "P.S. Jory says the big switch was never wired to anything. Don't tell the council."),
     };
 

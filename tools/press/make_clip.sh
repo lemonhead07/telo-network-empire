@@ -30,7 +30,12 @@ trap 'rm -f "$cfg"' EXIT
 one() {
   local id=$1 name=${1//:/-}$tag
   local raw="$out/$name.raw.avi" log="$out/$name.log"
-  local run=("$GODOT" --path game --resolution "$RES" --write-movie "$raw" --fixed-fps "$FPS" -- --clip="$id" --graphics="$GFX" $extra ${CLIP_ARGS:-})
+  local gargs=()
+  if [ -n "${GODOT_ARGS:-}" ]; then read -r -a gargs <<< "$GODOT_ARGS"; fi
+  if { [ -z "${DISPLAY:-}" ] || [ "${XVFB:-0}" = 1 ]; } && ! compgen -G "/usr/share/vulkan/icd.d/*.json" > /dev/null; then
+    gargs+=(--rendering-driver opengl3)
+  fi
+  local run=("$GODOT" --path game --resolution "$RES" "${gargs[@]}" --write-movie "$raw" --fixed-fps "$FPS" -- --clip="$id" --graphics="$GFX" $extra ${CLIP_ARGS:-})
   # a PC with a screen and a graphics card records in a window (about 3x slower than real time; the cloud's xvfb is ~25x)
   if [ -n "${DISPLAY:-}" ] && [ "${XVFB:-0}" != 1 ]; then "${run[@]}" > "$log" 2>&1 || true
   else xvfb-run -a -s "-screen 0 ${W}x${H}x24" "${run[@]}" > "$log" 2>&1 || true; fi
