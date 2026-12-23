@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-22, after **RICH6** (12 Blender models via `tools/models/rich6.py`, `FALLBACKS 9`, Trade Guild Certificates, Desk Fax Courier, save overwrite confirm, Act 7 Era Jump, SFX/Amb sliders; saves v60, 247/247 tests) and **AGY1** (4 focused agent skills in `.agents/skills/`, slimmed `CLAUDE.md`/`AGENTS.md`, `docs/WORKFLOW.md`, archived 27 docs). Game is v0.1.0.*
+*Left off: 2026-12-23, after **PLAN-FULL** (promoted Definition-of-Ready Full-Game Acts 6–8 + 0-fallback visuals + Demo Cut roadmap `FULL1–FULL5` into `docs/BUILD_PLAN.md`) on top of **RICH6** (12 Blender models, `FALLBACKS 9`, Trade Guild Certificates, Desk Fax Courier, save overwrite confirm, Act 7 Era Jump, SFX/Amb sliders; saves v60, 247/247 tests) and **AGY1**. Game is v0.1.0.*
 
 ## Start here
 
@@ -13,17 +13,17 @@
 
 **Launch schedule (D77):** Steam store page submission in mid-to-late Dec, devlog every two weeks (`docs/marketing/POSTS.md`), Act 0 demo in **June Next Fest (14–21 Jun 2027)**, features freeze **1 Jun 2027**, Early Access launch **Thu 15 Jul 2027** (`docs/LAUNCH.md`).
 
-**Geometry lane — Launch Path (G0–G10) + World Packs DONE:**
+**Geometry lane — Launch Path (G0–G10) + World Packs + RICH1–6 DONE:**
 - Over 360 low-poly Blender `.glb` models across town, rooms, shops (`SHOP1`), decade swaps (`AGE1`), animated crews (`CREW1`), Data Centre (`dc.py`), personal gear & HQ (`GEAR1`), 84 world/gym/street/civic/fleet/wilderness models (`WORLD-PACK1` + `WORLD-PACK2`), and `RICH1–RICH6` (only 9 `keep.*` keepsakes remain as code fallbacks), all registered in `props.json` and `surfaces.json`.
-- Steam press kit (`docs/marketing/press/`: 10 shots + 7 capsules + `sheet.jpg`) refreshed 2026-12-15.
-- **Next (optional):** record remaining 4 of 6 dream clips (`tools/press/make_clip.sh <dir> dream:<id>`), replace the 9 remaining `keep.*` code stand-ins, or build models for owner playtest feedback / Act 6.
+- **Next:** **`FULL1`** (`art-models`, D80 visual-first): replace the final 9 `keep.*` stand-ins (`FALLBACKS 0`), town beauty pass (split garden surfaces, Halden sea wall, door plaques), and Act 6–8 landmark/tool models (`docs/BUILD_PLAN.md`).
 
-**Gameplay lane — Launch Path (P0–P8c) + Bonus Pack + GEAR1 + WORLD-PACK1–2 DONE:**
-- **Early Access Core (Acts 0–5):** Full timesheet day clock, hands-on verbs & work points, 1–5★ job sheets & steady-hand installs, indoor repairs, 17 strange jobs, two-sided frame + steel frame cutover (`SB4`), 99-item dated Calendar (`YR1–NET1`), zero floating marks (`IW3`), visible growing plots (`GROW1`), hireable project crews (`EA4`), interactive 42U/12U racks & pin board (`DC0`, `DC3–DC8`), timed Migration Night & live Finale (`DC9b`), Erlang-B busy hour (`BH1`), records audit (`RC1`), and live Act 6 hilltop mobile masts & Act 7 orbital launch complex.
-- **World & Progression Life:** `GEAR1` (movement/gear/BMX/van upgrades/HQ), `WORLD-PACK1–2` (Ironworks Gym, street life, town investments, 12 Wonders, Alf's Garage, specialist fleet, Harbour Motor Launch), `LIVE1` (traffic, Route 42 bus, daily errands, Saturday market, Walkman tapes, remote machine check, crew overtime), `IW4`/`CONTRACTS`/`FRONT1`, and `RICH1–RICH6` (Bank Ledger, *Halden Chronicle*, Road Atlas, Crew Morale, Seasonal Festivals, Trade Guild Certificates, Desk Fax Courier, save overwrite confirmation, Act 7 Era Jump, SFX/Amb sliders).
-- **Next:** **P5 — Owner playtest & fix pass** (Acts 0–2 + Act 3 `PT1` build via Actions → Release → tick *playtest*), then Steam store page & Devlog 1, followed by data-driven world-pack refactoring (`docs/AFTER_LAUNCH.md`).
+**Gameplay lane — Acts 0–5 Core + RICH1–6 DONE; Acts 6–8 Queued (`FULL2–FULL4`):**
+- **Early Access Core (Acts 0–5):** Full timesheet day clock, hands-on verbs & work points, 1–5★ job sheets & steady-hand installs, indoor repairs, 17/17 strange jobs, two-sided frame + steel frame cutover (`SB4`), 99-item Calendar (`YR1–NET1`), zero floating marks (`IW3`), visible growing plots (`GROW1`), hireable crews (`EA4`), interactive 42U/12U racks & pin board (`DC0`, `DC3–DC8`), Migration Night & Big Switch (`DC9b`), Erlang-B (`BH1`), records audit (`RC1`), plus Act 6 hilltop masts/phone shop (`RICH3`) & Act 7 orbital launch pad (`RICH4`).
+- **World & Progression Life:** `GEAR1`, `WORLD-PACK1–2`, `LIVE1`, `IW4`/`CONTRACTS`/`FRONT1`, `RICH1–RICH6` (Bank Ledger, *Halden Chronicle*, Road Atlas, Crew Morale, Seasonal Festivals, Trade Guild Certificates, Desk Fax Courier, save overwrite confirmation, Act 7 Era Jump, SFX/Amb sliders).
+- **Next:** Complete Acts 6–8 in order (`FULL2` Act 6 Mobile → `FULL3` Act 7 Platform/Alarm Storm → `FULL4` Act 8 2034 Blackout Finale & Exchange 0), then **`FULL5` / P5** (Owner playtest + fix pass + refreshed press kit + final `--demo` cut).
 
 **Recent work (full history in `docs/archive/SESSION_LOG.md` & `docs/archive/BUILD_PLAN_DONE.md`):**
+- **2026-12-23:** `PLAN-FULL` (promoted Definition-of-Ready `FULL1–FULL5` Full-Game Acts 6–8 + 0-fallback visuals + Demo Cut queue into `docs/BUILD_PLAN.md`, synced `AFTER_LAUNCH.md` & `NEXT_SESSION.md`).
 - **2026-12-22:** `RICH6` (12 Blender models `rich6.py`, `FALLBACKS 9` — zero `piece.*`/`house.*`/`shop.*`/`site.storm-pit` stand-ins left; `CertificationRules`+`GuildView`, `FaxOrderRules`, Trade Counter exams, save overwrite confirm, Act 7 Era Jump, SFX/Amb sliders; saves v60, 247/247 tests).
 - **2026-12-22:** `AGY1` (4 focused agent skills in `.agents/skills/` + thin `.claude/agents/`, slimmed `CLAUDE.md`/`AGENTS.md`, consolidated `docs/WORKFLOW.md`, archived 27 docs into `docs/archive/`, Quick Jump Index in `SYSTEMS.md`, tighter `check.sh docs` budgets).
 - **2026-12-21:** `RICH5` (7 stand-in models `rich5.py`, `FestivalRules`+`FestivalView` 4 seasonal Main St garlands & banner post, `WallCalendar` fix; saves v59, 244/244 tests).

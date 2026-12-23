@@ -1,17 +1,15 @@
 # After launch (Post-Early Access Roadmap)
 
-*Genuine unbuilt post-Early Access work. Items that were pulled forward and shipped before launch (`IW3`, `IW4`, `CONTRACTS`, `WALL2`, `SB5`, `EA4`, `DC3–DC9b`, `DC0`, `FX1`, `SB4`, `BH1`, `RC1`, `EA2d` mobile masts preview, `GEAR1`, `WORLD-PACK1`, `WORLD-PACK2`, `LIVE1`, `PROG1`) have been removed from here and recorded in `docs/archive/BUILD_PLAN_DONE.md` and `docs/archive/SESSION_LOG.md`. When an item below is picked up, promote its Definition-of-Ready write-up into `docs/BUILD_PLAN.md`.*
+*Genuine unbuilt post-Early Access work. Shipped items (`IW3`, `IW4`, `CONTRACTS`, `WALL2`, `SB5`, `EA4`, `DC3–DC9b`, `DC0`, `FX1`, `SB4`, `BH1`, `RC1`, `EA2d`, `GEAR1`, `WORLD-PACK1–2`, `LIVE1`, `PROG1`, `QU3–QU5`, `RICH1–RICH6`) live in `docs/archive/BUILD_PLAN_DONE.md` and `docs/archive/SESSION_LOG.md`. Acts 6–8 gameplay & 0-fallback visuals were promoted into `docs/BUILD_PLAN.md` (`FULL1–FULL4`, 2026-12-23).*
 
-## 1. World, Roads & New Towns (Act 6+)
+## 1. World, Roads & New Towns Expansion
 
-- **RD2** `[Idea → Dev, gameplay lane]` **Roads that follow the land.** Deterministic graded road routing (max 10% grade: Highmoor gets hairpins) and proper junctions so new settlements join the network rather than running spokes from town centre. Plan: `docs/TOWNS_AND_ROADS.md` §4C. Check Q1/Q4.
-- **RD3** `[Idea → Dev]` **Places from a recipe.** Data-driven towns (placement rule + street template + named households in `lots.json` + project) to populate Act 6 mobile coverage (Meridian, new coastal/hill settlements). Plan: `docs/TOWNS_AND_ROADS.md` §4D & §6. Check Q2/Q4.
-- **ACT6-MOBILE** `[Idea → Dev]` **Full Act 6 Mobile Network.** Builds on shipped `EA2d` hilltop masts (`Net/MastCoverage.cs` + `World/MastView.cs`): mobile subscribers, roaming/handover faults, spectrum auction against NezTel, phone shop (`shop.phone-shop` already modelled in `modern.py`), and Act 6 economy re-balance (currently `$297k` vs `$300k` cap).
-- **ACT7-ORBIT** `[Idea → Dev]` **Act 7 Satellites & Ending.** Launch pad, rocket, ground dish, satellite coverage (`space.*` models already in `modern.py`), Nez/Blackout story resolution (`BOOKINGS_AND_NEZTEL.md`).
+- **RD2** `[Idea → Dev, gameplay lane]` **Roads that follow the land.** Deterministic graded road routing (max 10% grade: Highmoor gets hairpins) and proper junctions so new settlements join the network rather than running spokes from town centre. Plan: `docs/archive/TOWNS_AND_ROADS.md` §4C. Check Q1/Q4.
+- **RD3** `[Idea → Dev]` **Places from a recipe.** Data-driven towns (placement rule + street template + named households in `lots.json` + project) to populate extra regions (Meridian, new coastal/hill settlements). Plan: `docs/archive/TOWNS_AND_ROADS.md` §4D & §6. Check Q2/Q4.
 
-## 2. Deepening Existing Systems (Free Updates)
+## 2. Deepening Existing Craft (Free Updates)
 
-- **QU3** `[Dev]` **More strange jobs.** Additional side quests from `STRANGE_JOBS.md` §5 (two per free update), ideally data-only in `quests.json`.
+- **CRAFT-POLISH** `[Dev]` **Wall-mounted installs & indoor business repairs.** Remaining `JOB1`/`HO4`/`FIT1` leftovers from `docs/IDEAS.md`: wall/socket install steps instead of rug boxes, pub/surgery/Sol's indoor repairs, mid-repair save persistence, and test set at house sockets & street pillars.
 
 ## 3. Tech Tree & Unified Spine Track
 

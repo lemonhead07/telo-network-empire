@@ -4,11 +4,51 @@
 
 ## Up next
 
-*Dev sessions take the top unclaimed **[Dev]** item (`docs/SESSIONS.md`) and claim it on `agent-board` (`tools/board.sh claim`). Idea sessions shape new items to the Definition of Ready.*
+*Dev sessions take the top unclaimed item (`docs/WORKFLOW.md`) and claim it on `agent-board` (`tools/board.sh claim`). Idea sessions shape new items to the Definition of Ready.*
 
-### Early access: Acts 0–5 (target: June Next Fest 14–21 Jun 2027, Early Access Thu 15 Jul 2027 — D77)
+### Full-game completion: 0-Fallback Visuals + Acts 6–8 → Demo Cut (`PLAN-FULL`, D80)
 
-**Status (2026-12-16): Every planned Geometry (G0–G10) and Gameplay (P0–P8c) launch-path item is DONE, plus Bonus Update Pack 1 (DC9b, DC0, SB4, BH1, RC1, EA2d), GEAR1, WORLD-PACK1, and WORLD-PACK2!** The next critical milestone is **P5 (Owner playtest + fix pass)** and the Steam store page / Devlog 1 launch (`docs/LAUNCH.md`).
+*Owner direction (2026-12-23): complete the remaining visuals and Acts 6–8 gameplay first, then cut & polish the smaller Act 0 demo (`DEMO1` already slices Act 0 from the full game via `--demo` / `ActCap = 0`). Visual-first per D80; every slice preserves Acts 0–5 saves, tests, and `INWORLD OK` (D51).*
+
+- **FULL1** `[art-models, feature/geometry]` **Zero Fallbacks + Town Beauty & Act 6–8 Props (1–2 sessions)**
+  - **Goal:** Eliminate the last 9 code stand-ins (`FALLBACKS 0`), lift town street/coast surfaces, and ship D80 Blender models for Acts 6–8 before gameplay hooks land.
+  - **Where:** `tools/models/full1.py`, `game/assets/models/`, `game/content/props.json`, `game/content/surfaces.json`, `game/scripts/World/TownDressing.cs`, `game/scripts/World/Props.cs`, `docs/img/props/lineup-full1.jpg`.
+  - **Props:** Final 9 keepsakes (`keep.branch-slice`, `keep.child-drawing`, `keep.crest-feather`, `keep.crew-thermos`, `keep.joint-jar`, `keep.logbook-page`, `keep.name-plate`, `keep.party-bell`, `keep.shark-tooth`; ~0.18 m, base pivot, shelf-ready charm details); Act 6–8 props (`site.auction-board` 1.8 m town/Meridian spectrum bidding board w/ `wp-bid`, `tool.rf-meter` handheld azimuth/signal meter, `site.solar-dc` Glasspan solar array & desert container hall w/ `wp-cool`/`wp-power`, `site.edge-cdn` kerbside edge CDN micro-rack w/ `wp-rack`, `site.sensor-mast` 5G/sensor street pole w/ `wp-mount`, `site.exchange-zero` weathered 1983 Exchange 0 brass plaque & junction box w/ `wp-open` + `wp-wire`); town polish (split `TownDressing.Garden` wall/fence/hedge/paving meshes for LOOK2 textures, furrowed farm soil, Halden coastal sea wall + tide gauge, subtle brass door nameplates).
+  - **In the world (D51):** Every Act 6–8 prop carries `wp-*` interaction empties; zero floating labels.
+  - **Done when:** `--smoke` prints `FALLBACKS 0 (0 labelled boxes)`, `lineup-full1.jpg` + `--shots=full1` visually inspected, `tools/check.sh quick` 0 warnings.
+  - **Not in scope:** Moving buildings/lots or editing `src/Telo.Sim/`.
+
+- **FULL2** `[main-game, feature/gameplay]` **Act 6 Complete — Mobile Revolution (2010–15) (1–2 sessions)**
+  - **Goal:** Turn Act 6 (`act5-mobile`) from a mast preview into a full hands-on mobile era with tower aiming, RF interference hunts, live Spectrum Auction vs NezTel, roaming settlement, and a rebalanced Act 6 economy.
+  - **Where:** `src/Telo.Sim/Net/MobileRules.cs`, `src/Telo.Sim/Net/SpectrumAuctionRules.cs`, `src/Telo.Sim/Save/SaveCodec.cs` (v61), `game/content/acts.json`, `game/content/projects.json`, `game/scripts/MobileView.cs`, `game/scripts/UI/NezPaperView.cs`, `tests/Telo.Sim.Tests/MobileAct6Tests.cs`.
+  - **In the world (D51):** Physical azimuth/tilt crank & `tool.rf-meter` reading at each hilltop mast (`wp-*` anchors); live Spectrum Auction sheet at `site.auction-board` & desk faxed rival NezTel bids (`HeldPaper`); wholesale roaming term sheet at the Phone Shop counter.
+  - **Done when:** Act 6 playable start-to-finish (`proj-first-mast` → `proj-cell-sites` → `proj-backhaul` → Spectrum Auction → Act 7 advance), Act 6 `$300k` economy cap cleanly rebalanced without drifting Acts 0–5 `ScriptPlayerTests`, `MobileAct6Tests` green, `INWORLD OK`, `--shots=act6` inspected.
+  - **Not in scope:** Graded hairpin mountain roads (`RD2`) or new towns (`RD3` — stay in `docs/AFTER_LAUNCH.md`).
+
+- **FULL3** `[main-game, feature/gameplay]` **Act 7 Complete — The Platform (2015–20) (1–2 sessions)**
+  - **Goal:** Build out Act 7 (`act6-platform`) with physical cloud/edge projects, a hands-on NOC **Alarm Storm** root-cause minigame at Halden, the Data Privacy dilemma, and the NezTel merger vs contest-Nadir choice.
+  - **Where:** `src/Telo.Sim/Net/PlatformRules.cs`, `src/Telo.Sim/Net/AlarmStormRules.cs`, `src/Telo.Sim/Save/SaveCodec.cs` (v62), `game/content/projects.json` (Act 7 projects: Glasspan Solar DC, Town Edge CDN cabinets, 100G live ring swap), `game/content/acts.json`, `game/scripts/PlatformView.cs`, `game/scripts/World/DataCentre.cs`, `tests/Telo.Sim.Tests/PlatformAct7Tests.cs`.
+  - **In the world (D51):** Build `site.solar-dc` & `site.edge-cdn` via hands-on work points; diagnose cascading red rack LEDs during an Alarm Storm directly on Halden's 42U racks (`RackStation.cs`); sign/burn the Data Privacy folder on the desk (`HeldPaper`) with consequences printed in *Halden Chronicle* & regulator clipboard visit; answer NezTel's merger fax on the desk.
+  - **Done when:** Act 7 projects + Alarm Storm + privacy choice + NezTel fork advance cleanly to Act 8, `PlatformAct7Tests` + `ScriptPlayerTests` green, `INWORLD OK`, `--shots=act7` inspected.
+  - **Not in scope:** Rewriting `work.json` into the post-launch Tech Tree (`TT1–TT8`).
+
+- **FULL4** `[main-game, feature/gameplay]` **Act 8 Complete — Intelligent Infrastructure & 2034 Blackout Finale (2020–35) (1–2 sessions)**
+  - **Goal:** Deliver the complete 1983–2035 arc: 5G/Sensor Mesh + Solar-Storm orbital shielding, **The 2034 Blackout** manual crisis (all automation drops to rung 1 so Act 0 hands-on craft saves the planet), and **Exchange 0** (PIP's final Almanac page revealing you are Nez + playable Epilogue reading your Ledger & Milestones).
+  - **Where:** `src/Telo.Sim/Net/FinaleRules.cs`, `src/Telo.Sim/Net/OrbitRules.cs`, `src/Telo.Sim/Save/SaveCodec.cs` (v63), `game/content/projects.json` (Act 8 projects: Port Private 5G, City Sensor Mesh, Solar-Storm Safe Mode, Exchange 0), `game/content/acts.json`, `game/content/almanac.json`, `game/scripts/FinaleView.cs`, `game/scripts/OrbitView.cs`, `tests/Telo.Sim.Tests/FinaleAct8Tests.cs`.
+  - **In the world (D51):** Physical `site.sensor-mast` & `site.exchange-zero` work points; timed Blackout crisis fought physically at the 1983 switchboard, frame, and Halden racks; final Almanac page & printed Epilogue dossier held in hand (`HeldPaper`) reading your lifetime Ledger/Milestones/privacy/Nez choices, followed by open sandbox play.
+  - **Done when:** Full Act 8 → Blackout → Exchange 0 Epilogue verified in sim tests + `--from=act8` playthrough & `--shots=finale`, saves v63 migrate cleanly from v60, `INWORLD OK`, `tools/check.sh` passes.
+  - **Not in scope:** Localisation (`Q29`) or extra post-ending acts.
+
+- **FULL5** `[Owner + main-game + media-launch]` **Owner Playtest (P5) + Act 0 Demo Polish & Press Refresh (1–2 sessions)**
+  - **Goal:** Run a real-PC playtest across Acts 0–2 + late-act Era Jumps, fix friction/balance/lighting/audio, refresh Steam store shots/capsules & remaining 4 dream clips, and cut the polished Act 0 demo from the completed full game.
+  - **Where:** `game/scripts/DemoView.cs`, `docs/marketing/press/`, `tools/press/`, plus any playtest targets.
+  - **In the world (D51):** First-hour signposting, text legibility, and `DemoView` end-of-demo desk card verified on real hardware.
+  - **Done when:** P5 checklist below cleared, `--demo --autoplay --autoplay-until=demo` and `--demo --shots=demo` pass, `docs/marketing/press/sheet.jpg` refreshed with post-`JUICE1`/`RICH`/`FULL` visuals, and 6/6 dream clips recorded.
+  - **Not in scope:** Adding brand-new late-game systems after features freeze (1 Jun 2027).
+
+### Early access core: Acts 0–5 (target: June Next Fest 14–21 Jun 2027, Early Access Thu 15 Jul 2027 — D77)
+
+**Status (2026-12-23): Every planned Geometry (G0–G10) and Gameplay (P0–P8d) Early Access item plus `LIVE1`, `PROG1`, `FRONT1`, `WALL2`, `SB5`, `JUICE1/AUDIO2`, `QU3–5` (17/17 strange jobs), and `RICH1–RICH6` (saves v60, 247 tests, 9 fallbacks) are DONE!** Active queue above (`FULL1–FULL5`) finishes the remaining visuals + Acts 6–8 and then polishes/cuts the Act 0 demo (`P5` / `FULL5`).
 
 *Geometry lane (how it looks):*
 
