@@ -1,0 +1,190 @@
+{
+ "_about": "D80 visual-first prop brief for FULL1 (2026-12-23, D81 Option A): eliminates the final 9 code stand-in keepsakes (FALLBACKS 0), specifies the 6 new Act 6-8 landmark/tool props with locked wp-* empties for FULL2-FULL4, and lists the TownDressing.Garden & environment surface upgrades. Built by art-models in tools/models/full1.py -> game/assets/models/*.glb + docs/img/props/lineup-full1.jpg, registered in game/content/props.json & game/content/surfaces.json.",
+ "notes": [
+  "IMPORTANT dual-use pivot note for keep.party-bell: Quests.cs uses keep.party-bell BOTH on the keepsake shelf (bottom-centre y=0 resting on shelf) AND as the wall stage prop in quest-party-line (quests.json:160). Model keep.party-bell with bottom-centre pivot (y=0, +Z front) so shelf placement works cleanly out of the box, include a back mounting plate at z=-0.04, and include child empty wp-s0-01-clip at (0, -0.05, 0.04) — or have Quests.cs mount the shelf bell onto its wall conduit at y=1.37 when spawning the quest stage.",
+  "All keepsakes use bottom-centre pivot (y=0, +Z front facing the player on room.keepsake-shelf) matching Quests.cs:462-488 and existing QU3/RICH2/RICH3 keepsakes.",
+  "All Act 6-8 site props use ground-centre pivot (y=0, +Z front) with explicit wp-* empties so FULL2-FULL4 gameplay hooks wire straight onto real geometry with zero rework (D80)."
+ ],
+ "keepsakes_zero_fallbacks": [
+  {
+   "id": "keep.joint-jar",
+   "name": "The old joint in a jam jar",
+   "what": "The Ghost of Church Lane's keepsake: NezTel's wet black 1977 buried cable joint preserved inside a glass jam jar with a red-and-white gingham lid.",
+   "size": [0.09, 0.13, 0.09],
+   "pivot": "bottom centre (+Z front)",
+   "tris": 220,
+   "colours": ["glass-tint", "red-gingham", "tar-black", "copper-wire", "paper-cream"],
+   "charm": "Half-peeled marmalade label on the back and a frog-shaped smudge on the glass.",
+   "status": "brief"
+  },
+  {
+   "id": "keep.party-bell",
+   "name": "NezTel's party-line bell",
+   "what": "NezTel's cream bakelite twin-gong extension bell box from Two Longs and a Short, with two brass dome gongs and central striker clapper.",
+   "size": [0.22, 0.16, 0.08],
+   "pivot": "bottom centre (+Z front; flat rear plate at z=-0.04 for wall mounting)",
+   "anchors": ["wp-s0-01-clip"],
+   "tris": 320,
+   "colours": ["bakelite-cream", "brass-bright", "brass-dull", "steel-dark"],
+   "charm": "Left brass gong noticeably shinier than the right from years of fingers silencing it.",
+   "status": "brief"
+  },
+  {
+   "id": "keep.crest-feather",
+   "name": "A yellow crest feather",
+   "what": "Gerald the cockatoo's sulphur-yellow curved crest feather mounted upright in a small wooden pin block.",
+   "size": [0.05, 0.16, 0.05],
+   "pivot": "bottom centre (+Z front)",
+   "tris": 140,
+   "colours": ["sulphur-yellow", "feather-white", "wood-oak"],
+   "charm": "Slightly notched/chewed near the quill tip.",
+   "status": "brief"
+  },
+  {
+   "id": "keep.child-drawing",
+   "name": "A child's drawing of the switchboard",
+   "what": "Dial-a-Story's keepsake: thick cream drawing paper propped in a folded cardboard easel frame showing a smiling crayon switchboard.",
+   "size": [0.16, 0.12, 0.04],
+   "pivot": "bottom centre (+Z front)",
+   "tris": 180,
+   "colours": ["card-kraft", "paper-cream", "crayon-blue", "crayon-red", "crayon-yellow"],
+   "charm": "Two red jack-holes drawn as eyes above a wobbly cord-loop smile.",
+   "status": "brief"
+  },
+  {
+   "id": "keep.logbook-page",
+   "name": "A page of the logbook",
+   "what": "The Man with the Logbook's keepsake: pale blue carbon-copy log sheet clipped onto a tilted metal bulldog-clip desk stand.",
+   "size": [0.12, 0.16, 0.04],
+   "pivot": "bottom centre (+Z front)",
+   "tris": 160,
+   "colours": ["carbon-blue", "ink-navy", "steel-clip", "wood-base"],
+   "charm": "Ruled timestamp columns and a heavier final ink stroke at the bottom.",
+   "status": "brief"
+  },
+  {
+   "id": "keep.branch-slice",
+   "name": "A slice of the gum branch",
+   "what": "The Tree in the Way's keepsake: thick circular cross-section of eucalyptus branch standing upright on a tiny flat bevel, pale bark rim and concentric rings.",
+   "size": [0.12, 0.12, 0.035],
+   "pivot": "bottom centre (+Z front)",
+   "tris": 180,
+   "colours": ["gum-bark", "wood-heart", "wood-ring", "ink-dark"],
+   "charm": "Small radial split on the upper right edge and Ma Pruitt's notched year mark.",
+   "status": "brief"
+  },
+  {
+   "id": "keep.shark-tooth",
+   "name": "A tooth in a cable sheath",
+   "what": "The Bite's keepsake: short black armoured subsea cable section lying horizontally with a serrated white triangular tooth wedged cleanly into the outer jacket.",
+   "size": [0.16, 0.055, 0.045],
+   "pivot": "bottom centre (+Z front)",
+   "tris": 220,
+   "colours": ["sheath-black", "copper-core", "steel-armour", "tooth-ivory"],
+   "charm": "Exposed copper inner pairs peeking from the cut cable ends.",
+   "status": "brief"
+  },
+  {
+   "id": "keep.crew-thermos",
+   "name": "The 1961 crew's thermos",
+   "what": "The Coils of 1961's keepsake: red-and-green tartan steel vacuum flask with a slight mid-body dent and screwed-on brushed-metal cup cap.",
+   "size": [0.08, 0.20, 0.08],
+   "pivot": "bottom centre (+Z front)",
+   "tris": 240,
+   "colours": ["tartan-red", "tartan-green", "steel-cup", "rubber-black"],
+   "charm": "A visible thumb-sized dent in the lower tin band from the third pit.",
+   "status": "brief"
+  },
+  {
+   "id": "keep.name-plate",
+   "name": "The box's brass name plate",
+   "what": "The Box Nobody Owns' keepsake: heavy bevelled cast-brass badge ('T.O. 1987') resting tilted on two small brass pegs.",
+   "size": [0.12, 0.055, 0.025],
+   "pivot": "bottom centre (+Z front)",
+   "tris": 140,
+   "colours": ["brass-patina", "brass-bright", "enamel-dark"],
+   "charm": "Bottom-right corner rubbed mirror-bright by a thumb.",
+   "status": "brief"
+  }
+ ],
+ "act6_to_8_props": [
+  {
+   "id": "site.auction-board",
+   "name": "Spectrum auction board",
+   "what": "Act 6 (FULL2): freestanding municipal noticeboard & bidding lectern displaying frequency band cards (900 MHz / 1800 MHz / 2100 MHz) and brass bid paddles.",
+   "size": [1.8, 2.0, 0.75],
+   "pivot": "ground centre (+Z front)",
+   "anchors": ["wp-bid", "wp-notice"],
+   "tris": 650,
+   "colours": ["wood-oak", "felt-navy", "brass-bright", "paper-cream", "orange-telo"],
+   "charm": "A NezTel briefcase resting beside one leg and chalk-smudged reserve figures.",
+   "status": "brief"
+  },
+  {
+   "id": "tool.rf-meter",
+   "name": "Handheld RF field meter",
+   "what": "Act 6 (FULL2): rugged yellow-and-charcoal handheld spectrum/signal meter with short stubby dipole whip, sweeping analogue needle window, and rotary band knob.",
+   "size": [0.11, 0.26, 0.05],
+   "pivot": "grip centre (held in right hand / mounted on mast check)",
+   "anchors": ["wp-screen"],
+   "tris": 260,
+   "colours": ["rubber-yellow", "plastic-charcoal", "lcd-green", "steel-whip"],
+   "charm": "A strip of Dymo tape along the side reading 'TELO RF-1'.",
+   "status": "brief"
+  },
+  {
+   "id": "site.solar-dc",
+   "name": "Glasspan solar modular hall",
+   "what": "Act 7 (FULL3): desert-white insulated modular server hall flanked by a tilted twin-row photovoltaic solar canopy, evaporative chiller louvres, and orange TELO stripe.",
+   "size": [6.5, 3.4, 5.2],
+   "pivot": "ground centre (+Z front)",
+   "anchors": ["wp-power", "wp-cool", "wp-door"],
+   "tris": 1400,
+   "colours": ["panel-white", "solar-blue", "steel-galv", "orange-telo", "louvre-dark"],
+   "charm": "Shaded sun-hood over the entry keypad and glowing green breaker status bar.",
+   "status": "brief"
+  },
+  {
+   "id": "site.edge-cdn",
+   "name": "Kerbside edge CDN cabinet",
+   "what": "Act 7 (FULL3): compact matte-slate street micro-datacentre cabinet on a concrete plinth with honeycombed side cooling vents, fibre splice tray hatch, and amber/green optic LEDs.",
+   "size": [1.1, 1.65, 0.85],
+   "pivot": "ground centre (+Z front)",
+   "anchors": ["wp-rack", "wp-fibre"],
+   "tris": 480,
+   "colours": ["cabinet-slate", "concrete-plinth", "orange-telo", "led-green", "fibre-yellow"],
+   "charm": "A small stencilled warning: 'ACTIVE OPTICS — KEEP VENTS CLEAR OF LEAVES'.",
+   "status": "brief"
+  },
+  {
+   "id": "site.sensor-mast",
+   "name": "5G & city sensor pole",
+   "what": "Act 8 (FULL4): sleek galvanised smart-street monopole with three wrap-around 5G micro-sector radomes, small anemometer/weather pod, and a locked ground equipment collar.",
+   "size": [0.75, 5.8, 0.75],
+   "pivot": "ground centre (+Z front)",
+   "anchors": ["wp-mount", "wp-collar"],
+   "tris": 560,
+   "colours": ["steel-galv", "radome-white", "orange-telo", "sensor-teal"],
+   "charm": "Tiny blinking white obstruction strobe at the crown and coiled yellow patch loop inside the collar.",
+   "status": "brief"
+  },
+  {
+   "id": "site.exchange-zero",
+   "name": "Exchange 0 junction box",
+   "what": "Act 8 Finale (FULL4): weathered 1983 cast-iron street pedestal hiding the original handmade brass-and-bakelite master jumper block, hinged front door, and engraved 'EXCHANGE 0' brass plate.",
+   "size": [0.85, 1.45, 0.6],
+   "pivot": "ground centre (+Z front)",
+   "anchors": ["wp-open", "wp-wire", "wp-plaque"],
+   "tris": 620,
+   "colours": ["iron-weathered", "brass-patina", "bakelite-cream", "copper-wire", "orange-telo"],
+   "charm": "Inside the lid: the same pencil handwriting as PIP's Almanac — 'START HERE, DON'T FORGET THE DRIP LOOP.'",
+   "status": "brief"
+  }
+ ],
+ "town_beauty_pass": [
+  "Split TownDressing.Garden into separate surface-tagged meshes (brick wall, timber fence, box hedge, stone paving) so each receives its own LOOK2 texture from game/content/surfaces.json.",
+  "Add furrowed tilled-earth surface treatment for Hollow Farm fields (surfaces.json + TownDressing).",
+  "Add Halden coastal stone sea wall and timber tide-gauge post along Halden Flats shoreline (no lot/road coordinate changes).",
+  "Replace raw door Label3D text frames with subtle brass/enamel nameplate plaques (keep existing font legibility and D51 crosshair read)."
+ ]
+}
