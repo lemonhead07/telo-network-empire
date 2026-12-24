@@ -82,34 +82,58 @@
    "strength": 0.35
   },
   "grass": {
-   "texture": "carpet",
-   "tile": 1.0,
-   "strength": 0.4
+   "texture": "grass",
+   "tile": 1.8,
+   "strength": 0.30,
+   "bump": 0.32,
+   "macro": 0.14,
+   "roughness": 0.97,
+   "specular": 0.08
   },
   "concrete": {
    "texture": "concrete",
    "tile": 2.0,
-   "strength": 0.35
+   "strength": 0.32,
+   "bump": 0.22,
+   "macro": 0.14,
+   "roughness": 0.94,
+   "specular": 0.14
   },
   "rock": {
    "texture": "concrete",
    "tile": 1.5,
-   "strength": 0.45
+   "strength": 0.42,
+   "bump": 0.30,
+   "macro": 0.14,
+   "roughness": 0.90,
+   "specular": 0.18
   },
   "soil": {
    "texture": "render",
    "tile": 1.2,
-   "strength": 0.4
+   "strength": 0.36,
+   "bump": 0.38,
+   "macro": 0.16,
+   "roughness": 0.97,
+   "specular": 0.08
   },
   "furrows": {
    "texture": "furrows",
    "tile": 2.4,
-   "strength": 0.48
+   "strength": 0.45,
+   "bump": 0.46,
+   "macro": 0.16,
+   "roughness": 0.97,
+   "specular": 0.08
   },
   "stone": {
    "texture": "stone",
    "tile": 1.2,
-   "strength": 0.45
+   "strength": 0.42,
+   "bump": 0.28,
+   "macro": 0.10,
+   "roughness": 0.92,
+   "specular": 0.18
   },
   "floor-tile": {
    "texture": "floor-tile",
@@ -133,18 +157,29 @@
   },
   "asphalt": {
    "texture": "asphalt",
-   "tile": 2.0,
-   "strength": 0.4
+   "tile": 2.2,
+   "strength": 0.28,
+   "bump": 0.22,
+   "macro": 0.14,
+   "roughness": 0.92,
+   "specular": 0.16
   },
   "paving": {
    "texture": "paving",
    "tile": 2.0,
-   "strength": 0.4
+   "strength": 0.32,
+   "bump": 0.22,
+   "macro": 0.12,
+   "roughness": 0.94,
+   "specular": 0.14
   },
   "bark": {
    "texture": "bark",
    "tile": 0.6,
-   "strength": 0.4
+   "strength": 0.4,
+   "bump": 0.28,
+   "roughness": 0.94,
+   "specular": 0.12
   },
   "cardboard": {
    "texture": "cardboard",

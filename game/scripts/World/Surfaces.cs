@@ -13,7 +13,7 @@ namespace Telo.Game.World;
 /// </summary>
 public static class Surfaces
 {
-    private sealed record Surface(string Name, Texture2D Texture, float Tile, float Strength);
+    private sealed record Surface(string Name, Texture2D Texture, float Tile, float Strength, float Bump, float Macro, float? Roughness, float Specular);
 
     private static Shader? _shader;
     private static Dictionary<string, Surface>? _surfaces;
@@ -40,7 +40,10 @@ public static class Surfaces
             {
                 var tex = GD.Load<Texture2D>($"res://assets/textures/{s.Value.GetProperty("texture").GetString()}.png");
                 if (tex is null) { GD.PushWarning($"surface {s.Name}: no texture"); continue; }
-                _surfaces[s.Name] = new Surface(s.Name, tex, s.Value.GetProperty("tile").GetSingle(), s.Value.GetProperty("strength").GetSingle());
+                float Opt(string prop, float fallback) => s.Value.TryGetProperty(prop, out var el) ? el.GetSingle() : fallback;
+                float? rough = s.Value.TryGetProperty("roughness", out var rel) ? rel.GetSingle() : null;
+                _surfaces[s.Name] = new Surface(s.Name, tex, s.Value.GetProperty("tile").GetSingle(), s.Value.GetProperty("strength").GetSingle(),
+                    Opt("bump", 0f), Opt("macro", 0f), rough, Opt("specular", 0.25f));
             }
             foreach (var m in doc.RootElement.GetProperty("materials").EnumerateObject()) _materials[m.Name] = m.Value.GetString()!;
             foreach (var m in doc.RootElement.GetProperty("models").EnumerateObject())
@@ -67,8 +70,11 @@ public static class Surfaces
         m.SetShaderParameter("detail", s.Texture);
         m.SetShaderParameter("tile", s.Tile);
         m.SetShaderParameter("strength", s.Strength);
-        m.SetShaderParameter("roughness", roughness);
+        m.SetShaderParameter("roughness", s.Roughness ?? roughness);
         m.SetShaderParameter("metallic", metallic);
+        m.SetShaderParameter("bump", s.Bump);
+        m.SetShaderParameter("macro", s.Macro);
+        m.SetShaderParameter("specular", s.Specular);
         m.SetShaderParameter("pos_from_uv", posFromUv);
         return m;
     }

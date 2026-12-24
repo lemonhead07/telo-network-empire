@@ -263,12 +263,12 @@ def asphalt():
 
 
 def paving():
-    # 3 x 3 slabs of 600 mm in 1.8 m
+    # 3 x 3 slabs of 600 mm in 1.8 m, softly weathered with muted mortar joints
     fu, fv, tone, _, _ = courses(3, 3, 0.0, seed=171)
     du, dv = np.minimum(fu, 1 - fu) / 3, np.minimum(fv, 1 - fv) / 3
-    img = 0.55 + (tone - 0.5) * 0.15 + (value_noise(256, 172, smooth=False) - 0.5) * 0.12 + (fbm((6, 12), 173) - 0.5) * 0.15
-    joint = np.maximum(soft_line(du, 0.006), soft_line(dv, 0.006))
-    return norm(img * (1 - joint) + 0.15 * joint, spread=0.42)
+    img = 0.54 + (tone - 0.5) * 0.14 + (value_noise(256, 172, smooth=False) - 0.5) * 0.11 + (fbm((6, 12, 24), 173) - 0.5) * 0.18
+    joint = np.maximum(soft_line(du, 0.010), soft_line(dv, 0.010))
+    return norm(img * (1 - joint) + 0.28 * joint, spread=0.38)
 
 
 def stone():
@@ -318,12 +318,35 @@ def furrows():
     return norm(ridge * 0.55 + trough_shadow + clods, spread=0.46)
 
 
+def grass():
+    # soft painterly turf (GROUND1): broad meadow hollows, clumpy tuft clouds, and gentle directional blades (no sharp grid)
+    broad = fbm((3, 6, 12), 221) - 0.5
+    tufts = fbm((16, 32), 222) - 0.5
+    fine = (value_noise(64, 223) - 0.5) * 0.55 + (value_noise(128, 224) - 0.5) * 0.45
+    # subtle layered blade strokes drawn seamlessly across tile edges so close-up grass has organic grain
+    r = rng(225)
+    strokes = Image.new("L", (N, N), 128)
+    d = ImageDraw.Draw(strokes)
+    for _ in range(900):
+        x, y = r.random() * N, r.random() * N
+        ang = r.random() * np.pi
+        length = 3.0 + r.random() * 6.5
+        shade = int(128 + (r.random() - 0.5) * 95)
+        dx, dy = np.cos(ang) * length, np.sin(ang) * length
+        for ox in (-N, 0, N):
+            for oy in (-N, 0, N):
+                if -10 <= x + ox <= N + 10 and -10 <= y + oy <= N + 10:
+                    d.line([(x + ox, y + oy), (x + ox + dx, y + oy + dy)], fill=shade, width=1)
+    blades = np.asarray(strokes, float) / 255.0 - 0.5
+    return norm(broad * 0.55 + tufts * 0.50 + fine * 0.30 + blades * 0.32, spread=0.42)
+
+
 TEXTURES = {
     "brick": brick, "roof-tile": roof_tile, "slate": slate, "render": render, "plaster": plaster,
     "weatherboard": weatherboard, "wood": wood, "floorboard": floorboard, "carpet": carpet, "fabric": fabric,
     "wallpaper": wallpaper, "wallpaper-bold": wallpaper_bold, "concrete": concrete, "floor-tile": floor_tile, "lino": lino, "metal": metal,
     "corrugated": corrugated, "asphalt": asphalt, "paving": paving, "stone": stone, "bark": bark, "cardboard": cardboard,
-    "furrows": furrows,
+    "furrows": furrows, "grass": grass,
 }
 
 

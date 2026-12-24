@@ -18,10 +18,27 @@ void vertex() {
 }
 
 void fragment() {
+    float dist = length(VERTEX);
     float n = texture(noise3d, wpos / 11.0).r;
     float f = detail > 0 ? texture(noise3d, wpos / 1.4 + vec3(0.5)).r : 0.5;
-    float a = clamp(amount * (0.55 + 0.9 * n) + (f - 0.5) * 0.25, 0.0, 1.0);
-    ALBEDO = mix(worn, earth, smoothstep(0.45, 0.85, a)) * (0.85 + 0.3 * f);
-    ALPHA = smoothstep(0.05, 0.6, a) * 0.92;
-    ROUGHNESS = 0.96;
+    float a = clamp(amount * (0.55 + 0.9 * n) + (f - 0.5) * 0.28, 0.0, 1.0);
+
+    if (detail > 0 && dist < 80.0) {
+        const float STEP_UV = 1.0 / 64.0;
+        vec3 p = wpos / 3.4 + vec3(0.27);
+        float n0 = texture(noise3d, p).r;
+        vec3 g = vec3(
+            texture(noise3d, p + vec3(STEP_UV, 0.0, 0.0)).r - n0,
+            texture(noise3d, p + vec3(0.0, STEP_UV, 0.0)).r - n0,
+            texture(noise3d, p + vec3(0.0, 0.0, STEP_UV)).r - n0) / STEP_UV;
+        vec3 nw = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+        vec3 sg = g - nw * dot(g, nw);
+        float fade = 1.0 - smoothstep(18.0, 80.0, dist);
+        NORMAL = normalize((VIEW_MATRIX * vec4(normalize(nw - sg * (0.055 * fade)), 0.0)).xyz);
+    }
+
+    ALBEDO = mix(worn, earth, smoothstep(0.42, 0.86, a)) * (0.87 + 0.26 * f);
+    ALPHA = smoothstep(0.02, 0.72, a) * 0.86;
+    ROUGHNESS = 0.97;
+    SPECULAR = 0.08;
 }

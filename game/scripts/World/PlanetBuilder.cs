@@ -70,8 +70,8 @@ public static class PlanetBuilder
         return mat;
     }
 
-    /// <summary>Corners whose smooth normal leans further than this from their facet's keep the facet's: cliffs and cuttings stay crisp.</summary>
-    private const float CreaseCos = 0.82f;   // about 35 degrees
+    /// <summary>Corners whose smooth normal leans further than this from their facet's keep the facet's: cliffs stay crisp while rolling hills shade softly.</summary>
+    private const float CreaseCos = 0.68f;   // about 47 degrees
 
     public static Node3D Build(Node3D parent, PlanetGen gen)
     {
@@ -142,16 +142,15 @@ public static class PlanetBuilder
     }
 
     /// <summary>
-    /// One chunk of ground. Each corner has its position and normal (smooth, or the facet's at a crease); each triangle
-    /// also carries its three corners' biomes (CUSTOM0, one byte each) and each corner its place in the triangle (COLOR,
-    /// barycentric), so terrain.gdshader can give every spot the nearest corner's ground with a wobbly edge: borders
-    /// between sand and grass stay crisp instead of smearing across the 16 m grid.
+    /// One chunk of ground. Each corner has its position and normal (smooth, or the facet's at a cliff crease); each triangle
+    /// carries its three corners' biomes in UV/UV2 (exact float IDs on Vulkan and OpenGL3) and each corner its place in the
+    /// triangle (COLOR, barycentric), so terrain.gdshader blends biomes seamlessly without triangle-edge seams.
     /// </summary>
     private sealed class TerrainChunk
     {
         private readonly List<Vector3> _v = new(), _n = new();
         private readonly List<Color> _bary = new();
-        private readonly List<byte> _biomes = new();
+        private readonly List<Vector2> _uv = new(), _uv2 = new();
         public int Count => _v.Count / 3;
         private static readonly Color[] Corner = { new(1, 0, 0), new(0, 1, 0), new(0, 0, 1) };
 
@@ -162,14 +161,16 @@ public static class PlanetBuilder
             var fn = (pos[c] - pos[a]).Cross(pos[b] - pos[a]);   // front normal for Godot's clockwise winding
             if (fn.Dot(outward) < 0) { (b, c) = (c, b); fn = -fn; }
             fn = fn.Normalized();
-            byte B(int k) => (byte)(h[k] < 0 ? Biome.Seabed : biome[k]);
-            byte ba = B(a), bb = B(b), bc = B(c);
+            float B(int k) => (int)(h[k] < 0 ? Biome.Seabed : biome[k]);
+            var u1 = new Vector2(B(a), B(b));
+            var u2 = new Vector2(B(c), 0f);
             void Emit(int k, int corner)
             {
                 _v.Add(pos[k]);
                 _n.Add(norm[k].Dot(fn) < CreaseCos ? fn : norm[k]);
                 _bary.Add(Corner[corner]);
-                _biomes.Add(ba); _biomes.Add(bb); _biomes.Add(bc); _biomes.Add(0);
+                _uv.Add(u1);
+                _uv2.Add(u2);
             }
             Emit(a, 0); Emit(b, 1); Emit(c, 2);
         }
@@ -181,10 +182,10 @@ public static class PlanetBuilder
             arrays[(int)Mesh.ArrayType.Vertex] = _v.ToArray();
             arrays[(int)Mesh.ArrayType.Normal] = _n.ToArray();
             arrays[(int)Mesh.ArrayType.Color] = _bary.ToArray();
-            arrays[(int)Mesh.ArrayType.Custom0] = _biomes.ToArray();
+            arrays[(int)Mesh.ArrayType.TexUV] = _uv.ToArray();
+            arrays[(int)Mesh.ArrayType.TexUV2] = _uv2.ToArray();
             var mesh = new ArrayMesh();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays,
-                flags: (Mesh.ArrayFormat)((int)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom0Shift));
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
             mesh.SurfaceSetMaterial(0, mat);
             return mesh;
         }
@@ -285,6 +286,128 @@ public static class PlanetBuilder
             var far = new MultiMeshInstance3D { Multimesh = mm, Position = centre, VisibilityRangeEndMargin = 150, VisibilityRangeFadeMode = GeometryInstance3D.VisibilityRangeFadeModeEnum.Disabled };
             GameSettings.ApplyFarProps(far);   // 1800 m at Medium; nearer at Low, further at High
             root.AddChild(far);
+        }
+
+        ScatterTufts(root, gen);
+    }
+
+    /// <summary>
+    /// Low-poly grass & heather tufts (GROUND1) scattered across meadows, hillsides, and outer verges via tightly culled
+    /// MultiMesh regions (no collision, no shadow casting) so the ground silhouette feels soft instead of flat polygons.
+    /// Uses its own seed stream so existing trees and rocks never move.
+    /// </summary>
+    private static void ScatterTufts(Node3D root, PlanetGen gen)
+    {
+        var tuftMat = new StandardMaterial3D
+        {
+            VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true,
+            Roughness = 0.97f, MetallicSpecular = 0.06f,
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+        };
+        ArrayMesh MakeTuft(Color a, Color b, Color c, Color? tip = null)
+        {
+            var lp = new LowPoly();
+            void Blade(float ang, float lean, float w, float h, Color col)
+            {
+                float ca = Mathf.Cos(ang), sa = Mathf.Sin(ang);
+                var right = new Vector3(-sa, 0, ca) * (w * 0.5f);
+                var outDir = new Vector3(ca, 0, sa);
+                var p0 = outDir * 0.04f - right;
+                var p1 = outDir * 0.04f + right;
+                var top = outDir * (0.04f + lean) + Vector3.Up * h;
+                lp.Tri(p0, p1, top, col, outDir + Vector3.Up * 0.6f);
+            }
+            Blade(0.0f, 0.14f, 0.13f, 0.28f, a);
+            Blade(2.05f, 0.12f, 0.12f, 0.24f, b);
+            Blade(4.15f, 0.15f, 0.13f, 0.30f, c);
+            Blade(1.05f, 0.09f, 0.10f, 0.21f, b * 1.05f);
+            if (tip is { } fl)
+                lp.Gem(new Vector3(0.04f, 0.26f, 0.03f), 0.055f, 0.04f, 0.03f, 4, fl);
+            var mesh = lp.Build();
+            mesh.SurfaceSetMaterial(0, tuftMat);
+            return mesh;
+        }
+
+        var greenTuft = MakeTuft(new Color(0.41f, 0.57f, 0.26f), new Color(0.46f, 0.62f, 0.29f), new Color(0.37f, 0.52f, 0.23f));
+        var meadowTuft = MakeTuft(new Color(0.50f, 0.60f, 0.29f), new Color(0.58f, 0.61f, 0.33f), new Color(0.44f, 0.56f, 0.27f), new Color(0.92f, 0.87f, 0.52f));
+
+        var lists = new Dictionary<(Mesh, int), List<Transform3D>>();
+        const int Regions = 10;
+        var rng = new DetRng(DetRng.Derive(gen.Seed, "ground_tufts"));
+        float R = (float)gen.RadiusM;
+
+        void TryAdd(Vector3 dir, int region, int roll, float scale, int spin)
+        {
+            var sd = ToSim(dir);
+            if (gen.IsPaved(sd)) return;
+            if (TownDressing.InField(gen, dir)) return;
+            foreach (var s in gen.Sites)
+            {
+                float d = (ToGodot(s.Dir).Normalized() - dir).Length() * R;
+                if (d < s.RadiusM * 0.96f) return;
+            }
+            double h = gen.Height(sd);
+            if (h < 1.2) return;
+            var bio = gen.BiomeAtHeight(sd, h);
+            Mesh? pick = bio switch
+            {
+                Biome.Grassland or Biome.Town => roll < 760 ? greenTuft : meadowTuft,
+                Biome.Forest => roll < 880 ? greenTuft : meadowTuft,
+                Biome.Tundra => roll < 500 ? meadowTuft : null,
+                _ => null,
+            };
+            if (pick is null) return;
+            var t = dir.Cross(Mathf.Abs(dir.Y) < 0.9f ? Vector3.Up : Vector3.Right).Normalized();
+            var basis = new Basis(t, dir, t.Cross(dir)).Rotated(dir, spin / 100f).Scaled(Vector3.One * scale);
+            if (!lists.TryGetValue((pick, region), out var list)) lists[(pick, region)] = list = new();
+            list.Add(new Transform3D(basis, dir * (R + (float)h - 0.03f)));
+        }
+
+        // Dense local rings around settlements & hills so meadows and headlands feel soft up close
+        int siteIdx = 0;
+        foreach (var site in gen.Sites)
+        {
+            var c = ToGodot(site.Dir).Normalized();
+            var e = Vector3.Up.Cross(c).Normalized();
+            var n = c.Cross(e);
+            int siteTag = 7000 + siteIdx++;
+            float inner = (float)site.RadiusM * 0.98f, outer = inner + 240f;
+            for (int k = 0; k < 550; k++)
+            {
+                float ang = rng.Next(6283) / 1000f;
+                float dist = inner + Mathf.Sqrt(rng.Next(10000) / 10000f) * (outer - inner);
+                var dir = (c * R + e * (Mathf.Cos(ang) * dist) - n * (Mathf.Sin(ang) * dist)).Normalized();
+                int sector = (int)(ang / (Mathf.Tau / 4f)) & 3;
+                TryAdd(dir, siteTag * 4 + sector, rng.Next(1000), 0.75f + rng.Next(1000) / 1000f * 0.75f, rng.Next(628));
+            }
+        }
+
+        // Broad planet-wide scatter for countryside drives and hillsides
+        for (int face = 0; face < 6; face++)
+            for (int k = 0; k < 18000; k++)
+            {
+                float fu = rng.Next(20001) / 10000f - 1, fv = rng.Next(20001) / 10000f - 1;
+                var dir = FaceDir(face, fu, fv);
+                int region = face * 100 + Math.Min(Regions - 1, (int)((fu + 1) / 2 * Regions)) * 10 + Math.Min(Regions - 1, (int)((fv + 1) / 2 * Regions));
+                TryAdd(dir, region, rng.Next(1000), 0.85f + rng.Next(1000) / 1000f * 0.85f, rng.Next(628));
+            }
+
+        foreach (var ((mesh, _), xforms) in lists)
+        {
+            var centre = Vector3.Zero;
+            foreach (var x in xforms) centre += x.Origin;
+            centre /= xforms.Count;
+            var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = xforms.Count };
+            for (int i = 0; i < xforms.Count; i++) mm.SetInstanceTransform(i, new Transform3D(xforms[i].Basis, xforms[i].Origin - centre));
+            root.AddChild(new MultiMeshInstance3D
+            {
+                Multimesh = mm,
+                Position = centre,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                VisibilityRangeEnd = 115f,
+                VisibilityRangeEndMargin = 25f,
+                VisibilityRangeFadeMode = GeometryInstance3D.VisibilityRangeFadeModeEnum.Disabled,
+            });
         }
     }
 }

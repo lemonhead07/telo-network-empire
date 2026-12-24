@@ -74,6 +74,7 @@ public static class TownDressing
         var soil = new LowPoly();
         var roof = new LowPoly();
         var trim = new LowPoly();
+        var tufts = new LowPoly();
         uint h = Hash(lot.Id);
         int es = EastSign(lot);
         bool facingSouth = es == 1;
@@ -103,31 +104,69 @@ public static class TownDressing
         float BackZ = behind is null ? -MaxBack : -Mathf.Abs((float)(behind.Lot.South - lot.South)) / 2;
         bool backFence = behind is null || behind.Lot.Kind != LotKind.House || facingSouth;
 
-        // --- lawn: mown stripes front to back; scruffier for students and gamers -------------------
+        // --- lawn: softly dappled mown turf (GROUND1: gentle sheen instead of hard zebra bars) -----
         bool tidy = lot.Archetype is not ("student" or "gamer");
-        var g1 = tidy ? new Color(0.47f, 0.62f, 0.31f) : new Color(0.53f, 0.59f, 0.34f);
-        var g2 = tidy ? new Color(0.43f, 0.57f, 0.28f) : new Color(0.51f, 0.57f, 0.33f);
-        const float Stripe = 1.6f;
+        var g1 = tidy ? new Color(0.455f, 0.595f, 0.295f) : new Color(0.515f, 0.575f, 0.325f);
+        var g2 = tidy ? new Color(0.435f, 0.570f, 0.280f) : new Color(0.495f, 0.555f, 0.310f);
+        const float Stripe = 1.6f, PatchLen = 4.2f;
         int k = 0;
         for (float x = -hwL; x < hwR - 0.01f; x += Stripe, k++)
         {
             float x1 = Mathf.Min(x + Stripe, hwR);
-            var c = k % 2 == 0 ? g1 : g2;
-            lawn.Quad(new Vector3(x, 0.015f, BackZ), new Vector3(x1, 0.015f, BackZ), new Vector3(x1, 0.015f, zf), new Vector3(x, 0.015f, zf), c, Vector3.Up);
+            var baseCol = k % 2 == 0 ? g1 : g2;
+            int j = 0;
+            for (float z = BackZ; z < zf - 0.01f; z += PatchLen, j++)
+            {
+                float z1 = Mathf.Min(z + PatchLen, zf);
+                uint ph = Hash(lot.Id, (uint)(k * 97 + j * 31 + 17));
+                float drift = 0.965f + Frac(ph, 4) * 0.07f;
+                var c = new Color(baseCol.R * drift, baseCol.G * (drift + (Frac(ph, 12) - 0.5f) * 0.025f), baseCol.B * drift);
+                lawn.Quad(new Vector3(x, 0.015f, z), new Vector3(x1, 0.015f, z), new Vector3(x1, 0.015f, z1), new Vector3(x, 0.015f, z1), c, Vector3.Up);
+            }
+        }
+
+        // tiny soft grass tufts tucked along fences, hedges, and path borders so sharp 90° edges melt into the lawn
+        void AddTuft(Vector3 at, uint th, float scale = 1f)
+        {
+            float baseAng = Frac(th, 0) * Mathf.Tau;
+            var colA = (tidy ? g1 : g2) * (0.86f + Frac(th, 8) * 0.16f);
+            var colB = g2 * (0.90f + Frac(th, 16) * 0.18f);
+            colA.A = 1f; colB.A = 1f;
+            for (int b = 0; b < 3; b++)
+            {
+                float ang = baseAng + b * (Mathf.Tau / 3f) + (Frac(th, b * 6) - 0.5f) * 0.4f;
+                float ca = Mathf.Cos(ang), sa = Mathf.Sin(ang);
+                var outDir = new Vector3(ca, 0, sa);
+                var sideVec = new Vector3(-sa, 0, ca) * (0.045f * scale);
+                float ht = (0.11f + Frac(th, 10 + b * 4) * 0.08f) * scale;
+                float lean = 0.06f * scale;
+                var p0 = at + new Vector3(0, 0.012f, 0) + outDir * 0.02f - sideVec;
+                var p1 = at + new Vector3(0, 0.012f, 0) + outDir * 0.02f + sideVec;
+                var top = at + new Vector3(0, 0.012f + ht, 0) + outDir * (0.02f + lean);
+                tufts.Tri(p0, p1, top, b == 1 ? colB : colA, outDir + Vector3.Up * 0.7f);
+            }
         }
 
         // --- fences: close-board down the sides and across the back ---------------------------------
-        void BoardFence(Vector3 a, Vector3 b)
+        void BoardFence(Vector3 a, Vector3 b, float inwardSign)
         {
             var mid = (a + b) / 2; var d = b - a; float len = d.Length();
             bool alongX = Mathf.Abs(d.X) > Mathf.Abs(d.Z);
             wood.Box(mid + new Vector3(0, 0.6f, 0), alongX ? new Vector3(len, 1.15f, 0.05f) : new Vector3(0.05f, 1.15f, len), Wood);
             int posts = Mathf.Max(1, Mathf.RoundToInt(len / 2.4f));
             for (int i = 0; i <= posts; i++) wood.Box(a + d * (i / (float)posts) + new Vector3(0, 0.65f, 0), new Vector3(0.11f, 1.3f, 0.11f), Post);
+            var inward = alongX ? new Vector3(0, 0, inwardSign * 0.18f) : new Vector3(inwardSign * 0.18f, 0, 0);
+            int clumps = Mathf.Max(2, Mathf.RoundToInt(len / 2.2f));
+            for (int i = 0; i < clumps; i++)
+            {
+                uint th = Hash(lot.Id, (uint)(i * 193 + (alongX ? 501 : 809) + (inwardSign > 0 ? 11 : 23)));
+                float f = (i + 0.25f + Frac(th, 4) * 0.5f) / clumps;
+                AddTuft(a + d * f + inward, th, 0.9f + Frac(th, 20) * 0.45f);
+            }
         }
-        if (backFence) BoardFence(new Vector3(-hwL, 0, BackZ), new Vector3(hwR, 0, BackZ));
-        BoardFence(new Vector3(-hwL, 0, BackZ), new Vector3(-hwL, 0, 3.5f));
-        if (right is null || right.Lot.Kind != LotKind.House) BoardFence(new Vector3(hwR, 0, BackZ), new Vector3(hwR, 0, 3.5f));
+        if (backFence) BoardFence(new Vector3(-hwL, 0, BackZ), new Vector3(hwR, 0, BackZ), 1f);
+        BoardFence(new Vector3(-hwL, 0, BackZ), new Vector3(-hwL, 0, 3.5f), 1f);
+        if (right is null || right.Lot.Kind != LotKind.House) BoardFence(new Vector3(hwR, 0, BackZ), new Vector3(hwR, 0, 3.5f), -1f);
 
         // --- the front boundary: hedge, picket fence, low wall, or open lawn; gaps for the path and drive
         int front = (int)(h % 4);
@@ -136,6 +175,7 @@ public static class TownDressing
         float cur = -hwL;
         foreach (var (a, b) in gaps.OrderBy(g => g.A)) { if (a > cur + 0.3f) runs.Add((cur, Mathf.Min(a, hwR))); cur = Mathf.Max(cur, b); }
         if (hwR > cur + 0.3f) runs.Add((cur, hwR));
+        int runIdx = 0;
         foreach (var (a, b) in runs)
         {
             float mid = (a + b) / 2, len = b - a;
@@ -152,10 +192,33 @@ public static class TownDressing
                     break;
                 default: break; // open-plan: the lawn runs to the pavement
             }
+            if (front != 3)
+            {
+                int fc = Mathf.Max(1, Mathf.RoundToInt(len / 1.9f));
+                for (int i = 0; i < fc; i++)
+                {
+                    uint th = Hash(lot.Id, (uint)(runIdx * 431 + i * 73 + 91));
+                    float tx = a + (i + 0.2f + Frac(th, 6) * 0.6f) * (len / fc);
+                    AddTuft(new Vector3(tx, 0, zf - (front == 0 ? 0.46f : 0.22f)), th, 0.85f + Frac(th, 18) * 0.4f);
+                }
+            }
+            runIdx++;
         }
 
-        // a path of stepping stones to the front door, and the letterbox at the end of it
-        for (float z = 5.4f; z < zf - 0.2f; z += 0.95f) paving.Box(new Vector3(0, 0.03f, z), new Vector3(0.95f, 0.04f, 0.6f), Slab);
+        // a path of stepping stones to the front door, with subtle stone tone drift and tiny edge tufts
+        int stoneIdx = 0;
+        for (float z = 5.4f; z < zf - 0.2f; z += 0.95f, stoneIdx++)
+        {
+            uint sh = Hash(lot.Id, (uint)(stoneIdx * 59 + 303));
+            var stoneCol = Slab * (0.96f + Frac(sh, 8) * 0.08f);
+            stoneCol.A = 1f;
+            paving.Box(new Vector3(0, 0.03f, z), new Vector3(0.95f, 0.04f, 0.6f), stoneCol);
+            if (stoneIdx % 2 == 0)
+            {
+                float sideS = ((sh >> 3) & 1) == 0 ? -0.58f : 0.58f;
+                AddTuft(new Vector3(sideS, 0, z + (Frac(sh, 16) - 0.5f) * 0.35f), sh, 0.72f);
+            }
+        }
         var mail = (h >> 4) % 3 == 0 ? new Color(0.25f, 0.4f, 0.3f) : new Color(0.7f, 0.2f, 0.16f);
         float mz = zf + 0.7f;
         wood.Box(new Vector3(1.35f, 0.5f, mz), new Vector3(0.08f, 1.0f, 0.08f), Post);
@@ -205,7 +268,7 @@ public static class TownDressing
             soil.Box(c + new Vector3(0, 0.06f, 0), new Vector3(3.6f, 0.12f, 2.6f), Soil);
             for (int r = 0; r < 4; r++)
                 for (int i = 0; i < 5; i++)
-                    trim.Gem(c + new Vector3(-1.4f + i * 0.7f, 0.2f, -0.95f + r * 0.63f), 0.17f, 0.12f, 0.05f, 4, Leaf * (r % 2 == 0 ? 1f : 0.85f));
+                    hedge.Gem(c + new Vector3(-1.4f + i * 0.7f, 0.2f, -0.95f + r * 0.63f), 0.17f, 0.12f, 0.05f, 4, Leaf * (r % 2 == 0 ? 1f : 0.85f));
         }
         if ((h >> 21) % 3 != 0)
         {
@@ -231,6 +294,7 @@ public static class TownDressing
             garden.AddChild(mi);
         }
         AddBucket(lawn, "Lawn", "grass", castShadow: false);
+        AddBucket(tufts, "Tufts", "grass", castShadow: false);
         AddBucket(wood, "Wood", "wood");
         AddBucket(picket, "Picket", "painted-wood");
         AddBucket(brick, "Brick", "brick");
