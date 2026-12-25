@@ -220,7 +220,7 @@ public partial class Juice : Node3D
 
     public override void _ExitTree()
     {
-        if (_hitstopActive) { Engine.TimeScale = 1.0; _hitstopActive = false; }
+        if (_hitstopActive) { Engine.TimeScale = BaseTimeScale; _hitstopActive = false; }
         if (_i == this) _i = null;
     }
 
@@ -232,7 +232,7 @@ public partial class Juice : Node3D
             double nowWall = Time.GetTicksMsec() * 0.001;
             if (nowWall >= _hitstopEndWall)
             {
-                Engine.TimeScale = 1.0;
+                Engine.TimeScale = BaseTimeScale;
                 _hitstopActive = false;
             }
         }
@@ -512,12 +512,15 @@ public partial class Juice : Node3D
         _i._shakeTime = Mathf.Max(_i._shakeTime, duration);
     }
 
+    /// <summary>The time scale a hitstop returns to: 1, or the watch mode's chosen speed (WATCH1, Dev/Watch.cs).</summary>
+    public static double BaseTimeScale { get; set; } = 1.0;
+
     /// <summary>Tiny 30–60 ms impact hitstop freeze (restored via wall-clock timer so sim clocks stay safe).</summary>
     public static void Hitstop(float seconds = 0.045f)
     {
         if (_i is null) return;
         float dur = Mathf.Clamp(seconds, 0.02f, 0.065f);
-        Engine.TimeScale = 0.08;
+        Engine.TimeScale = 0.08 * BaseTimeScale;
         _i._hitstopActive = true;
         _i._hitstopEndWall = Time.GetTicksMsec() * 0.001 + dur;
     }

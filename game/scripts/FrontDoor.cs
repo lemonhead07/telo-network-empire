@@ -38,7 +38,7 @@ public partial class GameRoot
     private int _startEra;
     private Transform3D _phoneRest;
     private Node3D _deviceBody = null!;
-    private static readonly string[] DevFlags = { "--smoke", "--shot=", "--shots=", "--shot-projects=", "--autoplay", "--from=", "--measure-travel", "--clip=" };
+    private static readonly string[] DevFlags = { "--smoke", "--shot=", "--shots=", "--shot-projects=", "--autoplay", "--from=", "--measure-travel", "--clip=", "--watch" };
 
     private static bool IsDevRun(string[] args) => args.Any(a => DevFlags.Any(a.StartsWith));
 
@@ -167,7 +167,7 @@ public partial class GameRoot
     {
         var s = Sim.State;
         bool god = DifficultyRules.IsGod(s);
-        return new MenuView.Page("DIFFICULTY & GOD MODE",
+        return new MenuView.Page("DIFFICULTY, GOD MODE & PLAYTEST",
             $"{DifficultyRules.Name(s.Difficulty)}: {DifficultyRules.Summary(s.Difficulty)}\n" +
             $"Instant Work & Free Kit: {(god ? "ON (0.15s quick-tap holds, shops always open, kit everywhere)" : "OFF (normal trade rules)")}",
             new MenuView.Item[]
@@ -206,8 +206,7 @@ public partial class GameRoot
                     RefreshViews();
                 }),
                 new("Jump to Another Era / Age (Acts 0–8)", () => _pause.Go(EraJumpPage), !IsDemo),
-                new("Back", () => _pause.Back()),
-            });
+            }.Concat(PlaytestNoteItems()).Append(new MenuView.Item("Back", () => _pause.Back())).ToArray());
     }
 
     private MenuView.Page EraJumpPage()
@@ -415,6 +414,7 @@ public partial class GameRoot
     private void QuitToTitle()
     {
         Autosave();
+        FinishPlaytest();
         _pendingState = null;
         GetTree().Paused = false;
         GetTree().ReloadCurrentScene();
@@ -423,13 +423,14 @@ public partial class GameRoot
     private void QuitGame()
     {
         Autosave();
+        FinishPlaytest();
         GetTree().Quit();
     }
 
     public override void _Notification(int what)
     {
         // closing the window is quitting too
-        if (what == NotificationWMCloseRequest && Sim is not null) Autosave();
+        if (what == NotificationWMCloseRequest && Sim is not null) { Autosave(); FinishPlaytest(); }
     }
 
     /// <summary>F5: a quick save, into the autosave (it is what Continue picks up). F9: load the newest save.</summary>
@@ -536,12 +537,17 @@ public partial class GameRoot
         bool onHandset = _phone.View != _pause && _phone.View.IsOpen && _deviceUp;
         await Key(Godot.Key.Escape);                                                           // back to the pause page
         onHandset &= _phone.View == _pause && _pause.IsOpen && _deviceUp && GetTree().Paused;
+        await Key(Godot.Key.Key5);                                                             // Difficulty, Era Jump & God Mode
+        await Frames(6);
+        Snap("-pause-playtest");
+        bool playtestRow = _pause.PointOf("Playtest notes:") is not null && _pause.PointOf("Back") is not null;   // PT2: its row, and Back still fits
+        await Key(Godot.Key.Escape);                                                           // back to the pause page
         await Key(Godot.Key.Escape);                                                           // Esc again: back to work
         await Frames(4);
         bool resumed = !_deviceUp && !GetTree().Paused && !_pause.IsOpen;
-        bool ok = continues && held && loadPage && onLetter && directory && moved && started && paused && stillPaused && onHandset && resumed;
+        bool ok = continues && held && loadPage && onLetter && directory && moved && started && paused && stillPaused && onHandset && playtestRow && resumed;
         GD.Print($"TITLE {(ok ? "OK" : "FAIL")}: continueReadsNewest={continues} titleHolds={held} clickedLoad={loadPage} settingsOnLetter={onLetter} directory={directory} oldFolderMoves={moved} newGame={started} "
-            + $"escPauses={paused} escBacksOut={stillPaused} settingsOnHandset={onHandset} escResumes={resumed}");
+            + $"escPauses={paused} escBacksOut={stillPaused} settingsOnHandset={onHandset} playtestRow={playtestRow} escResumes={resumed}");
 
         // save into slot 2 from the pause page, then load it back: the world is rebuilt from the slot and play carries on
         Sim.State.Cash = 4321;

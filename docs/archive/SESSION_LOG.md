@@ -7,6 +7,26 @@
 - **Built:** `ProgressionAudit` (tests): walks acts, projects, Almanac pages, gates and the plot act by act and lists every break (missing name, page loop, a need from a later act, an act exit its act can't meet, a gate announced too late, the finale off the road). `FinishTests`: the bot plays a new game to the opened Exchange 0 through every act; from the start of every act it plays on again with $0; from Act 7 it plays all four answers to the privacy folder and NezTel's fax. Five broken-content cases prove the audit sees breaks. No rule or content changed.
 - **Checked:** `dotnet test tests/Telo.Sim.Tests` 278/278 (49 s, was 23 s). By hand: seeds 1983, 5, 7, 42, 99, 2026 all reach Exchange 0 in 883–974 days and 26–32 real hours.
 - **Left:** acts 6–8 take about 2.4 real hours against about 30 for acts 0–5 (Act 8 is about 25 days); the three Blackout steps name three places but are all done at the room's desk; the world year jumps from about 2027 to 2034 when the Blackout starts. The archived tech tree's five gaps are noted at the top of `TECH_TREE.md`.
+## 2026-12-25: WATCH1 — The bot as something to watch (gameplay lane)
+
+- **Built:** `game/scripts/Dev/Watch.cs` + `WatchRig.cs`: `--watch` (walking player + film camera + caption of what/why + top strip + `]`/`[` speed 1–4× + `H`), logs to `TELO/watch/`; `Juice.BaseTimeScale` so hitstops return to the chosen speed; `--watch` added to `DevFlags`; `tools/watch.sh`/`.bat` pass `--watch`; release playtest builds get `Watch it play.bat` / `watch-it-play.sh`. No change to the bot or `Autoplay.cs`.
+- **Checked:** `tools/check.sh`; an `xvfb` watch at 2× (caption and strip read clearly in the screenshot); headless `--watch --watch-speed=4 --autoplay-until=hour`: `AUTOPLAY OK` with 1 assist (the same van stop at (1363, 563, -2037) that plain 1× `--autoplay` needs), after capping driving at 2× (uncapped 4× needed 3 van assists).
+- **Known:** on this container's 2–3 fps software renderer the bot sometimes misses kit on the van's tailboard and is helped (backlog item 2); the plain `--autoplay --film` control run does the same.
+- **Left:** owner watches on their PC and says what reads badly.
+
+## 2026-12-25: WP1 — World scenery moved into data (gameplay lane, backlog item 3 first slice)
+
+- **Built:** `game/content/world_props.json` (68 placements across 8 settlements), `src/Telo.Sim/Content/WorldProps.cs` (load + validate), `game/scripts/WorldScenery.cs` (`BuildWorldProps()` via the existing `PlaceProp`), one call in `GameRoot._Ready`; the matching static `PlaceProp` lines removed from `WorldPackView.cs` (−55) and `WorldPack2View.cs` (−13). Stacked on PT2.
+- **Checked:** `tools/check.sh` (276 tests incl. 2 new `WorldPropsTests`, `SMOKE OK` with new `SCENERY OK`, docs); a one-off dump of every world-pack node (152: position, facing, collision box) before and after was identical; `INWORLD OK`.
+- **Bar:** no visual or rule change; saves unchanged (v63).
+- **Left:** interactables and `GameRoot.cs` props as later slices.
+
+## 2026-12-25: PT2 — Playtest notes for the owner's P5 playtest (gameplay lane)
+
+- **Built:** `src/Telo.Sim/Playtest/PlaytestNotes.cs` (pure: page header, numbered F8 marks, act/day real-time timing, slow-patch detection, quit summary) and `game/scripts/Playtest.cs` (F8 `playtest_mark` in `InputSetup.cs`, JPEG of the screen ≤1280 px, `TELO/playtest/<date_time>/notes.md`, PIP confirms "Marked N"); hooks in `GameRoot._Process`/`_UnhandledInput` and `FrontDoor` quit paths; `GameSettings.PlaytestNotes` (`playtest_notes`, default on, D82 provisional) with a toggle + "open folder" row on the Esc *Difficulty, Era Jump & God Mode* page; `--playtest-notes` forces it on.
+- **Checked:** `tools/check.sh` (build 0 warnings, sim tests incl. 9 new `PlaytestNotesTests`, `--smoke` with new `PLAYTEST OK`, docs); `xvfb-run --smoke` writes a real `mark-01.jpg`.
+- **Bar:** D51 (no new screen: words on PIP's phone, the page lives on disk); pure sim untouched by I/O (`PurityTests`); saves unchanged (v63).
+- **Left:** owner plays P5 with F8; flip the default off before early access (P9).
 
 ## 2026-12-23: FULL5 (dev/media pass) — Playtest Sweep, Act 0 Demo Cut Polish, Press Refresh & Remaining Dream Clips (gameplay lane)
 

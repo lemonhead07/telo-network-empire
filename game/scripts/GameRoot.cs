@@ -216,6 +216,7 @@ public partial class GameRoot : Node3D
         BuildGearWorld(_town.Hq);   // GEAR1: personal gear, BMX bike, van upgrades, petrol pump & room HQ (GearView.cs)
         BuildWorldPack(_town.Hq);   // WORLD-PACK1: Ironworks Gym, Street Life, World Landmarks & Town Investments (WorldPackView.cs)
         BuildWorldPack2();          // WORLD-PACK2: Alf's Garage, Specialist Fleet, Cinema, Chippy, Library, Wonders & Wildlife
+        BuildWorldProps();          // WP1: plain scenery from content/world_props.json (WorldScenery.cs)
         BuildLivingWorld();         // LIVE1: moving road traffic, Route 42 bus stops, daily errands, Saturday market & Walkman tapes
         BuildStoryPass(_town.Hq);   // PROG1: readable Story & Instruction Board, Field Manual, plaques & progressive room/world lifecycle
         BuildEventDelivery(_town.Hq); // IW4: physical story event deliverers (Mail Tray, 1985 Thermal Fax, Transistor Desk Radio)
@@ -279,6 +280,7 @@ public partial class GameRoot : Node3D
         if (args.FirstOrDefault(a => a == "--autoplay" || a.StartsWith("--autoplay=")) is { } auto)
             _ = RunAutoplay(auto.Contains('=') ? auto[(auto.IndexOf('=') + 1)..] : null, args);
         if (args.Contains("--film")) StartFilm();   // Dev/Film.cs (MK2): a steady camera on the bot, for the long video
+        else if (args.Contains("--watch")) StartWatch(args);   // Dev/Watch.cs (WATCH1): the bot to watch, with words and a speed control
         if (args.FirstOrDefault(a => a.StartsWith("--shot="))is { } shot) _ = TakeScreenshot(shot["--shot=".Length..]);
         if (args.FirstOrDefault(a => a.StartsWith("--shot-projects=")) is { } ps) _ = TakeProjectShots(ps["--shot-projects=".Length..]);   // ProjectShots.cs
         if (args.Contains("--measure-travel")) _ = MeasureTravel();   // Dev/MeasureTravel.cs (AP1)
@@ -1421,6 +1423,7 @@ public partial class GameRoot : Node3D
             : _cargo.Held is { } held ? $"Carrying the {held.Label}   G puts it down" : "";
         Highlight(_player.Focus);
         _phoneView.Tick((float)delta, Hour, AnyScreenOpen ? "" : "▶ " + next, where, here);
+        TickPlaytest(next, where, here);   // PT2: the playtest notebook watches the same lines (Playtest.cs)
         // no bars for work (HO1): work points and install spots show their progress on the piece itself (OnHold); a bar is
         // left only for talking and travelling (the Yard, the ferry, the ladder) and the jobs still done at a door (HO4)
         bool bar = !_van.Driven && _player.HoldProgress > 0.01f && _player.Focus is { Pieces: null, OnHold: null };
@@ -1449,6 +1452,7 @@ public partial class GameRoot : Node3D
         else if (e.IsActionPressed("god_act")) God(Sim.GodNextAct());
         else if (e.IsActionPressed("save")) Save();
         else if (e.IsActionPressed("load")) Load();
+        else if (e.IsActionPressed("playtest_mark")) MarkPlaytest();   // PT2 (Playtest.cs)
         else if (e.IsActionPressed("cancel")) { OpenPause(); GetViewport().SetInputAsHandled(); }   // PIP's handset comes up (FrontDoor.cs)
     }
 }

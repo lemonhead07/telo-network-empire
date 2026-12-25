@@ -33,7 +33,8 @@
     - Demo & Halden card polish: updated `DemoView.cs` card copy for the full 1983–2035 arc and `CardView.cs` Halden milestone card copy for live Acts 6–8; `--demo --shots=demo` visually verified.
     - Press kit refresh: regenerated all 10 screenshots (1920×1080), 7 Steam capsules (incl. 4K `library-hero` with Inter Display lettering), and `docs/marketing/press/sheet.jpg` (`make.sh` & `make_clip.sh` auto-detect headless OpenGL3 fallback); visually inspected.
     - Dream clips: recorded the 4 remaining dream clips (`dream-act2`, `dream-act3`, `dream-act4`, `dream-lit` — 6/6 complete, saved outside git per D55) and drafted `docs/marketing/POSTS.md` entries.
-  - **Remaining:** Owner real-PC playtest (`P5` checklist below: Medium/High lighting, audio mix, day length/pace feel, Windows build test) and any resulting fix pass.
+  - ✅ **PT2 playtest notes** (2026-12-25, `archive/SESSION_LOG.md`): press **F8** in the game to mark a moment; `TELO/playtest/<date_time>/notes.md` + pictures, acts/days timed in real minutes, slow patches, a summary on quitting (Esc → *Difficulty, Era Jump & God Mode* → open the folder). Defaults provisional (D82).
+  - **Remaining:** Owner real-PC playtest (`P5` checklist below: Medium/High lighting, audio mix, day length/pace feel, Windows build test; press F8 at every snag and send the playtest folder) and any resulting fix pass.
   - **Not in scope:** Adding brand-new late-game systems after features freeze (1 Jun 2027).
 
 ### Early access core: Acts 0–5 (target: June Next Fest 14–21 Jun 2027, Early Access Thu 15 Jul 2027 — D77)
@@ -80,7 +81,7 @@
 - P8–8b. ✅ **HO3 & QU2** Acts 2–5 hands-on projects & remaining 7 strange jobs (9 total) (2026-12-05, `archive/BUILD_PLAN_DONE.md`).
 - P8c. ✅ **Extra-months Early Access pack (IW3, GROW1, EA4, DC3–DC8)** (2026-12-14–15, `archive/BUILD_PLAN_DONE.md`; D77–D78): zero floating marks (`INWORLD OK`), 6 growing plots + animated crews, hireable project crews, interactive 42U rack & pin board, Crossed Patches & Follow the Lights minigames, Dana/Moss/Night Shift NOC, colo/cross-connects/load dial/2nd generator; saves v40–v44.
 - P8d. ✅ **Bonus Update Pack 1 & World Expansion (DC9b, DC0, SB4, BH1, RC1, EA2d, GEAR1, WORLD-PACK1, WORLD-PACK2)** (2026-12-15–16, `archive/SESSION_LOG.md`): timed 01:00–05:00 Migration Night & live Finale Big Switch, Act 2–3 12U depot rack, SB4 steel frame cutover, BH1 Erlang-B busy hour, RC1 records audit, EA2d hilltop mobile masts with terrain LOS, GEAR1 (19 upgrades, BMX, van upgrades, HQ room), WORLD-PACK1 (56 models, Ironworks Gym, street life, town investments), WORLD-PACK2 (28 models, Alf's Garage, specialist fleet, instant motor launch, 12 Planet Wonders); saves v45–v49, 216 sim tests.
-- P9. **Features freeze Tue 1 Jun 2027;** demo submitted early May; June Next Fest (14–21 Jun 2027); **Early Access launch Thu 15 Jul 2027**.
+- P9. **Features freeze Tue 1 Jun 2027;** before the early access build, playtest notes default off (D82); demo submitted early May; June Next Fest (14–21 Jun 2027); **Early Access launch Thu 15 Jul 2027**.
 
 *(All finished item specs — Polish, Strange Jobs, Depth, Dreams, The World Grows, The Calendar, Launch Kit — are archived in `docs/archive/BUILD_PLAN_DONE.md`.)*
 
@@ -90,5 +91,5 @@
 
 1. **Multi-seed pace tuning (Q14).** `ScriptPlayerTests` currently passes across seeds (1983/7/42 ~24–29 h; caps: ≤36 h total, ≤12 h/act). Re-check pace bands and Act 4–5 engagement after the owner's playtest; measure on 3+ seeds before and after any balance change.
 2. **Slow-frame filmed autoplay edge cases (bot only).** Under slow `xvfb-run` filming frames, taking the cable drum/ladder off the van tailboard occasionally needs a retry (`take-miss`), and the bot can clip a door jamb before replanning. Headless runs are clean (0 assists).
-3. **Data-driven world placement & `GameRoot.cs` split.** `GameRoot.cs` (1,338 lines) plus `WorldPackView.cs` (954 lines) and `WorldPack2View.cs` (503 lines) hardcode many settlement props/interactables in C#. Moving static/interactive prop placements to JSON (`world_props.json` / `landmarks.json`) will let future world packs ship in minutes with zero `GameRoot` edits (post-playtest / pre-Act 6).
+3. **Data-driven world placement & `GameRoot.cs` split.** *First slice done 2026-12-25 (`WP1`): 68 plain scenery placements from `WorldPackView.cs`/`WorldPack2View.cs` now live in `game/content/world_props.json` (`WorldProps` + `WorldScenery.cs`, positions verified identical, `SCENERY OK` in `--smoke`). Next slices: interactables (benches, signs, crates, plaques) as typed entries, then `GameRoot.cs` props.* `GameRoot.cs` (1,338 lines) plus `WorldPackView.cs` (954 lines) and `WorldPack2View.cs` (503 lines) hardcode many settlement props/interactables in C#. Moving static/interactive prop placements to JSON (`world_props.json` / `landmarks.json`) will let future world packs ship in minutes with zero `GameRoot` edits (post-playtest / pre-Act 6).
 4. **Localisation tables (deferred post-launch, Q29).** Extract sim and UI strings into keyed tables only when a translation is commissioned.

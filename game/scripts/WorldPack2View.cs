@@ -159,9 +159,7 @@ public partial class GameRoot
         var sigBox = PlaceProp(town, "landmark.signal-box", -64.0f, 52.0f, 0f, solidSize: new Vector3(5.6f, 4.8f, 4.0f));
         AddWonderPlaque(sigBox, "wonder.signal-box", "Inspect Valley Junction Signal Box", new Vector3(0, 1.4f, 2.2f));
 
-        // 6. Town Park Archway Gate ("TOWN PARK") + Festive Overhead Bunting in West Pocket Park
-        PlaceProp(town, "prop.park-gate", -75.0f, 1.8f, 0f);
-        PlaceProp(town, "prop.bunting-arch", -75.0f, -1.6f, 0f);
+        // 6. Town Park Archway Gate ("TOWN PARK") + Festive Overhead Bunting in West Pocket Park: content/world_props.json (WP1)
 
         // 7. Cheeky Red Town Fox peeking near Church Lane east hedge
         var fox = PlaceProp(town, "animal.fox", 88.0f, -44.0f, -125f);
@@ -212,8 +210,6 @@ public partial class GameRoot
             _campfireLight = new OmniLight3D { Position = new Vector3(0, 0.65f, 0.8f), LightColor = new Color(1.0f, 0.52f, 0.14f), LightEnergy = 2.2f, OmniRange = 11f };
             camp.AddChild(_campfireLight);
             AddWonderPlaque(camp, "wonder.campsite", "Warm your hands by the Pinewood 1980s Campsite", new Vector3(0, 0.6f, 0.8f));
-
-            PlaceProp(mb, "animal.deer", -84.0f, -14.0f, 65f);
         }
 
         // --- Farland: The Golden Cod Fish & Chips + Harbour Brass Lookout Telescope ---
@@ -250,10 +246,6 @@ public partial class GameRoot
         {
             var pump = PlaceProp(farm, "landmark.wind-pump", 26.0f, 2.0f, -40f, solidSize: new Vector3(2.4f, 8.5f, 2.4f));
             _windPumpRotor = FindByName(pump, "rotor-pivot");
-            PlaceProp(farm, "animal.horse", -32.0f, -16.0f, 55f);
-            PlaceProp(farm, "animal.horse", -35.5f, -13.5f, 110f);
-            PlaceProp(farm, "prop.milk-churns", -22.5f, 11.5f, 0f);
-            PlaceProp(farm, "prop.wood-pile", 6.5f, -8.5f, 0f);
             AddWonderPlaque(pump, "wonder.windmill", "Admire Hollow Farm's windmill & valley wind-pump", new Vector3(0, 1.3f, 0));
         }
 
@@ -262,11 +254,6 @@ public partial class GameRoot
         {
             var ruin = PlaceProp(wf, "landmark.ruined-tower", -36.0f, -40.0f, 20f, solidSize: new Vector3(5.6f, 8.2f, 5.6f));
             AddWonderPlaque(ruin, "wonder.ruined-tower", "Explore the Ruined Watchtower above Wrenfold", new Vector3(0, 1.4f, 2.8f));
-            PlaceProp(wf, "landmark.fete-tent", 28.0f, -21.0f, -15f, solidSize: new Vector3(6.8f, 3.6f, 4.8f));
-            PlaceProp(wf, "prop.bunting-arch", 18.0f, -16.5f, -10f);
-            PlaceProp(wf, "animal.ducks", 16.5f, -33.5f, 0f);
-            PlaceProp(wf, "animal.horse", 46.0f, -28.0f, -70f);
-            PlaceProp(wf, "prop.wood-pile", -24.0f, -22.0f, 90f);
         }
 
         // --- Kettle Cross: Apple Orchard Cider Shed, Pub Bunting & Boatyard Ducks ---
@@ -295,7 +282,6 @@ public partial class GameRoot
             AddWonderPlaque(stones, "wonder.stone-circle", "Inspect The Seven Sisters Ancient Stone Circle", new Vector3(0, 1.1f, 0));
             var scope = PlaceProp(hm, "prop.lookout-scope", 46.0f, -24.0f, 160f);
             AddWonderPlaque(scope, "wonder.scope", "Peer through the Highmoor Brass Lookout Telescope", new Vector3(0, 1.3f, 0));
-            PlaceProp(hm, "animal.deer", -52.0f, -32.0f, 45f);
         }
     }
 

@@ -17,6 +17,7 @@ public static class InputSetup
         Key("god_help", Godot.Key.F1); Key("god_cash", Godot.Key.F2); Key("god_day", Godot.Key.F3); Key("god_stage", Godot.Key.F4); Key("god_act", Godot.Key.F6); Key("cancel", Godot.Key.Escape);
         
         Key("save", Godot.Key.F5); Key("load", Godot.Key.F9); Key("fly", Godot.Key.F);
+        Key("playtest_mark", Godot.Key.F8);   // PT2: mark this moment in the playtest notes (Playtest.cs)
         // E or the left button uses what the crosshair is on (IW1: the crosshair is the only cursor)
         if (!InputMap.ActionGetEvents("interact").Any(e => e is InputEventMouseButton))
             InputMap.ActionAddEvent("interact", new InputEventMouseButton { ButtonIndex = MouseButton.Left });

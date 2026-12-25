@@ -219,9 +219,9 @@ public partial class GameRoot
     private void BuildTownSquareAndMainStreet()
     {
         var town = _planet.Town;
-
-        // Town Clock & Memorial Tower on Main Street West Plaza (visible all the way down Main Street!)
-        PlaceProp(town, "landmark.clock-tower", -74.5f, 28.2f, 180f, solidSize: new Vector3(3.4f, 10f, 3.4f));
+        // WP1: plain scenery (clock tower, water towers, parked vehicles, street furniture, farm animals, village props) is
+        // data now: content/world_props.json, placed by BuildWorldProps (WorldScenery.cs). What stays here moves, is used or
+        // is kept for later (investments, beacons, the gym, kiosks, tea vans).
 
         // Municipal Town Hall anchoring Church Lane West (where council votes on NezTel pole fees!)
         var hall = PlaceProp(town, "landmark.town-hall", -101.0f, -56.0f, 0f, solidSize: new Vector3(13.2f, 6.0f, 8.8f));
@@ -232,17 +232,11 @@ public partial class GameRoot
         _mastBeaconLight = new OmniLight3D { Position = new Vector3(0, 17.5f, 0), LightColor = new Color(1.0f, 0.16f, 0.10f), LightEnergy = 3.5f, OmniRange = 24f };
         mast.AddChild(_mastBeaconLight);
 
-        // Tall Valley Water Tower overlooking town & Church Lane skyline
-        PlaceProp(town, "landmark.water-tower", 116.0f, -34.0f, -25f, solidSize: new Vector3(4.6f, 12f, 4.6f));
-
         // Betty's Mobile Tea & Pie Van on Main Street West Pocket Square (interactive energy snack stop!)
         AddTeaVan(town, -74.5f, 6.5f, 0f, "Betty's Tea & Pies (Main St)");
 
         // Chronicle Newspaper & Sweets Kiosk + Route 42 Country Bus + Electric Milk Float + Red Post Van + Tuxedo Street Cat
         AddNewsKiosk(town, -67.5f, 23.8f, 180f, "Main Street");
-        PlaceProp(town, "vehicle.bus-80s", -69.5f, 30.8f, 90f, solidSize: new Vector3(2.4f, 2.8f, 7.4f));
-        PlaceProp(town, "vehicle.milk-float", -75.5f, -33.2f, 90f, solidSize: new Vector3(1.7f, 2.0f, 3.6f));
-        PlaceProp(town, "vehicle.post-van", 85.2f, 6.8f, 180f, solidSize: new Vector3(1.8f, 1.7f, 3.8f));
         AddStreetCat(town, -12.0f, 9.6f, 0f);
 
         // Main Street Community Noticeboard right beside Sol's Electronics (tips + civic investments!)
@@ -252,16 +246,7 @@ public partial class GameRoot
         AddSprintPost(town, -4.5f, 10.8f, 0f, isStart: true);
         AddSprintPost(town, 87.5f, 10.8f, 0f, isStart: false);
 
-        // Street Furniture across Main Street: Postboxes, Bus Shelter, Benches, Bins, Bike Rack, Baseline Planters
-        PlaceProp(town, "prop.postbox", 83.2f, 10.8f, 0f, solidSize: new Vector3(0.55f, 1.6f, 0.55f));
-        PlaceProp(town, "prop.postbox", -12.0f, 22.8f, 180f, solidSize: new Vector3(0.55f, 1.6f, 0.55f));
-        PlaceProp(town, "prop.bus-shelter", -10.5f, 23.8f, 180f, solidSize: new Vector3(3.3f, 2.4f, 1.5f));
-        PlaceProp(town, "prop.bike-rack", 68.8f, 7.6f, 0f);
-        PlaceProp(town, "prop.litter-bin", 73.2f, 10.8f, 0f);
-        PlaceProp(town, "prop.litter-bin", -13.4f, 23.2f, 180f);
-        PlaceProp(town, "prop.litter-bin", 76.5f, 23.2f, 180f);
-        PlaceProp(town, "prop.flower-planter", -3.8f, 5.2f, 0f);
-        PlaceProp(town, "prop.flower-planter", 81.2f, 6.2f, 0f);
+        // Street furniture you can use (benches, the welcome sign); postboxes, shelters, bins and planters are in world_props.json
         AddScenicBench(town, -74.5f, 10.6f, 0f, "bench-town-sq", "Main Street Pocket Square");
         AddWelcomeSign(town, -110.0f, 22.6f, 90f, "TOWN CENTRE");
 
@@ -297,16 +282,6 @@ public partial class GameRoot
         {
             var mill = PlaceProp(farm, "landmark.windmill", -24.0f, -24.0f, 32f, solidSize: new Vector3(5.2f, 9f, 5.2f));
             _windmillSails = FindByName(mill, "sails-pivot");
-            PlaceProp(farm, "landmark.tractor", 13.5f, 7.5f, -35f, solidSize: new Vector3(2.2f, 2.4f, 3.0f));
-            PlaceProp(farm, "landmark.hay-bales", -16.0f, 15.0f, 20f);
-            PlaceProp(farm, "landmark.hay-bales", 24.0f, -14.0f, -45f);
-            PlaceProp(farm, "landmark.greenhouse", -11.5f, -10.5f, 0f, solidSize: new Vector3(3.2f, 2.8f, 4.4f));
-            PlaceProp(farm, "prop.wheelbarrow", -8.0f, -9.5f, 35f);
-            PlaceProp(farm, "animal.sheep", -28.0f, 11.0f, 22f);
-            PlaceProp(farm, "animal.sheep", 26.0f, 15.0f, -40f);
-            PlaceProp(farm, "animal.cow", 18.0f, -22.0f, 30f);
-            PlaceProp(farm, "animal.cow", 22.5f, -19.0f, -25f);
-            PlaceProp(farm, "animal.cow", -28.5f, -7.5f, 65f);
             AddSalvageCrate(farm, -19.5f, 4.5f, 18f, "crate-farm");
             AddWelcomeSign(farm, -26.0f, 13.5f, 90f, "HOLLOW FARM");
         }
@@ -315,7 +290,6 @@ public partial class GameRoot
         if (_planet.SiteById("kettle-cross") is { } kx)
         {
             AddNoticeboard(kx, 0.0f, 14.2f, 180f, "board-kx", "Kettle Cross");
-            PlaceProp(kx, "prop.postbox", -24.0f, 2.2f, 0f);
             AddWelcomeSign(kx, -44.0f, 14.0f, 90f, "KETTLE CROSS");
             AddSalvageCrate(kx, 42.0f, 14.0f, -30f, "crate-kx");
 
@@ -375,12 +349,6 @@ public partial class GameRoot
         if (_planet.SiteById("wrenfold") is { } wf)
         {
             AddNoticeboard(wf, 8.0f, 14.0f, 180f, "board-wf", "Wrenfold Green");
-            PlaceProp(wf, "prop.bus-shelter", -8.0f, 14.6f, 180f, solidSize: new Vector3(3.3f, 2.4f, 1.5f));
-            PlaceProp(wf, "landmark.stone-well", 6.0f, -24.0f, 0f, solidSize: new Vector3(1.9f, 2.6f, 1.9f));
-            PlaceProp(wf, "landmark.war-memorial", -4.5f, -24.0f, 0f, solidSize: new Vector3(2.2f, 4.5f, 2.2f));
-            PlaceProp(wf, "prop.picnic-blanket", 11.5f, -21.0f, 24f);
-            PlaceProp(wf, "animal.sheep", -36.0f, -24.0f, 15f);
-            PlaceProp(wf, "prop.wheelbarrow", -26.0f, -23.0f, -20f);
             AddScenicBench(wf, 24.0f, 2.4f, 0f, "bench-wf", "Wrenfold Green");
             AddLooseCabinet(wf, -42.0f, 14.2f, 180f, "cab-wrenfold");
             AddWelcomeSign(wf, 44.0f, 14.0f, -90f, "WRENFOLD");
@@ -392,9 +360,6 @@ public partial class GameRoot
         if (_planet.SiteById("eastgate") is { } eg)
         {
             AddBakery(eg, 20.0f, -9.0f, 0f, "Mavis's Bakery (Eastgate)");
-            PlaceProp(eg, "vehicle.post-van", 34.0f, 2.2f, 90f, solidSize: new Vector3(1.8f, 1.7f, 3.8f));
-            PlaceProp(eg, "prop.bus-shelter", 18.0f, 14.6f, 180f, solidSize: new Vector3(3.3f, 2.4f, 1.5f));
-            PlaceProp(eg, "prop.postbox", 24.0f, 2.0f, 0f);
             AddNoticeboard(eg, 42.0f, 2.2f, 0f, "board-eg", "Eastgate Parade");
             AddScenicBench(eg, -48.0f, 14.0f, 180f, "bench-eg", "Eastgate High Street");
             AddLooseCabinet(eg, 46.0f, 14.2f, 180f, "cab-eastgate");
@@ -404,9 +369,6 @@ public partial class GameRoot
         // --- Highmoor ---
         if (_planet.SiteById("highmoor") is { } hm)
         {
-            PlaceProp(hm, "prop.bus-shelter", -16.0f, 14.6f, 180f, solidSize: new Vector3(3.3f, 2.4f, 1.5f));
-            PlaceProp(hm, "animal.sheep", -46.0f, -24.0f, -35f);
-            PlaceProp(hm, "prop.picnic-blanket", 45.0f, -18.0f, -18f);
             AddScenicBench(hm, 48.0f, 2.2f, 0f, "bench-hm", "Highmoor Ridge & Valley");
             AddSalvageCrate(hm, -50.0f, 14.0f, 25f, "crate-highmoor");
             AddWelcomeSign(hm, 56.0f, 14.0f, -90f, "HIGHMOOR");
@@ -421,19 +383,9 @@ public partial class GameRoot
         // --- Millbrook Market Town ---
         if (_planet.SiteById("millbrook") is { } mb)
         {
-            PlaceProp(mb, "landmark.market-stall", -48.5f, -4.5f, 0f, solidSize: new Vector3(3.1f, 2.4f, 1.6f));
-            PlaceProp(mb, "landmark.market-stall", -52.8f, -4.5f, 0f, solidSize: new Vector3(3.1f, 2.4f, 1.6f));
-            PlaceProp(mb, "landmark.market-stall", -57.1f, -4.5f, 0f, solidSize: new Vector3(3.1f, 2.4f, 1.6f));
-            PlaceProp(mb, "prop.fountain", -52.5f, -14.0f, 0f, solidSize: new Vector3(3.2f, 2.0f, 3.2f));
-            PlaceProp(mb, "landmark.water-tower", -58.0f, -32.0f, 18f, solidSize: new Vector3(4.6f, 12f, 4.6f));
-            PlaceProp(mb, "vehicle.bus-80s", -54.0f, 1.8f, 90f, solidSize: new Vector3(2.4f, 2.8f, 7.4f));
             AddBakery(mb, -58.0f, 24.0f, 180f, "Mavis's Bakery (Millbrook)");
             AddNewsKiosk(mb, -48.0f, 15.2f, 180f, "Millbrook Market");
             AddTeaVan(mb, 51.0f, -3.5f, 0f, "Betty's Tea & Pies (Millbrook)");
-            PlaceProp(mb, "prop.bus-shelter", -10.0f, 14.6f, 180f, solidSize: new Vector3(3.3f, 2.4f, 1.5f));
-            PlaceProp(mb, "prop.postbox", 10.0f, 2.2f, 0f);
-            PlaceProp(mb, "prop.flower-planter", -33.5f, 2.2f, 0f);
-            PlaceProp(mb, "prop.flower-planter", 30.0f, 2.2f, 0f);
             AddNoticeboard(mb, -29.5f, 14.2f, 180f, "board-mb", "Millbrook Market");
             AddSalvageCrate(mb, -52.0f, 14.0f, -15f, "crate-millbrook");
             AddWelcomeSign(mb, -46.0f, -32.0f, 35f, "MILLBROOK");
@@ -454,14 +406,6 @@ public partial class GameRoot
             lh.AddChild(beamPivot);
             _lighthouseBeam = beamPivot;
 
-            PlaceProp(fl, "landmark.harbour-crane", -13.5f, -35.0f, 165f, solidSize: new Vector3(3.4f, 9f, 3.4f));
-            PlaceProp(fl, "landmark.bridge-pier", 5.5f, -39.0f, 0f, solidSize: new Vector3(3.4f, 1.2f, 9.2f));
-            PlaceProp(fl, "landmark.boats-moored", 14.0f, -33.0f, 18f);
-            PlaceProp(fl, "landmark.boats-moored", 18.5f, -31.5f, -12f);
-            PlaceProp(fl, "animal.seagull", -10.5f, -24.0f, 40f);
-            PlaceProp(fl, "animal.seagull", 11.5f, -24.5f, -30f);
-            PlaceProp(fl, "animal.seagull", 1.2f, -15.5f, 15f);
-            PlaceProp(fl, "prop.fountain", 4.2f, -6.5f, 0f, solidSize: new Vector3(3.2f, 2.0f, 3.2f));
             AddNoticeboard(fl, 10.0f, 2.2f, 0f, "board-fl", "Farland Quay");
             AddScenicBench(fl, -10.5f, -11.0f, 180f, "bench-fl", "Farland Lighthouse & Harbour");
             AddLooseCabinet(fl, -30.0f, 14.2f, 180f, "cab-farland");
