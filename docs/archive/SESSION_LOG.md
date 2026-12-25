@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-25: WP1 — World scenery moved into data (gameplay lane, backlog item 3 first slice)
+
+- **Built:** `game/content/world_props.json` (68 placements across 8 settlements), `src/Telo.Sim/Content/WorldProps.cs` (load + validate), `game/scripts/WorldScenery.cs` (`BuildWorldProps()` via the existing `PlaceProp`), one call in `GameRoot._Ready`; the matching static `PlaceProp` lines removed from `WorldPackView.cs` (−55) and `WorldPack2View.cs` (−13). Stacked on PT2.
+- **Checked:** `tools/check.sh` (276 tests incl. 2 new `WorldPropsTests`, `SMOKE OK` with new `SCENERY OK`, docs); a one-off dump of every world-pack node (152: position, facing, collision box) before and after was identical; `INWORLD OK`.
+- **Bar:** no visual or rule change; saves unchanged (v63).
+- **Left:** interactables and `GameRoot.cs` props as later slices.
+
 ## 2026-12-25: PT2 — Playtest notes for the owner's P5 playtest (gameplay lane)
 
 - **Built:** `src/Telo.Sim/Playtest/PlaytestNotes.cs` (pure: page header, numbered F8 marks, act/day real-time timing, slow-patch detection, quit summary) and `game/scripts/Playtest.cs` (F8 `playtest_mark` in `InputSetup.cs`, JPEG of the screen ≤1280 px, `TELO/playtest/<date_time>/notes.md`, PIP confirms "Marked N"); hooks in `GameRoot._Process`/`_UnhandledInput` and `FrontDoor` quit paths; `GameSettings.PlaytestNotes` (`playtest_notes`, default on, D82 provisional) with a toggle + "open folder" row on the Esc *Difficulty, Era Jump & God Mode* page; `--playtest-notes` forces it on.

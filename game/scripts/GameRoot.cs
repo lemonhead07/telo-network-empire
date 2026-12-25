@@ -216,6 +216,7 @@ public partial class GameRoot : Node3D
         BuildGearWorld(_town.Hq);   // GEAR1: personal gear, BMX bike, van upgrades, petrol pump & room HQ (GearView.cs)
         BuildWorldPack(_town.Hq);   // WORLD-PACK1: Ironworks Gym, Street Life, World Landmarks & Town Investments (WorldPackView.cs)
         BuildWorldPack2();          // WORLD-PACK2: Alf's Garage, Specialist Fleet, Cinema, Chippy, Library, Wonders & Wildlife
+        BuildWorldProps();          // WP1: plain scenery from content/world_props.json (WorldScenery.cs)
         BuildLivingWorld();         // LIVE1: moving road traffic, Route 42 bus stops, daily errands, Saturday market & Walkman tapes
         BuildStoryPass(_town.Hq);   // PROG1: readable Story & Instruction Board, Field Manual, plaques & progressive room/world lifecycle
         BuildEventDelivery(_town.Hq); // IW4: physical story event deliverers (Mail Tray, 1985 Thermal Fax, Transistor Desk Radio)
