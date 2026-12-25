@@ -6,6 +6,16 @@
 
 ---
 
+## Before building this: five gaps (FIN1, 2026-12-25)
+
+A playable copy of this tree (built from §5 and `almanac.json`/`acts.json`) found five places where it can't be finished as written. None of them is in today's game, because this tree isn't built yet; today's road is acts, projects and Almanac pages, checked by `tests/Telo.Sim.Tests/ProgressionAudit.cs`. Settle these before TT1, then add the tree's files to that audit.
+
+1. **Second Crew** needs 2 vans, and the only second van comes from a task inside Second Crew (a loop).
+2. **The NOC** needs 20 sites, and nothing in the tree builds sites.
+3. **12 nodes open before their act**: only Almanac pages carry an act, so Call Centre and Foremen (Act 3) open in Act 0 once the subscriber or staff count is met. Give each node an act.
+4. **The Frame, Parts Run and Answering Machine** say "open from day one" but sit under another tier. Pick one.
+5. **Hunt Group** needs the bulletin board page (`alm-bbs`) from another branch, which the tree doesn't show.
+
 ## 0. How this fits the current branch (read first)
 
 Written 2026-11-15 against an older `master`; `feature/gameplay-rapid` has since built a lot of what the tree describes. Treat built systems as the truth and this doc as the shape to grow into:
