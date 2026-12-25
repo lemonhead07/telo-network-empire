@@ -128,7 +128,12 @@ jobs:
           printf '@echo off\r\ncd /d "%%~dp0"\r\nstart "" telo.exe -- --from=act3\r\n' > "dist/telo-$VERSION-windows/Play from Act 3.bat"
           printf '#!/bin/sh\ncd "$(dirname "$0")"\nexec ./telo.x86_64 -- --from=act3 "$@"\n' > "dist/telo-$VERSION-linux/play-from-act3.sh"
           chmod +x "dist/telo-$VERSION-linux/play-from-act3.sh"
+          # WATCH1: a double-click that lets the bot play while you watch (] faster, [ slower, H hides the words)
+          printf '@echo off\r\ncd /d "%%~dp0"\r\nstart "" telo.exe -- --watch\r\n' > "dist/telo-$VERSION-windows/Watch it play.bat"
+          printf '#!/bin/sh\ncd "$(dirname "$0")"\nexec ./telo.x86_64 -- --watch "$@"\n' > "dist/telo-$VERSION-linux/watch-it-play.sh"
+          chmod +x "dist/telo-$VERSION-linux/watch-it-play.sh"
           test -s "dist/telo-$VERSION-windows/Play from Act 3.bat" && test -x "dist/telo-$VERSION-linux/play-from-act3.sh"
+          test -s "dist/telo-$VERSION-windows/Watch it play.bat" && test -x "dist/telo-$VERSION-linux/watch-it-play.sh"
 
       - name: Zip the builds
         working-directory: dist
@@ -159,7 +164,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.playtest }}" = "true" ]; then
             cat >> notes.md <<EOF
 
-          **Playtest: an hour from Act 3.** Beside the normal start there is \`Play from Act 3.bat\` (Windows) and \`play-from-act3.sh\` (Linux): it starts on Act 3's first morning with the earlier acts' work done. It never saves, so your own game is safe. Things to try: an upgrade wave (Sol's price card, the houses two modems behind), a storm (the radio warns you in the evening; the morning after, PIP lists what's down), a town cut off (mend it at its site with the toolbox), and how the quiet stretches between feel.
+          **Playtest: an hour from Act 3.** Beside the normal start there is \`Play from Act 3.bat\` (Windows) and \`play-from-act3.sh\` (Linux): it starts on Act 3's first morning with the earlier acts' work done. It never saves, so your own game is safe. There is also \`Watch it play.bat\` (Windows) and \`watch-it-play.sh\` (Linux): the bot plays from the start while you watch, with a line saying what it's doing and why (\`]\` faster, \`[\` slower, \`H\` hides the words). Things to try: an upgrade wave (Sol's price card, the houses two modems behind), a storm (the radio warns you in the evening; the morning after, PIP lists what's down), a town cut off (mend it at its site with the toolbox), and how the quiet stretches between feel.
           EOF
           fi
           cat >> notes.md <<EOF

@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-25: WATCH1 — The bot as something to watch (gameplay lane)
+
+- **Built:** `game/scripts/Dev/Watch.cs` + `WatchRig.cs`: `--watch` (walking player + film camera + caption of what/why + top strip + `]`/`[` speed 1–4× + `H`), logs to `TELO/watch/`; `Juice.BaseTimeScale` so hitstops return to the chosen speed; `--watch` added to `DevFlags`; `tools/watch.sh`/`.bat` pass `--watch`; release playtest builds get `Watch it play.bat` / `watch-it-play.sh`. No change to the bot or `Autoplay.cs`.
+- **Checked:** `tools/check.sh quick`; an `xvfb` watch at 2× (caption and strip read clearly in the screenshot); headless 1× vs 4× runs to the first hour compared (see the PR).
+- **Known:** on this container's 2–3 fps software renderer the bot sometimes misses kit on the van's tailboard and is helped (backlog item 2); the plain `--autoplay --film` control run does the same.
+- **Left:** owner watches on their PC and says what reads badly.
+
 ## 2026-12-25: WP1 — World scenery moved into data (gameplay lane, backlog item 3 first slice)
 
 - **Built:** `game/content/world_props.json` (68 placements across 8 settlements), `src/Telo.Sim/Content/WorldProps.cs` (load + validate), `game/scripts/WorldScenery.cs` (`BuildWorldProps()` via the existing `PlaceProp`), one call in `GameRoot._Ready`; the matching static `PlaceProp` lines removed from `WorldPackView.cs` (−55) and `WorldPack2View.cs` (−13). Stacked on PT2.
