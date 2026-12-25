@@ -1421,6 +1421,7 @@ public partial class GameRoot : Node3D
             : _cargo.Held is { } held ? $"Carrying the {held.Label}   G puts it down" : "";
         Highlight(_player.Focus);
         _phoneView.Tick((float)delta, Hour, AnyScreenOpen ? "" : "▶ " + next, where, here);
+        TickPlaytest(next, where, here);   // PT2: the playtest notebook watches the same lines (Playtest.cs)
         // no bars for work (HO1): work points and install spots show their progress on the piece itself (OnHold); a bar is
         // left only for talking and travelling (the Yard, the ferry, the ladder) and the jobs still done at a door (HO4)
         bool bar = !_van.Driven && _player.HoldProgress > 0.01f && _player.Focus is { Pieces: null, OnHold: null };
@@ -1449,6 +1450,7 @@ public partial class GameRoot : Node3D
         else if (e.IsActionPressed("god_act")) God(Sim.GodNextAct());
         else if (e.IsActionPressed("save")) Save();
         else if (e.IsActionPressed("load")) Load();
+        else if (e.IsActionPressed("playtest_mark")) MarkPlaytest();   // PT2 (Playtest.cs)
         else if (e.IsActionPressed("cancel")) { OpenPause(); GetViewport().SetInputAsHandled(); }   // PIP's handset comes up (FrontDoor.cs)
     }
 }
