@@ -24,6 +24,7 @@
 - **Next:** Owner merges `feature/geometry` & `feature/gameplay` PRs into `master`, runs real-PC **P5 playtest** (pressing F8 at every snag, then sending the playtest folder) (Acts 0–2 + late-act Era Jumps: Medium/High lighting, audio mix, day length/pace, Windows build), and logs any polish/fix items for a focused post-playtest pass.
 
 **Recent work (full history in `docs/archive/SESSION_LOG.md` & `docs/archive/BUILD_PLAN_DONE.md`):**
+- **2026-12-25:** `WATCH1` (`--watch`: the bot with a caption of what/why, eased camera, `]`/`[` speed 1–4×; `tools/watch.sh`, release `Watch it play.bat`).
 - **2026-12-25:** `WP1` (68 scenery placements → `game/content/world_props.json`, positions verified identical, `SCENERY OK`).
 - **2026-12-25:** `PT2` (playtest notes: pure `PlaytestNotes` + `Playtest.cs`, F8 marks with pictures, act/day pace, slow patches, quit summary; `PLAYTEST OK` in `--smoke`; D82 provisional).
 - **2026-12-23:** `FULL5` (dev/media pass: 3-seed `ScriptPlayerTests`, `--shots=title`, `--demo --autoplay --autoplay-until=demo` 0 assists / `HOLD BARS 0`, `DemoView.cs` & `CardView.cs` copy polish + `--demo --shots=demo`, `tools/press/make.sh` & `make_clip.sh` headless OpenGL3 fallback, refreshed `docs/marketing/press/` 10 shots + 7 capsules + `sheet.jpg`, remaining 4 dream clips recorded, `LAUNCH.md` & `POSTS.md` updated).

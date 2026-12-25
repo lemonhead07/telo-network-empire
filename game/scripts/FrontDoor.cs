@@ -38,7 +38,7 @@ public partial class GameRoot
     private int _startEra;
     private Transform3D _phoneRest;
     private Node3D _deviceBody = null!;
-    private static readonly string[] DevFlags = { "--smoke", "--shot=", "--shots=", "--shot-projects=", "--autoplay", "--from=", "--measure-travel", "--clip=" };
+    private static readonly string[] DevFlags = { "--smoke", "--shot=", "--shots=", "--shot-projects=", "--autoplay", "--from=", "--measure-travel", "--clip=", "--watch" };
 
     private static bool IsDevRun(string[] args) => args.Any(a => DevFlags.Any(a.StartsWith));
 

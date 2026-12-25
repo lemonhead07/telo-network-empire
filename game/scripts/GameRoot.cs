@@ -280,6 +280,7 @@ public partial class GameRoot : Node3D
         if (args.FirstOrDefault(a => a == "--autoplay" || a.StartsWith("--autoplay=")) is { } auto)
             _ = RunAutoplay(auto.Contains('=') ? auto[(auto.IndexOf('=') + 1)..] : null, args);
         if (args.Contains("--film")) StartFilm();   // Dev/Film.cs (MK2): a steady camera on the bot, for the long video
+        else if (args.Contains("--watch")) StartWatch(args);   // Dev/Watch.cs (WATCH1): the bot to watch, with words and a speed control
         if (args.FirstOrDefault(a => a.StartsWith("--shot="))is { } shot) _ = TakeScreenshot(shot["--shot=".Length..]);
         if (args.FirstOrDefault(a => a.StartsWith("--shot-projects=")) is { } ps) _ = TakeProjectShots(ps["--shot-projects=".Length..]);   // ProjectShots.cs
         if (args.Contains("--measure-travel")) _ = MeasureTravel();   // Dev/MeasureTravel.cs (AP1)
