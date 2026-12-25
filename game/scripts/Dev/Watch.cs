@@ -14,7 +14,7 @@ namespace Telo.Game;
 ///   - the film camera (Dev/Film.cs), which eases after the bot's head turns instead of snapping, and a free mouse;
 ///   - a caption: what it is doing now, in the game's own words, and why (the line the bot is following);
 ///   - a strip with the date, the act, the money and the speed;
-///   - a speed control: game time and physics run 1–4× together;
+///   - a speed control: game time and physics run 1–4× together (driving at no more than 2×, where the van keeps its line);
 ///   - H hides the captions, and the log and snapshots go to the TELO folder's watch/ (send that folder back).
 /// It reads the bot's choice and never changes it, so the script player and its checks are untouched.
 /// Developer screen (Dev/): the in-world rule (D51) is for players, and this window is the owner watching the bot.
@@ -22,6 +22,7 @@ namespace Telo.Game;
 public partial class GameRoot
 {
     private static readonly float[] WatchSpeeds = { 1f, 2f, 3f, 4f };
+    private const float MaxDriveSpeed = 2f;
     private int _watchSpeed;
     private Label? _watchDoing, _watchWhy, _watchStrip;
     private Control? _watchCaption;
@@ -32,7 +33,8 @@ public partial class GameRoot
     private void StartWatch(string[] args)
     {
         string stamp = Time.GetDatetimeStringFromSystem().Replace(':', '-').Replace('T', '_');
-        string dir = ProjectSettings.GlobalizePath($"user://watch/{stamp}");
+        // no pictures to take without a screen (a headless check): then no folder, and the log stays on the console
+        string? dir = DisplayServer.GetName() == "headless" ? null : ProjectSettings.GlobalizePath($"user://watch/{stamp}");
         var a = args.ToList();
         // play on as far as it gets (the last act is 8), for up to ten hours; close the window to stop
         if (!a.Any(x => x.StartsWith("--autoplay-until="))) a.Add("--autoplay-until=act9");
@@ -43,7 +45,7 @@ public partial class GameRoot
         BuildWatchCaption();
         AddChild(new WatchRig { Tick = WatchFrame, Pressed = WatchKey });
         ApplyWatchSpeed();
-        GD.Print($"WATCH log and snapshots: {dir}");
+        GD.Print($"WATCH log and snapshots: {dir ?? "(none: headless)"}");
         if (!args.Any(x => x == "--autoplay" || x.StartsWith("--autoplay="))) _ = RunAutoplay(dir, a.ToArray());   // already started by --autoplay
     }
 
@@ -92,6 +94,9 @@ public partial class GameRoot
     private void WatchFrame(float delta)
     {
         if (_watchDoing is null || Sim is null) return;
+        // the van is driven at no more than 2×: at 4× its longer physics steps overshoot the turn into a destination
+        double wantScale = _van.Driven ? Math.Min(WatchSpeeds[_watchSpeed], MaxDriveSpeed) : WatchSpeeds[_watchSpeed];
+        if (Juice.BaseTimeScale != wantScale && Math.Abs(Engine.TimeScale - Juice.BaseTimeScale) < 0.001) { Juice.BaseTimeScale = wantScale; Engine.TimeScale = wantScale; }
         _watchTick -= delta / Math.Max(1f, (float)Engine.TimeScale);   // real seconds: the words change at reading pace at any speed
         if (_watchTick > 0) return;
         _watchTick = 0.25f;
@@ -104,7 +109,7 @@ public partial class GameRoot
         }
         var s = Sim.State;
         _watchStrip!.Text = $"WATCHING THE BOT  ·  {s.Date} {Clock.Text(s)}  ·  Act {s.ActIndex}: {_content.ActAt(s.ActIndex).Name}  ·  ${s.Cash:N0}  ·  {s.TotalSubscribers} subs\n" +
-                            $"speed {WatchSpeeds[_watchSpeed]:0}×   ]  faster   [  slower   H  hide words   close the window to stop" +
+                            $"speed {WatchSpeeds[_watchSpeed]:0}×{(Juice.BaseTimeScale < WatchSpeeds[_watchSpeed] ? $" (driving at {Juice.BaseTimeScale:0}×)" : "")}   ]  faster   [  slower   H  hide words   close the window to stop" +
                             (_assists > 0 ? $"   ·   helped {_assists}×" : "");
     }
 

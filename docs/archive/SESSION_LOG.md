@@ -5,7 +5,7 @@
 ## 2026-12-25: WATCH1 — The bot as something to watch (gameplay lane)
 
 - **Built:** `game/scripts/Dev/Watch.cs` + `WatchRig.cs`: `--watch` (walking player + film camera + caption of what/why + top strip + `]`/`[` speed 1–4× + `H`), logs to `TELO/watch/`; `Juice.BaseTimeScale` so hitstops return to the chosen speed; `--watch` added to `DevFlags`; `tools/watch.sh`/`.bat` pass `--watch`; release playtest builds get `Watch it play.bat` / `watch-it-play.sh`. No change to the bot or `Autoplay.cs`.
-- **Checked:** `tools/check.sh quick`; an `xvfb` watch at 2× (caption and strip read clearly in the screenshot); headless 1× vs 4× runs to the first hour compared (see the PR).
+- **Checked:** `tools/check.sh`; an `xvfb` watch at 2× (caption and strip read clearly in the screenshot); headless `--watch --watch-speed=4 --autoplay-until=hour`: `AUTOPLAY OK` with 1 assist (the same van stop at (1363, 563, -2037) that plain 1× `--autoplay` needs), after capping driving at 2× (uncapped 4× needed 3 van assists).
 - **Known:** on this container's 2–3 fps software renderer the bot sometimes misses kit on the van's tailboard and is helped (backlog item 2); the plain `--autoplay --film` control run does the same.
 - **Left:** owner watches on their PC and says what reads badly.
 
