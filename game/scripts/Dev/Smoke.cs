@@ -291,6 +291,11 @@ public partial class GameRoot
         _board.Close();   // walked away: logged off (Hands.cs)
         bool sysop = terminalShown && letIn && mailed && !_board.IsOpen;
         GD.Print($"TERMINAL {(sysop ? "OK" : "FAIL")}: shown={terminalShown} letIn={letIn} mailed={mailed} closed={!_board.IsOpen}");
+        // --- WP1: the scenery in world_props.json names real props and places, and stands where it always did ---
+        var sceneryProblems = SceneryProblems();
+        bool scenery = sceneryProblems.Count == 0 && Scenery.Placements.Count >= 60 && _worldPackRoot?.GetNodeOrNull("landmark_clock-tower_-74_28") is not null;
+        foreach (var p in sceneryProblems.Take(5)) GD.Print($"SCENERY problem: {p}");
+        GD.Print($"SCENERY {(scenery ? "OK" : "FAIL")}: {Scenery.Placements.Count} placements, clock tower {(_worldPackRoot?.GetNodeOrNull("landmark_clock-tower_-74_28") is not null ? "standing" : "missing")}");
         // --- PT2: the playtest notebook opens, takes a mark (F8) and sums up on quitting, in a folder of its own ---
         PlaytestRoot = "user://shot-playtest";
         OpenPlaytestNotes();
@@ -304,7 +309,7 @@ public partial class GameRoot
         GD.Print($"PLAYTEST {(notebook ? "OK" : "FAIL")}: {page.Length} chars in {PlaytestFolder}");
         Sim.AdvanceDays(700);
         var reloaded = new Simulation(_content, SaveCodec.FromJson(SaveCodec.ToJson(Sim.State)));
-        bool ok = world && doors && paid && house && auto && lineBuilt && catalogue && board && sysop && clicked && perfect && paper && notebook && reloaded.State.Day == Sim.State.Day && Sim.State.ActIndex >= 1;
+        bool ok = world && doors && paid && house && auto && lineBuilt && catalogue && board && sysop && clicked && perfect && paper && notebook && scenery && reloaded.State.Day == Sim.State.Day && Sim.State.ActIndex >= 1;
         PrintFallbacks();
         GD.Print($"SMOKE {(ok ? "OK" : "FAIL")}: doors={doors} paid={paid} perfect={perfect} {Sim.State.Date} act={Sim.State.ActIndex} subs={Sim.State.LiveSubscribers} cash={Sim.State.Cash}");
         GetTree().Quit(ok ? 0 : 1);
