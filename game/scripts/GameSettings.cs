@@ -30,6 +30,8 @@ public static class GameSettings
     public static bool SteadyGenerous { get; set; }
     /// <summary>Dreams (DR1): off, every sleep is only the night (some players feel sick at a moving camera).</summary>
     public static bool Dreams { get; set; } = true;
+    /// <summary>PT2: keep playtest notes (F8 marks a moment) in the TELO folder's playtest/. On until early access ships (P9).</summary>
+    public static bool PlaytestNotes { get; set; } = true;
     /// <summary>Master volume, 0 to 100 in steps of 10. 0 mutes.</summary>
     public static int Volume { get; set; } = DefaultVolume;
     /// <summary>Music &amp; radio volume, 0 to 100 in steps of 10. 0 mutes Music &amp; Radio buses independently.</summary>
@@ -65,7 +67,7 @@ public static class GameSettings
     public static void ResetToDefaults()
     {
         Mouse = DefaultMouse; InvertY = false; Fullscreen = true;
-        Graphics = GraphicsQuality.Medium; DayMinutes = 8; Volume = DefaultVolume; MusicVolume = DefaultVolume; SfxVolume = DefaultVolume; AmbVolume = DefaultVolume; SteadyGenerous = false; Dreams = true;
+        Graphics = GraphicsQuality.Medium; DayMinutes = 8; Volume = DefaultVolume; MusicVolume = DefaultVolume; SfxVolume = DefaultVolume; AmbVolume = DefaultVolume; SteadyGenerous = false; Dreams = true; PlaytestNotes = true;
     }
 
     public static void Load()
@@ -88,6 +90,7 @@ public static class GameSettings
         DayMinutes = DayMinuteChoices.Contains(day) ? day : 8;
         SteadyGenerous = (bool)cfg.GetValue("game", "steady_generous", false);
         Dreams = (bool)cfg.GetValue("game", "dreams", true);
+        PlaytestNotes = (bool)cfg.GetValue("game", "playtest_notes", true);
         Volume = Math.Clamp((int)cfg.GetValue("audio", "master_volume", DefaultVolume) / 10 * 10, 0, 100);
         MusicVolume = Math.Clamp((int)cfg.GetValue("audio", "music_volume", DefaultVolume) / 10 * 10, 0, 100);
         SfxVolume = Math.Clamp((int)cfg.GetValue("audio", "sfx_volume", DefaultVolume) / 10 * 10, 0, 100);
@@ -105,6 +108,7 @@ public static class GameSettings
         cfg.SetValue("game", "day_minutes", DayMinutes);
         cfg.SetValue("game", "steady_generous", SteadyGenerous);
         cfg.SetValue("game", "dreams", Dreams);
+        cfg.SetValue("game", "playtest_notes", PlaytestNotes);
         cfg.SetValue("audio", "master_volume", Volume);
         cfg.SetValue("audio", "music_volume", MusicVolume);
         cfg.SetValue("audio", "sfx_volume", SfxVolume);

@@ -2,6 +2,13 @@
 
 *What each session did, newest first. Up to 2026-11-26 this was the body of `docs/NEXT_SESSION.md`, moved here word for word on 2026-11-29 (clean-up CU2). From now on each session adds one short entry at the top (about 1 KB: what was built, what was checked, what's left) and replaces the "Where things stand" part of `NEXT_SESSION.md`.*
 
+## 2026-12-25: PT2 — Playtest notes for the owner's P5 playtest (gameplay lane)
+
+- **Built:** `src/Telo.Sim/Playtest/PlaytestNotes.cs` (pure: page header, numbered F8 marks, act/day real-time timing, slow-patch detection, quit summary) and `game/scripts/Playtest.cs` (F8 `playtest_mark` in `InputSetup.cs`, JPEG of the screen ≤1280 px, `TELO/playtest/<date_time>/notes.md`, PIP confirms "Marked N"); hooks in `GameRoot._Process`/`_UnhandledInput` and `FrontDoor` quit paths; `GameSettings.PlaytestNotes` (`playtest_notes`, default on, D82 provisional) with a toggle + "open folder" row on the Esc *Difficulty, Era Jump & God Mode* page; `--playtest-notes` forces it on.
+- **Checked:** `tools/check.sh` (build 0 warnings, sim tests incl. 9 new `PlaytestNotesTests`, `--smoke` with new `PLAYTEST OK`, docs); `xvfb-run --smoke` writes a real `mark-01.jpg`.
+- **Bar:** D51 (no new screen: words on PIP's phone, the page lives on disk); pure sim untouched by I/O (`PurityTests`); saves unchanged (v63).
+- **Left:** owner plays P5 with F8; flip the default off before early access (P9).
+
 ## 2026-12-23: FULL5 (dev/media pass) — Playtest Sweep, Act 0 Demo Cut Polish, Press Refresh & Remaining Dream Clips (gameplay lane)
 
 - **Built:** Updated Act 0 demo card copy (`game/scripts/DemoView.cs`) to showcase the full 1983–2035 arc through Exchange 0 and updated the Halden milestone desk card (`game/scripts/UI/CardView.cs`) so Act 5 players see live Act 6–8 anticipation rather than stale Early Access-end text; added headless OpenGL3 auto-fallback (`--rendering-driver opengl3` when no Vulkan ICD is present under `xvfb-run`) plus `GODOT_ARGS` support in `tools/press/make.sh` and `tools/press/make_clip.sh`; refreshed the complete Steam press kit (`docs/marketing/press/screens/*.jpg`, 7 `capsules/*` with Inter Display lettering & true 4K `library-hero`, and `sheet.jpg`); recorded all 4 remaining DR1 dream clips outside git (D55: `dream-dream-act2.mp4` 25.3 s, `dream-dream-act3.mp4` 29.4 s, `dream-dream-act4.mp4` 25.3 s, `dream-dream-lit.mp4` 27.3 s, all 1280×720 H.264 + AAC — 6/6 dream clips complete); updated `docs/BUILD_PLAN.md`, `docs/NEXT_SESSION.md`, `docs/LAUNCH.md`, and drafted Devlog #2 + dream clip captions in `docs/marketing/POSTS.md`.

@@ -291,9 +291,20 @@ public partial class GameRoot
         _board.Close();   // walked away: logged off (Hands.cs)
         bool sysop = terminalShown && letIn && mailed && !_board.IsOpen;
         GD.Print($"TERMINAL {(sysop ? "OK" : "FAIL")}: shown={terminalShown} letIn={letIn} mailed={mailed} closed={!_board.IsOpen}");
+        // --- PT2: the playtest notebook opens, takes a mark (F8) and sums up on quitting, in a folder of its own ---
+        PlaytestRoot = "user://shot-playtest";
+        OpenPlaytestNotes();
+        await Frames(5);
+        Sim.Sleep();
+        await Frames(5);
+        MarkPlaytest();
+        FinishPlaytest();
+        string page = Godot.FileAccess.GetFileAsString($"{_notesDir}/notes.md");
+        bool notebook = page.Contains("# TELO playtest notes") && page.Contains("### Mark 1") && page.Contains("began, ") && page.Contains("## Summary");
+        GD.Print($"PLAYTEST {(notebook ? "OK" : "FAIL")}: {page.Length} chars in {PlaytestFolder}");
         Sim.AdvanceDays(700);
         var reloaded = new Simulation(_content, SaveCodec.FromJson(SaveCodec.ToJson(Sim.State)));
-        bool ok = world && doors && paid && house && auto && lineBuilt && catalogue && board && sysop && clicked && perfect && paper && reloaded.State.Day == Sim.State.Day && Sim.State.ActIndex >= 1;
+        bool ok = world && doors && paid && house && auto && lineBuilt && catalogue && board && sysop && clicked && perfect && paper && notebook && reloaded.State.Day == Sim.State.Day && Sim.State.ActIndex >= 1;
         PrintFallbacks();
         GD.Print($"SMOKE {(ok ? "OK" : "FAIL")}: doors={doors} paid={paid} perfect={perfect} {Sim.State.Date} act={Sim.State.ActIndex} subs={Sim.State.LiveSubscribers} cash={Sim.State.Cash}");
         GetTree().Quit(ok ? 0 : 1);
