@@ -40,6 +40,8 @@ public static class ProjectRules
         if (Done(s, p.Id)) return "already built";
         if (Started(s, p.Id)) return null;
         if (s.ActIndex < p.Act) return $"not until Act {p.Act}";
+        if (p.Id == Net.FinaleRules.ExchangeZeroProjectId && s.Finale?.Blackout != Net.BlackoutPhase.Resolved)
+            return "waits until the 2034 Blackout is overcome";
         foreach (var r in p.RequiresProjects)
             if (!Done(s, r)) return $"needs {c.Project(r)?.Name ?? r} first";
         if (p.RequiresEntry is { } e && s.Entries.GetValueOrDefault(e) is not (EntryStatus.Recalled or EntryStatus.Drifting))
@@ -201,6 +203,8 @@ public static class ProjectRules
         if (p.Reward.Region > 0) s.RegionSigned.TryAdd(p.Id, 0);
         if (p.Augments is not null) SwitchRules.SeatWaiting(s, c);   // NET1: augmented copper opens pairs for anyone waiting
         s.Emit(EventKind.Milestone, p.DoneText.Length > 0 ? p.DoneText : $"{p.Name}: built.", p.Id);
+        if (p.Id == Net.FinaleRules.SolarSafeProjectId && s.ActIndex >= 8 && (s.Finale?.Blackout ?? Net.BlackoutPhase.Dormant) == Net.BlackoutPhase.Dormant)
+            Net.FinaleRules.TriggerBlackout(s);
         Act.WorldYear.Refresh(s, c);   // the year moves on with the act's builds (YR1)
     }
 
@@ -252,7 +256,7 @@ public static class ProjectRules
     {
         PartsBy.Van => "Unload the parts crate and start",
         PartsBy.Lorry => "Check the lorry's delivery against the order and start",
-        _ => $"Pay ${p.Cost} and start",
+        _ => p.Cost > 0 ? $"Pay ${p.Cost} and start" : "Open the work order and start",
     };
 
     /// <summary>The next action's words: starting it, or the current step.</summary>

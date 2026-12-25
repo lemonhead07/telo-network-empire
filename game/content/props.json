@@ -2562,12 +2562,12 @@
    "name": "Cable end",
    "what": "The end of a cable taken off the drum and walked along a route (HO2, run): black sheath, a stub of copper showing. Also a pair's end at a terminal strip, with a paper tag.",
    "size": [
-    0.036,
-    0.2,
-    0.036
+    0.037,
+    0.205,
+    0.039
    ],
    "pivot": "the sheath's cut end, centre",
-   "tris": 60,
+   "tris": 168,
    "colours": [
     "cable-black",
     "copper"
@@ -2601,19 +2601,19 @@
     "site.pole-stack",
     "site.street-cabinet"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "piece.rods",
    "name": "Drain rods",
    "what": "Yellow rods screwed end to end and pushed along an old duct to clear it before a cable is pulled through (HO2, run with the toolbox).",
    "size": [
-    0.024,
+    0.028,
     0.5,
-    0.024
+    0.029
    ],
    "pivot": "the end in your hand",
-   "tris": 40,
+   "tris": 144,
    "colours": [
     "rod-yellow",
     "steel"
@@ -2630,19 +2630,19 @@
     "bodge": "A broom handle taped on the end."
    },
    "replaces": "World/Verbs/VerbKit.cs End(rods)",
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "piece.test-clip",
    "name": "Test set",
    "what": "A pocket line tester clipped on to a terminal strip (HO2, test): a needle in a window, a lamp that reads green or red, two leads with crocodile clips.",
    "size": [
-    0.12,
-    0.16,
-    0.05
+    0.173,
+    0.162,
+    0.057
    ],
    "pivot": "centre of the back",
-   "tris": 120,
+   "tris": 260,
    "colours": [
     "tester-black",
     "dial-cream",
@@ -2681,19 +2681,19 @@
    "usedBy": [
     "site.street-cabinet"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "piece.pole-planted",
    "name": "Line pole, planted",
    "what": "A wooden line pole as it stands once planted on a pole line's route (HO2, carry): 6 m, crossarm, two insulators, steps up the side, tamped earth round the foot.",
    "size": [
-    1.0,
-    6.0,
-    0.36
+    1.06,
+    6.07,
+    0.72
    ],
    "pivot": "foot, centre, at ground level",
-   "tris": 300,
+   "tris": 484,
    "colours": [
     "pole-brown",
     "wood-dark",
@@ -2716,19 +2716,19 @@
    "usedBy": [
     "site.pole-stack"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "piece.route-stake",
    "name": "Route stake",
    "what": "A marker stake with a hook and a yellow flag, where a cable is clipped along a verge, a trench or a duct (HO2, run).",
    "size": [
-    0.07,
-    0.9,
-    0.07
+    0.142,
+    0.911,
+    0.105
    ],
    "pivot": "foot, centre",
-   "tris": 40,
+   "tris": 72,
    "colours": [
     "wood-light",
     "steel",
@@ -2745,7 +2745,7 @@
     "bodge": "A garden cane."
    },
    "replaces": "World/Verbs/VerbKit.cs Stake",
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "piece.wrapped-part",
@@ -2753,11 +2753,11 @@
    "what": "A project's part as the Yard sends it (HO2, carry): cardboard and strapping the size of what it becomes (the cabinet, the terminal), the Yard's docket on the side. Carried in both hands to its outline.",
    "size": [
     1.0,
-    1.2,
-    0.45
+    1.004,
+    1.003
    ],
    "pivot": "bottom-centre",
-   "tris": 40,
+   "tris": 168,
    "colours": [
     "cardboard",
     "strap",
@@ -2775,7 +2775,7 @@
     "bodge": "Wrapped in an old carpet."
    },
    "replaces": "World/Verbs/CarryVerb.cs PartMesh",
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "person.club-member",
@@ -3231,12 +3231,12 @@
    "name": "Sol's repairs card",
    "what": "From Act 3 (OJ1) the town takes its repairs to Sol's counter instead of ringing you: an A5 card on the back of a cereal box, taped to his display window beside the radio. REPAIRS in red felt pen, then 'taken in here', what he'll look at, and 'ready Thursday — Sol'. Writing faces +Z (the street).",
    "size": [
-    0.148,
-    0.21,
+    0.166,
+    0.217,
     0.004
    ],
    "pivot": "bottom centre, on the glass",
-   "tris": 60,
+   "tris": 72,
    "colours": [
     "card-cream",
     "card-faded",
@@ -3265,19 +3265,19 @@
    "usedBy": [
     "oj1"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "shop.price-card",
    "name": "Sol's modem price card",
    "what": "From the day the 2400 arrives (DP3), what Sol charges the trade for each modem on sale, newest first, and when the newest comes down next: an A5 index card with blue ruled lines, taped inside his display window left of the door. MODEMS at the top, 'this week', the prices in biro (a Label3D child named Prices that the game rewrites as they fall), 'to the trade — Sol' at the foot. Writing faces +Z (the street).",
    "size": [
-    0.148,
-    0.21,
+    0.164,
+    0.212,
     0.004
    ],
    "pivot": "bottom centre, on the glass",
-   "tris": 60,
+   "tris": 84,
    "colours": [
     "card-white",
     "rule-blue",
@@ -3305,19 +3305,19 @@
    "usedBy": [
     "dp3"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "site.storm-pit",
    "name": "A town's cable pit after a storm",
    "what": "Where a storm cut a town off (DP5): the concrete cable pit beside its exchange or cable cabinet, its lid dragged off and leaning on the grass, muddy water in the bottom, the incoming cable along the floor with its joint split open (black, a frayed copper end), the cream terminal block on the back wall where the test set clips on. Once made good the split joint is gone and a new grey sleeve with a yellow band sits in its place. Parts named hidden-after-1-joint and shown-after-1-sleeve; work points wp-s0-01-clip, wp-s1-01-cut, wp-s1-02-tape, wp-s1-03-screw, wp-s2-01-clip (the terminal block and the joint).",
    "size": [
-    1.4,
-    0.25,
-    1.2
+    3.616,
+    0.357,
+    1.477
    ],
    "pivot": "centre of the pit, at ground level",
-   "tris": 300,
+   "tris": 308,
    "colours": [
     "concrete",
     "mud-water",
@@ -3341,7 +3341,7 @@
    "usedBy": [
     "dp5"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "piece.storm-branch",
@@ -3475,12 +3475,12 @@
    "name": "A damp stain under a leaking gutter (the house is wet)",
    "what": "A damp grey-green streak down the front wall from a leaking gutter joint, ragged at the edges, widening as it runs, moss pooling at the foot of the wall; the gutter's open end above it (IN1). Tells the installer rain runs down this wall: a drip loop in the lead-in and a sealed box.",
    "size": [
-    0.5,
-    2.6,
-    0.14
+    0.59,
+    2.77,
+    0.365
    ],
    "pivot": "top centre, at the gutter",
-   "tris": 60,
+   "tris": 228,
    "colours": [
     "damp-green",
     "moss",
@@ -3499,19 +3499,19 @@
    "usedBy": [
     "in1"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "house.cracked-render",
    "name": "Cracked render by the window (the house's wall is soft)",
    "what": "A zig-zag crack in the render running down from a window corner, and a patch lower down where the render has come away to bare brick (IN1). Tells the installer screws won't hold in this wall: wall plugs for the junction box.",
    "size": [
-    0.5,
-    1.4,
-    0.01
+    0.59,
+    1.413,
+    0.013
    ],
    "pivot": "top of the crack, on the wall's face",
-   "tris": 40,
+   "tris": 168,
    "colours": [
     "crack-dark",
     "brick-red"
@@ -3529,7 +3529,7 @@
    "usedBy": [
     "in1"
    ],
-   "status": "box"
+   "status": "modelled"
   },
   {
    "id": "house.trike",
@@ -6487,6 +6487,19 @@
    ],
    "pivot": "centre; face +Z",
    "tris": 204,
+   "status": "modelled"
+  },
+  {
+   "id": "room.guild-frame",
+   "name": "Trade Guild certificate frame",
+   "what": "Mahogany-and-brass 4-slot diploma frame with recessed green baize mats for earned guild certificates.",
+   "size": [
+    0.96,
+    0.42,
+    0.038
+   ],
+   "pivot": "centre; back z=0, face +Z",
+   "tris": 312,
    "status": "modelled"
   }
  ]

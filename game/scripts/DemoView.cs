@@ -27,7 +27,7 @@ public partial class GameRoot
     {
         new("THAT'S THE DEMO",
             "Two people pay you every month. That was the hard part.",
-            "The full game goes on from here: a bulletin board in the back room, the village over the hill, the ferry, and one day a data centre on the flats. Fifty years of it.",
+            "The full game carries on from 1983 to 2035: a bulletin board in the back room, villages over the hill, a data centre on the flats, mobile masts, orbit, and back to Exchange 0.",
             "Your save carries straight on in the full game."),
         new("WHERE TO FIND IT",
             "TELO: Network Empire, on Steam. Wishlist it there and Steam tells you the day it opens.",

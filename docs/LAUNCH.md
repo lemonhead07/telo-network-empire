@@ -4,22 +4,22 @@
 
 ## 1. Where we are
 
-The whole of early access plays start to finish: Acts 0–5 (~24–26 hours for the test bot across seeds), ending with timed Migration Night (`DC9b`), lighting the data centre, and finding the thank-you card on the night-shift desk. Every planned Launch Path item (G0–G10, P0–P8c) plus Bonus Pack 1 (`DC9b`, `DC0`, `SB4`, `BH1`, `RC1`, `EA2d`), `GEAR1`, `WORLD-PACK1`, and `WORLD-PACK2` are built (saves v49, 216/216 tests, `INWORLD OK` — zero floating marks, zero lean-ins, 100+ Blender models). Steam press kit & Devlog 1 are refreshed and ready (`docs/marketing/`).
+The complete **1983–2035** game plays start to finish: **all 9 Acts (0–8)** from wiring your first copper line in 1983 through Halden's 42U Core, Act 6 Mobile Revolution (mast aiming, RF hunts, Spectrum Auction, roaming), Act 7 The Platform (Glasspan Solar DC, Edge CDN, 100G ring, NOC Alarm Storm, Privacy/Regulator & NezTel fork), and Act 8 Intelligent Infrastructure (Port Private 5G, City Sensor Mesh, Solar-Storm Safe Mode, the 2034 Blackout manual craft crisis, Exchange 0 reveal, 2-page Epilogue Dossier & Open Sandbox). Saves v63, 264/264 sim tests (`ScriptPlayerTests` green across seeds 1983/7/42), `INWORLD OK`, `FALLBACKS 0` on `feature/geometry` (`FULL1`). The Act 0 `--demo` cut (`--demo --autoplay --autoplay-until=demo` + `--demo --shots=demo`), refreshed Steam press kit (`docs/marketing/press/sheet.jpg`), 6/6 dream clips, and Devlog #1–#2 drafts (`docs/marketing/POSTS.md`) are ready.
 
 ## 2. What's left before early access
 
 ### In the game (the launch path in `BUILD_PLAN.md`)
 
-All planned Launch Path features are **done** (`BUILD_PLAN.md` G0–G10, P0–P8d):
+All planned Launch Path features (G0–G10, P0–P8d) plus the complete full-game roadmap (`FULL1`–`FULL4` and automated/press/demo/clip work in `FULL5`) are **done**:
 
 | Lane | Item | Status |
 |---|---|---|
-| Geometry | **LOOK1, LOOK2, MK1 (refreshed 15 Dec), SB3, ROOM1, ROOM2, RD1, DR1, MK2, AGE1, CREW1, SHOP1, G7/World Packs** | ✅ Done |
-| Gameplay | **EA7, AP1, TIME1–2, HO1–4, IW1–3, EV1, QU1–2, WD1, SB1–2, SB4, TREE1, MAP1, DP1–6, OJ1, PT1, IN1–3, LK1, DEMO1, Calendar YR1–NET1, GROW1, EA4, DC0–DC9b, BH1, RC1, EA2d, GEAR1, WORLD-PACK1–2** | ✅ Done |
-| Owner + Dev | **P5: Owner playtest & fix pass** | **Next** (1 evening Acts 0–2 + Act 3 `PT1`, then polish/fix pass) |
+| Geometry | **LOOK1–2, MK1 (refreshed 23 Dec), SB3, ROOM1–2, RD1, DR1 (6/6 clips), MK2, AGE1, CREW1, SHOP1, World Packs, RICH1–6, FULL1 (`FALLBACKS 0`)** | ✅ Done |
+| Gameplay | **Acts 0–5 Core + Calendar + DC0–DC9b + GEAR1 + World Packs + RICH1–6 + FULL2 (Act 6) + FULL3 (Act 7) + FULL4 (Act 8 & Exchange 0) + FULL5 demo/press/clips** | ✅ Done |
+| Owner + Dev | **P5 / FULL5: Owner real-PC playtest & fix pass** | **Next** (1 evening Acts 0–2 + late-act Era Jumps, then polish/fix pass) |
 | Both | **P9: Demo submission (early May), Features freeze (1 Jun), June Next Fest (14–21 Jun), Early Access (Thu 15 Jul 2027)** | Scheduled |
 
-Remaining small items for the playtest fix pass: confirm dialog before overwriting a save slot, recording the last 4 of 6 dream clips for devlogs, and tuning anything the owner's hands-on playtest flags (lighting at Medium/High, audio mix, day length/pace).
+Remaining items for the real-PC playtest pass (`P5`): lighting at Medium/High, audio mix & SFX/Amb sliders, day length/pace feel, Windows build test, and any friction spotted on real hardware (save-slot overwrite confirmation and all 6/6 dream clips are already done).
 
 ### Around the game (only the owner can do these)
 

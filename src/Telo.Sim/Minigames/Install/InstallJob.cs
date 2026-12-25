@@ -109,15 +109,15 @@ public sealed class InstallJob
     public const int SeatAt = 750;
 
     /// <summary>Either side of the seat, in thousandths of the hold, that still counts: tiredness narrows it; "steady hands: generous" doubles it.</summary>
-    public static int Window(Tiredness tired, bool generous) => (tired switch
+    public static int Window(Tiredness tired, bool generous, double certBonus = 1.0) => (int)Math.Round((tired switch
     {
         Tiredness.Rested => 75, Tiredness.Tired => 55, Tiredness.Exhausted => 40, _ => 25,
-    }) * (generous ? 2 : 1);
+    }) * (generous ? 2 : 1) * certBonus);
 
     /// <summary>The judgement, pure: the same release, the same tiredness, the same result.</summary>
-    public static Seat Judge(int releasePermille, Tiredness tired, bool generous = false)
+    public static Seat Judge(int releasePermille, Tiredness tired, bool generous = false, double certBonus = 1.0)
     {
-        int w = Window(tired, generous);
+        int w = Window(tired, generous, certBonus);
         return releasePermille < SeatAt - w ? Seat.Loose : releasePermille > SeatAt + w ? Seat.Nicked : Seat.Seated;
     }
 
@@ -139,13 +139,13 @@ public sealed class InstallJob
     /// The termination done by hand (IN2): one action like <see cref="Do"/>, judged by where in the hold E was let go.
     /// <paramref name="fast"/> (Shift+E) takes half the minutes. A loose one passes the dial-tone test today; a nicked one doesn't.
     /// </summary>
-    public bool Terminate(InstallStep step, int releasePermille, Tiredness tired, bool fast = false, bool generous = false, Tools onSite = Tools.All)
+    public bool Terminate(InstallStep step, int releasePermille, Tiredness tired, bool fast = false, bool generous = false, Tools onSite = Tools.All, double certBonus = 1.0)
     {
         if (!TerminationNext(step)) return false;
         int minutes = MinutesFor(step);
         if (!Do(step, onSite)) return false;
         if (fast) ElapsedMinutes -= minutes / 2;
-        _seats[(int)step] = Judge(releasePermille, tired, generous);
+        _seats[(int)step] = Judge(releasePermille, tired, generous, certBonus);
         return true;
     }
 

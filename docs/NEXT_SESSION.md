@@ -1,6 +1,6 @@
 # Next Session — start here
 
-*Left off: 2026-12-22, after **AGY1** (separated 4 focused agent roles under `.agents/skills/` + thin `.claude/agents/`, slimmed `CLAUDE.md`/`AGENTS.md`, consolidated `docs/WORKFLOW.md`, archived 27 stale/built docs so active `docs/` drops 37→12) — right on top of `RICH5` (saves v59, 244/244 tests), `RICH1–4`, `QU3`, `JUICE1 + AUDIO2`, `WALL2`, `SB5`, `FRONT1`, `CONTRACTS`, `IW4`, `PROG1`, `LIVE1`, `WORLD-PACK1–2`, `GEAR1`, and Early Access. Game is v0.1.0.*
+*Left off: 2026-12-23, after **FULL5 (dev/media pass)** on top of **FULL2–FULL4** (all 9 Acts 0–8 complete, saves v63, 264/264 tests): 3-seed `ScriptPlayerTests` passed, `--shots=title` & `--demo --autoplay --autoplay-until=demo` (`0 assists`, `0 snags`, `HOLD BARS 0`) verified, `DemoView.cs` & Halden `CardView.cs` copy updated and `--demo --shots=demo` inspected, Steam press kit (`docs/marketing/press/sheet.jpg`, 10 screenshots, 7 capsules incl. 4K hero) refreshed, and all 4 remaining dream clips (`dream-act2`/`act3`/`act4`/`lit`, 6/6 complete) recorded. Game is v0.1.0.*
 
 ## Start here
 
@@ -11,27 +11,24 @@
 
 ## Where things stand
 
-**Launch schedule (D77):** Steam store page submission in mid-to-late Dec, devlog every two weeks (`docs/marketing/POSTS.md`), Act 0 demo in **June Next Fest (14–21 Jun 2027)**, features freeze **1 Jun 2027**, Early Access launch **Thu 15 Jul 2027** (`docs/LAUNCH.md`).
+**Launch schedule (D77 / D81 Option A):** Full Game visuals (`FULL1`) + Acts 6–8 (`FULL2`–`FULL4`) + automated/press/demo/clips (`FULL5`) are DONE; next is the owner's real-PC playtest (`P5`) & fix pass ahead of **June Next Fest (14–21 Jun 2027)**, features freeze **1 Jun 2027**, and Early Access launch **Thu 15 Jul 2027** (`docs/LAUNCH.md`).
 
-**Geometry lane — Launch Path (G0–G10) + World Packs DONE:**
-- Over 100+ low-poly Blender `.glb` models across town, rooms, shops (`SHOP1`), decade swaps (`AGE1`), animated crews (`CREW1`), Data Centre (`dc.py`), personal gear & HQ (`GEAR1`), and 84 world/gym/street/civic/fleet/wilderness models (`WORLD-PACK1` + `WORLD-PACK2`), all registered in `props.json` and `surfaces.json`.
-- Steam press kit (`docs/marketing/press/`: 10 shots + 7 capsules + `sheet.jpg`) refreshed 2026-12-15.
-- **Next (optional):** record remaining 4 of 6 dream clips (`tools/press/make_clip.sh <dir> dream:<id>`), replace remaining `FALLBACK code` stand-ins listed in `docs/IDEAS.md`, or build models for owner playtest feedback / Act 6.
+**Geometry lane (`feature/geometry`) — Launch Path (G0–G10) + World Packs + RICH1–6 + FULL1 DONE:**
+- `FULL1` finished on `feature/geometry` (final 9 keepsakes → `FALLBACKS 0`, town beauty pass, 6 Act 6–8 props incl. `site.auction-board`, `tool.rf-meter`, `site.solar-dc`, `site.edge-cdn`, `site.sensor-mast`, `site.exchange-zero` with `wp-*` anchors). Ready for owner PR merge `feature/geometry → master`.
 
-**Gameplay lane — Launch Path (P0–P8c) + Bonus Pack + GEAR1 + WORLD-PACK1–2 DONE:**
-- **Early Access Core (Acts 0–5):** Full timesheet day clock, hands-on verbs & work points, 1–5★ job sheets & steady-hand installs, indoor repairs, 9 strange jobs, two-sided frame + steel frame cutover (`SB4`), 99-item dated Calendar (`YR1–NET1`), zero floating marks (`IW3`), visible growing plots (`GROW1`), hireable project crews (`EA4`), interactive 42U/12U racks & pin board (`DC0`, `DC3–DC8`), timed Migration Night & live Finale (`DC9b`), Erlang-B busy hour (`BH1`), records audit (`RC1`), and Act 6 hilltop mobile masts preview (`EA2d`).
-- **World & Progression Life:** `GEAR1` (snappier movement, boots/mac/belt/torch/Walkman/pager/brick mobile, rideable BMX, van upgrades & petrol pump, HQ coffee/workbench/stock shelf/PC/Patch the cat), `WORLD-PACK1` (walkable Ironworks Gym & fitness stats, ringing phone box, Betty's Tea & Pie vans, Barnaby the dog, Local Mile sprint, salvage crates, loose cabinets, town investments), `WORLD-PACK2` (`ExploreRules`: 12 Planet Wonders, Alf's Garage tune-ups, 4x4 Hill Rig, Cherry-Picker Truck, instant Harbour Motor Launch, Rex Cinema, Carnegie Library), and **`LIVE1`** (`LivingWorldRules`: moving Route 42 bus / Royal Post van / Milk Float traffic, catchable `$2` Route 42 bus stops across 6 mainland settlements, 12 daily noticeboard errands, Saturday Village Market bargains, 5 collectible Walkman cassette tapes, remote answering-machine check from Red Phone Box `[R]` or Brick Mobile `[P]`, and Crew Overtime Surge `$75` double shifts).
-- **Next:** **P5 — Owner playtest & fix pass** (Acts 0–2 + Act 3 `PT1` build via Actions → Release → tick *playtest*), then Steam store page & Devlog 1, followed by data-driven world-pack refactoring / Act 6 (`docs/AFTER_LAUNCH.md`).
+**Gameplay lane (`feature/gameplay`) — ALL 9 ACTS (0–8, 1983–2035) + FULL5 DEV/MEDIA COMPLETE; Owner `P5` Playtest Next:**
+- **Acts 0–5 Core + RICH1–6:** Timesheet clock, hands-on verbs & work points, 1–5★ job sheets, indoor repairs, 17/17 strange jobs, two-sided & steel frame cutover, 99-item Calendar, zero floating marks (`INWORLD OK`), growing plots & crews, 42U/12U racks & pin board, Migration Night & Big Switch, Erlang-B, records audit, `GEAR1`, `WORLD-PACK1–2`, `LIVE1`–`FRONT1`, `RICH1–RICH6`.
+- **Acts 6–8 Complete (`FULL2`–`FULL4`, saves v61–v63, 264/264 tests):** Act 6 Mobile Revolution (mast aiming, RF hunts, live Spectrum Auction, roaming); Act 7 Platform (Solar DC, Edge CDN, 100G ring, Halden 42U NOC Alarm Storm, Privacy/Regulator, NezTel fork); Act 8 Intelligent Infrastructure & Finale (Port 5G, Sensor Mesh, Solar-Storm Safe Mode + Orbital shield, 2034 Blackout manual craft crisis, Exchange 0 reveal, 2-page Epilogue Dossier, Open Sandbox & Era Jump Acts 0–8).
+- **Demo, Press & Clips (`FULL5` dev/media pass):** Act 0 `--demo` cut & card copy verified (`--demo --autoplay --autoplay-until=demo` 0 assists, `--demo --shots=demo`, `--shots=title`), refreshed `docs/marketing/press/` (10 shots + 7 capsules + 4K hero), and 6/6 dream clips recorded (outside git, D55).
+- **Next:** Owner merges `feature/geometry` & `feature/gameplay` PRs into `master`, runs real-PC **P5 playtest** (Acts 0–2 + late-act Era Jumps: Medium/High lighting, audio mix, day length/pace, Windows build), and logs any polish/fix items for a focused post-playtest pass.
 
 **Recent work (full history in `docs/archive/SESSION_LOG.md` & `docs/archive/BUILD_PLAN_DONE.md`):**
-- **2026-12-22:** `AGY1` (4 focused agent skills in `.agents/skills/` + thin `.claude/agents/`, slimmed `CLAUDE.md`/`AGENTS.md`, consolidated `docs/WORKFLOW.md`, archived 27 docs into `docs/archive/`, Quick Jump Index in `SYSTEMS.md`, tighter `check.sh docs` budgets).
-- **2026-12-21:** `RICH5` (7 stand-in models `rich5.py`, `FestivalRules`+`FestivalView` 4 seasonal Main St garlands & banner post, `WallCalendar` fix; saves v59, 244/244 tests).
-- **2026-12-21:** `RICH4` (6 Act 0 stand-in models `rich4.py`, `OrbitRules`+`OrbitView` pad/dish/3 sats at `(126,-66)`/`(152,-58)`, `MilestoneRules` 12 milestones on Ledger Page 2; saves v58, 242/242 tests).
-- **2026-12-21:** `RICH3` (8 Blender models `rich3.py`, QU5 [17/17!], `MobileRules`+`MobileView` masts & `shop.phone-shop`, `NezPaperView`, caller gossip; saves v57, 240/240 tests).
-- **2026-12-21:** `RICH2` (8 Blender models `rich2.py`, QU4 [13 total], `MarketEventsRules`, `CrewMoraleRules`, Sol's plaque; saves v56, 237/237 tests).
-- **2026-12-21:** `RICH1` (8 Blender models `rich1.py`, Bank Ledger, *Halden Chronicle*, Road Atlas, Job Sheets spike, `Walkers`, `Van` odo, `StreetFaults`+TDR, storm weather; saves v55, 234/234 tests).
-- **2026-12-19–21:** `QU3`, `JUICE1`, `AUDIO2`, `WALL2`, `SB5` (11th strange job + 4 models; pooled `Juice.cs` FX, hybrid `Sfx.cs`/`MusicPlayer`/`RadioStation`/`TownVoice`; terminal `LINE PLAN`/`MEMORY WALL`/`FRAME CARDS`, Halden copies, dead jumpers, nest, blown lamp; saves v54, 230 tests).
-- **2026-12-15–17:** `LIVE1`–`PROG1`–`IW4`–`CONTRACTS`–`FRONT1`, `WORLD-PACK1–2`, `GEAR1`, Bonus Pack (`SB4`, `BH1`, `RC1`, `EA2d`, `DC9b`, `DC0`, `MK1`), `DC3–DC8`, `EA4`, `GROW1/CREW1`, `SHOP1`, `AGE1`, `IW3`, `NET1` (saves v39–v53).
+- **2026-12-23:** `FULL5` (dev/media pass: 3-seed `ScriptPlayerTests`, `--shots=title`, `--demo --autoplay --autoplay-until=demo` 0 assists / `HOLD BARS 0`, `DemoView.cs` & `CardView.cs` copy polish + `--demo --shots=demo`, `tools/press/make.sh` & `make_clip.sh` headless OpenGL3 fallback, refreshed `docs/marketing/press/` 10 shots + 7 capsules + `sheet.jpg`, remaining 4 dream clips recorded, `LAUNCH.md` & `POSTS.md` updated).
+- **2026-12-23:** `FULL4` (Act 8 Complete — Intelligent Infrastructure, 2034 Blackout Finale & Exchange 0: `FinaleRules`, `OrbitRules` shield, `WorkRules` blackout drop/restore, v63 saves, `FinaleView`, 2-page `EpilogueDossier`, Era Jump Acts 0–8, `FinaleAct8Tests`, `--shots=finale`; 264/264 tests, `SMOKE OK`, `INWORLD OK`).
+- **2026-12-23:** `FULL3` (Act 7 Complete — The Platform: `AlarmStormRules`, `PlatformRules`, v62 saves, Glasspan Solar DC / Town Edge CDN / 100G ring, `PlatformView`, `RackStation` NOC Alarm Storm, `PlatformAct7Tests`, `--shots=act7`; 259/259 tests).
+- **2026-12-23:** `FULL2` (Act 6 Complete — Mobile Revolution: `SpectrumAuctionRules`, `MobileRules`, v61 saves, Act 6 economy rebalance, `MobileView`, `MobileAct6Tests`, `--shots=act6`; 254/254 tests).
+- **2026-12-22–23:** `PLAN-FULL` / `D81-BRIEF`, `RICH6` (12 models, Guild certs, Fax courier, save overwrite confirm, SFX/Amb sliders; v60), `AGY1` (4 focused skills, slimmed docs).
+- **2026-12-15–21:** `RICH1`–`RICH5`, `QU3`, `JUICE1`/`AUDIO2`, `WALL2`, `SB5`, `LIVE1`–`FRONT1`, `WORLD-PACK1–2`, `GEAR1`, Bonus Pack (`SB4`, `BH1`, `RC1`, `EA2d`, `DC9b`, `DC0`, `MK1`), `DC3–DC8`, `EA4`, `GROW1/CREW1`, `SHOP1`, `AGE1`, `IW3`, `NET1` (saves v39–v59).
 
 ## Useful to know
 

@@ -50,6 +50,10 @@ public static class Guidance
         // the Board's ringing of an evening and it's yours to answer (EV1): a cord into each lit port
         if (EveningBoard.CanPutThrough(s)) return (RingingText, null);
 
+        // FULL4 (Act 8): 2034 Geomagnetic Blackout overrides everything — manual 1983 craft saves the network
+        if (FinaleRules.NextBlackoutStep(s) is { } bStep)
+            return ($"{BlackoutPrefix} ({FinaleRules.BlackoutStepsDone(s)}/3) {FinaleRules.StepTitle(bStep)}.", null);
+
         // OJ1: from Act 3 the page that opens the next act comes before anything but work under way
         if (TownRules.SolTakesRepairs(s) && ActRules.EarlyStartEntry(s, c) is { } ahead && s.Archive >= ahead.ArchiveCost)
             return ($"Get ahead: recall \"{ahead.Title}\" in PIP's Almanac ({ahead.ArchiveCost} Archive).", null);
@@ -213,6 +217,38 @@ public static class Guidance
         }
         // the next thing to build: each project opens the next part of the game (a lane, a village, the dial-up years)
         if (ProjectLine(s, c) is { } build) return build;
+        // FULL2 (Act 6): Spectrum Auction vs NezTel — bid once backhaul is built or reply to a rival counter-bid
+        if (s.ActIndex >= 6 && SpectrumAuctionRules.WonCount(s) == 0
+            && (s.ProjectsDone.Contains("proj-backhaul") || SpectrumAuctionRules.PendingRivalOutbid(s) is not null)
+            && SpectrumAuctionRules.NextRecommendedBid(s) is { } specBand)
+        {
+            long nextBid = SpectrumAuctionRules.NextBidAmount(s, specBand.Id);
+            if (DifficultyRules.IsGod(s) || s.Cash >= nextBid + 4_000)
+            {
+                bool rival = SpectrumAuctionRules.PendingRivalOutbid(s) is not null;
+                return ($"{SpectrumPrefix} {(rival ? "NezTel outbid you — raise on" : "bid on")} {specBand.BandLabel} (${nextBid:N0}) at the Town Square auction board or desk fax.", null);
+            }
+        }
+        // FULL3 (Act 7): Halden NOC Alarm Storm, Data Privacy folder, Regulator clipboard visit, NezTel Merger Fax
+        if (s.ActIndex >= 7)
+        {
+            if (AlarmStormRules.HasActiveStorm(s))
+                return ($"{AlarmStormPrefix} {s.AlarmStorm.ActiveStorm!.Title} at Halden — trace red LEDs on the 42U Core Rack to isolate the root cause.", null);
+            if (s.Platform?.RegulatorVisitPending == true)
+                return ($"{PlatformPrefix} Communications Regulator is waiting outside HQ with a clipboard — sign off the privacy inspection.", null);
+            if (s.Platform?.Privacy == PrivacyStance.Undecided)
+                return ($"{PlatformPrefix} open the Data Privacy folder on your HQ desk (protect subscriber logs or sign the telemetry deal).", null);
+            if (s.Platform?.NezFork == NezForkChoice.Undecided)
+                return ($"{PlatformPrefix} answer the NezTel Merger Fax on your HQ desk (contest Nadir or merge).", null);
+        }
+        // FULL4 (Act 8): Exchange 0 reveal & Epilogue after 2034 Blackout is overcome
+        if (s.ActIndex >= 8)
+        {
+            if (FinaleRules.CanOpenExchangeZero(s) && s.Finale?.ExchangeZeroOpened != true)
+                return ($"{FinalePrefix} open the weathered 1983 Exchange 0 junction box beside 1 Main Street to read the note inside.", null);
+            if (s.Orbit?.SatellitesInSafeMode == true)
+                return ($"{FinalePrefix} re-lock orbital relays out of Safe Mode at the Halden Ground Tracking Dish.", null);
+        }
         // a town two steps behind (DP6): its upgrade, when the next build isn't ready to work on (the biggest town first)
         if (OldTowns.Offer(s, c) is { } up && ProjectLine(s, c, up) is { } upgrade) return upgrade;
         // the next project is waiting on something you can do: remember a page, lease the depot
@@ -272,6 +308,20 @@ public static class Guidance
         }
         else if (c.Projects.FirstOrDefault(x => !Build.ProjectRules.IsOptional(x) && x.Act <= s.ActIndex && !Build.ProjectRules.Done(s, x.Id)) is { } next && Build.ProjectRules.Locked(s, c, next) is { } why)
             return $"{QuietPrefix} {next.Name} {why}.";
+        if (s.ActIndex == 6 && SpectrumAuctionRules.WonCount(s) == 0)
+        {
+            var leading = SpectrumAuctionRules.ActiveCatalog(s)
+                .FirstOrDefault(b => SpectrumAuctionRules.StateOf(s, b.Id) is { Status: SpectrumBlockStatus.Bidding, Leader: "player" });
+            if (leading is not null)
+                return $"{QuietPrefix} Spectrum auction: your bid leads on {leading.BandLabel} — waiting for NezTel's fax or the Regulator's hammer.";
+            if (SpectrumAuctionRules.NextRecommendedBid(s) is { } nextBand)
+            {
+                long need = SpectrumAuctionRules.NextBidAmount(s, nextBand.Id);
+                return $"{QuietPrefix} Spectrum auction: {nextBand.BandLabel} needs ${need:N0}. You have ${s.Cash:N0}; {money}.";
+            }
+        }
+        if (s.ActIndex >= 8 && s.Finale?.SandboxActive == true)
+            return $"{QuietPrefix} Open Sandbox (1983–{s.WorldYear}): Exchange 0 is open, your Epilogue dossier is on your desk, and the valley is yours to run.";
         if (c.Projects.FirstOrDefault(x => x.Reward.Region > 0 && Build.ProjectRules.Done(s, x.Id) && s.RegionSigned.GetValueOrDefault(x.Id) < x.Reward.Region) is { } town && town.Reward.RegionName.Length > 0)
             return $"{QuietPrefix} {town.Reward.RegionName} is signing up: {s.RegionSigned.GetValueOrDefault(town.Id)} of {town.Reward.Region} so far.";
         if (s.AtActCap(c)) return DemoDoneText;   // DEMO1: the demo is played out; Act 0 goes on as long as you like
@@ -326,6 +376,14 @@ public static class Guidance
     public const string StreetPrefix = "Street fault:";
     /// <summary>NET1: pairs and ports guidance prefixes.</summary>
     public const string PairGainPrefix = "Pillar full:", CutOverPrefix = "Cut over:", PortCardPrefix = "Exchange ports:", PortFitPrefix = "Slot the";
+    /// <summary>FULL2: Act 6 Spectrum Auction guidance prefix.</summary>
+    public const string SpectrumPrefix = "Spectrum auction:";
+    /// <summary>FULL3: Act 7 Halden NOC Alarm Storm &amp; Platform decision guidance prefixes.</summary>
+    public const string AlarmStormPrefix = "Alarm storm:";
+    public const string PlatformPrefix = "Platform:";
+    /// <summary>FULL4: Act 8 2034 Blackout &amp; Exchange 0 Finale guidance prefixes.</summary>
+    public const string BlackoutPrefix = "2034 BLACKOUT:";
+    public const string FinalePrefix = "Exchange 0:";
 
     /// <summary>The street fault's next move: test at the frame, lift the pit nearest the reading, re-make the joint, prove it.</summary>
     public static (string Text, string? LotId)? StreetLine(GameState s, ContentDb c)

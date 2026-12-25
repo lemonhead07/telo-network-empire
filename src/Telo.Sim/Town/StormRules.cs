@@ -179,7 +179,7 @@ public static class StormRules
     /// </summary>
     public static ProjectDef RepairDef(ProjectDef p) => new()
     {
-        Id = $"{Source}:{p.Id}", Name = $"Storm damage at {p.Name}", Act = p.Act, Site = p.Site, East = p.East + 5, South = p.South + 2, Parts = PartsBy.None,
+        Id = $"{Source}:{p.Id}", Name = $"Storm damage at {p.Name}", Model = "site.storm-pit", Act = p.Act, Site = p.Site, East = p.East + 5, South = p.South + 2, Parts = PartsBy.None,
         Steps = new()
         {
             new() { Verb = "Clip the test set on the incoming pairs", Kind = StepKind.Test, Minutes = 10, Needs = new() { "toolbox" }, Reads = "bad: nothing from the far end" },
@@ -214,7 +214,10 @@ public static class StormRules
         if (++down.Prog.Step < RepairDef(p).Steps.Count) return true;
         s.Down.Remove(p.Id);
         s.FaultsFixed++;
-        s.Emit(EventKind.Milestone, $"{p.Reward.RegionName} is back on. " + (down.Lost > 0
+        long bounty = CertificationRules.StormPitBounty(s);
+        if (bounty > 0) s.Cash += bounty;
+        string bonusNote = bounty > 0 ? $" (+${bounty} Fault Diag callout bounty)" : "";
+        s.Emit(EventKind.Milestone, $"{p.Reward.RegionName} is back on{bonusNote}. " + (down.Lost > 0
             ? $"{down.Lost} of its lines went to NezTel while it was down; word of mouth may bring them back, slowly."
             : "Nobody had time to leave."), p.Id);
         return true;

@@ -9,6 +9,15 @@
 **Posted:** where, by the owner (leave blank until done)
 -->
 
+## 2026-12-23 · Four act dreams (DR1 complete: 6/6 clips)
+**Clips:** sent to the owner outside git (D55) as `dream-dream-act2.mp4` (25 s, Millbrook & coastal landing), `dream-dream-act3.mp4` (29 s, Farland undersea cable & city ghost), `dream-dream-act4.mp4` (25 s, DSLAM to Halden Flats concrete slab under the stars), and `dream-dream-lit.mp4` (27 s, illuminated town flyover & first mobile masts), all 1280×720 H.264 + AAC.
+**Captions:**
+- Act 2: *You dreamt the sea had a cable in it, and that you'd put it there.* / What's the wildest thing you've ever run a wire to?
+- Act 3: *You dreamt Farland had a city in it. Farland has a harbour and a pub.* / Would you lay an ocean cable for one pub?
+- Act 4: *You dreamt of a concrete slab on Halden Flats under the stars. You checked: it's still a field.* / Ever look at an empty field and already see the server hall?
+- Lit: *You dreamt every town was lit at once, and nothing was broken. It was a dream.* / What's the first thing that breaks at 2 a.m. on your network?
+**Posted:**
+
 ## 2026-12-06 · The trailer (MK2)
 **Clip:** sent to the owner as `trailer.mp4` (1 min 30 s, 1920×1080), cut from the clips below by `tools/press/trailer.json`. For the store page (Steam's trailer slot) once the page is live; then pinned on Ko-fi.
 **Caption:** Start with a screwdriver. End with a data centre. / Wishlist TELO: Network Empire on Steam.
@@ -41,6 +50,20 @@ One question for readers ("Would you have bodged it?").
 **Posted:** Steam / Ko-fi, by the owner (leave blank until done)
 -->
 
+## Devlog 2 · 2026-12-23 · The night the satellites went quiet — and the 1983 cabinet saved the valley
+
+**Picture:** `docs/marketing/press/sheet.jpg` (refreshed 2026-12-23, or `dream-dream-lit.mp4`)
+
+By 2034 your rented room above Main Street is an empire: hilltop 5G masts aimed with a handheld RF meter, a solar modular data centre out on Glasspan, kerbside edge CDN racks, and three satellites relaying traffic overhead. Then a geomagnetic storm hits. Every layer of modern automation drops cleanly back to zero, the room lights dim to emergency amber, and the only way to bring the valley back online is with your bare hands — patching the 1983 switchboard, bridging bare copper down on Main Street, and cold black-starting Halden's 42U core rack.
+
+That moment is why **TELO: Network Empire** keeps every era's craft physical in the world. Nothing is behind a menu screen: you crank mast azimuths on windy ridges, chase sparking RF interference across the valley, fax overnight spectrum bids against NezTel, isolate real root-cause alarm cascades on Halden's shelves, and finally swing open a weathered 1983 cast-iron cabinet beside 1 Main Street — Exchange 0 — to read a faded note left inside the lid fifty years ago.
+
+All nine acts (1983–2035) are now playable end-to-end, the Steam store shots and capsules are freshly rendered, and our Act 0 Steam Next Fest demo cut is verified and ready for hands-on playtesting. Next up: a full real-PC playtest pass and tuning whatever feels rough before the demo opens.
+
+**Question for readers:** If a solar storm knocked out every automated controller in your town tonight, which piece of 1980s hardware would you dig out of the cupboard first?
+
+**Posted:** Steam / Ko-fi (draft ready)
+
 ## Devlog 1 · 2026-12-15 · From one rented room to a glowing data centre
 
 **Picture:** `docs/marketing/press/sheet.jpg` (or `showcase-03-datacentre-rack-board.jpg` — the 42U Core Rack & Planning Room Pin Board)
@@ -55,4 +78,4 @@ Everything in Early Access (Acts 0–5, from 1983 copper to the 2010 carrier hot
 
 **Posted:** Steam / Ko-fi (draft ready)
 
-*MK2's clips are the posts above; add Devlog #2 after the playtest fix pass.*
+*MK2's clips and all 6/6 DR1 dream clips are ready; add Devlog #3 after the owner's real-PC P5 playtest fix pass.*

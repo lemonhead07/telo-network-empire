@@ -101,6 +101,78 @@ public static class ChronicleRules
                 "Heavy rain and gusting winds are forecast across the ridge after dusk tonight. Valley engineers advise keeping spare jumpers dry and checking older subscriber lead-ins before nightfall.");
         }
 
+        if (s.ActIndex >= 8 && Net.FinaleRules.IsBlackoutActive(s))
+        {
+            int done = Net.FinaleRules.BlackoutStepsDone(s);
+            return (
+                $"2034 SOLAR SUPERSTORM BLACKS OUT DIGITAL CONSOLES ({done}/3 RESTORED)",
+                "A historic coronal mass ejection fried automated switching gear from Halden to Farland overnight. Only manual 1983 patch cords, bare copper jumpers, and cold-started breakers can put the valley back on line.");
+        }
+
+        if (s.ActIndex >= 8 && s.Finale?.ExchangeZeroOpened == true)
+        {
+            return (
+                "EXCHANGE 0 OPENED — FIFTY YEARS FROM ONE RENTED ROOM TO ORBIT",
+                "Residents gathered outside 1 Main Street as a weathered 1983 cast-iron pedestal was unbolted to reveal the original handmade jumper block. Inside the lid, a pencil note read simply: \"Start here, don't forget the drip loop.\"");
+        }
+
+        if (s.ActIndex >= 8 && s.Finale?.Blackout == Net.BlackoutPhase.Resolved)
+        {
+            return (
+                "VALLEY LIGHTS RETURN AFTER MANUAL 1983 RESCUE",
+                "Engineers cheered across Halden and Main Street as bare copper, a timber switchboard, and manual cold-start breakers carried the region through the 2034 Blackout. Automation is back — and a strange old pedestal behind 1 Main Street is blinking amber.");
+        }
+
+        if (s.ActIndex >= 7 && Net.AlarmStormRules.HasActiveStorm(s))
+        {
+            var st = s.AlarmStorm.ActiveStorm!;
+            return (
+                $"ALARM STORM ROCKS HALDEN CORE ({st.Title.ToUpperInvariant()})",
+                $"Engineers raced into Halden's switching hall this morning as cascading red rack alerts lit the 42U core. Streaming and cloud accounts await root-cause isolation while the valley holds its breath.");
+        }
+
+        if (s.ActIndex >= 7 && s.Platform?.Privacy == Net.PrivacyStance.MonetiseTelemetry)
+        {
+            return (
+                "REGULATOR PROBES TELO OVER SUBSCRIBER TELEMETRY DEAL",
+                "Privacy campaigners and the Communications Regulator are demanding answers after TELO countersigned a commercial telemetry brokerage deal. A compliance inspector has been seen heading down Main Street with a thick clipboard.");
+        }
+
+        if (s.ActIndex >= 7 && s.Platform?.NezFork == Net.NezForkChoice.ContestNadir)
+        {
+            return (
+                "TELO REFUSES NEZTEL MERGER — TAKES FIGHT TO NADIR",
+                "In a dramatic turnaround, TELO tore up NezTel's national merger fax and lit an independent peering cage in Nadir. \"Small-town wiring, national backbone,\" cheered regulars outside Sol's Electronics.");
+        }
+
+        if (s.ActIndex >= 7 && s.Platform?.NezFork == Net.NezForkChoice.MergeWithNezTel)
+        {
+            return (
+                "HISTORIC MERGER: TELO & NEZTEL SIGN JOINT PLATFORM",
+                "Rivals since 1983 signed a sweeping Joint National Platform charter overnight. Long-time valley subscribers note the combined network is vast, though some miss the days of a lone teal van.");
+        }
+
+        if (s.ActIndex >= 7 && s.Platform?.Privacy == Net.PrivacyStance.ProtectCustomers)
+        {
+            return (
+                "TELO BURNS DATA BROKER OFFER — PUBLISHES ZERO-LOGS CHARTER",
+                "Valley households applauded after TELO turned down lucrative telemetry resale contracts and published a binding Zero-Logs Privacy Charter. The Communications Regulator hailed the move as a national benchmark.");
+        }
+
+        if (s.ActIndex >= 6 && Net.SpectrumAuctionRules.WonCount(s) > 0)
+        {
+            return (
+                "TELO WINS REGIONAL MOBILE SPECTRUM LICENCE",
+                $"Cheers broke out in Town Square as the Regulator's hammer fell in TELO's favour ({Net.SpectrumAuctionRules.WonCount(s)} band{(Net.SpectrumAuctionRules.WonCount(s) == 1 ? "" : "s")} won). NezTel's Meridian bid desk declined to comment beyond a terse fax.");
+        }
+
+        if (s.ActIndex >= 6 && Net.SpectrumAuctionRules.PendingRivalOutbid(s) is { } outbid)
+        {
+            return (
+                $"NEZTEL RAISES STAKES ON {outbid.BandLabel.ToUpperInvariant()} AUCTION",
+                $"Bidding heated up on the municipal auction board overnight as NezTel faxed a fresh counter-offer on the {outbid.Title}. Local phone shop queues wait to see who wins the airwaves.");
+        }
+
         if (s.Migration?.Completed == true)
         {
             return (
@@ -169,7 +241,9 @@ public static class ChronicleRules
     {
         var items = new List<string>();
 
-        if (s.StreetFault is { } sf && c.Cable(sf.CableId) is { } k)
+        if (s.Mobile?.ActiveInterference is { } rf)
+            items.Add($"RF NOISE: {rf.CulpritName} jamming mobile reception near {rf.NearSiteId} — field meter sweeps underway.");
+        else if (s.StreetFault is { } sf && c.Cable(sf.CableId) is { } k)
             items.Add($"FAULT: {k.Name} cable reporting {Net.StreetFaults.KindTitle(sf.Kind)} — engineers sectionalising street pits.");
         else if (s.Faults.Count > 0)
             items.Add($"LINES: {s.Faults.Count} household fault{(s.Faults.Count == 1 ? "" : "s")} awaiting attention across the local exchange.");
@@ -189,6 +263,11 @@ public static class ChronicleRules
 
         if (FestivalRules.Active(s) is { } fest)
             items.Add($"FESTIVAL: {fest.Name} ({fest.Dates}) — {fest.Blurb}");
+
+        if (CertificationRules.RecentlyEarned(s, 14) is { } recentCert)
+            items.Add($"GUILD: Congratulations to TELO on earning {recentCert.Title}.");
+        else if (CertificationRules.Has(s, CertificationRules.CoreId))
+            items.Add("GUILD: TELO holds the county's Chartered Network Engineer diploma.");
 
         string[] filler =
         {

@@ -112,23 +112,58 @@ public partial class GameRoot
             Name = "OrbitDishConsole",
             Position = new Vector3(0, 1.0f, 4.6f),
             CollisionLayer = 0, CollisionMask = 0,
-            HoldSeconds = () => Sim.State.Orbit?.GroundDishBuilt == true ? 0f : 1.5f,
+            HoldSeconds = () =>
+            {
+                var o = Sim.State.Orbit;
+                if (o?.GroundDishBuilt != true) return 1.5f;
+                if (o.SatellitesInSafeMode) return 1.2f;
+                if (Sim.State.ActIndex >= 8 && !o.SolarShieldActive) return 1.4f;
+                return 0f;
+            },
             Prompt = () =>
             {
-                if (Sim.State.Orbit?.GroundDishBuilt == true) return "Ground Tracking Dish — ALIGNED & ONLINE";
-                long cost = DifficultyRules.IsGod(Sim.State) ? 0 : OrbitRules.GroundDishCost;
-                return $"Commission Ground Tracking Dish (${cost})";
+                var o = Sim.State.Orbit;
+                if (o?.GroundDishBuilt != true)
+                {
+                    long cost = DifficultyRules.IsGod(Sim.State) ? 0 : OrbitRules.GroundDishCost;
+                    return $"Commission Ground Tracking Dish (${cost})";
+                }
+                if (o.SatellitesInSafeMode)
+                    return "Re-lock TELO orbital constellation out of Solar-Storm Safe Mode";
+                if (Sim.State.ActIndex >= 8 && !o.SolarShieldActive)
+                {
+                    long sc = DifficultyRules.IsGod(Sim.State) ? 0 : OrbitRules.SolarShieldCost;
+                    return $"Arm Orbital Solar-Storm Safe Mode shielding (${sc:N0})";
+                }
+                return o.SolarShieldActive
+                    ? "Ground Tracking Dish — ONLINE · SOLAR-STORM SHIELD ARMED"
+                    : "Ground Tracking Dish — ALIGNED & ONLINE";
             },
-            CanUse = () => Sim.State.Orbit?.GroundDishBuilt != true,
+            CanUse = () =>
+            {
+                var o = Sim.State.Orbit;
+                return o?.GroundDishBuilt != true
+                    || o.SatellitesInSafeMode
+                    || (Sim.State.ActIndex >= 8 && !o.SolarShieldActive);
+            },
             OnUse = () =>
             {
-                var res = OrbitRules.BuildGroundDish(Sim.State);
+                var o = Sim.State.Orbit;
+                (bool Ok, string Message) res;
+                if (o?.GroundDishBuilt != true)
+                    res = OrbitRules.BuildGroundDish(Sim.State);
+                else if (o.SatellitesInSafeMode)
+                    res = OrbitRules.RecoverFromSafeMode(Sim.State);
+                else
+                    res = OrbitRules.EnableSolarShield(Sim.State);
+
                 Sfx.Play(res.Ok ? "work.done" : "ui.no", _orbitDishHost.GlobalPosition);
                 if (res.Ok)
                 {
                     var up = _orbitDishHost.GlobalBasis.Y.Normalized();
-                    Juice.Sparks(_orbitDishHost.GlobalPosition + up * 2.5f, up, 18, new Color(0.32f, 0.94f, 1.0f), big: true);
-                    Juice.RingPulse(_orbitDishHost.GlobalPosition + up * 1.4f, new Color(0.32f, 0.94f, 1.0f), 9f, 0.7f, up);
+                    var col = Sim.State.Orbit?.SolarShieldActive == true ? new Color(0.98f, 0.84f, 0.28f) : new Color(0.32f, 0.94f, 1.0f);
+                    Juice.Sparks(_orbitDishHost.GlobalPosition + up * 2.5f, up, 18, col, big: true);
+                    Juice.RingPulse(_orbitDishHost.GlobalPosition + up * 1.4f, col, 9f, 0.7f, up);
                 }
                 _pip.Say(res.Message);
                 SyncOrbitComplex();

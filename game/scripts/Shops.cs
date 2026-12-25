@@ -277,6 +277,18 @@ public partial class GameRoot
                 Name = "ShopDoor", Position = new Vector3(0, 1.15f, sp.Solid.Z / 2 + 0.25f),
                 CollisionLayer = 2, CollisionMask = 0, Prompt = sp.Prompt, OnUse = sp.OnUse,
             };
+            if (sp.PropId == "shop.trade-counter")
+            {
+                door.AltPrompt = () =>
+                {
+                    if (CertificationRules.NextEligible(Sim.State) is not { } next) return null;
+                    long fee = DifficultyRules.IsGod(Sim.State) ? 0 : next.Cost;
+                    return fee == 0
+                        ? $"Sit {next.Title} Guild exam (waived)"
+                        : $"Sit {next.Title} Guild exam (${fee})";
+                };
+                door.OnAlt = TrySitNextGuildExam;
+            }
             door.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(2.4f, 2.2f, 0.5f) } });
             host.AddChild(door);
             _town.Root.AddChild(host);

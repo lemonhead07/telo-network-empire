@@ -145,6 +145,29 @@ public static class SaveCodec
             s.Orbit ??= new();
         if (s.Version < 59)   // v59 (RICH5): seasonal town festivals & lights
             s.Festivals ??= new();
+        if (s.Version < 60)   // v60 (RICH6): Trade Guild certificates & Desk Fax courier orders
+        {
+            s.Certifications ??= new();
+            s.FaxOrders ??= new();
+        }
+        if (s.Version < 61)   // v61 (FULL2): Act 6 tower aiming, RF hunts, Spectrum Auction & wholesale roaming
+        {
+            s.Mobile ??= new();
+            s.Mobile.MastAims ??= new(StringComparer.Ordinal);
+            s.Spectrum ??= new();
+            s.Spectrum.Blocks ??= new(StringComparer.Ordinal);
+            s.Spectrum.RivalFaxes ??= new();
+        }
+        if (s.Version < 62)   // v62 (FULL3): Act 7 Platform (Privacy, Regulator, NezTel fork, Solar DC / Edge CDN) & Halden NOC Alarm Storm
+        {
+            s.Platform ??= new();
+            s.AlarmStorm ??= new();
+        }
+        if (s.Version < 63)   // v63 (FULL4): Act 8 Intelligent Infrastructure, 2034 Blackout Finale, Orbital Solar Shield & Exchange 0
+        {
+            s.Finale ??= new();
+            s.Orbit ??= new();
+        }
         s.Version = GameState.CurrentVersion;
         return s;
     }

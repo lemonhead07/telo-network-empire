@@ -69,6 +69,11 @@ public static class JobSheets
             CallbackMinutes = point is not null ? InstallJob.Standard[InstallJob.StandardIndex(point)].Minutes + CallbackExtra : 0,
         };
         Add(s, c, cust, sheet);
+        if (sheet.Stars == 5)
+        {
+            long bonus = CertificationRules.FiveStarJobBonus(s);
+            if (bonus > 0) s.Cash += bonus;
+        }
         return sheet;
     }
 

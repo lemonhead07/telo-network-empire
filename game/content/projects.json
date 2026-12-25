@@ -392,11 +392,11 @@
       { "verb": "Shake hands with NezTel's engineer", "clicks": 1, "minutes": 20 }
     ] },
 
-  { "id": "proj-first-mast", "model": "site.cell-mast", "name": "First cell mast on the ridge", "word": "mast", "plan": {"at": [0.56, 0.22], "from": "lot-hollow-farm", "medium": "cell", "label": "cell mast"}, "act": 6, "site": "farm-hollow", "east": 35, "south": -25, "cost": 10000, "parts": "lorry",
+  { "id": "proj-first-mast", "model": "site.cell-mast", "name": "First cell mast on the ridge", "word": "mast", "plan": {"at": [0.56, 0.22], "from": "lot-hollow-farm", "medium": "cell", "label": "cell mast"}, "act": 6, "site": "farm-hollow", "east": 35, "south": -25, "cost": 14000, "parts": "lorry",
     "requiresEntry": "alm-smartphone", "requiresProjects": ["proj-dc-lit"],
     "story": "Everyone has a phone in their pocket now and it doesn't need a wall. A mast on the ridge by the farm is your first cell: the whole valley in one sweep.",
     "doneText": "The first mast is live. Phones across the valley show your name in the corner of the screen.",
-    "reward": { "region": 1500, "regionName": "mobile subscribers in the valley", "regionFee": 25, "regionCost": 20, "monthlyCost": 800 },
+    "reward": { "region": 1800, "regionName": "mobile subscribers in the valley", "regionFee": 24, "regionCost": 22, "monthlyCost": 2200 },
     "steps": [
       { "verb": "Pour the mast's footing", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
       { "verb": "Climb and fit the antennas", "clicks": 3, "minutes": 20, "needs": ["ladder", "toolbox"] },
@@ -404,11 +404,11 @@
       { "verb": "Make the first call on it", "clicks": 1, "minutes": 5 }
     ] },
 
-  { "id": "proj-cell-sites", "model": "site.cell-mast", "name": "Cell sites along the coast", "word": "coast", "plan": {"at": [0.70, 0.62], "from": "proj-fibre-ring", "medium": "cell", "label": "coast masts"}, "act": 6, "site": "eastgate", "east": 50, "south": -40, "cost": 15000, "parts": "lorry",
+  { "id": "proj-cell-sites", "model": "site.cell-mast", "name": "Cell sites along the coast", "word": "coast", "plan": {"at": [0.70, 0.62], "from": "proj-fibre-ring", "medium": "cell", "label": "coast masts"}, "act": 6, "site": "eastgate", "east": 50, "south": -40, "cost": 24000, "parts": "lorry",
     "requiresProjects": ["proj-first-mast"],
     "story": "One mast was a start. Masts along the whole coast, on church towers, water tanks and the Plough's chimney, and everyone between here and Farland is covered.",
     "doneText": "The coast is covered. The Plough charges you rent for the chimney in pints.",
-    "reward": { "region": 4000, "regionName": "mobile subscribers along the coast", "regionFee": 25, "regionCost": 21, "monthlyCost": 3000 },
+    "reward": { "region": 4800, "regionName": "mobile subscribers along the coast", "regionFee": 24, "regionCost": 22, "monthlyCost": 4200 },
     "steps": [
       { "stage": -1, "verb": "Agree the sites (church, tank, chimney)", "clicks": 2, "minutes": 15 },
       { "verb": "Fit the first of the coast masts", "clicks": 3, "minutes": 20, "needs": ["ladder", "toolbox"] },
@@ -416,16 +416,98 @@
       { "verb": "Hand calls between the masts on a drive down the coast", "clicks": 2, "minutes": 15 }
     ] },
 
-  { "id": "proj-backhaul", "model": "site.fibre-joint", "name": "Fibre to every mast", "word": "backhaul", "plan": {"on": "proj-cell-sites", "from": "proj-dc-slab", "medium": "fibre", "label": "fibre to the masts"}, "act": 6, "site": "town-start", "east": -104, "south": -40, "cost": 12000, "parts": "lorry",
+  { "id": "proj-backhaul", "model": "site.fibre-joint", "name": "Fibre to every mast", "word": "backhaul", "plan": {"on": "proj-cell-sites", "from": "proj-dc-slab", "medium": "fibre", "label": "fibre to the masts"}, "act": 6, "site": "town-start", "east": -104, "south": -40, "cost": 22000, "parts": "lorry",
     "requiresProjects": ["proj-cell-sites"],
     "story": "The masts are only as fast as the line behind them, and half of them run on borrowed copper. Fibre to every mast, and the phones in people's pockets get fast.",
     "doneText": "Every mast has fibre behind it. Data on the phones is fast enough that people stop noticing it, which is the point.",
-    "reward": { "perSubscriber": 3, "monthlyCost": 1500 },
+    "reward": { "region": 1600, "regionName": "high-speed mobile data subscribers", "regionFee": 26, "regionCost": 23, "perSubscriber": 3, "monthlyCost": 3500 },
     "steps": [
       { "stage": -1, "verb": "Plan the backhaul routes", "clicks": 1, "minutes": 20 },
       { "verb": "Blow fibre to the nearest masts", "clicks": 3, "minutes": 15, "needs": ["cableDrum"] },
       { "kind": "wait", "verb": "Wait for the crews to reach the rest", "clicks": 1, "minutes": 10, "waitDays": 10, "waitText": "the crews are blowing fibre down the coast" },
       { "verb": "Swap the copper out at the last mast", "clicks": 2, "minutes": 15, "needs": ["toolbox"] }
+    ] },
+
+  { "id": "proj-solar-dc", "model": "site.solar-dc", "name": "Glasspan Solar Modular DC", "word": "solar", "plan": {"at": [0.76, 0.28], "from": "proj-dc-slab", "medium": "fibre", "label": "Glasspan Solar DC"}, "act": 7, "site": "halden", "east": -38, "south": -14, "cost": 32000, "parts": "lorry",
+    "requiresProjects": ["proj-backhaul"],
+    "story": "Cloud workloads and streaming are pushing Halden's cooling bill into the stratosphere. Drop a desert-white modular server hall under a twin-row solar canopy west of the Flats so the sun pays for the chillers.",
+    "doneText": "The Glasspan Solar Modular DC is humming beside Halden Flats. Solar breakers green, evaporative chillers purring, and cloud accounts pouring in.",
+    "reward": { "region": 14000, "regionName": "national cloud & streaming accounts", "regionFee": 24, "regionCost": 22, "monthlyRevenue": 4800, "monthlyCost": 2400 },
+    "steps": [
+      { "kind": "carry", "verb": "Set the modular container hall onto its plinth", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "climb", "verb": "Bolt and angle the twin-row solar canopy", "clicks": 3, "minutes": 20, "needs": ["ladder", "toolbox"] },
+      { "kind": "connect", "verb": "Wire the solar inverters and chiller loops", "clicks": 2, "minutes": 20, "needs": ["cableDrum", "toolbox"] },
+      { "kind": "test", "verb": "Load-test solar changeover and chiller fans", "clicks": 1, "minutes": 15 }
+    ] },
+
+  { "id": "proj-edge-cdn", "model": "site.edge-cdn", "name": "Town Edge CDN Cabinets", "word": "edge", "plan": {"at": [0.50, 0.30], "from": "proj-dc-slab", "medium": "fibre", "label": "Edge CDN"}, "act": 7, "site": "town-start", "east": 14.6, "south": 11.2, "cost": 26000, "parts": "lorry",
+    "requiresProjects": ["proj-solar-dc"],
+    "story": "Every evening at eight the whole valley streams the same drama at once, hammering your upstream transit. Bolt kerbside Edge CDN micro-racks along Main Street so video serves locally in four milliseconds.",
+    "doneText": "The kerbside Edge CDN cabinets are lit along Main Street. Stencilled on the door: 'ACTIVE OPTICS — KEEP VENTS CLEAR OF LEAVES.'",
+    "reward": { "region": 16000, "regionName": "edge CDN & local streaming subscribers", "regionFee": 24, "regionCost": 22, "monthlyRevenue": 4200, "monthlyCost": 1800 },
+    "steps": [
+      { "kind": "fasten", "verb": "Bolt the kerbside micro-DC plinth and cabinet", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "connect", "verb": "Splice the yellow fibre tray onto the town ring", "clicks": 3, "minutes": 15, "needs": ["cableDrum", "toolbox"] },
+      { "kind": "wait", "verb": "Wait for valley edge caches to mirror", "clicks": 1, "minutes": 10, "waitDays": 5, "waitText": "edge caches are mirroring across the valley" },
+      { "kind": "test", "verb": "Verify sub-4 ms local stream cache hit", "clicks": 1, "minutes": 10 }
+    ] },
+
+  { "id": "proj-100g-ring", "model": "site.fibre-joint", "name": "100G Live Ring Swap", "word": "100G", "plan": {"on": "proj-fibre-ring", "from": "proj-solar-dc", "medium": "fibre", "label": "100G live ring"}, "act": 7, "site": "eastgate", "east": -48, "south": -24, "cost": 36000, "parts": "lorry",
+    "requiresProjects": ["proj-edge-cdn"],
+    "story": "Ten-gig links are hitting 95% every evening. Swap the bay fibre ring over to coherent 100G transponders while live traffic rides the other side of the loop — no maintenance window, no dropped streams.",
+    "doneText": "100G coherent optics locked both ways round the bay. You pulled a test jumper live and traffic swung in twelve milliseconds without a single phone call.",
+    "reward": { "region": 14000, "regionName": "100G national platform subscribers", "regionFee": 25, "regionCost": 23, "perSubscriber": 2, "monthlyRevenue": 5500, "monthlyCost": 3200 },
+    "steps": [
+      { "kind": "run", "verb": "Pull coherent 100G optics through the bay ducts", "clicks": 3, "minutes": 20, "needs": ["cableDrum"] },
+      { "kind": "connect", "verb": "Hot-swap east and west ring transponders live", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "wait", "verb": "Wait for upstream peering routes to reconverge", "clicks": 1, "minutes": 10, "waitDays": 6, "waitText": "upstream carriers are swinging routes onto the 100G ring" },
+      { "kind": "test", "verb": "Failover-test a simulated fibre cut on the live ring", "clicks": 1, "minutes": 15 }
+    ] },
+
+  { "id": "proj-port-5g", "model": "site.sensor-mast", "name": "Port Private 5G", "word": "5G", "plan": {"at": [0.88, 0.42], "from": "proj-ocean-cable", "medium": "cell", "label": "Port Private 5G"}, "act": 8, "site": "farland", "east": 6, "south": -24, "cost": 38000, "parts": "lorry",
+    "requiresProjects": ["proj-100g-ring"],
+    "story": "Farland Harbour's cranes, customs scanners, and pilot launches need deterministic sub-two-millisecond wireless slices that never drop in coastal fog. Raise a sleek galvanised 5G smart monopole on Harbour Lane.",
+    "doneText": "Farland's Port Private 5G slice is live at 1.2 milliseconds. Even the harbourmaster's kettle now reports water temperature to the quay.",
+    "reward": { "region": 18000, "regionName": "port & logistics private 5G devices", "regionFee": 26, "regionCost": 23, "monthlyRevenue": 6200, "monthlyCost": 2800 },
+    "steps": [
+      { "kind": "fasten", "verb": "Bolt the galvanised smart-street monopole onto the quay plinth", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "climb", "verb": "Mount the triple wrap-around 5G micro-sector radomes", "clicks": 3, "minutes": 20, "needs": ["ladder", "toolbox"] },
+      { "kind": "connect", "verb": "Patch the coiled yellow fibre loop inside the ground collar", "clicks": 2, "minutes": 15, "needs": ["cableDrum", "toolbox"] },
+      { "kind": "test", "verb": "Verify 1.2 ms private 5G telemetry across the harbour", "clicks": 1, "minutes": 10 }
+    ] },
+
+  { "id": "proj-sensor-mesh", "model": "site.sensor-mast", "name": "City Sensor Mesh", "word": "mesh", "plan": {"at": [0.44, 0.30], "from": "proj-edge-cdn", "medium": "cell", "label": "City Sensor Mesh"}, "act": 8, "site": "town-start", "east": -13.5, "south": 11.2, "cost": 34000, "parts": "lorry",
+    "requiresProjects": ["proj-port-5g"],
+    "story": "Tie weather anemometers, flood gauges, street-lamp dimmers, and transformer monitors into one low-power valley sensor mesh anchored right on Main Street.",
+    "doneText": "The City Sensor Mesh is pulsing along Main Street. Every storm gust, power sag, and rainfall gauge reports back in real time.",
+    "reward": { "region": 22000, "regionName": "city sensor & smart-grid endpoints", "regionFee": 24, "regionCost": 21, "monthlyRevenue": 5800, "monthlyCost": 2400 },
+    "steps": [
+      { "kind": "fasten", "verb": "Set the smart-street sensor monopole beside Main Street", "clicks": 2, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "climb", "verb": "Fit the crown anemometer, weather pod, and obstruction strobe", "clicks": 3, "minutes": 20, "needs": ["ladder", "toolbox"] },
+      { "kind": "connect", "verb": "Splice the mesh telemetry uplink inside the locked collar", "clicks": 2, "minutes": 15, "needs": ["cableDrum", "toolbox"] },
+      { "kind": "test", "verb": "Poll live valley weather and grid telemetry", "clicks": 1, "minutes": 10 }
+    ] },
+
+  { "id": "proj-solar-safe", "model": "site.fibre-joint", "name": "Solar-Storm Safe Mode", "word": "safe mode", "plan": {"at": [0.72, 0.42], "from": "proj-solar-dc", "medium": "fibre", "label": "Solar Safe Mode"}, "act": 8, "site": "halden", "east": -30, "south": 16, "cost": 42000, "parts": "lorry",
+    "requiresProjects": ["proj-sensor-mesh"],
+    "story": "Solar observatories are warning of a once-in-a-century Carrington-class coronal mass ejection aimed straight at Earth in 2034. Wire Faraday surge arrestors and orbital safe-mode interlocks at Halden before the sky turns green.",
+    "doneText": "Faraday surge arrestors are armed at Halden Flats — just as the sky overhead crackles with green aurora. The 2034 Solar Superstorm is hitting now!",
+    "reward": { "monthlyRevenue": 4500, "monthlyCost": 1600 },
+    "steps": [
+      { "kind": "carry", "verb": "Set Faraday surge arrestor cabinets beside Halden Plant", "clicks": 3, "minutes": 20, "needs": ["toolbox"] },
+      { "kind": "connect", "verb": "Wire the orbital safe-mode and geomagnetic trip interlock", "clicks": 3, "minutes": 20, "needs": ["cableDrum", "toolbox"] },
+      { "kind": "test", "verb": "Dry-run the geomagnetic relay and orbital safe-mode link", "clicks": 1, "minutes": 15 }
+    ] },
+
+  { "id": "proj-exchange-zero", "model": "site.exchange-zero", "name": "Exchange 0", "word": "Exchange 0", "plan": {"at": [0.34, 0.24], "from": "frame", "medium": "copper", "label": "Exchange 0"}, "act": 8, "site": "town-start", "east": -6.4, "south": 2.2, "cost": 0, "parts": "none",
+    "requiresProjects": ["proj-solar-safe"],
+    "story": "The 2034 Blackout is behind you, and PIP's final Almanac page has finally un-corrupted: 'WORK ORDER: Exchange 0. Assigned engineer: you.' Beside 1 Main Street stands a weathered 1983 cast-iron pedestal you walked past for fifty years.",
+    "doneText": "Inside the hinged iron lid sits an original handmade brass-and-bakelite jumper block — and in your own pencil handwriting: 'START HERE, DON'T FORGET THE DRIP LOOP.'",
+    "reward": { "monthlyRevenue": 1000 },
+    "steps": [
+      { "kind": "remove", "verb": "Unbolt the weathered 1983 cast-iron pedestal door", "clicks": 2, "minutes": 10 },
+      { "kind": "connect", "verb": "Seat the original handmade brass-and-bakelite master jumper", "clicks": 2, "minutes": 10 },
+      { "kind": "test", "verb": "Read the pencil note inside the lid and ring the original pair", "clicks": 1, "minutes": 5 }
     ] },
 
   { "id": "proj-aug-eg", "augments": "cable-eg", "model": "net.aug-drum", "name": "Augment the Eastgate cable", "word": "Eastgate cable", "plan": {"on": "cable-eg", "label": "augmented"}, "act": 1, "site": "eastgate", "east": 61, "south": 3, "route": [[-6, 0.5], [-12, 0.5]], "cost": 320, "parts": "van",

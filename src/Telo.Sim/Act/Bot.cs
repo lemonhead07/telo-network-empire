@@ -215,6 +215,16 @@ public static class Bot
         if (text.StartsWith(Guidance.PortFitPrefix)) return (Places.Room, new[] { "port:fit:" });
         if (text.StartsWith(Guidance.PortCardPrefix) && lotId is not null && Net.CapacityRules.PortShort(s, c) is { } pk)
             return (lotId, new[] { $"buy:port:{pk.ToString().ToLowerInvariant()}" });
+        if (text.StartsWith(Guidance.SpectrumPrefix) && Net.SpectrumAuctionRules.NextRecommendedBid(s) is { } specBand)
+            return (Places.Room, new[] { $"spectrum:bid:{specBand.Id}" });
+        if (text.StartsWith(Guidance.AlarmStormPrefix))
+            return (Places.Room, new[] { "platform:alarm:clear" });
+        if (text.StartsWith(Guidance.PlatformPrefix))
+            return (Places.Room, new[] { "platform:regulator", "platform:privacy:protect", "platform:privacy:monetise", "platform:nez:contest", "platform:nez:merge" });
+        if (text.StartsWith(Guidance.BlackoutPrefix))
+            return (Places.Room, new[] { "finale:blackout:switchboard", "finale:blackout:copper", "finale:blackout:halden" });
+        if (text.StartsWith(Guidance.FinalePrefix))
+            return (Places.Room, new[] { "finale:exchange0:open", "finale:orbit:recover" });
         if (lotId is not null)
             return (lotId, text.Contains("modem") && text.Contains("Buy") ? new[] { "buy:modem" }
                 // the Yard sells every open project's parts: buy the one the line names (DP6: two upgrades can be on sale at once)

@@ -280,6 +280,86 @@ public static class Actions
         if (Nez.NezMoves.CanMatch(s))
             list.Add(new("nez:match", $"Match NezTel's price in {c.Project(s.Campaign.CutTown!)?.Reward.RegionName}", 2, null, () => Nez.NezMoves.Match(s, c)));
 
+        // FULL2 (Act 6): fax a Spectrum Auction bid from the desk (or bid in person at Town Square)
+        if (SpectrumAuctionRules.IsUnlocked(s))
+        {
+            SpectrumAuctionRules.EnsureOpen(s);
+            foreach (var band in SpectrumAuctionRules.ActiveCatalog(s))
+            {
+                if (!SpectrumAuctionRules.CanBid(s, band.Id)) continue;
+                var b = band;
+                long amt = SpectrumAuctionRules.NextBidAmount(s, b.Id);
+                long needed = DifficultyRules.IsGod(s) ? 0 : Math.Max(0, amt - SpectrumAuctionRules.StateOf(s, b.Id).PlayerEscrow);
+                list.Add(new($"spectrum:bid:{b.Id}", $"Fax bid (${amt:N0}) on {b.BandLabel}", 5,
+                    s.Cash >= needed ? null : $"need ${needed:N0} cash",
+                    () => SpectrumAuctionRules.PlaceBid(s, b.Id)));
+            }
+        }
+
+        // FULL3 (Act 7): Halden NOC Alarm Storm, Data Privacy folder, Regulator clipboard & NezTel merger fax
+        if (PlatformRules.IsUnlocked(s))
+        {
+            if (AlarmStormRules.HasActiveStorm(s))
+            {
+                var st = s.AlarmStorm.ActiveStorm!;
+                list.Add(new("platform:alarm:clear", $"Isolate {st.Title} root cause on Halden 42U rack", 20,
+                    null, () => AlarmStormRules.IsolateAndClear(s, st.RootBoxId)));
+            }
+            if (s.Platform?.Privacy == PrivacyStance.Undecided)
+            {
+                list.Add(new("platform:privacy:protect", "Burn Data Broker folder — Zero-Logs Charter", 5,
+                    DifficultyRules.IsGod(s) || s.Cash >= PlatformRules.ProtectSetupCost ? null : $"need ${PlatformRules.ProtectSetupCost:N0}",
+                    () => PlatformRules.DecidePrivacy(s, PrivacyStance.ProtectCustomers)));
+                list.Add(new("platform:privacy:monetise", "Sign subscriber telemetry brokerage deal", 5,
+                    null, () => PlatformRules.DecidePrivacy(s, PrivacyStance.MonetiseTelemetry)));
+            }
+            if (s.Platform?.RegulatorVisitPending == true)
+            {
+                list.Add(new("platform:regulator", "Sign off Communications Regulator clipboard inspection", 10,
+                    null, () => PlatformRules.CompleteRegulatorVisit(s)));
+            }
+            if (s.Platform?.NezFork == NezForkChoice.Undecided)
+            {
+                list.Add(new("platform:nez:contest", "Tear up NezTel merger fax — contest Nadir", 5,
+                    DifficultyRules.IsGod(s) || s.Cash >= PlatformRules.ContestNadirEntryCost ? null : $"need ${PlatformRules.ContestNadirEntryCost:N0}",
+                    () => PlatformRules.DecideNezFork(s, NezForkChoice.ContestNadir)));
+                list.Add(new("platform:nez:merge", "Countersign NezTel Joint National Platform merger", 5,
+                    null, () => PlatformRules.DecideNezFork(s, NezForkChoice.MergeWithNezTel)));
+            }
+        }
+        // FULL4 (Act 8): 2034 Blackout manual craft steps, Orbital Solar Shield, and Exchange 0 reveal
+        if (s.ActIndex >= 8)
+        {
+            if (FinaleRules.IsBlackoutActive(s))
+            {
+                if (!FinaleRules.IsStepDone(s, BlackoutStep.RoomSwitchboard))
+                    list.Add(new("finale:blackout:switchboard", "Patch 1983 timber switchboard emergency trunk by hand", 15, null,
+                        () => FinaleRules.CompleteBlackoutStep(s, c, BlackoutStep.RoomSwitchboard), Pace: Pace.Work));
+                if (!FinaleRules.IsStepDone(s, BlackoutStep.StreetCopper))
+                    list.Add(new("finale:blackout:copper", "Jumper Main Street bare-copper backup ring", 15, null,
+                        () => FinaleRules.CompleteBlackoutStep(s, c, BlackoutStep.StreetCopper), Pace: Pace.Work));
+                if (!FinaleRules.IsStepDone(s, BlackoutStep.HaldenBlackStart))
+                    list.Add(new("finale:blackout:halden", "Cold-start Halden 42U Core manual breakers", 20, null,
+                        () => FinaleRules.CompleteBlackoutStep(s, c, BlackoutStep.HaldenBlackStart), Pace: Pace.Work));
+            }
+            if (s.Orbit?.GroundDishBuilt == true && !s.Orbit.SolarShieldActive)
+            {
+                long sc = DifficultyRules.IsGod(s) ? 0 : OrbitRules.SolarShieldCost;
+                list.Add(new("finale:orbit:shield", $"Arm Orbital Solar-Storm Safe Mode (${sc:N0})", 10,
+                    s.Cash >= sc ? null : $"need ${sc:N0}", () => OrbitRules.EnableSolarShield(s)));
+            }
+            if (s.Orbit?.SatellitesInSafeMode == true)
+            {
+                list.Add(new("finale:orbit:recover", "Re-lock orbital relays out of Safe Mode", 10, null,
+                    () => OrbitRules.RecoverFromSafeMode(s)));
+            }
+            if (FinaleRules.CanOpenExchangeZero(s) && s.Finale?.ExchangeZeroOpened != true)
+            {
+                list.Add(new("finale:exchange0:open", "Unbolt Exchange 0 lid and read the 1983 note", 10, null,
+                    () => FinaleRules.OpenExchangeZero(s, c)));
+            }
+        }
+
         // tickets go from the rail into a person's hand
         foreach (var m in s.StaffMembers.Where(m => m.Does.Count > 0))
             foreach (var t in StaffRules.Tickets(s, c).Where(t => t.AssignedTo is null && m.Does.Contains(t.Kind)))

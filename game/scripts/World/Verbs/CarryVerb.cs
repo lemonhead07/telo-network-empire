@@ -146,10 +146,16 @@ public partial class CarryVerb : Verb
         var b = Site.View.StageBounds(Site.View.StageOf(_step));
         var size = b is { } box ? new Vector3(Mathf.Clamp(box.Size.X, 0.3f, 1.1f), Mathf.Clamp(box.Size.Y, 0.3f, 1.2f), Mathf.Clamp(box.Size.Z, 0.25f, 0.6f)) : new Vector3(0.6f, 0.6f, 0.4f);
         size *= scale;
+        if (Props.HasModel("piece.wrapped-part"))
+        {
+            var parcel = Props.Make("piece.wrapped-part");
+            parcel.Scale = size;
+            return parcel;
+        }
         var card = new Color(0.66f, 0.52f, 0.34f);
         var lp = new LowPoly().Box(new Vector3(0, size.Y / 2, 0), size, card)
             .Box(new Vector3(0, size.Y * 0.62f, size.Z / 2 + 0.003f), new Vector3(size.X * 0.4f, size.Y * 0.18f, 0.005f), VerbKit.Paper)
             .Box(new Vector3(0, size.Y / 2, 0), new Vector3(size.X + 0.01f, 0.05f, size.Z + 0.01f), card * 0.75f);   // the strapping
-        return Props.Make("piece.wrapped-part", () => lp.Instance("Part"));
+        return lp.Instance("Part");
     }
 }

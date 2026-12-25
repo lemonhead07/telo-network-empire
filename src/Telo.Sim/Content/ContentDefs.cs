@@ -8,7 +8,7 @@ public enum WorkMode { Manual, Delegated, Automated }
 /// <summary>How the player *sees* a kind of work. The UI literally changes as this climbs.</summary>
 public enum InterfaceTier { Paper, Terminal, Database, Dashboard }
 
-public enum ConditionKind { Subscribers, Cash, Staff, MonthlyRevenue, LedgerServed, RecalledEntries, Customers, SocketsFitted, JobsDone, Knocked, ServiceNines, ProjectsDone, Built }
+public enum ConditionKind { Subscribers, Cash, Staff, MonthlyRevenue, LedgerServed, RecalledEntries, Customers, SocketsFitted, JobsDone, Knocked, ServiceNines, ProjectsDone, Built, SpectrumWon, AlarmStormCleared, PlatformChoices }
 
 /// <summary>A threshold on something measured (<see cref="Kind"/> at least <see cref="Value"/>), or, for <see cref="ConditionKind.Built"/>, one named project built (<see cref="Id"/>).</summary>
 public sealed record Condition(ConditionKind Kind, long Value)

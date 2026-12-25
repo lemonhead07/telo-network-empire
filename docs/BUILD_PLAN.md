@@ -4,23 +4,53 @@
 
 ## Up next
 
-*Dev sessions take the top unclaimed **[Dev]** item (`docs/SESSIONS.md`) and claim it on `agent-board` (`tools/board.sh claim`). Idea sessions shape new items to the Definition of Ready.*
+*Dev sessions take the top unclaimed item (`docs/WORKFLOW.md`) and claim it on `agent-board` (`tools/board.sh claim`). Idea sessions shape new items to the Definition of Ready.*
 
-### Early access: Acts 0–5 (target: June Next Fest 14–21 Jun 2027, Early Access Thu 15 Jul 2027 — D77)
+### Full-game completion: 0-Fallback Visuals + Acts 6–8 → Demo Cut (`D81`, D80)
 
-**Status (2026-12-16): Every planned Geometry (G0–G10) and Gameplay (P0–P8c) launch-path item is DONE, plus Bonus Update Pack 1 (DC9b, DC0, SB4, BH1, RC1, EA2d), GEAR1, WORLD-PACK1, and WORLD-PACK2!** The next critical milestone is **P5 (Owner playtest + fix pass)** and the Steam store page / Devlog 1 launch (`docs/LAUNCH.md`).
+*Locked in `docs/DECISIONS.md` (`D81`, Owner Option A, 2026-12-23): complete the remaining visuals and Acts 6–8 gameplay first, then cut & polish the smaller Act 0 demo (`DEMO1` already slices Act 0 from the full game via `--demo` / `ActCap = 0`). Visual-first per D80; every slice preserves Acts 0–5 saves, tests, and `INWORLD OK` (D51).*
+
+- **FULL1** `[art-models, feature/geometry]` **Zero Fallbacks + Town Beauty & Act 6–8 Props (1–2 sessions)**
+  - **Goal:** Eliminate the last 9 code stand-ins (`FALLBACKS 0`), lift town street/coast surfaces, and ship D80 Blender models for Acts 6–8 before gameplay hooks land.
+  - **Brief:** `docs/props/full1.json` (locked sizes, pivots, `wp-*` anchors, colours, charm details, and `keep.party-bell` shelf/wall pivot note).
+  - **Where:** `tools/models/full1.py`, `game/assets/models/`, `game/content/props.json`, `game/content/surfaces.json`, `game/scripts/World/TownDressing.cs`, `game/scripts/World/Props.cs`, `docs/img/props/lineup-full1.jpg`.
+  - **Props:** Final 9 keepsakes (`keep.branch-slice`, `keep.child-drawing`, `keep.crest-feather`, `keep.crew-thermos`, `keep.joint-jar`, `keep.logbook-page`, `keep.name-plate`, `keep.party-bell`, `keep.shark-tooth`; ~0.18 m, base pivot, shelf-ready charm details); Act 6–8 props (`site.auction-board` 1.8 m town/Meridian spectrum bidding board w/ `wp-bid`, `tool.rf-meter` handheld azimuth/signal meter, `site.solar-dc` Glasspan solar array & desert container hall w/ `wp-cool`/`wp-power`, `site.edge-cdn` kerbside edge CDN micro-rack w/ `wp-rack`, `site.sensor-mast` 5G/sensor street pole w/ `wp-mount`, `site.exchange-zero` weathered 1983 Exchange 0 brass plaque & junction box w/ `wp-open` + `wp-wire`); town polish (split `TownDressing.Garden` wall/fence/hedge/paving meshes for LOOK2 textures, furrowed farm soil, Halden coastal sea wall + tide gauge, subtle brass door nameplates).
+  - **In the world (D51):** Every Act 6–8 prop carries `wp-*` interaction empties; zero floating labels.
+  - **Done when:** `--smoke` prints `FALLBACKS 0 (0 labelled boxes)`, `lineup-full1.jpg` + `--shots=full1` visually inspected, `tools/check.sh quick` 0 warnings.
+  - **Not in scope:** Moving buildings/lots or editing `src/Telo.Sim/`.
+
+- ✅ **FULL2** `[main-game, feature/gameplay]` **Act 6 Complete — Mobile Revolution (2010–15)** (2026-12-23, `archive/BUILD_PLAN_DONE.md`): hilltop mast azimuth/downtilt aiming + `tool.rf-meter`, valley RF interference hunts, live Spectrum Auction vs NezTel (`site.auction-board` + desk faxed bids + 850 MHz anti-monopoly fallback), Phone Shop wholesale roaming settlement, Act 6 → Act 7 progression, and Act 6 economy rebalance (`$44,955` cash / `10,880` subs a year in, zero Acts 0–5 drift; saves v61, 254/254 tests, `--shots=act6`, `INWORLD OK`).
+
+- ✅ **FULL3** `[main-game, feature/gameplay]` **Act 7 Complete — The Platform (2015–20)** (2026-12-23, `archive/BUILD_PLAN_DONE.md`): Glasspan Solar Modular DC (`site.solar-dc`), Town Edge CDN (`site.edge-cdn`), 100G live bay ring swap (`proj-100g-ring`), Halden 42U NOC Alarm Storm root-cause minigame (`AlarmStormRules` + red rack LEDs/beacon/syslog panel), desk Data Privacy folder + Communications Regulator inspector visit, NezTel Merger vs Contest Nadir desk fax fork, Act 7 → Act 8 progression, and `PlatformAct7Tests` (saves v62, 259/259 tests, `--shots=act7`, `INWORLD OK`).
+
+- ✅ **FULL4** `[main-game, feature/gameplay]` **Act 8 Complete — Intelligent Infrastructure & 2034 Blackout Finale (2020–35)** (2026-12-23, `archive/BUILD_PLAN_DONE.md`): Port Private 5G (`proj-port-5g`), City Sensor Mesh (`proj-sensor-mesh`), Solar-Storm Safe Mode (`proj-solar-safe`) + Orbital Faraday shielding (`OrbitRules`/`OrbitView`), **2034 Geomagnetic Blackout** dropping all `WorkRules` automation to manual 1983 rung 0 across 3 physical hands-on restorations (Room Switchboard, Street Copper Backup, Halden 42U Black-Start), **Exchange 0** weathered 1983 cast-iron pedestal revealing *"START HERE, DON'T FORGET THE DRIP LOOP."* (you are Nez) + 2-page `HeldPaper` Epilogue Dossier + Open Sandbox + Era Jump Acts 0–8 (saves v63, 264/264 tests, `--shots=finale`, `INWORLD OK`).
+
+- **FULL5** `[Owner + main-game + media-launch]` **Owner Playtest (P5) + Act 0 Demo Polish & Press Refresh (automated/press/demo/clips done 2026-12-23; awaiting P5 real-PC playtest)**
+  - **Goal:** Run a real-PC playtest across Acts 0–2 + late-act Era Jumps, fix friction/balance/lighting/audio, refresh Steam store shots/capsules & remaining 4 dream clips, and cut the polished Act 0 demo from the completed full game.
+  - **Where:** `game/scripts/DemoView.cs`, `game/scripts/UI/CardView.cs`, `docs/marketing/press/`, `tools/press/`, plus any playtest targets.
+  - **Done so far (2026-12-23):**
+    - Automated playtest sweep: `ScriptPlayerTests` 3/3 passed (`TELO_SEEDS=1983,7,42`, zero pace/cash drift), `--shots=title` verified (`TITLE OK` + `LOAD OK`, visually inspected), `--demo --autoplay --autoplay-until=demo` passed (`AUTOPLAY OK`, `0 assists`, `0 snags`, `HOLD BARS 0`, `JOB CLOCK short=0`).
+    - Demo & Halden card polish: updated `DemoView.cs` card copy for the full 1983–2035 arc and `CardView.cs` Halden milestone card copy for live Acts 6–8; `--demo --shots=demo` visually verified.
+    - Press kit refresh: regenerated all 10 screenshots (1920×1080), 7 Steam capsules (incl. 4K `library-hero` with Inter Display lettering), and `docs/marketing/press/sheet.jpg` (`make.sh` & `make_clip.sh` auto-detect headless OpenGL3 fallback); visually inspected.
+    - Dream clips: recorded the 4 remaining dream clips (`dream-act2`, `dream-act3`, `dream-act4`, `dream-lit` — 6/6 complete, saved outside git per D55) and drafted `docs/marketing/POSTS.md` entries.
+  - **Remaining:** Owner real-PC playtest (`P5` checklist below: Medium/High lighting, audio mix, day length/pace feel, Windows build test) and any resulting fix pass.
+  - **Not in scope:** Adding brand-new late-game systems after features freeze (1 Jun 2027).
+
+### Early access core: Acts 0–5 (target: June Next Fest 14–21 Jun 2027, Early Access Thu 15 Jul 2027 — D77)
+
+**Status (2026-12-23): Every planned Geometry (G0–G10) and Gameplay (P0–P8d) Early Access item plus `LIVE1`, `PROG1`, `FRONT1`, `WALL2`, `SB5`, `JUICE1/AUDIO2`, `QU3–5` (17/17 strange jobs), and `RICH1–RICH6` (saves v60, 247 tests, 9 fallbacks) are DONE!** Active queue above (`FULL1–FULL5`) finishes the remaining visuals + Acts 6–8 and then polishes/cuts the Act 0 demo (`P5` / `FULL5`).
 
 *Geometry lane (how it looks):*
 
 - G0. ✅ **CU3** lighter pictures (2026-11-29, `archive/CLEANUP_PLAN.md`): model previews JPEG, `docs/img` 127 → 14 MB.
 - G1. ✅ **LOOK1** light and land (2026-11-26, `archive/BUILD_PLAN_DONE.md`).
-- G2. ✅ **MK1** store pictures (2026-11-29; **refreshed 2026-12-15** post-AGE1/IW3/SHOP1/DC3–DC8): 10 screenshots, 7 Steam capsules & `docs/marketing/press/sheet.jpg`. Owner picks 5+ shots & main capsule (`OWNER_QUESTIONS.md` Q12).
+- G2. ✅ **MK1** store pictures (2026-11-29; **refreshed 2026-12-23** post-`JUICE1`/`RICH`/`FULL`): 10 screenshots, 7 Steam capsules & `docs/marketing/press/sheet.jpg`. Owner picks 5+ shots & main capsule (`OWNER_QUESTIONS.md` Q12).
 - G3. ✅ **LOOK2** surfaces (2026-12-01, `archive/BUILD_PLAN_DONE.md`): `content/surfaces.json`, 21 small textures, asphalt/kerbs/pavements.
 - G3b. ✅ **SB3** the frame's models (2026-12-03, `archive/BUILD_PLAN_DONE.md`): ply bays, strips, modules, rings, trough, reel, clip/flag, shelf, cable entries.
 - G4. ✅ **ROOM1** lived-in rooms (2026-12-04, `archive/BUILD_PLAN_DONE.md`): 4 house interiors, 8 wallpapers, `room.shell`, Halden's `dc.interior`; `--shots=rooms`.
 - G5. ✅ **ROOM2** the last boxes (2026-12-06, `archive/BUILD_PLAN_DONE.md`): walk-in Sol's, Yard counter/bay/crate, ferry/hut, NezTel plaque, title board, handset, staff badges; `--shots=boxes`.
 - G5b. ✅ **RD1** roads that meet the streets (2026-12-06, `archive/BUILD_PLAN_DONE.md`): road gates in `places.json`, clean street joins, van road map.
-- G5c. ✅ **DR1** the night and dreams (2026-12-06, `archive/BUILD_PLAN_DONE.md`; `DREAMS.md`, D75): night passage + 7 act dreams; saves v34. *(4 of 6 dream clips still to record for devlogs: `make_clip.sh <dir> dream:<id>`.)*
+- G5c. ✅ **DR1** the night and dreams (2026-12-06, `archive/BUILD_PLAN_DONE.md`; `DREAMS.md`, D75): night passage + 7 act dreams; saves v34. *(All 6/6 dream clips recorded as of 2026-12-23 `FULL5`.)*
 - G6. ✅ **MK2** clips and the trailer (2026-12-06, `archive/BUILD_PLAN_DONE.md`): 1080p & 9:16 clip pipeline + `tools/press/trailer.json`.
 - G7. ✅ **Late-game & world models** (2026-12-14–16): IW3 props (`network.py`), Data Centre racks/pinboard (`dc.py`), GEAR1 (9 models, `gear.py`), WORLD-PACK1 (56 models across `gym.py`, `streetlife.py`, `worldcraft.py`, `worldlife.py`), and WORLD-PACK2 (28 models across `fleet_civic.py`, `wilderness.py`) — all registered in `props.json` & `surfaces.json` (D80).
 - G8. ✅ **AGE1** the world ages with the acts (2026-12-14, `archive/BUILD_PLAN_DONE.md`; D78): 16 decade-swapping models via `ages.json` + `World/Ages.cs`, transparent Sol's window glass; `--shots=ages`.
@@ -56,10 +86,9 @@
 
 ## Engineering backlog (open items only)
 
-*Resolved items from Nov–Dec 2026 (FIT1 coil pit `WorkPoints`, speed-3 scrollbar crash, terrain mesh snags/Unsnag, Dot Brennan door assist, Hollow Farm van route, customer names, party-line slot, possessives) are verified fixed and logged in `docs/archive/SESSION_LOG.md`.*
+*Resolved items from Nov–Dec 2026 (FIT1 coil pit `WorkPoints`, speed-3 scrollbar crash, terrain mesh snags/Unsnag, Dot Brennan door assist, Hollow Farm van route, customer names, party-line slot, possessives, Act 6 economy cap via `FULL2`) are verified fixed and logged in `docs/archive/SESSION_LOG.md`.*
 
-1. **Multi-seed pace tuning (Q14).** `ScriptPlayerTests` currently passes across seeds (1983/7/42 ~24–26 h; caps: ≤36 h total, ≤12 h/act). Re-check pace bands and Act 4–5 engagement after the owner's playtest; measure on 3+ seeds before and after any balance change.
-2. **Act 6 economy cap.** The script player's "year into Act 6" cash reads `$297,319` against the `$300,000` ceiling. Rebalance when Act 6 mobile work starts rather than blindly widening the cap.
-3. **Slow-frame filmed autoplay edge cases (bot only).** Under slow `xvfb-run` filming frames, taking the cable drum/ladder off the van tailboard occasionally needs a retry (`take-miss`), and the bot can clip a door jamb before replanning. Headless runs are clean (0 assists).
-4. **Data-driven world placement & `GameRoot.cs` split.** `GameRoot.cs` (1,338 lines) plus `WorldPackView.cs` (954 lines) and `WorldPack2View.cs` (503 lines) hardcode many settlement props/interactables in C#. Moving static/interactive prop placements to JSON (`world_props.json` / `landmarks.json`) will let future world packs ship in minutes with zero `GameRoot` edits (post-playtest / pre-Act 6).
-5. **Localisation tables (deferred post-launch, Q29).** Extract sim and UI strings into keyed tables only when a translation is commissioned.
+1. **Multi-seed pace tuning (Q14).** `ScriptPlayerTests` currently passes across seeds (1983/7/42 ~24–29 h; caps: ≤36 h total, ≤12 h/act). Re-check pace bands and Act 4–5 engagement after the owner's playtest; measure on 3+ seeds before and after any balance change.
+2. **Slow-frame filmed autoplay edge cases (bot only).** Under slow `xvfb-run` filming frames, taking the cable drum/ladder off the van tailboard occasionally needs a retry (`take-miss`), and the bot can clip a door jamb before replanning. Headless runs are clean (0 assists).
+3. **Data-driven world placement & `GameRoot.cs` split.** `GameRoot.cs` (1,338 lines) plus `WorldPackView.cs` (954 lines) and `WorldPack2View.cs` (503 lines) hardcode many settlement props/interactables in C#. Moving static/interactive prop placements to JSON (`world_props.json` / `landmarks.json`) will let future world packs ship in minutes with zero `GameRoot` edits (post-playtest / pre-Act 6).
+4. **Localisation tables (deferred post-launch, Q29).** Extract sim and UI strings into keyed tables only when a translation is commissioned.
