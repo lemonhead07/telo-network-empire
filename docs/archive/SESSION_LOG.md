@@ -7,6 +7,7 @@
 - **Built:** `ProgressionAudit` (tests): walks acts, projects, Almanac pages, gates and the plot act by act and lists every break (missing name, page loop, a need from a later act, an act exit its act can't meet, a gate announced too late, the finale off the road). `FinishTests`: the bot plays a new game to the opened Exchange 0 through every act; from the start of every act it plays on again with $0; from Act 7 it plays all four answers to the privacy folder and NezTel's fax. Five broken-content cases prove the audit sees breaks. No rule or content changed.
 - **Checked:** `dotnet test tests/Telo.Sim.Tests` 278/278 (49 s, was 23 s). By hand: seeds 1983, 5, 7, 42, 99, 2026 all reach Exchange 0 in 883–974 days and 26–32 real hours.
 - **Left:** acts 6–8 take about 2.4 real hours against about 30 for acts 0–5 (Act 8 is about 25 days); the three Blackout steps name three places but are all done at the room's desk; the world year jumps from about 2027 to 2034 when the Blackout starts. The archived tech tree's five gaps are noted at the top of `TECH_TREE.md`.
+
 ## 2026-12-25: WATCH1 — The bot as something to watch (gameplay lane)
 
 - **Built:** `game/scripts/Dev/Watch.cs` + `WatchRig.cs`: `--watch` (walking player + film camera + caption of what/why + top strip + `]`/`[` speed 1–4× + `H`), logs to `TELO/watch/`; `Juice.BaseTimeScale` so hitstops return to the chosen speed; `--watch` added to `DevFlags`; `tools/watch.sh`/`.bat` pass `--watch`; release playtest builds get `Watch it play.bat` / `watch-it-play.sh`. No change to the bot or `Autoplay.cs`.
